@@ -1,0 +1,10 @@
+# None of these need their install scripts: they ship prebuilt binaries as optional dependencies.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+  msw: false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - '@hookform/resolvers@7.0.29'

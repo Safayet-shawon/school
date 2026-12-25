@@ -1,0 +1,519 @@
+openapi: 3.1.0
+info:
+  title: Zerosoft26 School Operating System API
+  version: 0.1.0
+  description: >
+    Phase 00 contract. The frontend's types are generated from this file, and the
+    mock responses are tested against it. The backend resolves the institution
+    from the session and host; clients never send a tenant identifier.
+servers:
+  - url: /api/v1
+security:
+  - session: []
+paths:
+  /institution:
+    get:
+      operationId: getInstitution
+      summary: Branding and configuration of the current institution
+      security: []
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Institution' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } }
+      responses:
+        '200':
+          {
+            description: Signed in. The live API also sets an HttpOnly session cookie.,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204': { description: Signed out }
+        default: { $ref: '#/components/responses/Problem' }
+  /session:
+    get:
+      operationId: getSession
+      summary: The signed-in user and the roles they may act in
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/recovery-requests:
+    post:
+      operationId: requestRecovery
+      summary: Send a one-time code. The answer is the same whether or not the ID exists.
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RecoveryRequest' } } }
+      responses:
+        '202':
+          {
+            description: Accepted,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/RecoveryTicket' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/password-resets:
+    post:
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PasswordReset' } } }
+      responses:
+        '204': { description: Password changed }
+        default: { $ref: '#/components/responses/Problem' }
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/DashboardSummary' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /dashboard/school-day:
+    get:
+      operationId: getSchoolDay
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/SchoolDay' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /dashboard/attendance:
+    get:
+      operationId: getAttendance
+      parameters:
+        - { name: shift, in: query, schema: { $ref: '#/components/schemas/ShiftFilter' } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AttendanceReport' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /cover-assignments:
+    post:
+      operationId: assignCover
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CoverRequest' } } }
+      responses:
+        '200':
+          {
+            description: The updated school day,
+            content: { application/json: { schema: { $ref: '#/components/schemas/SchoolDay' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /approvals:
+    get:
+      operationId: listApprovals
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ApprovalStatus' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ApprovalPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /approvals/{approvalId}/decision:
+    post:
+      operationId: decideApproval
+      parameters:
+        - { name: approvalId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalDecision' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /notices:
+    get:
+      operationId: listNotices
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/NoticePage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: publishNotice
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NoticeDraft' } } }
+      responses:
+        '201':
+          {
+            description: Published,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Notice' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /activity:
+    get:
+      operationId: listActivity
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { type: array, items: { $ref: '#/components/schemas/ActivityEntry' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /notifications:
+    get:
+      operationId: listNotifications
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/Notification' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /notifications/read:
+    post:
+      operationId: markNotificationsRead
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MarkRead' } } }
+      responses:
+        '204': { description: Updated }
+        default: { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: session }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [status, code, title]
+      properties:
+        status: { type: integer }
+        code:
+          type: string
+          enum:
+            [
+              invalid_credentials,
+              account_locked,
+              session_expired,
+              forbidden,
+              not_found,
+              validation_failed,
+              conflict,
+              server_error,
+              network_error,
+            ]
+        title: { type: string }
+        fields: { type: object, additionalProperties: { type: string } }
+    LocalizedText:
+      type: object
+      required: [en, bn]
+      additionalProperties: false
+      properties: { en: { type: string }, bn: { type: string } }
+    RoleId:
+      type: string
+      enum:
+        [
+          school_admin,
+          principal,
+          teacher,
+          exam_controller,
+          student,
+          guardian,
+          finance,
+          inventory,
+          hr,
+          campus_services,
+          platform_admin,
+        ]
+    Institution:
+      type: object
+      required: [id, slug, name, shortName, address, emblem, theme, enabledWorkspaces]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        shortName: { $ref: '#/components/schemas/LocalizedText' }
+        address: { $ref: '#/components/schemas/LocalizedText' }
+        emblem:
+          type: object
+          required: [src, width, height, icon]
+          properties:
+            src: { type: string }
+            width: { type: integer }
+            height: { type: integer }
+            icon: { type: string }
+        theme:
+          type: object
+          required: [primary, signature, secondary, sun]
+          properties:
+            primary: { $ref: '#/components/schemas/HexColor' }
+            signature: { $ref: '#/components/schemas/HexColor' }
+            secondary: { $ref: '#/components/schemas/HexColor' }
+            sun: { $ref: '#/components/schemas/HexColor' }
+        enabledWorkspaces: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+    HexColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+    LoginRequest:
+      type: object
+      required: [institutionalId, password]
+      properties: { institutionalId: { type: string }, password: { type: string } }
+    Session:
+      type: object
+      required: [user, roles]
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        roles: { type: array, minItems: 1, items: { $ref: '#/components/schemas/RoleId' } }
+    User:
+      type: object
+      required: [id, institutionalId, name, title]
+      properties:
+        id: { type: string }
+        institutionalId: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+    RecoveryRequest:
+      type: object
+      required: [institutionalId]
+      properties: { institutionalId: { type: string } }
+    RecoveryTicket:
+      type: object
+      required: [reference, expiresInMinutes]
+      properties: { reference: { type: string }, expiresInMinutes: { type: integer } }
+    PasswordReset:
+      type: object
+      required: [reference, code, newPassword]
+      properties:
+        {
+          reference: { type: string },
+          code: { type: string },
+          newPassword: { type: string, minLength: 8 },
+        }
+    Headcount:
+      type: object
+      required: [present, late, onLeave, absent, total]
+      properties:
+        present: { type: integer }
+        late: { type: integer }
+        onLeave: { type: integer }
+        absent: { type: integer }
+        total: { type: integer }
+    DashboardSummary:
+      type: object
+      required: [asOf, students, attendance, staff, approvals]
+      properties:
+        asOf: { type: string, format: date-time }
+        students:
+          type: object
+          required: [enrolled, joinedThisMonth, girls, boys]
+          properties:
+            enrolled: { type: integer }
+            joinedThisMonth: { type: integer }
+            girls: { type: integer }
+            boys: { type: integer }
+        attendance:
+          type: object
+          required: [present, rate, rateChange]
+          properties:
+            present: { type: integer }
+            rate: { type: number, description: Share between 0 and 1 }
+            rateChange:
+              { type: number, description: Percentage points against the previous school day }
+        staff:
+          type: object
+          required: [teaching, support]
+          properties:
+            teaching: { $ref: '#/components/schemas/Headcount' }
+            support: { $ref: '#/components/schemas/Headcount' }
+        approvals:
+          type: object
+          required: [pending, dueToday]
+          properties: { pending: { type: integer }, dueToday: { type: integer } }
+    Period:
+      type: object
+      required: [id, kind, label, startsAt, endsAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [assembly, lesson, break] }
+        label: { $ref: '#/components/schemas/LocalizedText' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+    PersonRef:
+      type: object
+      required: [id, name, detail]
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        detail: { $ref: '#/components/schemas/LocalizedText' }
+    UncoveredLesson:
+      type: object
+      required: [id, className, subject, room, absentTeacher]
+      properties:
+        id: { type: string }
+        className: { $ref: '#/components/schemas/LocalizedText' }
+        subject: { $ref: '#/components/schemas/LocalizedText' }
+        room: { type: string }
+        absentTeacher: { $ref: '#/components/schemas/LocalizedText' }
+    SchoolDay:
+      type: object
+      required: [now, periods, lessonsRunning, lessonsScheduled, uncovered, availableTeachers]
+      properties:
+        now: { type: string, format: date-time }
+        periods: { type: array, items: { $ref: '#/components/schemas/Period' } }
+        lessonsRunning: { type: integer }
+        lessonsScheduled: { type: integer }
+        uncovered: { type: array, items: { $ref: '#/components/schemas/UncoveredLesson' } }
+        availableTeachers: { type: array, items: { $ref: '#/components/schemas/PersonRef' } }
+    CoverRequest:
+      type: object
+      required: [lessonId, teacherId]
+      properties: { lessonId: { type: string }, teacherId: { type: string } }
+    ShiftFilter: { type: string, enum: [all, morning, day] }
+    AttendanceReport:
+      type: object
+      required: [target, days, classes]
+      properties:
+        target: { type: number }
+        days:
+          type: array
+          items:
+            type: object
+            required: [date, present, enrolled]
+            properties:
+              date: { type: string, format: date }
+              present: { type: integer }
+              enrolled: { type: integer }
+        classes:
+          type: array
+          items:
+            type: object
+            required: [id, name, present, enrolled]
+            properties:
+              id: { type: string }
+              name: { $ref: '#/components/schemas/LocalizedText' }
+              present: { type: integer }
+              enrolled: { type: integer }
+    ApprovalStatus: { type: string, enum: [pending, approved, declined] }
+    Approval:
+      type: object
+      required: [id, kind, status, title, detail, requestedBy, requestedAt, dueToday]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [leave, admission, purchase, result_correction] }
+        status: { $ref: '#/components/schemas/ApprovalStatus' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        detail: { $ref: '#/components/schemas/LocalizedText' }
+        requestedBy: { $ref: '#/components/schemas/LocalizedText' }
+        requestedAt: { type: string, format: date-time }
+        dueToday: { type: boolean }
+        reason: { type: string }
+    ApprovalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [approved, declined] }
+        reason: { type: string }
+    PageInfo:
+      type: object
+      required: [page, pageSize, total]
+      properties: { page: { type: integer }, pageSize: { type: integer }, total: { type: integer } }
+    ApprovalPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Approval' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    Audience: { type: string, enum: [everyone, students, guardians, staff] }
+    Notice:
+      type: object
+      required: [id, title, body, audience, publishedOn, important, author]
+      properties:
+        id: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        body: { $ref: '#/components/schemas/LocalizedText' }
+        audience: { $ref: '#/components/schemas/Audience' }
+        publishedOn: { type: string, format: date }
+        important: { type: boolean }
+        author: { $ref: '#/components/schemas/LocalizedText' }
+    NoticeDraft:
+      type: object
+      required: [title, body, audience, publishOn, important]
+      properties:
+        title: { type: string, minLength: 1 }
+        body: { type: string, minLength: 1 }
+        audience: { $ref: '#/components/schemas/Audience' }
+        publishOn: { type: string, format: date }
+        important: { type: boolean }
+    NoticePage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Notice' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    ActivityEntry:
+      type: object
+      required: [id, kind, actor, summary, at]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [attendance, approval, notice, admission, staff] }
+        actor: { $ref: '#/components/schemas/LocalizedText' }
+        summary: { $ref: '#/components/schemas/LocalizedText' }
+        at: { type: string, format: date-time }
+    Notification:
+      type: object
+      required: [id, kind, title, at, read, target]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [approval, notice, attendance] }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        at: { type: string, format: date-time }
+        read: { type: boolean }
+        target: { type: string, enum: [approvals, notices, overview] }
+    MarkRead:
+      type: object
+      required: [ids]
+      properties: { ids: { type: array, items: { type: string } } }

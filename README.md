@@ -1,0 +1,74 @@
+# Zerosoft26 School OS
+
+A multi-tenant, white-label school operating system. It is at **Phase 00: Foundation and Design System**. The frontend runs today on fictional data. The backend has not been started.
+
+## What is where
+
+| Folder                                                      | What it holds                                                                        |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`frontend/`](frontend)                                     | The web app                                                                          |
+| [`frontend/src/sections/`](frontend/src/sections)           | One folder for each part: school administration, teacher, student, finance and so on |
+| [`frontend/src/shared/`](frontend/src/shared)               | Sign-in, menus and other parts every section uses                                    |
+| [`frontend/src/design-system/`](frontend/src/design-system) | Colours, type and components                                                         |
+| [`backend/`](backend)                                       | Reserved for the server, with the same sections. No code yet                         |
+| [`contracts/`](contracts)                                   | The API agreement between frontend and backend                                       |
+| [`docs/`](docs)                                             | Scope, architecture, design, decisions and test results                              |
+
+## Run it
+
+You need Node 22.12 or newer. pnpm comes through Corepack, so nothing is installed globally.
+
+```powershell
+cd frontend
+```
+
+```powershell
+corepack pnpm install
+```
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+```powershell
+corepack pnpm dev
+```
+
+Open <http://localhost:3000>. On the sign-in page, choose an account under **Demo sign-in** and the form fills itself in. Inside the app, the dashed **Demo** button switches account, school and network condition.
+
+| To see                             | Do this                                          |
+| ---------------------------------- | ------------------------------------------------ |
+| The School Administration overview | Sign in as School administrator                  |
+| Another school's branding          | Demo → School                                    |
+| Loading, failure and empty states  | Demo → Network                                   |
+| Bangla                             | The language button, or change `/en` to `/bn`    |
+| Every component                    | Demo → Component showcase (`/en/dev/components`) |
+
+Demo changes live in memory. Reloading the page resets them.
+
+## Commands
+
+Run these inside `frontend`.
+
+| Command                   | What it does                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| `corepack pnpm dev`       | Development server                                                            |
+| `corepack pnpm build`     | Production build                                                              |
+| `corepack pnpm start`     | Serves the build                                                              |
+| `corepack pnpm check`     | Types, lint, formatting and unit tests                                        |
+| `corepack pnpm test:e2e`  | Browser tests. Build first. Uses installed Chrome; set `PW_CHANNEL` to change |
+| `corepack pnpm api:types` | Regenerates API types after `contracts/openapi.yaml` changes                  |
+
+## Documentation
+
+- [Product scope](docs/PRODUCT_SCOPE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
+- [Route map](docs/ROUTE_MAP.md)
+- [Permissions](docs/PERMISSIONS.md)
+- [API contracts](docs/API_CONTRACTS.md)
+- [Phase log](docs/PHASE_LOG.md): decisions, test results and known limitations
+
+## Before any real use
+
+Sign-in here is simulated and protects nothing. An environment with real records needs `NEXT_PUBLIC_API_MODE=live`, `NEXT_PUBLIC_DEMO_TOOLS=false` and a backend that authenticates and authorises every request.

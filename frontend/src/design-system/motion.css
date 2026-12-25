@@ -1,0 +1,115 @@
+@theme {
+  --animate-fade-in: fade-in var(--dur-base) var(--motion-ease) both;
+  --animate-fade-out: fade-out var(--dur-fast) ease-in both;
+  --animate-pop-in: pop-in var(--dur-base) var(--motion-ease) both;
+  --animate-pop-out: pop-out var(--dur-fast) ease-in both;
+  --animate-sheet-in: sheet-in var(--dur-slow) var(--motion-ease) both;
+  --animate-sheet-out: sheet-out var(--dur-base) ease-in both;
+  --animate-left-in: left-in var(--dur-slow) var(--motion-ease) both;
+  --animate-left-out: left-out var(--dur-base) ease-in both;
+  --animate-right-in: right-in var(--dur-slow) var(--motion-ease) both;
+  --animate-right-out: right-out var(--dur-base) ease-in both;
+  --animate-page-in: page-in var(--dur-slow) var(--motion-ease) both;
+  --animate-expand: expand var(--dur-base) var(--motion-ease) both;
+  --animate-collapse: collapse var(--dur-base) var(--motion-ease) both;
+  --animate-loading: loading 1.4s ease-in-out infinite;
+  --animate-spin: spin 0.8s linear infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes left-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes left-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes right-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes right-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+/* Transform only: fading a whole page delays its largest paint. */
+@keyframes page-in {
+  from {
+    transform: translateY(6px);
+  }
+}
+@keyframes expand {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+  }
+}
+@keyframes collapse {
+  from {
+    height: var(--radix-collapsible-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes loading {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,32 @@
+import type { components } from './schema.gen';
+
+type Schemas = components['schemas'];
+
+export type Problem = Schemas['Problem'];
+export type ProblemCode = Problem['code'];
+export type RoleId = Schemas['RoleId'];
+export type Institution = Schemas['Institution'];
+export type Session = Schemas['Session'];
+export type User = Schemas['User'];
+export type LoginRequest = Schemas['LoginRequest'];
+export type RecoveryRequest = Schemas['RecoveryRequest'];
+export type RecoveryTicket = Schemas['RecoveryTicket'];
+export type PasswordReset = Schemas['PasswordReset'];
+export type DashboardSummary = Schemas['DashboardSummary'];
+export type Headcount = Schemas['Headcount'];
+export type SchoolDay = Schemas['SchoolDay'];
+export type Period = Schemas['Period'];
+export type UncoveredLesson = Schemas['UncoveredLesson'];
+export type CoverRequest = Schemas['CoverRequest'];
+export type ShiftFilter = Schemas['ShiftFilter'];
+export type AttendanceReport = Schemas['AttendanceReport'];
+export type Approval = Schemas['Approval'];
+export type ApprovalStatus = Schemas['ApprovalStatus'];
+export type ApprovalDecision = Schemas['ApprovalDecision'];
+export type ApprovalPage = Schemas['ApprovalPage'];
+export type Audience = Schemas['Audience'];
+export type Notice = Schemas['Notice'];
+export type NoticeDraft = Schemas['NoticeDraft'];
+export type NoticePage = Schemas['NoticePage'];
+export type ActivityEntry = Schemas['ActivityEntry'];
+export type AppNotification = Schemas['Notification'];

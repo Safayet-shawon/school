@@ -1,0 +1,161 @@
+'use client';
+
+import { CalendarX2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useFormat } from '@/i18n/use-format';
+import { useState } from 'react';
+import type { AttendanceReport, ShiftFilter } from '@/api/types';
+import { Badge } from '@/design-system/components/badge';
+import { Button } from '@/design-system/components/button';
+import { Card, CardHeader } from '@/design-system/components/card';
+import { DataTable } from '@/design-system/components/data-table';
+import { Skeleton, StateMessage } from '@/design-system/components/states';
+import { Segmented } from '@/design-system/components/tabs';
+import { useLocalized } from '@/i18n/localized';
+import { QueryView } from '@/shared/shell/query-view';
+import { AttendanceChart } from './attendance-chart';
+import { useAttendance } from './queries';
+
+const shifts = ['all', 'morning', 'day'] as const satisfies readonly ShiftFilter[];
+
+export function AttendanceCard({ className }: { className?: string }) {
+  const t = useTranslations('Dashboard.attendance');
+  const format = useFormat();
+  const [shift, setShift] = useState<ShiftFilter>('all');
+  const [asTable, setAsTable] = useState(false);
+  const query = useAttendance(shift);
+
+  return (
+    <Card aria-labelledby="attendance-title" className={className}>
+      <CardHeader
+        className="flex-wrap"
+        titleId="attendance-title"
+        title={t('title')}
+        description={t('description', { days: format.number(query.data?.days.length || 12) })}
+        action={
+          <Segmented
+            label={t('shift')}
+            value={shift}
+            onValueChange={setShift}
+            options={shifts.map((value) => ({ value, label: t(`shift_${value}`) }))}
+          />
+        }
+      />
+      <QueryView query={query} loading={<ChartSkeleton />}>
+        {(report) =>
+          report.days.length === 0 ? (
+            <StateMessage icon={CalendarX2} title={t('empty')} description={t('emptyBody')} />
+          ) : (
+            <div
+              aria-busy={query.isPlaceholderData}
+              className="transition-opacity duration-(--dur-base) aria-busy:opacity-60"
+            >
+              {asTable ? <DaysTable report={report} /> : <AttendanceChart report={report} />}
+              <div className="px-2 pt-1 md:px-4">
+                <Button variant="ghost" size="sm" onClick={() => setAsTable(!asTable)}>
+                  {asTable ? t('showChart') : t('showTable')}
+                </Button>
+              </div>
+              <ClassList report={report} />
+            </div>
+          )
+        }
+      </QueryView>
+    </Card>
+  );
+}
+
+function ChartSkeleton() {
+  const common = useTranslations('Common');
+  return (
+    <div role="status" aria-label={common('loading')} className="px-4 pb-6 md:px-6">
+      <Skeleton className="h-9 w-24" />
+      <Skeleton className="mt-4 h-60" />
+      <div className="mt-14 space-y-5">
+        {Array.from({ length: 7 }, (_, index) => (
+          <Skeleton key={index} className="h-5" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DaysTable({ report }: { report: AttendanceReport }) {
+  const t = useTranslations('Dashboard.attendance');
+  const format = useFormat();
+  return (
+    <DataTable
+      caption={t('title')}
+      rows={[...report.days].reverse()}
+      getKey={(day) => day.date}
+      columns={[
+        {
+          key: 'date',
+          header: t('date'),
+          role: 'lead',
+          cell: (day) => format.dateTime(new Date(`${day.date}T12:00:00+06:00`), 'weekday'),
+        },
+        {
+          key: 'present',
+          header: t('present'),
+          align: 'end',
+          cell: (day) => format.number(day.present),
+        },
+        {
+          key: 'enrolled',
+          header: t('enrolled'),
+          align: 'end',
+          cell: (day) => format.number(day.enrolled),
+        },
+        {
+          key: 'rate',
+          header: t('rate'),
+          align: 'end',
+          cell: (day) => format.number(day.present / day.enrolled, 'percent'),
+        },
+      ]}
+    />
+  );
+}
+
+function ClassList({ report }: { report: AttendanceReport }) {
+  const t = useTranslations('Dashboard.attendance');
+  const format = useFormat();
+  const localized = useLocalized();
+  const classes = report.classes
+    .map((item) => ({ ...item, rate: item.present / item.enrolled }))
+    .sort((a, b) => a.rate - b.rate);
+  return (
+    <div className="mx-4 mt-3 border-t border-line pt-4 pb-5 md:mx-6">
+      <h3 className="font-semibold">
+        {t('byClass')}{' '}
+        <span className="ml-1 text-label font-normal text-ink-muted">{t('byClassNote')}</span>
+      </h3>
+      <ul className="mt-2">
+        {classes.map((item) => (
+          <li
+            key={item.id}
+            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_1fr_auto]"
+          >
+            <span className="flex flex-wrap items-center gap-x-2">
+              {localized(item.name)}
+              {item.rate < report.target ? <Badge tone="warning">{t('belowTarget')}</Badge> : null}
+            </span>
+            <span className="text-label tabular-nums sm:order-last sm:min-w-32 sm:text-right">
+              <span className="font-semibold">{format.number(item.rate, 'percent')}</span>{' '}
+              <span className="text-ink-muted">
+                {format.number(item.present)}/{format.number(item.enrolled)}
+              </span>
+            </span>
+            <span aria-hidden className="col-span-2 h-2 rounded-r-xs bg-primary-soft sm:col-span-1">
+              <span
+                className="block size-full origin-left rounded-r-xs bg-primary transition-transform duration-(--dur-slow) ease-out"
+                style={{ transform: `scaleX(${item.rate})` }}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

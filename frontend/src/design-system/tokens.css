@@ -1,0 +1,115 @@
+/*
+ * Meridian tokens.
+ *
+ * Layer 1 (--brand-*) is the only layer an institution may change. The tenant
+ * theme writes it onto <html>; the values here are the fallback.
+ * Layer 2 (--color-*) is semantic and is what components use.
+ */
+:root {
+  --brand-primary: #1262c7;
+  --brand-signature: #311d62;
+  --brand-secondary: #0878d8;
+  --brand-sun: #d81828;
+
+  --ink: #14243b;
+  --ink-secondary: #465773;
+  --ink-muted: #5c6b84;
+  --canvas: #f4f7fc;
+  --surface: #ffffff;
+  --surface-sunken: #eaf1fc;
+  --line: #d8e1ef;
+  /* Borders of inputs need 3:1 against the surface (WCAG 1.4.11). */
+  --line-strong: #7f8ea8;
+
+  --success: #137c50;
+  --warning: #94530c;
+  --danger: #b42332;
+
+  /* Chart categories, checked for colour-blind separation and 3:1 contrast on white. */
+  --data-1: #1b6ec2;
+  --data-2: #c9820f;
+  --data-3: #6b5bb5;
+  --data-4: #d9566a;
+
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: color-mix(in oklab, var(--brand-primary) 86%, black);
+  --color-primary-soft: color-mix(in oklab, var(--brand-primary) 9%, white);
+  --color-primary-line: color-mix(in oklab, var(--brand-primary) 28%, white);
+  --color-signature: var(--brand-signature);
+  --color-signature-raised: color-mix(in oklab, var(--brand-signature) 88%, white);
+  --color-signature-line: color-mix(in oklab, var(--brand-signature) 70%, white);
+  --color-signature-ink: color-mix(in oklab, var(--brand-signature) 18%, white);
+  --color-secondary: var(--brand-secondary);
+  --color-sun: var(--brand-sun);
+
+  --color-success: var(--success);
+  --color-success-soft: color-mix(in oklab, var(--success) 10%, white);
+  --color-warning: var(--warning);
+  --color-warning-soft: color-mix(in oklab, var(--warning) 11%, white);
+  --color-danger: var(--danger);
+  --color-danger-hover: color-mix(in oklab, var(--danger) 86%, black);
+  --color-danger-soft: color-mix(in oklab, var(--danger) 8%, white);
+
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+
+  --font-sans: var(--font-latin), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius-xs: 6px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(20 36 59 / 0.04);
+  --shadow-float: 0 4px 12px rgb(20 36 59 / 0.08), 0 16px 40px rgb(20 36 59 / 0.12);
+
+  --ease-out: var(--motion-ease);
+}
+
+/* Not inline: base.css changes the line heights for Bengali at runtime. */
+@theme {
+  --text-*: initial;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.625rem;
+  --text-heading: 1.1875rem;
+  --text-heading--line-height: 1.75rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 2.125rem;
+  --text-figure: 1.875rem;
+  --text-figure--line-height: 2.375rem;
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+}

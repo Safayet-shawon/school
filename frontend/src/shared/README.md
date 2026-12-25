@@ -1,0 +1,13 @@
+# Shared
+
+Parts that every section uses.
+
+| Folder               | What it is                                                     |
+| -------------------- | -------------------------------------------------------------- |
+| `auth/`              | Sign-in, password recovery, session expired, no access         |
+| `shell/`             | Sidebar, top bar, mobile menu, search, notifications, language |
+| `notices/`           | Notices, which every role can read                             |
+| `school-day.ts`      | Today's periods and the school's date                          |
+| `planned-workspace/` | The introduction page of a section that is not built yet       |
+| `demo-tools/`        | Demo accounts, school switcher and network simulator           |
+| `showcase/`          | The internal page that shows every component                   |
