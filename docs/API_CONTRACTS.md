@@ -77,7 +77,7 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 - **Dates** must exist in the calendar, so 31 November is refused. A term stays inside its session, or inside its year if it has no session. A session begins inside its year and may end after it. Changing a year or a session is refused with `cuts_records` if something in it would fall outside. An archived record passes the same checks before it comes back.
 - **A refused request saves nothing.**
 - **A finished year** is closed: 409 `record_locked`.
-- **Access wider than one's own** returns 403 `escalation`.
+- **Access wider than one's own** returns 403 `escalation`. So does a staff role or a delegation for the account of a student or a guardian, with the reason `account_not_eligible`. `/access/preview` applies exactly the same rules as `/access/assignments` and then lists no grants.
 - **Fields that are wrong** come back in `fields`, as a code for each field.
 
 ## Admission and students: the rules

@@ -324,16 +324,28 @@ export function ChecksField({
   );
 }
 
-export function CheckField({ name, label, hint }: Common) {
-  const { control } = useControl(name);
+export function CheckField({
+  name,
+  label,
+  hint,
+  errorId,
+}: Common & {
+  /** Where the message stands that explains a refused box. Several boxes may share one. */
+  errorId?: string;
+}) {
+  const { control, error } = useControl(name);
   return (
     <Controller
       control={control}
       name={name}
       render={({ field }) => (
         <Checkbox
+          // Lets the form lead people to a box that still needs an answer.
+          ref={field.ref}
           label={label}
           hint={hint}
+          invalid={Boolean(error)}
+          errorId={errorId}
           checked={Boolean(field.value)}
           onCheckedChange={(checked) => field.onChange(checked === true)}
         />

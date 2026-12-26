@@ -163,14 +163,17 @@ export function applySchema(admission: PublicAdmission) {
       }
     }),
     declaration: z.any().check((context) => {
-      const { accurate, privacy } = context.value as ApplyValues['declaration'];
-      if (accurate && privacy) return;
-      context.issues.push({
-        code: 'custom',
-        input: context.value,
-        path: ['accurate'],
-        message: 'declaration',
-      });
+      const given = context.value as ApplyValues['declaration'];
+      // Each box answers for itself, so the one that is still empty can be pointed out.
+      for (const name of ['accurate', 'privacy'] as const) {
+        if (given[name]) continue;
+        context.issues.push({
+          code: 'custom',
+          input: context.value,
+          path: [name],
+          message: 'declaration',
+        });
+      }
     }),
   });
 }

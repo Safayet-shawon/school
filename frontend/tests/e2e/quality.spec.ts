@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, setDemo } from './helpers';
+import { horizontalOverflow, setDemo, tablesTooWide } from './helpers';
 
 const pages = [
   ['/login', null],
@@ -73,6 +73,7 @@ for (const locale of ['en', 'bn']) {
       for (const width of [360, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         expect(await horizontalOverflow(page), `overflow at ${width}px`).toBeLessThanOrEqual(0);
+        expect(await tablesTooWide(page), `tables at ${width}px`).toEqual([]);
         if (width === 390 || width === 1440) {
           const { violations } = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

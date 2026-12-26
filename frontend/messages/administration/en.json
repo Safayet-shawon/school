@@ -861,6 +861,7 @@
     "refusal_scope_too_wide": "This reaches further than your own access",
     "refusal_never_delegated": "This can never be delegated",
     "refusal_role_not_assignable": "This role follows from admission",
+    "refusal_account_not_eligible": "Student and guardian accounts cannot have a staff role",
     "refusal_unknown_scope": "Choose where this applies",
     "refusal_end_date": "Choose a last day within one year",
     "refusal_nothing_chosen": "Choose at least one permission",

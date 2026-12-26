@@ -22,6 +22,35 @@ export async function horizontalOverflow(page: Page) {
 }
 
 /**
+ * Tables that are wider than the panel around them. The margin of the page can hide
+ * this from the measurement above, so it is looked at separately.
+ */
+export function tablesTooWide(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLTableElement>('main table')].flatMap((table) => {
+      const over =
+        table.getBoundingClientRect().right - table.parentElement!.getBoundingClientRect().right;
+      return over > 0.5 ? [`${table.caption?.textContent}: ${Math.ceil(over)}px too wide`] : [];
+    }),
+  );
+}
+
+/**
+ * Ticks both consents on the last step of the public form, as a person does: after that
+ * step has opened, one at a time. A step opens a moment after the press on "Continue".
+ */
+export async function giveConsents(page: Page, press: 'click' | 'tap') {
+  await expect(page).toHaveURL(/step=5/);
+  const boxes = page.getByRole('main').getByRole('checkbox');
+  await expect(boxes).toHaveCount(2);
+  for (const box of [boxes.first(), boxes.last()]) {
+    await expect(box).not.toBeChecked();
+    await box[press]();
+    await expect(box).toBeChecked();
+  }
+}
+
+/**
  * Opens a page and waits until its data is there and its buttons respond. The
  * server sends the data as finished HTML, so seeing it is not enough.
  */

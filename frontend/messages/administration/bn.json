@@ -861,6 +861,7 @@
     "refusal_scope_too_wide": "এটি আপনার নিজের অনুমতির চেয়ে বেশি জায়গায় পৌঁছায়",
     "refusal_never_delegated": "এটি কখনো অন্যকে দেওয়া যায় না",
     "refusal_role_not_assignable": "এই ভূমিকা ভর্তির সঙ্গে আসে",
+    "refusal_account_not_eligible": "শিক্ষার্থী বা অভিভাবকের অ্যাকাউন্টে কর্মীর ভূমিকা দেওয়া যায় না",
     "refusal_unknown_scope": "কোথায় চলবে তা বেছে নিন",
     "refusal_end_date": "এক বছরের মধ্যে শেষ দিন বেছে নিন",
     "refusal_nothing_chosen": "অন্তত একটি অনুমতি বেছে নিন",

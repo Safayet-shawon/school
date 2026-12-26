@@ -12,21 +12,33 @@ import { cn } from '../lib/cn';
 interface CheckboxProps extends Omit<ComponentProps<typeof CheckboxPrimitive.Root>, 'children'> {
   label: ReactNode;
   hint?: ReactNode;
+  invalid?: boolean;
+  /** The message that explains why the box is refused. */
+  errorId?: string;
 }
 
 const boxStyles =
   'grid size-5.5 shrink-0 place-items-center border border-line-strong bg-surface transition-colors duration-(--dur-fast) disabled:opacity-55';
 
-export function Checkbox({ label, hint, className, ...props }: CheckboxProps) {
+export function Checkbox({
+  label,
+  hint,
+  invalid = false,
+  errorId,
+  className,
+  ...props
+}: CheckboxProps) {
   const id = useId();
+  const describedBy = [invalid && errorId, hint && `${id}-hint`].filter(Boolean).join(' ');
   return (
     <div className={cn('flex min-h-11 items-start gap-3 py-2.5', className)}>
       <CheckboxPrimitive.Root
         id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-describedby={describedBy || undefined}
+        aria-invalid={invalid || undefined}
         className={cn(
           boxStyles,
-          'group rounded-xs text-white data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
+          'group rounded-xs text-white aria-invalid:border-danger data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
         )}
         {...props}
       >

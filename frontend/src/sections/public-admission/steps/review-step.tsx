@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { DocumentType, Gender, PublicAdmission, Relationship } from '@/api/types';
 import { Button } from '@/design-system/components/button';
@@ -33,6 +33,8 @@ export function ReviewStep({
   const digits = useDigits();
   const errorText = useErrorText();
   const { getValues, formState } = useFormContext<ApplyValues>();
+  const consentError = useId();
+  const { accurate, privacy } = formState.errors.declaration ?? {};
   const { choice, student, guardians, primary, documents } = getValues();
   const offer = admission.offers.find((item) => item.class.id === choice.classId);
   const place = offer?.choices.find(
@@ -117,9 +119,9 @@ export function ReviewStep({
           )
         : null}
       <Card className="px-4 py-3 md:px-6">
-        <CheckField name="declaration.accurate" label={t('accurate')} />
-        <CheckField name="declaration.privacy" label={t('privacy')} />
-        <FieldError message={errorText(formState.errors.declaration?.accurate?.message)} />
+        <CheckField name="declaration.accurate" label={t('accurate')} errorId={consentError} />
+        <CheckField name="declaration.privacy" label={t('privacy')} errorId={consentError} />
+        <FieldError id={consentError} message={errorText(accurate?.message ?? privacy?.message)} />
       </Card>
     </>
   );

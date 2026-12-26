@@ -56,6 +56,8 @@ An administrator hands over chosen permissions until a date.
 - The school's last person who can manage access cannot be suspended or lose it.
 - Someone who holds access the administrator lacks is locked to that administrator.
 - Full administrator, principal and delegated administrator are fixed. The other staff roles can be changed at each school. Student and guardian follow from admission and cannot be given.
+- **A student or guardian account cannot receive a staff role or a delegation, whoever asks.** The kind of account decides, not the form. The preview and the request itself use the same rule, and a refusal saves nothing. If such a role is already in the records it gives nothing, is shown as paused, and can be taken back.
+- Staff can also be parents. A staff account keeps its work and gets the guardian role through a verified link.
 - Platform permissions are refused at a school.
 - A delegation ends on a real calendar day, from today up to one year ahead.
 - An account from another school can be linked only if the list of linkable people would offer it: active staff, at a school the same person administers. Students, guardians and inactive accounts are refused.

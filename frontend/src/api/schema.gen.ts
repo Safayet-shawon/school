@@ -1375,7 +1375,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** What an assignment would grant, and which parts the caller may not give */
+        /**
+         * What an assignment would grant, and which parts the caller may not give
+         * @description Uses exactly the rules of grantAccess, so a preview without refusals can be given.
+         */
         post: operations["previewAccess"];
         delete?: never;
         options?: never;
@@ -1436,7 +1439,10 @@ export interface paths {
         /** Role assignments and delegations, past ones included */
         get: operations["listAssignments"];
         put?: never;
-        /** Give a role or a delegation. Nobody can give more than they hold themselves; the answer is then 403 escalation. */
+        /**
+         * Give a role or a delegation. Nobody can give more than they hold themselves; the answer is then 403 escalation.
+         * @description The account of a student or a guardian can receive neither. The answer is then 403 escalation with the code account_not_eligible, and nothing is saved or recorded.
+         */
         post: operations["grantAccess"];
         delete?: never;
         options?: never;
@@ -3228,9 +3234,10 @@ export interface components {
             endsOn?: string;
             reason?: string;
         };
+        /** @description account_not_eligible means the account belongs to a student or a guardian. Such an account can hold no staff role and no delegation, whoever asks. */
         AccessRefusal: {
             /** @enum {string} */
-            code: "self" | "not_held" | "scope_too_wide" | "never_delegated" | "role_not_assignable" | "unknown_scope" | "end_date" | "nothing_chosen" | "already_held" | "member_inactive" | "whole_school_only";
+            code: "self" | "not_held" | "scope_too_wide" | "never_delegated" | "role_not_assignable" | "account_not_eligible" | "unknown_scope" | "end_date" | "nothing_chosen" | "already_held" | "member_inactive" | "whole_school_only";
             permission?: components["schemas"]["Permission"];
         };
         AccessPreview: {
@@ -3238,7 +3245,7 @@ export interface components {
             refusals: components["schemas"]["AccessRefusal"][];
             workspaceEnabled: boolean;
         };
-        /** @description paused means the person who delegated no longer holds the right, or is suspended */
+        /** @description paused means the person who delegated no longer holds the right, the account is not active, or the role does not belong on this kind of account */
         AssignmentRecord: {
             id: string;
             memberId: string;

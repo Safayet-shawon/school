@@ -8,7 +8,7 @@ import type {
   Session,
 } from '@/api/types';
 import { coversScope } from '@/platform/access/scopes';
-import { activeAssignments, audiencesOf, resolveGrants, type Holds } from '../access';
+import { activeAssignments, audiencesOf, resolveGrants, roleFits, type Holds } from '../access';
 import { institutions } from '../fixtures/institutions';
 import { titleOf } from './students';
 import type { AssignmentRow, Dataset, MemberRow } from './types';
@@ -55,12 +55,18 @@ const plain = ({ id, role, scope, delegation }: AssignmentRow): RoleAssignment =
   ...(delegation ? { delegation } : {}),
 });
 
-/** Assignments that count today: not ended by anyone, and not past their last day. */
-export const assignmentsInForce = (data: Dataset, memberId: string, today: string) =>
-  activeAssignments(
-    data.assignments.filter((item) => item.memberId === memberId && !item.revokedAt).map(plain),
-    today,
+/** Not ended by anyone, and of a kind this account may hold. A wrong record gives nothing. */
+export const usableAssignments = (data: Dataset, member: MemberRow) =>
+  data.assignments.filter(
+    (item) =>
+      item.memberId === member.id && !item.revokedAt && roleFits(member.category, item.role),
   );
+
+/** Assignments that count today: usable, and not past their last day. */
+export function assignmentsInForce(data: Dataset, memberId: string, today: string) {
+  const member = data.members.find((item) => item.id === memberId);
+  return member ? activeAssignments(usableAssignments(data, member).map(plain), today) : [];
+}
 
 /**
  * What someone may do through roles of their own. A delegated right never counts
@@ -69,8 +75,8 @@ export const assignmentsInForce = (data: Dataset, memberId: string, today: strin
 export function ownScopes(data: Dataset, userId: string, permission: string): Scope[] {
   const member = data.members.find((item) => item.userId === userId);
   if (member?.status !== 'active') return [];
-  const own = data.assignments
-    .filter((item) => item.memberId === member.id && !item.revokedAt && !item.delegation)
+  const own = usableAssignments(data, member)
+    .filter((item) => !item.delegation)
     .map(plain);
   return resolveGrants(data.institution, own, () => false, data.roleOverrides)
     .filter((grant) => grant.permission === permission)

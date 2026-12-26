@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { FormProvider, useForm, type Path, type Resolver } from 'react-hook-form';
 import { toProblem } from '@/api/problem';
 import { publicAdmissionsService } from '@/api/services/admissions';
@@ -46,6 +46,7 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
   const [draft, setDraft] = useState(() => draftFor(admission.id));
   const [reached, setReached] = useState(draft.reached);
   const [checking, setChecking] = useState(false);
+  const [moving, startMoving] = useTransition();
   const schema = useMemo(() => applySchema(admission), [admission]);
   const form = useForm<ApplyValues>({
     resolver: zodResolver(schema) as unknown as Resolver<ApplyValues>,
@@ -59,9 +60,15 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
   const shown = useRef(place);
 
   const open = (next: number) => window.history.pushState(null, '', addressOf(admission.id, next));
-  // Every step has an address from the start, so "back" always finds the one before.
+  // Every step has an address from the start, so "back" always finds the one before. On the
+  // first page of a visit, Next takes over the history only after this effect. An address
+  // written before that is unknown to it, and "back" would change the address but not the step.
   useEffect(() => {
-    if (!asked) window.history.replaceState(null, '', addressOf(admission.id, place));
+    if (asked) return;
+    const later = setTimeout(() =>
+      window.history.replaceState(null, '', addressOf(admission.id, place)),
+    );
+    return () => clearTimeout(later);
   }, [admission.id, asked, place]);
 
   // Everything written so far goes along when the language changes.
@@ -70,7 +77,14 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
     () =>
       form.subscribe({
         formState: { values: true },
-        callback: ({ values }) => rememberDraft({ values }),
+        callback: ({ values, name, type }) => {
+          rememberDraft({ values });
+          // A marked answer is checked again as soon as it changes, not at the next press.
+          const changed = type === 'change' ? (name as Path<ApplyValues>) : undefined;
+          if (changed && typeof form.getFieldState(changed).error?.type === 'string') {
+            void form.trigger(changed);
+          }
+        },
       }),
     [form],
   );
@@ -129,14 +143,18 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
     setChecking(true);
     const parts = partsOf[step];
     const right = await form.trigger(parts, { shouldFocus: true });
-    setChecking(false);
-    if (!right) return;
-    if (step === 'review') {
-      send.mutate(form.getValues());
+    if (right && step === 'review') {
+      send.mutate(form.getValues(), { onSettled: () => setChecking(false) });
       return;
     }
-    setReached(Math.max(reached, place + 1));
-    open(place + 1);
+    setChecking(false);
+    if (!right) return;
+    // The next step takes a moment to open. The button stays busy until it has, so a second
+    // press can neither skip a step nor send an application nobody has looked at.
+    startMoving(() => {
+      setReached(Math.max(reached, place + 1));
+      open(place + 1);
+    });
   };
 
   const { errors } = form.formState;
@@ -189,7 +207,7 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
             type="submit"
             size="lg"
             className="sm:ml-auto sm:min-w-44"
-            loading={send.isPending || checking}
+            loading={send.isPending || checking || moving}
           >
             {t(step === 'review' ? 'send' : 'next')}
           </Button>

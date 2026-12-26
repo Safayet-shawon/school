@@ -1,5 +1,13 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { answerOf, openReady, ownRecords, setDemo, signInAs, totalOf } from './helpers';
+import {
+  answerOf,
+  giveConsents,
+  openReady,
+  ownRecords,
+  setDemo,
+  signInAs,
+  totalOf,
+} from './helpers';
 
 const admin = 'usr_farhana';
 const birthday = '2015-04-12';
@@ -37,7 +45,7 @@ async function fillIn(page: Page, child = 'Demo Child') {
 }
 
 async function send(page: Page) {
-  for (const box of await page.getByRole('checkbox').all()) await box.click();
+  await giveConsents(page, 'click');
   await page.getByRole('button', { name: 'Send the application' }).click();
 }
 
@@ -183,6 +191,33 @@ test('an unfinished form cannot be sent, and says what is missing', async ({ pag
   });
   expect(refused.status()).toBe(422);
   expect(await totalOf(page, '/admissions/applications')).toBe(before);
+});
+
+test('pressing "Continue" twice opens the next step once, and nothing is sent', async ({
+  page,
+}) => {
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') sent.push(request.url());
+  });
+  await openReady(page, '/en/admission/apply');
+  await page.getByRole('radio', { name: 'Class 6' }).click();
+  await page.getByRole('radio', { name: 'Morning' }).click();
+  await expect(page).toHaveURL(/step=1/);
+  const steps = await page.evaluate(() => window.history.length);
+
+  const { x, y, width, height } = (await page
+    .getByRole('button', { name: 'Continue' })
+    .boundingBox())!;
+  await page.mouse.click(x + width / 2, y + height / 2, { clickCount: 2, delay: 5 });
+  await expect(page.getByRole('heading', { level: 1, name: 'About the student' })).toBeVisible();
+  await expect(page).toHaveURL(/step=2/);
+  expect(await page.evaluate(() => window.history.length)).toBe(steps + 1);
+  // The new step has not been asked anything yet, so it must not complain.
+  await expect(page.getByText('Fill this in')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByRole('radio', { name: 'Class 6' })).toBeChecked();
+  expect(sent).toEqual([]);
 });
 
 test('the same child cannot apply twice, and a reference shows nothing without the birthday', async ({

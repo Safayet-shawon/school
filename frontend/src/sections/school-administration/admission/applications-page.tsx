@@ -173,9 +173,23 @@ function Table({ rows }: { rows: readonly ApplicationSummary[] }) {
         {
           key: 'status',
           header: words('status'),
-          cell: (row) => <StatusBadge status={row.status} />,
+          cell: (row) => (
+            <div>
+              <StatusBadge status={row.status} />
+              <span className="mt-1 hidden text-label text-ink-secondary md:max-xl:block">
+                <span className="sr-only">{t('next')}: </span>
+                {t(`step_${row.nextStep}`)}
+              </span>
+            </div>
+          ),
         },
-        { key: 'next', header: t('next'), cell: (row) => t(`step_${row.nextStep}`) },
+        {
+          key: 'next',
+          header: t('next'),
+          // Six columns need a wide screen. Below that the step stands under the status it follows from.
+          className: 'md:max-xl:hidden',
+          cell: (row) => t(`step_${row.nextStep}`),
+        },
       ]}
     />
   );
