@@ -68,7 +68,7 @@ function Checklist({
   const done = report.items.filter((item) => item.missing === 0).length;
   const next = report.items.find((item) => item.missing > 0);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <section className="meridian-field on-signature flex flex-wrap items-center justify-between gap-5 rounded-card px-5 py-5 text-white [--sun-x:90%] [--sun-y:-30%] md:px-6">
         <div className="min-w-0 flex-1 basis-72">
           <p className="text-label text-signature-ink">
@@ -95,7 +95,12 @@ function Checklist({
           </ol>
         </div>
         {next ? (
-          <Button asChild variant="inverse">
+          <Button
+            asChild
+            variant="inverse"
+            // The name of the next step can be longer than a phone is wide.
+            className="h-auto min-h-11 max-w-full shrink py-2 text-left whitespace-normal"
+          >
             <Link href={paths[next.key]}>
               {t('next')}: {t(`item_${next.key}`)}
               <ArrowRight aria-hidden />

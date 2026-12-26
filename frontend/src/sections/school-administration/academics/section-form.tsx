@@ -96,7 +96,7 @@ function Fields({
           onChoose={() => setValue('groupId', null)}
         />
       </TwoColumns>
-      <BothLanguages name="name" label={t('sections.name')} />
+      <BothLanguages name="name" label={t('sections.name')} hint={t('sections.nameHint')} />
       <TwoColumns>
         <TextField
           name="code"

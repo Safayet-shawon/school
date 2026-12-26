@@ -399,6 +399,7 @@
     "campus": "Campus",
     "room": "Room",
     "teacher": "Class teacher",
+    "nameHint": "Only the letter or name, for example A. The word Section is added for you.",
     "roomHint": "One section per room in each shift"
   },
   "subjects": {
@@ -798,7 +799,7 @@
     "submit": "Give access",
     "given": "{name} now has this access",
     "details": "View details",
-    "detailsFor": "Access details for {name}",
+    "detailsFor": "View details: {name}",
     "grantedBy": "Given by",
     "initial": "Set at the start",
     "grantedAt": "Given on",

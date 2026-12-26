@@ -54,19 +54,38 @@ test('the timeline card grows with a long line of text', async ({ page }) => {
   expect(spill).toBeLessThanOrEqual(14);
 });
 
-test('main controls are at least 44px tall', async ({ page }) => {
-  await openReady(page, '/en/admin');
-  await expect(page.getByRole('button', { name: /^Approve/ }).first()).toBeVisible();
-  const small = await page
-    .locator('header button, main button, nav a, nav button')
-    .evaluateAll((nodes) =>
-      nodes
-        .map((node) => ({
-          box: node.getBoundingClientRect(),
-          name: node.getAttribute('aria-label') ?? node.textContent,
-        }))
-        .filter(({ box }) => box.width > 0 && box.height < 44)
-        .map(({ box, name }) => `${name}: ${box.height}`),
-    );
-  expect(small).toEqual([]);
+for (const path of ['', '/years', '/classes', '/calendar', '/people', '/access', '/imports']) {
+  test(`main controls on /admin${path} are at least 44px tall`, async ({ page }) => {
+    await openReady(page, `/en/admin${path}`);
+    const small = await page
+      .locator('header button, main button, nav a, nav button')
+      .evaluateAll((nodes) =>
+        nodes
+          .map((node) => ({
+            box: node.getBoundingClientRect(),
+            name: node.getAttribute('aria-label') ?? node.textContent,
+            // A choice is tapped through its label, which is the larger target.
+            choice: ['radio', 'checkbox'].includes(node.getAttribute('role') ?? ''),
+          }))
+          .filter(({ box, choice }) => !choice && box.width > 0 && box.height < 44)
+          .map(({ box, name }) => `${name}: ${box.height}`),
+      );
+    expect(small).toEqual([]);
+  });
+}
+
+test('a person is added from a phone in Bangla', async ({ page }) => {
+  await openReady(page, '/bn/admin/people');
+  await page.getByRole('button', { name: 'ব্যক্তি যোগ করুন' }).tap();
+  const form = page.getByRole('dialog');
+  await form.locator('input[name="name.en"]').fill('Test Teacher');
+  await form.locator('input[name="name.bn"]').fill('পরীক্ষামূলক শিক্ষক');
+  await form.locator('input[name="institutionalId"]').fill('TCH-9100');
+  await form.locator('input[name="title.en"]').fill('Assistant teacher');
+  await form.locator('input[name="title.bn"]').fill('সহকারী শিক্ষক');
+  await form.locator('button[type=submit]').tap();
+  await expect(form).toBeHidden();
+  await openReady(page, '/bn/admin/people');
+  await page.getByRole('searchbox').fill('TCH-9100');
+  await expect(page.getByText('পরীক্ষামূলক শিক্ষক').first()).toBeVisible();
 });

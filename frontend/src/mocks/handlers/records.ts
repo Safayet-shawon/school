@@ -9,6 +9,7 @@ import type {
   MemberInput,
 } from '@/api/types';
 import { canEverywhere } from '@/platform/access/permissions';
+import { importColumns } from '@/platform/imports/columns';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
 import { plain } from '../data/names';
@@ -18,36 +19,6 @@ import { checkRecord, cleanInput, type Fields, type ListKey } from '../rules/aca
 import { addMember, memberProblems } from './people';
 
 type Values = Record<string, string>;
-
-/** The columns of each template. Anything else, a password column above all, is refused. */
-const columns: Record<ImportKind, readonly string[]> = {
-  classes: ['code', 'name_en', 'name_bn', 'level', 'groups'],
-  sections: [
-    'year',
-    'class',
-    'code',
-    'name_en',
-    'name_bn',
-    'shift',
-    'campus',
-    'group',
-    'capacity',
-    'room',
-    'class_teacher',
-  ],
-  subjects: ['code', 'name_en', 'name_bn', 'category', 'format', 'theory_marks', 'practical_marks'],
-  rooms: ['code', 'name_en', 'name_bn', 'campus', 'building', 'floor', 'capacity', 'category'],
-  accounts: [
-    'institutional_id',
-    'name_en',
-    'name_bn',
-    'category',
-    'title_en',
-    'title_bn',
-    'department_en',
-    'department_bn',
-  ],
-};
 
 /** Which column to point at for a problem the rules report by field. */
 const columnOf: Record<string, string> = {
@@ -192,7 +163,8 @@ function applyRows(data: Dataset, kind: ImportKind, rows: readonly ImportRow[]):
       Object.entries(values).map(([key, value]) => [key, String(value).trim()]),
     );
     for (const key of Object.keys(trimmed)) {
-      if (!columns[kind].includes(key)) problems[key] = 'unknown_column';
+      if (!(importColumns[kind] as readonly string[]).includes(key))
+        problems[key] = 'unknown_column';
     }
     const built = build(data, kind, trimmed, problems);
     const input = kind === 'accounts' ? built : cleanInput(listOf[kind][0], built);
@@ -243,7 +215,7 @@ async function openImport(info: Parameters<typeof open>[0]) {
   const context = await open(info, 'imports.manage');
   if (context instanceof Response) return context;
   const body = await bodyOf<ImportRequest>(info.request);
-  if (!(body.kind in columns) || !Array.isArray(body.rows) || body.rows.length === 0) {
+  if (!(body.kind in importColumns) || !Array.isArray(body.rows) || body.rows.length === 0) {
     return problem(422, 'validation_failed', 'No rows to import', { rows: 'required' });
   }
   if (body.rows.length > 500) {

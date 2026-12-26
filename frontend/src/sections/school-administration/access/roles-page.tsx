@@ -127,7 +127,7 @@ function Directory({ roles }: { roles: RoleDefinition[] }) {
                 <Button
                   variant="secondary"
                   size="sm"
-                  aria-label={words('editNamed', { name: t(`names.${role.id}`) })}
+                  aria-label={`${t('edit')}: ${t(`names.${role.id}`)}`}
                   onClick={() => setForm(({ key }) => ({ open: true, key: key + 1, role }))}
                   className="max-md:w-full"
                 >
