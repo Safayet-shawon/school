@@ -36,13 +36,13 @@ export function SectionsDay({
         const rows = scheduleRows([{ ...day, lessons, pauses: [] }]);
         const name = shiftName(shiftId);
         return (
-          <section key={shiftId} className="border-b border-line last:border-b-0">
+          <section key={shiftId} className="@container border-b border-line last:border-b-0">
             <h3 className="px-4 pt-4 pb-2 font-semibold md:px-6">{name}</h3>
             <div
               tabIndex={0}
               role="region"
               aria-label={`${caption}, ${name}`}
-              className="overflow-x-auto max-md:hidden print:block"
+              className="overflow-x-auto @max-5xl:hidden print:block"
             >
               <table className="w-full min-w-5xl table-fixed border-collapse">
                 <caption className="sr-only">{`${caption}, ${name}`}</caption>
@@ -109,11 +109,12 @@ export function SectionsDay({
                 </tbody>
               </table>
             </div>
-            <ul className="divide-y divide-line border-t border-line md:hidden print:hidden">
+            {/* As many periods as a school has need a wide screen. Everywhere else it is a list. */}
+            <ul className="divide-y divide-line border-t border-line @5xl:hidden print:hidden">
               {own.map(({ section, cells }) => (
                 <li key={section.id}>
                   <Disclosure
-                    triggerClassName="px-4 py-3"
+                    triggerClassName="px-4 py-3 md:px-6"
                     title={
                       <span>
                         {localized(section.name)}

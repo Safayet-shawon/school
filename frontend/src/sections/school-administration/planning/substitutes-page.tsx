@@ -124,10 +124,12 @@ function Day({ today }: { today: string }) {
           }
           return (
             <div
+              // Until the chosen day is here, its lessons cannot be mistaken for the last one's.
               aria-busy={query.isPlaceholderData}
+              inert={query.isPlaceholderData}
               className="transition-opacity aria-busy:opacity-60"
             >
-              <Lessons lessons={lessons} past={day < today} onAssign={setLesson} />
+              <Lessons lessons={lessons} onAssign={setLesson} />
             </div>
           );
         }}
@@ -144,11 +146,9 @@ function Day({ today }: { today: string }) {
 
 function Lessons({
   lessons,
-  past,
   onAssign,
 }: {
   lessons: readonly ScheduledLesson[];
-  past: boolean;
   onAssign: (lesson: ScheduledLesson) => void;
 }) {
   const t = useTranslations('Planning.substitutes');
@@ -208,7 +208,7 @@ function Lessons({
           role: 'action',
           align: 'end',
           cell: (row) =>
-            row.cover || row.state === 'paused' || past ? null : (
+            row.cover || row.state === 'paused' || row.over ? null : (
               <Button
                 variant="secondary"
                 size="sm"

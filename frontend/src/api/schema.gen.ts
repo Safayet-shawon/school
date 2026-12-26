@@ -3347,6 +3347,7 @@ export interface components {
             /** @description From the school day, or from a schedule */
             lessonId: string;
             teacherId: string;
+            /** @description Required for a lesson from a schedule, because the assignment is kept as a record */
             reason?: string;
         };
         /** @description A shift ID */
@@ -5139,6 +5140,8 @@ export interface components {
             teacher: components["schemas"]["NamedRef"] | null;
             startsAt: string;
             endsAt: string;
+            /** @description It has ended. No substitute can be sent any more */
+            over: boolean;
             /**
              * @description Paused by a closure
              * @enum {string}

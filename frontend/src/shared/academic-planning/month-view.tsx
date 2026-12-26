@@ -70,12 +70,13 @@ export function MonthView({ month, days, today, caption, onDay, value }: MonthVi
                   <button
                     type="button"
                     onClick={() => onDay(day.date)}
+                    aria-current={day.date === today ? 'date' : undefined}
                     aria-pressed={value === undefined ? undefined : value === day.date}
-                    aria-label={t('openDay', { day: name(day.date) })}
-                    aria-describedby={`day-${day.date}`}
                     className="flex size-full min-h-24 flex-col gap-1 p-2 text-left transition-colors hover:bg-primary-soft focus-visible:-outline-offset-2 aria-pressed:bg-primary-soft aria-pressed:shadow-[inset_0_0_0_2px_var(--color-primary)]"
                   >
+                    <span className="sr-only">{t('openDay', { day: name(day.date) })} </span>
                     <time
+                      aria-hidden
                       dateTime={day.date}
                       aria-current={day.date === today ? 'date' : undefined}
                       className={cn(
@@ -85,7 +86,7 @@ export function MonthView({ month, days, today, caption, onDay, value }: MonthVi
                     >
                       {format.dateTime(at(day.date), { day: 'numeric', timeZone: 'UTC' })}
                     </time>
-                    <span id={`day-${day.date}`} className="grid gap-0.5">
+                    <span className="grid gap-0.5">
                       <Facts day={day} />
                     </span>
                   </button>

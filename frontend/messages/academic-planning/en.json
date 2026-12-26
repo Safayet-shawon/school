@@ -92,7 +92,7 @@
     "teacher_overlap": "{person} already teaches {other} at this time.",
     "section_overlap": "Two lessons of this section meet: {subject}.",
     "room_overlap": "{person} is already used for {other}.",
-    "cover_overlap": "{person} already covers {count} lesson(s) at this time.",
+    "cover_overlap": "{person} already covers {count, plural, one {# lesson} other {# lessons}} at this time.",
     "teacher_missing": "{subject} has no teacher yet.",
     "teacher_inactive": "{person} is not an active teacher any more.",
     "teacher_not_assigned": "{person} is not assigned to teach {subject} here.",
@@ -120,10 +120,10 @@
     "too_many_in_row": "{person} has {count} lessons without a break. Recommended: {limit}.",
     "too_many_in_week": "{person} has {count} lessons a week. Recommended: {limit}.",
     "other_than_recommended": "{subject} has {count} lessons a week. Recommended: {limit}.",
-    "covers_end": "{count} cover(s) after this date will be cancelled."
+    "covers_end": "{count, plural, one {# cover} other {# covers}} after this date will be cancelled."
   },
   "builder": {
-    "back": "All timetables",
+    "back": "All routines",
     "title": "Routine of {name}",
     "revision": "Version {number}",
     "since": "From {date}",
@@ -289,7 +289,7 @@
     "openNamed": "Open {name}",
     "stepDrafts": "{count, plural, one {# draft is waiting} other {# drafts are waiting}}",
     "stepDraftsBody": "Finish, review and publish them so that teachers can see their lessons.",
-    "stepDraftsAction": "Open timetables",
+    "stepDraftsAction": "Open routine builder",
     "stepRoutines": "{count, plural, one {# section has no routine yet} other {# sections have no routine yet}}",
     "stepRoutinesBody": "Start with the first one. Free places can be filled for you.",
     "createRoutine": "Create routine",

@@ -14,6 +14,7 @@ import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
 import { useChange, useCoverOptions } from '@/shared/academic-planning/queries';
 import { useRefusal } from '@/shared/academic-planning/use-refusal';
+import { useErrorText } from '@/shared/forms/use-error-text';
 import { useDates } from '@/shared/forms/use-dates';
 import { QueryView } from '@/shared/shell/query-view';
 
@@ -31,6 +32,7 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
   const localized = useLocalized();
   const dates = useDates();
   const refusal = useRefusal();
+  const words = useErrorText();
   const query = useCoverOptions(lesson?.id ?? null);
   const assign = useChange(coversService.assign);
   const [teacherId, setTeacherId] = useState('');
@@ -39,9 +41,9 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
   const teachers = query.data?.teachers ?? [];
   const submit = () => {
     const teacher = teachers.find((item) => item.id === teacherId);
-    if (!lesson || !teacher) return setMissing(true);
+    if (!lesson || !teacher || !reason.trim()) return setMissing(true);
     assign.mutate(
-      { lessonId: lesson.id, teacherId, ...(reason.trim() ? { reason: reason.trim() } : {}) },
+      { lessonId: lesson.id, teacherId, reason: reason.trim() },
       {
         onSuccess: () => {
           toast.success(
@@ -103,9 +105,8 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
                   value={teacherId}
                   onValueChange={(value) => {
                     setTeacherId(value);
-                    setMissing(false);
                   }}
-                  className="max-h-72 overflow-y-auto p-0.5"
+                  className="max-h-72 auto-rows-max overflow-y-auto p-0.5"
                   options={options.teachers.map((teacher) => ({
                     value: teacher.id,
                     label: localized(teacher.name),
@@ -118,12 +119,17 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
                       .join(' · '),
                   }))}
                 />
-                <FieldError message={missing ? t('chooseTeacher') : undefined} />
+                <FieldError message={missing && !teacherId ? t('chooseTeacher') : undefined} />
               </div>
             )
           }
         </QueryView>
-        <Field label={admin('reason')} hint={admin('reasonHint')} optionalText={common('optional')}>
+        <Field
+          label={admin('reason')}
+          hint={admin('reasonHint')}
+          required
+          error={missing && !reason.trim() ? words('required') : undefined}
+        >
           <Textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
         </Field>
       </div>

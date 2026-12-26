@@ -288,11 +288,11 @@ function Tracked({
     <>
       {syllabus.sections.length > 1 ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span id="progress-of" className="font-medium">
+          <span aria-hidden className="font-medium">
             {t('progressOf')}
           </span>
           <Select
-            aria-labelledby="progress-of"
+            aria-label={t('progressOf')}
             value={sectionId}
             onValueChange={onSection}
             options={syllabus.sections.map(({ section }) => ({

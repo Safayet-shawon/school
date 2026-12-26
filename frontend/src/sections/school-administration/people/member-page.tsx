@@ -106,7 +106,7 @@ function Account({ member }: { member: MemberDetail }) {
         </div>
         {member.category === 'teacher' && maySeeRoutines ? (
           <Button asChild variant="secondary">
-            <Link href={`/admin/routines?teacherId=${encodeURIComponent(member.id)}`}>
+            <Link href={`/admin/routines?teacherId=${encodeURIComponent(member.userId)}`}>
               <CalendarRange aria-hidden />
               {words('routine')}
             </Link>

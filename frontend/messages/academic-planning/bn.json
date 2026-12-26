@@ -123,7 +123,7 @@
     "covers_end": "এই তারিখের পরের {count}টি বদলি ক্লাস বাতিল হবে।"
   },
   "builder": {
-    "back": "সব সময়সূচি",
+    "back": "সব রুটিন",
     "title": "{name}-এর রুটিন",
     "revision": "সংস্করণ {number}",
     "since": "{date} থেকে",

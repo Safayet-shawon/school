@@ -164,6 +164,7 @@ export function lessonView(data: Dataset, lesson: DatedLesson): ScheduledLesson 
     teacher: entry.teacherId ? personRef(data, entry.teacherId) : null,
     startsAt: period.startsAt,
     endsAt: period.endsAt,
+    over: lessonOver({ date: lesson.date, endsAt: lesson.period.endsAt }),
     state: lesson.paused ? 'paused' : 'planned',
     cover: cover ? { id: cover.id, teacher: personRef(data, cover.teacherId) } : null,
   };

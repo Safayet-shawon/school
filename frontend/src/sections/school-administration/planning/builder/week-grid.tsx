@@ -108,7 +108,7 @@ export function WeekGrid({
       tabIndex={-1}
       className="overflow-x-auto max-md:hidden print:block print:overflow-visible"
     >
-      <table className="w-full min-w-2xl table-fixed border-collapse">
+      <table className="w-full min-w-xl table-fixed border-collapse">
         <caption className="sr-only">
           {t('gridOf', { name: localized(timetable.section.name) })}
           {editable ? ` ${t('gridHelp')}` : ''}

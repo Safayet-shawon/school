@@ -177,6 +177,7 @@ export function looseCovers(data: Dataset, day: string): (ScheduledLesson & { ro
         teacher: personRef(data, row.regularTeacherId),
         startsAt: row.startsAt,
         endsAt: row.endsAt,
+        over: lessonOver(row),
         state: 'planned' as const,
         cover: { id: row.id, teacher: personRef(data, row.teacherId) },
       };

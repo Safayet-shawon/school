@@ -4044,7 +4044,10 @@ components:
       properties:
         lessonId: { type: string, description: 'From the school day, or from a schedule' }
         teacherId: { type: string }
-        reason: { type: string, maxLength: 500 }
+        reason:
+          type: string
+          maxLength: 500
+          description: Required for a lesson from a schedule, because the assignment is kept as a record
     ShiftFilter: { type: string, description: A shift ID, or "all" }
     AttendanceReport:
       type: object
@@ -6820,6 +6823,7 @@ components:
           teacher,
           startsAt,
           endsAt,
+          over,
           state,
           cover,
         ]
@@ -6846,6 +6850,7 @@ components:
           }
         startsAt: { type: string }
         endsAt: { type: string }
+        over: { type: boolean, description: It has ended. No substitute can be sent any more }
         state:
           {
             type: string,

@@ -186,7 +186,7 @@ function List({
                         plan.sections.length === 0 ? (
                           <span className="text-ink-muted">—</span>
                         ) : (
-                          <ul className="grid min-w-44 gap-2 max-md:mt-1">
+                          <ul className="grid min-w-36 gap-2 max-md:mt-1 xl:min-w-44">
                             {plan.sections.map((item) => (
                               <li key={item.section.id} className="grid gap-1.5 pb-0.5">
                                 <span className="flex justify-between gap-3 text-caption">

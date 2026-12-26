@@ -60,9 +60,6 @@ function WeekGrid({ schedule, today, caption, known, me, showFree }: WeekViewPro
   );
   const shifts = new Set(rows.map((row) => (row.kind === 'lesson' ? row.shiftId : null)));
   shifts.delete(null);
-  const crowded = rows.some(
-    (row) => row.kind === 'lesson' && [...row.cells.values()].some((items) => items.length > 1),
-  );
   return (
     <div
       className="overflow-x-auto"
@@ -71,9 +68,7 @@ function WeekGrid({ schedule, today, caption, known, me, showFree }: WeekViewPro
       role="region"
       aria-label={caption}
     >
-      <table
-        className={cn('w-full table-fixed border-collapse', crowded ? 'min-w-4xl' : 'min-w-2xl')}
-      >
+      <table className="w-full min-w-xl table-fixed border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line">

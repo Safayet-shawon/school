@@ -51,8 +51,11 @@ export function ListToolbar({
   const t = useTranslations('Admin.common');
   const format = useFormat();
   const some = filters.some(({ later }) => later);
-  // A link that filters by something out of sight opens with it in sight.
-  const [open, setOpen] = useState(() => filters.some(({ key, later }) => later && values[key]));
+  // A link that filters by something out of sight opens with it in sight. The year always has
+  // a value, so that alone is no reason.
+  const [open, setOpen] = useState(() =>
+    filters.some(({ key, later, all }) => later && all && values[key]),
+  );
   // The button answers at once. On a slow phone the filters themselves take a moment longer.
   const shown = useDeferredValue(open);
   const used = filters.filter(({ key }) => key !== 'sort' && values[key]).length;

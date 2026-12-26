@@ -108,18 +108,29 @@ export function useEditor(timetable: Timetable, templates: readonly PeriodTempla
 
 export type Editor = ReturnType<typeof useEditor>;
 
-/** Moves the focus to one place of the grid, once it is drawn. */
+/**
+ * Moves the focus to one place of the grid, once it is drawn. A drawer that is still
+ * closing holds on to the focus and gives it back at the end, so this waits for it.
+ */
 export function useFocusCell() {
   const frame = useRef(0);
   return useMemo(
     () => (key: string) => {
       cancelAnimationFrame(frame.current);
-      frame.current = requestAnimationFrame(() => {
+      const focus = () => {
         const all = document.querySelectorAll<HTMLElement>(`[data-cell="${key}"]`);
         const cell = [...all].find((item) => item.offsetParent !== null);
         cell?.focus();
         cell?.scrollIntoView({ block: 'center', inline: 'nearest' });
-      });
+      };
+      const wait = (left: number) => {
+        const closing = left > 0 && document.querySelector('[role="dialog"]') !== null;
+        frame.current = requestAnimationFrame(() => {
+          if (closing) wait(left - 1);
+          else setTimeout(focus);
+        });
+      };
+      wait(120);
     },
     [],
   );
