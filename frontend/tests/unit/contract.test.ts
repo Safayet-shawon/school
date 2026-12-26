@@ -14,16 +14,25 @@ ajv.addSchema(contract, 'contract');
 const admin = { account: 'usr_farhana' };
 const pointer = (path: string) => path.replaceAll('/', '~1');
 
+const compiled = new Map<string, ReturnType<typeof ajv.compile>>();
+
+/** Compiling takes far longer than checking, so each schema is compiled once. */
+function validatorOf($ref: string) {
+  const validate = compiled.get($ref) ?? ajv.compile({ $ref });
+  compiled.set($ref, validate);
+  return validate;
+}
+
 function expectToMatch(body: unknown, path: string, method: string, status: number) {
-  const validate = ajv.compile({
-    $ref: `contract#/paths/${pointer(path)}/${method}/responses/${status}/content/application~1json/schema`,
-  });
+  const validate = validatorOf(
+    `contract#/paths/${pointer(path)}/${method}/responses/${status}/content/application~1json/schema`,
+  );
   validate(body);
   expect(validate.errors ?? []).toEqual([]);
 }
 
 function expectProblem(body: unknown) {
-  const validate = ajv.compile({ $ref: 'contract#/components/schemas/Problem' });
+  const validate = validatorOf('contract#/components/schemas/Problem');
   validate(body);
   expect(validate.errors ?? []).toEqual([]);
 }
