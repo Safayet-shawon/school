@@ -22,11 +22,11 @@ export function CardHeader({ title, titleId, description, action, className }: C
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-x-4 gap-y-2 px-4 pt-4 pb-3 md:px-6 md:pt-5',
+        'flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 pt-4 pb-3 md:px-6 md:pt-5',
         className,
       )}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1 basis-48">
         <h2 id={titleId} className="text-heading font-semibold">
           {title}
         </h2>

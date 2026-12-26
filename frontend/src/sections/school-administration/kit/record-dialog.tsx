@@ -112,7 +112,11 @@ export function RecordDialog({
             label: t('undo'),
             onClick: () =>
               status.mutate(
-                { id: target.id, status: 'active', version: saved.version },
+                {
+                  id: target.id,
+                  status: resource === 'events' ? 'scheduled' : 'active',
+                  version: saved.version,
+                },
                 { onSuccess: () => toast.success(t('restored', { name })) },
               ),
           },

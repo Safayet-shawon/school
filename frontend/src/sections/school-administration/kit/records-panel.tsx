@@ -105,6 +105,10 @@ interface RecordsPanelProps<K extends RecordKey> {
   fixed?: RecordQuery;
   /** False when the chosen filters leave nowhere to add to, such as a finished year. */
   mayAdd?: (filters: FilterValues) => boolean;
+  /** Calendar dates have states of their own. Everything else is active or archived. */
+  statuses?: { initial: string | undefined; all: string; options: readonly AnyStatus[] };
+  /** Further items for the menu of a row. */
+  extraActions?: (row: RecordRow<K>) => ReactNode;
   Form: ComponentType<RecordFormProps<K>>;
 }
 
@@ -124,12 +128,15 @@ export function RecordsPanel<K extends RecordKey>({
   initial = {},
   fixed = {},
   mayAdd = () => true,
+  statuses,
+  extraActions,
   Form,
 }: RecordsPanelProps<K>) {
   const t = useTranslations('Admin');
   const common = useTranslations('Common');
   const mayManage = useMayManage(resource);
-  const [values, setValues] = useState<FilterValues>({ status: 'active', ...initial });
+  const start: FilterValues = { status: statuses ? statuses.initial : 'active', ...initial };
+  const [values, setValues] = useState(start);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const q = useSettled(search.trim());
@@ -139,12 +146,10 @@ export function RecordsPanel<K extends RecordKey>({
   );
   const form = useRecordForm<K>();
 
-  const filtered =
-    q !== '' ||
-    Object.keys(values).some((key) => values[key] !== { status: 'active', ...initial }[key]);
+  const filtered = q !== '' || Object.keys(values).some((key) => values[key] !== start[key]);
   const clear = () => {
     setSearch('');
-    setValues({ status: 'active', ...initial });
+    setValues(start);
     setPage(1);
   };
 
@@ -180,6 +185,7 @@ export function RecordsPanel<K extends RecordKey>({
           mayManage={mayManage}
           details={columns.map((column) => [column.header, column.cell(row)] as const)}
           onEdit={() => form.show(row)}
+          extra={extraActions?.(row)}
         />
       ),
     },
@@ -206,11 +212,11 @@ export function RecordsPanel<K extends RecordKey>({
           {
             key: 'status',
             label: t('common.status'),
-            all: t('common.allStatuses'),
-            options: [
-              { value: 'active', label: t('status.active') },
-              { value: 'archived', label: t('status.archived') },
-            ],
+            all: statuses?.all ?? t('common.allStatuses'),
+            options: (statuses?.options ?? (['active', 'archived'] as const)).map((value) => ({
+              value,
+              label: t(`status.${value}`),
+            })),
           },
         ]}
         values={values}
@@ -268,6 +274,7 @@ export function RecordActions<K extends RecordKey>({
   mayManage,
   onEdit,
   details,
+  extra,
 }: {
   resource: K;
   row: RecordRow<K>;
@@ -275,6 +282,7 @@ export function RecordActions<K extends RecordKey>({
   mayManage: boolean;
   onEdit: () => void;
   details?: readonly (readonly [string, ReactNode])[];
+  extra?: ReactNode;
 }) {
   const t = useTranslations('Admin.common');
   const problems = useTranslations('Problems');
@@ -345,6 +353,7 @@ export function RecordActions<K extends RecordKey>({
           {editable ? (
             <>
               <MenuSeparator />
+              {extra}
               {archived ? null : (
                 <MenuItem icon={Archive} onSelect={() => show('archive')}>
                   {t('archive')}
