@@ -43,7 +43,7 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
   return (
     <div
       data-collapsed={collapsed}
-      className="group/shell min-h-dvh transition-[grid-template-columns] duration-(--dur-slow) ease-out md:grid md:grid-cols-[6rem_minmax(0,1fr)] lg:data-[collapsed=false]:grid-cols-[16.5rem_minmax(0,1fr)]"
+      className="group/shell min-h-dvh transition-[grid-template-columns] duration-(--dur-slow) ease-out md:grid md:grid-cols-[6rem_minmax(0,1fr)] lg:data-[collapsed=false]:grid-cols-[16.5rem_minmax(0,1fr)] print:block!"
     >
       <a
         href="#main"

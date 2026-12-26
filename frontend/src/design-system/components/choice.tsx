@@ -61,6 +61,7 @@ export interface RadioOption {
   value: string;
   label: string;
   hint?: string;
+  disabled?: boolean;
 }
 
 interface RadioCardsProps extends Omit<ComponentProps<typeof RadioPrimitive.Root>, 'children'> {
@@ -75,7 +76,8 @@ export function RadioCards({ options, className, ...props }: RadioCardsProps) {
         <RadioPrimitive.Item
           key={option.value}
           value={option.value}
-          className="group flex min-h-12 items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-2.5 text-left transition-colors duration-(--dur-fast) hover:border-primary-line data-[state=checked]:border-primary data-[state=checked]:bg-primary-soft"
+          disabled={option.disabled}
+          className="group flex min-h-12 items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-2.5 text-left transition-colors duration-(--dur-fast) hover:border-primary-line disabled:cursor-not-allowed disabled:bg-sunken disabled:hover:border-line data-[state=checked]:border-primary data-[state=checked]:bg-primary-soft"
         >
           <span className={cn(boxStyles, 'rounded-full group-data-[state=checked]:border-primary')}>
             <RadioPrimitive.Indicator className="size-2.5 animate-pop-in rounded-full bg-primary" />

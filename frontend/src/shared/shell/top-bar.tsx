@@ -43,7 +43,7 @@ export function TopBar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface px-4 md:h-18 md:px-6 xl:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface px-4 md:h-18 md:px-6 xl:px-8 print:hidden">
       <div className="flex min-w-0 flex-1 items-center gap-2.5 md:hidden">
         <Emblem emblem={institution.emblem} height={36} className="h-9 w-auto shrink-0" />
         <span className="min-w-0">

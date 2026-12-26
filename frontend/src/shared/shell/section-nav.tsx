@@ -26,7 +26,7 @@ export function SectionNav() {
   return (
     <nav
       aria-label={t(`group_${group.key}`)}
-      className="-mx-4 mb-5 border-b border-line md:-mx-6 lg:group-data-[collapsed=false]/shell:hidden xl:-mx-8"
+      className="-mx-4 mb-5 border-b border-line md:-mx-6 lg:group-data-[collapsed=false]/shell:hidden xl:-mx-8 print:hidden"
     >
       <ul ref={list} className="relative flex gap-1 overflow-x-auto px-3 md:px-5 xl:px-7">
         {group.items.map(({ key, href, current: open }) => (

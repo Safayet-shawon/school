@@ -72,7 +72,9 @@
     "fieldName_guardian_occupation": "Guardian’s work",
     "file_submitted": "Not checked",
     "file_verified": "Checked",
-    "file_rejected": "Cannot be used"
+    "file_rejected": "Cannot be used",
+    "sectionNamed": "Section {name}",
+    "rollNamed": "Roll {roll}"
   },
   "Apply": {
     "title": "Admission",
@@ -457,9 +459,59 @@
       "told_waitlisted": "The application is on the waiting list",
       "told_rejected": "The application was not accepted",
       "told_enrolled": "The student is enrolled"
+    },
+    "enroll": {
+      "back": "{name}",
+      "title": "Enroll {name}",
+      "description": "Application {reference}",
+      "place": "Class and section",
+      "placeBody": "{class}, {year}. Only sections that match the application are listed.",
+      "placeNone": "No section matches this application. Add one in Academic setup first.",
+      "seats": "{free} of {capacity} seats free",
+      "full": "No free seat",
+      "numbers": "Roll and student ID",
+      "numbersBody": "Both are filled in with the next free number. Change them if you need to.",
+      "rollHint_section": "Used once in a section",
+      "rollHint_class_shift": "Used once in the class and shift",
+      "rollHint_class": "Used once in the whole class",
+      "idHint": "Stays the same for every year at this school",
+      "account": "Student account",
+      "accountBody": "The student signs in with the student ID. No password or message is sent in this version.",
+      "start_active": "Right away",
+      "start_activeHint": "The account is ready after the enrollment",
+      "start_invited": "Later",
+      "start_invitedHint": "The account waits until the office starts it",
+      "check": "Check before you enroll",
+      "submit": "Enroll student",
+      "ask": "Enroll {name}?",
+      "askBody": "{section}, roll {roll}, student ID {id}. The seat, the student record and the account are made together.",
+      "notReady": "This application is not ready for enrollment",
+      "notReadyBody": "Only an accepted application can be enrolled, and only once.",
+      "openApplication": "Open the application",
+      "placeHint": "{where}. {seats}",
+      "start": "When can the student sign in?"
     }
   },
   "Students": {
-    "back": "All students"
+    "back": "All students",
+    "registration": {
+      "title": "Registration confirmation",
+      "done": "{name} is enrolled",
+      "doneBody": "The student now has a profile, a student ID and an account.",
+      "back": "Student profile",
+      "class": "Class and section",
+      "from": "Enrolled from",
+      "reference": "Application",
+      "papers": "Documents",
+      "papers_complete": "All needed documents are checked",
+      "papers_documents_due": "Some documents are still to be checked",
+      "account": "Account",
+      "fees": "Fees",
+      "feesLater": "Not part of this version. The accounts office will add them later.",
+      "note": "For the records of the school and the family.",
+      "signature": "Signature of the office",
+      "openProfile": "Open the profile",
+      "nextApplications": "Other accepted applications"
+    }
   }
 }
