@@ -21,6 +21,8 @@ export interface ListFilterDefinition {
   /** The choice that shows everything. Left out when one value must always be chosen. */
   all?: string;
   options?: readonly SelectOption[];
+  /** Used less often, so it waits behind the button on wide screens too. */
+  later?: boolean;
 }
 
 export type FilterValues = Record<string, string | undefined>;
@@ -32,6 +34,8 @@ interface ListToolbarProps {
   filters?: readonly ListFilterDefinition[];
   values: FilterValues;
   onChange: (key: string, value: string | undefined) => void;
+  /** Offered as soon as something is searched or filtered. */
+  onClear?: () => void;
   children?: ReactNode;
 }
 
@@ -41,10 +45,15 @@ export function ListToolbar({
   filters = [],
   values,
   onChange,
+  onClear,
   children,
 }: ListToolbarProps) {
   const t = useTranslations('Admin.common');
-  const [open, setOpen] = useState(false);
+  const format = useFormat();
+  const some = filters.some(({ later }) => later);
+  // A link that filters by something out of sight opens with it in sight.
+  const [open, setOpen] = useState(() => filters.some(({ key, later }) => later && values[key]));
+  const used = filters.filter(({ key }) => key !== 'sort' && values[key]).length;
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3.5 md:px-6">
       {search ? (
@@ -62,10 +71,15 @@ export function ListToolbar({
           variant="secondary"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="h-12 sm:hidden"
+          className={cn('h-12', !some && 'sm:hidden')}
         >
           <ListFilter aria-hidden />
           {t('filters')}
+          {used > 0 ? (
+            <span className="rounded-full bg-primary-soft px-2 text-caption text-primary">
+              {format.number(used)}
+            </span>
+          ) : null}
         </Button>
       ) : null}
       <div
@@ -74,7 +88,7 @@ export function ListToolbar({
           !open && 'max-sm:hidden',
         )}
       >
-        {filters.map((filter) =>
+        {(open ? filters : filters.filter(({ later }) => !later)).map((filter) =>
           filter.kind === 'day' ? (
             <DayFilter
               key={filter.key}
@@ -100,6 +114,11 @@ export function ListToolbar({
           ),
         )}
       </div>
+      {onClear ? (
+        <Button variant="ghost" onClick={onClear}>
+          {t('clearFilters')}
+        </Button>
+      ) : null}
       {children}
     </div>
   );

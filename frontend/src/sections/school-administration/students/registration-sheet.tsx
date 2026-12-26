@@ -17,6 +17,7 @@ import { QueryView } from '@/shared/shell/query-view';
 import { Facts } from '../kit/facts';
 import { StatusBadge } from '../kit/status-badge';
 import { useDates } from '../kit/use-dates';
+import { usePlaceText } from './use-place-text';
 
 /** What the office sees right after an enrollment: that it worked, and the page to hand over. */
 export function EnrolledView({ registration }: { registration: Registration }) {
@@ -107,6 +108,7 @@ function Sheet({ registration, titled }: { registration: Registration; titled?: 
   const format = useFormat();
 
   const dates = useDates();
+  const place = usePlaceText();
   const { institution } = useWorkspace();
   const { placement, roll, startsOn } = registration.enrollment;
   const Title = titled ? 'h1' : 'h2';
@@ -131,20 +133,8 @@ function Sheet({ registration, titled }: { registration: Registration; titled?: 
           ...(placement.session
             ? ([[records('session'), localized(placement.session.name)]] as const)
             : []),
-          [
-            t('class'),
-            [
-              localized(placement.class.name),
-              placement.group && localized(placement.group.name),
-              records('sectionNamed', { name: localized(placement.section.name) }),
-            ]
-              .filter(Boolean)
-              .join(', '),
-          ],
-          [
-            records('shift'),
-            `${localized(placement.shift.name)}, ${localized(placement.campus.name)}`,
-          ],
+          [t('class'), place.class(placement)],
+          [records('shift'), place.where(placement)],
           [records('roll'), format.number(roll)],
           [t('from'), dates.date(startsOn)],
           ...(registration.applicationReference

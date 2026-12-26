@@ -13,7 +13,8 @@ function setAddress(change: Record<string, string | undefined>) {
     else address.searchParams.delete(key);
   }
   if (address.href !== window.location.href) {
-    window.history.replaceState(window.history.state, '', address);
+    // Next adds its own state. Handing that state back would hide the change from it.
+    window.history.replaceState(null, '', address);
   }
 }
 

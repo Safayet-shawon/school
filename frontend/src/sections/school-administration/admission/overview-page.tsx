@@ -79,7 +79,7 @@ function YearChoice({ value }: { value: string | undefined }) {
       onValueChange={(next) => {
         const address = new URL(window.location.href);
         address.searchParams.set('yearId', next);
-        window.history.replaceState(window.history.state, '', address);
+        window.history.replaceState(null, '', address);
       }}
       options={years.map((item) => ({ value: item.id, label: localized(item.name) }))}
       className="sm:w-auto sm:min-w-52"

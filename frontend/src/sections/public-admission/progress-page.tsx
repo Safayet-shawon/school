@@ -9,11 +9,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import * as z from 'zod/mini';
 import { toProblem } from '@/api/problem';
 import { publicAdmissionsService } from '@/api/services/admissions';
-import type {
-  ApplicationLookup,
-  ApplicationProgress,
-  DocumentKind,
-} from '@/api/types';
+import type { ApplicationLookup, ApplicationProgress, DocumentKind } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Card } from '@/design-system/components/card';
 import { Alert, StateMessage } from '@/design-system/components/states';

@@ -95,6 +95,8 @@ export function ListPanel<T>({
         filters={filters}
         values={list.values}
         onChange={list.setValue}
+        // An empty result offers the same thing where the list would be.
+        onClear={list.filtered && query.data?.items.length ? list.clear : undefined}
       >
         {action}
       </ListToolbar>
