@@ -186,6 +186,13 @@ describe('navigation', () => {
       'overview',
       'approvals',
       'notices',
+      'admission',
+      'applications',
+      'admission_settings',
+      'students',
+      'guardian_links',
+      'promotions',
+      'student_imports',
       'profile',
       'branding',
       'preferences',
@@ -205,7 +212,9 @@ describe('navigation', () => {
       'activity',
     ]);
     expect(keys(delegated)).toEqual(['overview', 'notices']);
-    expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual(['overview', 'notices']);
+    // Their own record, and nothing that belongs to staff.
+    expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual(['overview', 'record', 'notices']);
+    expect(keys(at('rajarbag', 'usr_shirin'))).toEqual(['overview', 'children', 'notices']);
   });
 
   it('opens a notification where its page exists', () => {
@@ -214,6 +223,10 @@ describe('navigation', () => {
     expect(own.map((item) => item.slug)).toEqual(['leadership', 'admin']);
     expect(pathForTarget('approvals', own[0]!, own, principal)).toBe('/admin/approvals');
     expect(pathForTarget('notices', own[0]!, own, principal)).toBe('/leadership/notices');
+    expect(pathForTarget('applications', own[0]!, own, principal)).toBe(
+      '/admin/admission/applications',
+    );
+    expect(pathForTarget('guardian_links', own[0]!, own, principal)).toBe('/admin/guardians');
   });
 });
 

@@ -6,12 +6,12 @@ import {
   scopeKindsOf,
 } from '@/platform/access/scopes';
 import { isCalendarDay } from '@/shared/calendar-day';
-import { alwaysInstitutionWide, roleTemplates } from '../access';
-import { assignmentsInForce, ownScopes } from '../data/sessions';
+import { alwaysInstitutionWide, familyRoles, roleFits, roleTemplates } from '../access';
+import { assignmentsInForce, ownScopes, usableAssignments } from '../data/sessions';
 import type { AssignmentRow, Dataset } from '../data/types';
 
-/** Given by admission and guardian verification, which come in a later phase. */
-export const notAssignable: readonly RoleId[] = ['student', 'guardian'];
+/** Given by enrollment and by the verification of a guardian, never by hand. */
+export const notAssignable: readonly RoleId[] = familyRoles;
 
 export const permissionsOfRole = (data: Dataset, role: RoleId): readonly Permission[] =>
   data.roleOverrides[role] ?? roleTemplates[role];
@@ -72,6 +72,10 @@ export function refusalsFor(
   if (notAssignable.includes(request.role) || !(request.role in roleTemplates)) {
     return [...refusals, { code: 'role_not_assignable' }];
   }
+  // Everything that can be given is a staff role, a delegation included.
+  if (!roleFits(member.category, request.role)) {
+    return [...refusals, { code: 'account_not_eligible' }];
+  }
   if (!scopeExists(data, request.role, request.scope)) {
     return [...refusals, { code: 'unknown_scope' }];
   }
@@ -125,6 +129,14 @@ export const escalations = new Set<AccessRefusal['code']>([
   'scope_too_wide',
   'never_delegated',
   'role_not_assignable',
+  'account_not_eligible',
+]);
+
+/** Such a request has no meaning at all, so a preview has nothing to show for it. */
+export const withoutGrants = new Set<AccessRefusal['code']>([
+  'role_not_assignable',
+  'account_not_eligible',
+  'unknown_scope',
 ]);
 
 /** Someone may act on an account or a role only if they hold everything it holds. */
@@ -147,13 +159,9 @@ export function leavesNobody(
 ): boolean {
   return !data.members.some((member) => {
     if (member.status !== 'active' || member.id === without.memberId) return false;
-    const held = data.assignments.filter(
+    const held = usableAssignments(data, member).filter(
       (item) =>
-        item.memberId === member.id &&
-        !item.revokedAt &&
-        !item.delegation &&
-        item.id !== without.assignmentId &&
-        item.scope.kind === 'institution',
+        !item.delegation && item.id !== without.assignmentId && item.scope.kind === 'institution',
     );
     return (['members.manage', 'access.delegate'] as const).every((permission) =>
       held.some((item) => permissionsOfRole(data, item.role).includes(permission)),

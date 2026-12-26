@@ -5,7 +5,7 @@ import { Check, Download, FileUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { toProblem } from '@/api/problem';
-import { importsService } from '@/api/services/administration';
+import { importsService, type ImportSubject } from '@/api/services/administration';
 import type { ImportKind, ImportPreview, ImportRequest, ImportRun } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Card } from '@/design-system/components/card';
@@ -15,7 +15,13 @@ import { Alert } from '@/design-system/components/states';
 import { cn } from '@/design-system/lib/cn';
 import { whenOpened } from '@/design-system/lib/when-opened';
 import { useFormat } from '@/i18n/use-format';
-import { importColumns, importExamples, importKinds } from '@/platform/imports/columns';
+import {
+  importColumns,
+  importExamples,
+  importKinds,
+  importNeeds,
+  studentImportKinds,
+} from '@/platform/imports/columns';
 import { useCan } from '@/platform/workspace-context';
 import { useRefreshAdmin } from '../kit/queries';
 import { useErrorText } from '../kit/use-error-text';
@@ -45,14 +51,15 @@ interface Review {
 }
 
 /** From a file to records in four steps. Nothing is saved before the last question. */
-export function ImportWizard() {
+export function ImportWizard({ about }: { about: ImportSubject }) {
   const t = useTranslations('Admin.imports');
   const problems = useTranslations('Problems');
   const common = useTranslations('Common');
   const can = useCan();
   const refresh = useRefreshAdmin();
-  const kinds = importKinds.filter((kind) =>
-    can(kind === 'accounts' ? 'members.manage' : 'academics.manage'),
+  const kinds = importKinds.filter(
+    (kind) =>
+      studentImportKinds.includes(kind) === (about === 'students') && importNeeds[kind].every(can),
   );
   const [step, setStep] = useState<Step>('file');
   const [kind, setKind] = useState<ImportKind>(kinds[0] ?? 'classes');
@@ -135,6 +142,7 @@ export function ImportWizard() {
         ) : null}
         {step === 'review' && review ? (
           <>
+            <p className="text-label text-ink-secondary">{t('oneByOne')}</p>
             <RowReview rows={review.request.rows} preview={review.preview} kind={kind} />
             <Actions>
               <Button variant="secondary" onClick={() => setStep('map')}>

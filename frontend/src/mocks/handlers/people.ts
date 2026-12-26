@@ -21,10 +21,11 @@ import type {
 import { canEverywhere } from '@/platform/access/permissions';
 import { workspaceOfRole } from '@/platform/navigation/workspaces';
 import { coversScope, neverDelegated } from '@/platform/access/scopes';
-import { everything, roleTemplates } from '../access';
+import { everything, isFamily, roleFits, roleTemplates } from '../access';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { nameOfId, plain } from '../data/names';
+import { reachesStudent, studentOfMember, titleOf } from '../data/students';
 import { assignmentsInForce, grantsOf, ownScopes, sessionFor } from '../data/sessions';
 import { readDataset } from '../data/store';
 import type { AssignmentRow, Dataset, MemberRow } from '../data/types';
@@ -48,6 +49,7 @@ import {
   outranks,
   permissionsOfRole,
   refusalsFor,
+  withoutGrants,
 } from '../rules/access';
 
 const stale = () =>
@@ -105,7 +107,7 @@ function statusOf(data: Dataset, row: AssignmentRow): AssignmentStatus {
   if (row.revokedAt) return 'revoked';
   if (row.delegation && row.delegation.endsOn < today()) return 'expired';
   const member = data.members.find((item) => item.id === row.memberId)!;
-  if (member.status !== 'active') return 'paused';
+  if (member.status !== 'active' || !roleFits(member.category, row.role)) return 'paused';
   if (row.delegation) {
     const { grantedBy, permissions } = row.delegation;
     const some = permissions.some((permission) =>
@@ -150,6 +152,7 @@ const inForce = (data: Dataset, member: MemberRow) => assignmentsInForce(data, m
 function memberView(data: Dataset, member: MemberRow): Member {
   return {
     ...member,
+    title: titleOf(data, member),
     name: data.people[member.userId]!.name,
     roles: [...new Set(inForce(data, member).map((item) => item.role))],
   };
@@ -181,7 +184,7 @@ function linkable(context: Context): Map<string, Linkable> {
   const found = new Map<string, Linkable>();
   for (const other of sharedSchools(context)) {
     for (const { userId, status, category } of other.members) {
-      if (status !== 'active' || category === 'student' || category === 'guardian') continue;
+      if (status !== 'active' || isFamily(category)) continue;
       const entry = found.get(userId) ?? {
         userId,
         name: other.people[userId]!.name,
@@ -196,6 +199,7 @@ function linkable(context: Context): Map<string, Linkable> {
 
 function detailView(context: Context, data: Dataset, member: MemberRow): MemberDetail {
   const active = member.status === 'active' ? inForce(data, member) : [];
+  const student = studentOfMember(data, member.id);
   const sources = active.map((item) => ({ id: item.id, grants: grantsOf(data, [item]) }));
   return {
     ...memberView(data, member),
@@ -226,6 +230,9 @@ function detailView(context: Context, data: Dataset, member: MemberRow): MemberD
           .filter((item) => item.teacherId === member.userId)
           .map((item) => ({ subjectId: row.subjectId, sectionId: item.sectionId })),
       ),
+    ...(student && reachesStudent(data, context.session, 'students.view', student)
+      ? { studentId: student.id }
+      : {}),
     otherInstitutions: sharedSchools(context)
       .filter((other) => other.members.some((row) => row.userId === member.userId))
       .map((other) => other.settings.profile.name),
@@ -247,15 +254,23 @@ export function memberProblems(
 ): Fields {
   const fields: Fields = {};
   checkText(fields, 'name', input.name);
-  checkText(fields, 'title', input.title);
+  // What a student or a guardian is called follows from the enrollment and the link.
+  if (!isFamily(current?.category)) checkText(fields, 'title', input.title);
   checkCode(fields, 'institutionalId', input.institutionalId);
   if (!categories.includes(input.category)) fields.category = 'required';
-  // Student and guardian records begin with admission, not here.
-  else if (
-    (input.category === 'student' || input.category === 'guardian') &&
-    current?.category !== input.category
-  ) {
-    fields.category = 'later_phase';
+  // Student and guardian accounts begin with an enrollment or a verified link, not here.
+  else if (isFamily(input.category) && current?.category !== input.category) {
+    fields.category = 'by_admission';
+  } else if (isFamily(current?.category) && current!.category !== input.category) {
+    fields.category = 'on_profile';
+  }
+  // Their name and ID are part of an official record, so they are corrected there.
+  if (current?.category === 'student') {
+    const name = data.people[current.userId]!.name;
+    if (JSON.stringify(trimmed(input.name)) !== JSON.stringify(name)) fields.name = 'on_profile';
+    if (input.institutionalId?.trim().toUpperCase() !== current.institutionalId) {
+      fields.institutionalId = 'on_profile';
+    }
   }
   const id = input.institutionalId?.trim().toUpperCase();
   if (
@@ -321,6 +336,8 @@ const memberHandlers = [
           (!params.get('status') || member.status === params.get('status')) &&
           (!params.get('category') || member.category === params.get('category')) &&
           (!params.get('role') || member.roles.includes(params.get('role') as RoleId)) &&
+          (params.get('assignable') !== 'true' ||
+            (member.status !== 'suspended' && !isFamily(member.category))) &&
           (!q ||
             [
               member.name.en,
@@ -396,6 +413,7 @@ const memberHandlers = [
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
       const person = data.people[member.userId]!;
       const next = { name: trimmed(input.name), ...memberFields(input) };
+      if (isFamily(member.category)) next.title = member.title;
       const changes = changesBetween(data, { ...member, name: person.name }, next);
       if (changes.length > 0) {
         const { name, ...rest } = next;
@@ -569,9 +587,7 @@ const accessHandlers = [
     const data = context.read();
     if (!data.members.some((row) => row.id === request.memberId)) return missing();
     const refusals = refusalsFor(data, context.session, request, today());
-    const unusable = refusals.some(
-      (item) => item.code === 'role_not_assignable' || item.code === 'unknown_scope',
-    );
+    const unusable = refusals.some((item) => withoutGrants.has(item.code));
     return HttpResponse.json({
       refusals,
       grants: unusable ? [] : grantsOf(data, [assignmentFrom('preview', context, request)]),

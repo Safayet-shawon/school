@@ -16,6 +16,12 @@ const pages = [
   { path: '/bn/admin', signedIn: true },
   { path: '/en/admin/classes', signedIn: true },
   { path: '/bn/admin/people', signedIn: true },
+  { path: '/en/admission/apply', control: 'main button' },
+  { path: '/bn/admission/apply', control: 'main button' },
+  { path: '/en/admin/students', signedIn: true },
+  { path: '/bn/admin/students', signedIn: true },
+  { path: '/en/admin/students/std_rajarbag_tahmid', signedIn: true },
+  { path: '/bn/admin/students/std_rajarbag_tahmid', signedIn: true },
 ];
 const visits = 3;
 
@@ -52,7 +58,7 @@ const responds = (selector) => {
   return Boolean(node && Object.keys(node).some((key) => key.startsWith('__reactProps')));
 };
 
-async function visit({ path, signedIn }) {
+async function visit({ path, signedIn, control: named }) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -81,11 +87,8 @@ async function visit({ path, signedIn }) {
   await page.addInitScript(observe);
 
   const start = Date.now();
-  const control = signedIn
-    ? path.endsWith('/admin')
-      ? 'main button[aria-pressed]'
-      : 'main button'
-    : 'form button[type=button]';
+  const usual = signedIn ? 'main button' : 'form button[type=button]';
+  const control = named ?? (path.endsWith('/admin') ? 'main button[aria-pressed]' : usual);
   await page.goto(origin + path, { waitUntil: 'commit' });
   if (signedIn) {
     await page.waitForFunction(

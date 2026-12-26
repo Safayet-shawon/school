@@ -108,6 +108,11 @@ export function LoginForm() {
       <Text variant="label" tone="muted" className="mt-3 text-center font-normal">
         {t('help')}
       </Text>
+      <div className="mt-1 flex justify-center">
+        <Button asChild variant="ghost">
+          <Link href="/admission">{t('applyLink')}</Link>
+        </Button>
+      </div>
 
       {DemoSignIn ? (
         <DemoSignIn

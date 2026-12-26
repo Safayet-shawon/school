@@ -45,6 +45,11 @@ export function useList(start: FilterValues = {}) {
   };
 }
 
+/** What the panel needs to know, wherever a list keeps it: in the page or in the address. */
+export type ListState = Omit<ReturnType<typeof useList>, 'query' | 'setPage'> & {
+  setPage: (page: number) => void;
+};
+
 interface ListPanelProps<T> {
   title: string;
   /** Shown above the list when several lists share a page. */
@@ -54,7 +59,7 @@ interface ListPanelProps<T> {
   emptyBody?: string;
   searchLabel?: string;
   filters?: readonly ListFilterDefinition[];
-  list: ReturnType<typeof useList>;
+  list: ListState;
   query: UseQueryResult<{ items: T[]; pageInfo: PageInfo }>;
   action?: ReactNode;
   children: (items: T[]) => ReactNode;
@@ -90,6 +95,8 @@ export function ListPanel<T>({
         filters={filters}
         values={list.values}
         onChange={list.setValue}
+        // An empty result offers the same thing where the list would be.
+        onClear={list.filtered && query.data?.items.length ? list.clear : undefined}
       >
         {action}
       </ListToolbar>

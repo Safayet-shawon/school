@@ -28,19 +28,14 @@ export function PersonPicker() {
   const { control, formState } = useFormContext();
   const [search, setSearch] = useState('');
   const q = useSettled(search.trim());
-  const request = { page: 1, pageSize: 20, ...(q ? { q } : {}) };
+  // The API leaves out students and guardians: hundreds of them would fill the first page.
+  const request = { page: 1, pageSize: most + 1, assignable: true, ...(q ? { q } : {}) };
   const query = useQuery({
     queryKey: keys.admin.members(request),
     queryFn: ({ signal }) => membersService.list(request, signal),
     placeholderData: keepPreviousData,
   });
-  const people = query.data?.items.filter(
-    (item) =>
-      item.userId !== own &&
-      item.status !== 'suspended' &&
-      item.category !== 'student' &&
-      item.category !== 'guardian',
-  );
+  const people = query.data?.items.filter((item) => item.userId !== own);
   const error = get(formState.errors, 'memberId') as { message?: string } | undefined;
   return (
     <fieldset className="grid gap-2">

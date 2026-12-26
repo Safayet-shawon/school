@@ -6,11 +6,12 @@ import type {
   SchoolDay,
   Session,
 } from '@/api/types';
-import { can } from '@/platform/access/permissions';
+import { can, scopesOf } from '@/platform/access/permissions';
+import { reachesSection } from '@/platform/access/scopes';
 import { schoolDay, type AttendanceSource } from '../fixtures/school';
 import { recordId } from '../fixtures/structure';
 import type { ActivityRecord, ApprovalRecord, Dataset, NoticeRecord } from './types';
-import { sectionName } from './names';
+import { actorName, sectionName } from './names';
 import { currentPolicy } from './policies';
 
 const nameIn = (data: Dataset, id: string) => data.people[id]!.name;
@@ -23,7 +24,7 @@ export function approvalView(
 }
 
 export function activityView(data: Dataset, { actorId, ...rest }: ActivityRecord): ActivityEntry {
-  return { ...rest, actor: nameIn(data, actorId) };
+  return { ...rest, actor: actorName(data, actorId) };
 }
 
 export function noticeView(
@@ -59,7 +60,11 @@ export function notificationsFor(
   const read = new Set(data.reads[session.user.id]);
   return data.notifications
     .filter(({ to }) => {
-      if ('permission' in to) return can(session, to.permission);
+      if ('permission' in to) {
+        const { permission, within } = to;
+        if (!within) return can(session, permission);
+        return scopesOf(session, permission).some((scope) => reachesSection(scope, within));
+      }
       if ('userId' in to) return to.userId === session.user.id;
       const notice = data.notices.find((item) => item.id === to.noticeId);
       return (

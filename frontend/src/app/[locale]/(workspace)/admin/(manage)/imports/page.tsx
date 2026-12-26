@@ -14,8 +14,8 @@ export default async function Page() {
   const session = await requireSession('imports.manage');
   const read = adminReads(session);
   return (
-    <Prefetched reads={[read.imports(1, pageSize)]}>
-      <ImportsPage />
+    <Prefetched reads={[read.imports('setup', 1, pageSize)]}>
+      <ImportsPage about="setup" />
     </Prefetched>
   );
 }

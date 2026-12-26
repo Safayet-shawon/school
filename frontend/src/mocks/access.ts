@@ -1,4 +1,12 @@
-import type { Grant, Membership, Permission, RoleAssignment, RoleId, Scope } from '@/api/types';
+import type {
+  Grant,
+  Membership,
+  Permission,
+  RoleAssignment,
+  RoleId,
+  Scope,
+  UserCategory,
+} from '@/api/types';
 import { neverDelegated } from '@/platform/access/scopes';
 
 /**
@@ -27,6 +35,18 @@ export const everything: readonly Permission[] = [
   'policies.manage',
   'imports.manage',
   'audit.view',
+  'admissions.view',
+  'admissions.configure',
+  'admissions.review',
+  'admissions.decide',
+  'enrollments.manage',
+  'students.view',
+  'students.manage',
+  'students.import',
+  'student_documents.view',
+  'guardians.view',
+  'guardians.manage',
+  'promotions.manage',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -39,6 +59,11 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'academics.view',
     'members.view',
     'notices.view',
+    'admissions.view',
+    'admissions.review',
+    'students.view',
+    'student_documents.view',
+    'guardians.view',
   ],
   class_teacher: ['attendance.view', 'academics.view', 'members.view', 'notices.view'],
   subject_teacher: ['academics.view', 'notices.view'],
@@ -64,6 +89,21 @@ export const institutionPolicies: Record<string, RoleOverrides> = {
 
 /** Who may read a notice depends on its audience, not on a shift or a section. */
 export const alwaysInstitutionWide: readonly Permission[] = ['notices.view'];
+
+/** These follow from an enrollment or a verified link. Nobody gives them by hand. */
+export const familyRoles = ['student', 'guardian'] as const satisfies readonly RoleId[] &
+  readonly UserCategory[];
+
+export const isFamily = (category: UserCategory | undefined) =>
+  familyRoles.some((item) => item === category);
+
+/**
+ * Whether a role belongs on this kind of account. A teacher may also be a parent, so
+ * staff can hold the guardian role. The account of a student or a guardian holds
+ * nothing but its own role, whoever asks and whatever they hold themselves.
+ */
+export const roleFits = (category: UserCategory, role: RoleId) =>
+  !isFamily(category) || role === category;
 
 export function activeAssignments(assignments: readonly RoleAssignment[], today: string) {
   return assignments.filter(({ delegation }) => !delegation || delegation.endsOn >= today);

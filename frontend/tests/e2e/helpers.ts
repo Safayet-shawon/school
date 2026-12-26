@@ -22,6 +22,35 @@ export async function horizontalOverflow(page: Page) {
 }
 
 /**
+ * Tables that are wider than the panel around them. The margin of the page can hide
+ * this from the measurement above, so it is looked at separately.
+ */
+export function tablesTooWide(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLTableElement>('main table')].flatMap((table) => {
+      const over =
+        table.getBoundingClientRect().right - table.parentElement!.getBoundingClientRect().right;
+      return over > 0.5 ? [`${table.caption?.textContent}: ${Math.ceil(over)}px too wide`] : [];
+    }),
+  );
+}
+
+/**
+ * Ticks both consents on the last step of the public form, as a person does: after that
+ * step has opened, one at a time. A step opens a moment after the press on "Continue".
+ */
+export async function giveConsents(page: Page, press: 'click' | 'tap') {
+  await expect(page).toHaveURL(/step=5/);
+  const boxes = page.getByRole('main').getByRole('checkbox');
+  await expect(boxes).toHaveCount(2);
+  for (const box of [boxes.first(), boxes.last()]) {
+    await expect(box).not.toBeChecked();
+    await box[press]();
+    await expect(box).toBeChecked();
+  }
+}
+
+/**
  * Opens a page and waits until its data is there and its buttons respond. The
  * server sends the data as finished HTML, so seeing it is not enough.
  */
@@ -39,4 +68,35 @@ export async function responds(page: Page) {
       controls.every((node) => Object.keys(node).some((key) => key.startsWith('__reactProps')))
     );
   });
+}
+
+/** Changes who uses this browser. The school's records stay the same. */
+export async function signInAs(context: BrowserContext, account: string | null) {
+  await context.clearCookies({ name: 'zs_demo_account' });
+  if (account) await setDemo(context, { account });
+}
+
+/** Reads from the API as the person who is signed in. */
+export async function answerOf<T = Record<string, unknown>>(page: Page, path: string) {
+  const response = await page.request.get(`/api/v1${path}`);
+  return { status: response.status(), body: (await response.json().catch(() => null)) as T };
+}
+
+interface Page1 {
+  pageInfo: { total: number };
+}
+
+/** How many records a list has. Compared before and after something that must change nothing. */
+export async function totalOf(page: Page, path: string) {
+  const { status, body } = await answerOf<Page1>(page, path);
+  expect(status).toBe(200);
+  return body.pageInfo.total;
+}
+
+/**
+ * Gives this browser its own copy of the demo records, which starts with the first
+ * page. Without it, a call to the API would use a copy that other tests share.
+ */
+export async function ownRecords(page: Page) {
+  await page.goto('/en/login');
 }

@@ -42,6 +42,28 @@ export const memberSeeds: Record<string, MemberSeed[]> = {
       ],
     },
     {
+      // Reviews applications but may not decide them, which keeps the two apart.
+      person: 'rubina',
+      code: 'ADM-1021',
+      title: text('Admission officer', 'ভর্তি কর্মকর্তা'),
+      roles: [
+        {
+          role: 'delegated_admin',
+          scope: { kind: 'institution' },
+          delegation: {
+            grantedBy: 'usr_farhana',
+            permissions: [
+              'admissions.view',
+              'admissions.review',
+              'student_documents.view',
+              'guardians.view',
+            ],
+            endsOn: '2027-01-31',
+          },
+        },
+      ],
+    },
+    {
       person: 'mahbub',
       code: 'PRN-1001',
       title: principal,

@@ -1,9 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import type { ComponentProps, ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Controller, get, useFormContext, type FieldValues } from 'react-hook-form';
-import { Checkbox } from '@/design-system/components/choice';
+import { Checkbox, RadioCards, type RadioOption } from '@/design-system/components/choice';
 import { Field, FieldError } from '@/design-system/components/field';
 import { DateInput, Input, Textarea } from '@/design-system/components/input';
 import { Select, type SelectOption } from '@/design-system/components/select';
@@ -87,8 +87,19 @@ export function TextAreaField({ name, label, hint, required, className }: Common
 }
 
 /** One name in both languages. The school's records always keep the two together. */
-export function BothLanguages({ name, label, hint, required = true, className }: Common) {
-  const t = useTranslations('Admin.common');
+export function BothLanguages({
+  name,
+  label,
+  hint,
+  required = true,
+  ownFirst,
+  className,
+}: Common & {
+  /** Asks for the reader's own language first. For families, who read only one of them. */
+  ownFirst?: boolean;
+}) {
+  const locale = useLocale();
+  const languages = ownFirst && locale === 'bn' ? (['bn', 'en'] as const) : (['en', 'bn'] as const);
   const common = useTranslations('Common');
   const { register, formState, words } = useControl(name);
   const errors = get(formState.errors, name) as
@@ -102,12 +113,12 @@ export function BothLanguages({ name, label, hint, required = true, className }:
         )}
       </legend>
       <div className="grid gap-3 sm:grid-cols-2">
-        {(['en', 'bn'] as const).map((language) => (
+        {languages.map((language) => (
           <Field
             key={language}
             label={
               <span className="font-medium text-ink-secondary">
-                {t(language === 'en' ? 'inEnglish' : 'inBangla')}
+                {common(language === 'en' ? 'inEnglish' : 'inBangla')}
               </span>
             }
             error={words(errors?.[language]?.message)}
@@ -180,7 +191,7 @@ export function SelectField({
   disabled?: boolean;
   onChoose?: (value: string | null) => void;
 }) {
-  const t = useTranslations('Admin.common');
+  const common = useTranslations('Common');
   const { control, error } = useControl(name);
   return (
     <Field label={label} hint={hint} error={error} required={required} className={className}>
@@ -190,7 +201,7 @@ export function SelectField({
         render={({ field }) => (
           <Select
             value={(field.value as string | null) ?? (noneLabel ? nothing : '')}
-            placeholder={t('choose')}
+            placeholder={common('choose')}
             disabled={disabled}
             onValueChange={(value) => {
               const next = value === nothing ? null : value;
@@ -202,6 +213,59 @@ export function SelectField({
         )}
       />
     </Field>
+  );
+}
+
+/** One answer from a short list, all visible at once. Easier than a menu for a few choices. */
+export function RadioField({
+  name,
+  label,
+  hint,
+  required,
+  className,
+  options,
+  columns,
+  onChoose,
+}: Common & {
+  options: readonly RadioOption[];
+  /** Classes for the grid the answers stand in. */
+  columns?: string;
+  onChoose?: (value: string) => void;
+}) {
+  const common = useTranslations('Common');
+  const { control, error } = useControl(name);
+  const id = useId();
+  return (
+    <fieldset className={className}>
+      <legend id={id} className="mb-1.5 text-label font-semibold">
+        {label}
+        {required ? null : (
+          <span className="ml-1.5 font-normal text-ink-muted">{common('optional')}</span>
+        )}
+      </legend>
+      {hint ? <p className="mb-2 text-caption text-ink-muted">{hint}</p> : null}
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <RadioCards
+            aria-labelledby={id}
+            aria-describedby={error ? `${id}-error` : undefined}
+            aria-required={required || undefined}
+            className={columns}
+            options={options}
+            value={(field.value as string | null) ?? ''}
+            onValueChange={(value) => {
+              field.onChange(value);
+              onChoose?.(value);
+            }}
+          />
+        )}
+      />
+      <div className="mt-1.5 empty:hidden">
+        <FieldError id={`${id}-error`} message={error} />
+      </div>
+    </fieldset>
   );
 }
 
@@ -260,16 +324,28 @@ export function ChecksField({
   );
 }
 
-export function CheckField({ name, label, hint }: Common) {
-  const { control } = useControl(name);
+export function CheckField({
+  name,
+  label,
+  hint,
+  errorId,
+}: Common & {
+  /** Where the message stands that explains a refused box. Several boxes may share one. */
+  errorId?: string;
+}) {
+  const { control, error } = useControl(name);
   return (
     <Controller
       control={control}
       name={name}
       render={({ field }) => (
         <Checkbox
+          // Lets the form lead people to a box that still needs an answer.
+          ref={field.ref}
           label={label}
           hint={hint}
+          invalid={Boolean(error)}
+          errorId={errorId}
           checked={Boolean(field.value)}
           onCheckedChange={(checked) => field.onChange(checked === true)}
         />

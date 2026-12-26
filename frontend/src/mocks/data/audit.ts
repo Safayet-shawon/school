@@ -3,12 +3,15 @@ import { clock } from '../clock';
 import { nameOfId, plain, resourceNames } from './names';
 import type { ActivityRecord, AuditRow, Dataset } from './types';
 
+/** Whoever did it. A family without an account is an actor too. */
+type Actor = Pick<Session, 'user'>;
+
 const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
 
 /** Adds a line to "Recent activity" on the overview. */
 export function record(
   data: Dataset,
-  session: Session,
+  session: Actor,
   kind: ActivityRecord['kind'],
   summary: LocalizedText,
 ) {
@@ -34,7 +37,26 @@ const verbs: Partial<Record<AuditAction, LocalizedText>> = {
   reactivated: { en: 'reactivated', bn: 'আবার চালু করেছেন' },
   invited: { en: 'invited', bn: 'আমন্ত্রণ জানিয়েছেন' },
   imported: { en: 'imported', bn: 'ইমপোর্ট করেছেন' },
+  submitted: { en: 'sent', bn: 'পাঠিয়েছেন' },
+  verified: { en: 'verified', bn: 'যাচাই করেছেন' },
+  rejected: { en: 'refused', bn: 'নাকচ করেছেন' },
+  decided: { en: 'decided on', bn: 'বিষয়ে সিদ্ধান্ত দিয়েছেন' },
+  enrolled: { en: 'enrolled', bn: 'নিবন্ধন করেছেন' },
+  promoted: { en: 'carried out', bn: 'কার্যকর করেছেন' },
 };
+
+/**
+ * Records about children and their families. "Recent activity" is read by more
+ * people than these records are, so there they are never named.
+ */
+export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource>([
+  'application',
+  'student',
+  'enrollment',
+  'guardian_link',
+  'student_document',
+  'promotion',
+]);
 
 interface Entry {
   action: AuditAction;
@@ -43,13 +65,15 @@ interface Entry {
   resourceName: LocalizedText;
   changes?: AuditChange[];
   reason?: string;
+  /** About a child or a guardian, though the kind of record is not. */
+  personal?: boolean;
 }
 
 /**
  * Writes the history of one change, inside the same save as the change itself,
  * so neither can exist without the other. Nothing here edits or removes a record.
  */
-export function audit(data: Dataset, session: Session, entry: Entry) {
+export function audit(data: Dataset, session: Actor, entry: Entry) {
   const reason = entry.reason?.trim();
   const row: AuditRow = {
     id: nextId(data, 'aud'),
@@ -64,8 +88,13 @@ export function audit(data: Dataset, session: Session, entry: Entry) {
   };
   data.audit.unshift(row);
   const verb = verbs[entry.action];
-  if (verb) {
-    const kind = resourceNames[entry.resource];
+  const kind = resourceNames[entry.resource];
+  if (verb && (entry.personal || personalRecords.has(entry.resource))) {
+    record(data, session, entry.resource === 'application' ? 'admission' : 'administration', {
+      en: `${verb.en} one ${kind.en}`,
+      bn: `একটি ${kind.bn} ${verb.bn}`,
+    });
+  } else if (verb && entry.action !== 'decided') {
     const { en, bn } = entry.resourceName;
     record(data, session, 'administration', {
       en: `${verb.en} ${kind.en}: ${en}`,

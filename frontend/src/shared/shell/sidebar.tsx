@@ -60,7 +60,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-line bg-surface md:flex">
+    <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-line bg-surface md:flex print:hidden">
       <Link
         href={homePath(session, institution)}
         aria-label={localized(institution.name)}

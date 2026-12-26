@@ -7,15 +7,18 @@ import type {
   ImportRow,
   ImportRun,
   MemberInput,
+  Permission,
+  Session,
 } from '@/api/types';
 import { canEverywhere } from '@/platform/access/permissions';
-import { importColumns } from '@/platform/imports/columns';
+import { importColumns, importNeeds, studentImportKinds } from '@/platform/imports/columns';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
-import { plain } from '../data/names';
-import type { Dataset } from '../data/types';
+import { actorName, plain } from '../data/names';
+import type { AuditRow, Dataset } from '../data/types';
 import { bodyOf, nextId, open, paginate, problem, queryOf, url, type Context } from '../http';
 import { checkRecord, cleanInput, type Fields, type ListKey } from '../rules/academics';
+import { applyStudentRow, isStudentKind, type StudentKind } from '../rules/student-imports';
 import { addMember, memberProblems } from './people';
 
 type Values = Record<string, string>;
@@ -79,7 +82,9 @@ const oneOf = (list: readonly string[], value: string | undefined, column: strin
   return found ?? '';
 };
 
-function build(data: Dataset, kind: ImportKind, v: Values, problems: Fields) {
+type RecordKind = Exclude<ImportKind, StudentKind>;
+
+function build(data: Dataset, kind: RecordKind, v: Values, problems: Fields) {
   const name = { en: v.name_en ?? '', bn: v.name_bn ?? '' };
   switch (kind) {
     case 'classes':
@@ -144,19 +149,49 @@ function build(data: Dataset, kind: ImportKind, v: Values, problems: Fields) {
   }
 }
 
-const listOf: Record<Exclude<ImportKind, 'accounts'>, [ListKey, string]> = {
+const listOf: Record<Exclude<RecordKind, 'accounts'>, [ListKey, string]> = {
   classes: ['classes', 'cls'],
   sections: ['sections', 'sec'],
   subjects: ['subjects', 'sub'],
   rooms: ['rooms', 'rom'],
 };
 
+/** Adds one record of the school's setup if its rules find nothing wrong with it. */
+function applyRecordRow(data: Dataset, kind: RecordKind, values: Values, problems: Fields) {
+  const built = build(data, kind, values, problems);
+  const input = kind === 'accounts' ? built : cleanInput(listOf[kind][0], built);
+  const found =
+    kind === 'accounts'
+      ? memberProblems(data, input as MemberInput, null)
+      : checkRecord(listOf[kind][0], data, input, null);
+  for (const [field, code] of Object.entries(found)) problems[columnOf[field] ?? field] ??= code;
+  if (Object.keys(problems).length > 0) return;
+  if (kind === 'accounts') addMember(data, input as MemberInput, null);
+  else {
+    const [key, prefix] = listOf[kind];
+    (data[key] as unknown[]).push({
+      id: nextId(data, prefix),
+      version: 1,
+      status: 'active',
+      ...input,
+    });
+  }
+}
+
+/** The row says something the school already has. Importing the same file again gives only these. */
+const repeats = new Set(['duplicate', 'known_student', 'already_enrolled']);
+
 /**
  * Checks the rows in order and adds each good one, so a repeat inside the file
  * is found by the same rule as a repeat of a saved record. A preview runs this
  * on a copy and throws the copy away.
  */
-function applyRows(data: Dataset, kind: ImportKind, rows: readonly ImportRow[]): ImportCheck[] {
+function applyRows(
+  data: Dataset,
+  session: Session,
+  kind: ImportKind,
+  rows: readonly ImportRow[],
+): ImportCheck[] {
   return rows.map(({ line, values }) => {
     const problems: Fields = {};
     const trimmed = Object.fromEntries(
@@ -166,32 +201,18 @@ function applyRows(data: Dataset, kind: ImportKind, rows: readonly ImportRow[]):
       if (!(importColumns[kind] as readonly string[]).includes(key))
         problems[key] = 'unknown_column';
     }
-    const built = build(data, kind, trimmed, problems);
-    const input = kind === 'accounts' ? built : cleanInput(listOf[kind][0], built);
-    const found =
-      kind === 'accounts'
-        ? memberProblems(data, input as MemberInput, null)
-        : checkRecord(listOf[kind][0], data, input, null);
-    for (const [field, code] of Object.entries(found)) problems[columnOf[field] ?? field] ??= code;
-    const codes = Object.values(problems);
-    if (codes.length === 0) {
-      if (kind === 'accounts') addMember(data, input as MemberInput, null);
-      else {
-        const [key, prefix] = listOf[kind];
-        (data[key] as unknown[]).push({
-          id: nextId(data, prefix),
-          version: 1,
-          status: 'active',
-          ...input,
-        });
+    if (isStudentKind(kind)) {
+      if (Object.keys(problems).length === 0) {
+        Object.assign(problems, applyStudentRow(data, session, kind, trimmed));
       }
-    }
+    } else applyRecordRow(data, kind, trimmed, problems);
+    const codes = Object.values(problems);
     return {
       line,
       result:
         codes.length === 0
           ? ('valid' as const)
-          : codes.every((code) => code === 'duplicate')
+          : codes.every((code) => repeats.has(code))
             ? ('duplicate' as const)
             : ('invalid' as const),
       problems: Object.entries(problems).map(([column, code]) => ({ column, code })),
@@ -210,33 +231,44 @@ const countsOf = (rows: readonly ImportCheck[]): ImportPreview['counts'] => {
   };
 };
 
+const importers: readonly Permission[] = ['imports.manage', 'students.import'];
+const notAllowed = (permission: Permission = 'imports.manage') =>
+  problem(403, 'forbidden', `Requires ${permission}`);
+
 /** Importing needs the right to import and the right to add that kind of record by hand. */
 async function openImport(info: Parameters<typeof open>[0]) {
-  const context = await open(info, 'imports.manage');
+  const context = await open(info, null);
   if (context instanceof Response) return context;
+  const { session } = context;
+  if (!importers.some((permission) => canEverywhere(session, permission))) return notAllowed();
   const body = await bodyOf<ImportRequest>(info.request);
-  if (!(body.kind in importColumns) || !Array.isArray(body.rows) || body.rows.length === 0) {
+  if (
+    !Object.hasOwn(importColumns, String(body.kind)) ||
+    !Array.isArray(body.rows) ||
+    body.rows.length === 0
+  ) {
     return problem(422, 'validation_failed', 'No rows to import', { rows: 'required' });
   }
   if (body.rows.length > 500) {
     return problem(422, 'validation_failed', 'At most 500 rows', { rows: 'too_many' });
   }
-  const needed = body.kind === 'accounts' ? 'members.manage' : 'academics.manage';
-  if (!canEverywhere(context.session, needed)) {
-    return problem(403, 'forbidden', `Requires ${needed}`);
-  }
-  return { context, body };
+  const lacking = importNeeds[body.kind].find((permission) => !canEverywhere(session, permission));
+  return lacking ? notAllowed(lacking) : { context, body };
 }
 
 const importHandlers = [
   http.get(url('/imports'), async (info) => {
-    const context = await open(info, 'imports.manage');
+    const context = await open(info, null);
     if (context instanceof Response) return context;
+    const { session } = context;
+    if (!importers.some((permission) => canEverywhere(session, permission))) return notAllowed();
     const data = context.read();
-    const items = data.imports.map(({ byId, ...rest }): ImportRun => ({
-      ...rest,
-      by: data.people[byId]!.name,
-    }));
+    const students = queryOf(info.request).get('about') === 'students';
+    // Student imports and imports of the school's setup are two rights, also in the history.
+    const items = data.imports
+      .filter(({ kind }) => studentImportKinds.includes(kind) === students)
+      .filter(() => canEverywhere(session, students ? 'students.import' : 'imports.manage'))
+      .map(({ byId, ...rest }): ImportRun => ({ ...rest, by: actorName(data, byId) }));
     return HttpResponse.json(paginate(context.empty ? [] : items, info.request));
   }),
 
@@ -244,7 +276,8 @@ const importHandlers = [
     const opened = await openImport(info);
     if (opened instanceof Response) return opened;
     const { context, body } = opened;
-    const rows = applyRows(structuredClone(context.read()), body.kind, body.rows);
+    const copy = structuredClone(context.read());
+    const rows = applyRows(copy, context.session, body.kind, body.rows);
     return HttpResponse.json({ counts: countsOf(rows), rows });
   }),
 
@@ -253,7 +286,10 @@ const importHandlers = [
     if (opened instanceof Response) return opened;
     const { context, body } = opened;
     return context.change((data) => {
-      const rows = applyRows(data, body.kind, body.rows);
+      const activity = [...data.activity];
+      const rows = applyRows(data, context.session, body.kind, body.rows);
+      // Each student has a history of their own. The overview gets one line for the whole file.
+      data.activity = activity;
       const counts = countsOf(rows);
       const fileName = String(body.fileName ?? '').slice(0, 120);
       const run = {
@@ -268,7 +304,9 @@ const importHandlers = [
       data.imports.unshift({ ...run, byId: context.session.user.id });
       const added = body.rows
         .filter((_, index) => rows[index]!.result === 'valid')
-        .map((row) => row.values.code ?? row.values.institutional_id ?? '');
+        .map(
+          (row) => row.values.code ?? row.values.institutional_id ?? row.values.student_id ?? '',
+        );
       audit(data, context.session, {
         action: 'imported',
         resource: 'import',
@@ -293,6 +331,16 @@ const importHandlers = [
   }),
 ];
 
+/** Records about students and families need the right to see them, in the history as well. */
+const auditNeeds: Partial<Record<AuditRow['resource'], Permission>> = {
+  application: 'admissions.view',
+  student: 'students.view',
+  enrollment: 'students.view',
+  promotion: 'students.view',
+  guardian_link: 'guardians.view',
+  student_document: 'student_documents.view',
+};
+
 /** Read only on purpose: a wrong entry is answered with a new change, never by editing history. */
 const auditHandlers = [
   http.get(url('/audit'), async (info) => {
@@ -303,8 +351,10 @@ const auditHandlers = [
     const q = params.get('q')?.trim().toLowerCase();
     const items = data.audit.filter((row) => {
       const day = row.at.slice(0, 10);
-      const actor = data.people[row.actorId]!.name;
+      const actor = actorName(data, row.actorId);
+      const needed = auditNeeds[row.resource];
       return (
+        (!needed || canEverywhere(context.session, needed)) &&
         (['action', 'resource', 'resourceId', 'actorId'] as const).every(
           (key) => !params.get(key) || row[key] === params.get(key),
         ) &&
@@ -321,7 +371,7 @@ const auditHandlers = [
       ...page,
       items: page.items.map((row) => ({
         ...row,
-        actor: data.people[row.actorId]!.name,
+        actor: actorName(data, row.actorId),
         institution: data.settings.profile.shortName,
       })),
     });

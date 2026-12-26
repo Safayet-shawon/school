@@ -16,7 +16,11 @@
     "viewAll": "View all",
     "skipToContent": "Skip to main content",
     "notificationsRegion": "Messages",
-    "language": "Language"
+    "language": "Language",
+    "choose": "Choose",
+    "inEnglish": "English",
+    "inBangla": "Bangla",
+    "fixThis": "Check this"
   },
   "Problems": {
     "invalid_credentials": "The ID or password is not correct. Check both and try again.",
@@ -42,7 +46,9 @@
     "notFoundBody": "The address may be wrong, or the page may have moved.",
     "goHome": "Go to the start page",
     "crashTitle": "Something went wrong on this page",
-    "crashBody": "Try again. If it keeps happening, tell the school office."
+    "crashBody": "Try again. If it keeps happening, tell the school office.",
+    "goneTitle": "This is not available",
+    "goneBody": "It may have been removed, or you may no longer be allowed to see it."
   },
   "Auth": {
     "signInTitle": "Sign in",
@@ -85,7 +91,8 @@
     "unauthorizedTitle": "You do not have access to this page",
     "unauthorizedBody": "Your account is not set up for this workspace. If you need it, ask the school administrator.",
     "myWorkspace": "Go to my workspace",
-    "switchAccount": "Sign in with another ID"
+    "switchAccount": "Sign in with another ID",
+    "applyLink": "Apply for admission"
   },
   "Demo": {
     "label": "Demo",
@@ -174,7 +181,18 @@
     "nav_access": "Access given",
     "nav_policies": "Policies",
     "nav_imports": "Imports",
-    "nav_activity": "Activity history"
+    "nav_activity": "Activity history",
+    "group_admission": "Admission",
+    "group_students": "Students",
+    "nav_admission": "Admission overview",
+    "nav_applications": "Applications",
+    "nav_admission_settings": "Admission settings",
+    "nav_students": "Student directory",
+    "nav_guardian_links": "Guardians",
+    "nav_student_imports": "Student import",
+    "nav_promotions": "Promotion",
+    "nav_record": "My record",
+    "nav_children": "My children"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

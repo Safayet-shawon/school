@@ -1,7 +1,14 @@
-import type { AssignmentQuery, AuditQuery, MemberQuery } from './services/administration';
+import type {
+  AssignmentQuery,
+  AuditQuery,
+  ImportSubject,
+  MemberQuery,
+} from './services/administration';
+import type { ApplicationQuery } from './services/admissions';
 import type { ApprovalQuery } from './services/approvals';
 import type { NoticeQuery } from './services/notices';
 import type { RecordKey, RecordQuery } from './services/records';
+import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { ShiftFilter } from './types';
 
 /**
@@ -44,11 +51,39 @@ export const queryKeys = (context: string) => {
       linkable: [...admin, 'linkable'] as const,
       roles: [...admin, 'roles'] as const,
       assignments: (query: AssignmentQuery) => [...admin, 'assignments', query] as const,
-      imports: (page: number) => [...admin, 'imports', page] as const,
+      imports: (about: ImportSubject, page: number) => [...admin, 'imports', about, page] as const,
       audit: (query: AuditQuery) => [...admin, 'audit', query] as const,
+      admissionOverview: (yearId: string | undefined) =>
+        [...admin, 'admission-overview', yearId ?? null] as const,
+      cycles: [...admin, 'cycles'] as const,
+      applications: (query: ApplicationQuery) => [...admin, 'applications', query] as const,
+      application: (id: string) => [...admin, 'application', id] as const,
+      enrollmentOptions: (id: string) => [...admin, 'enrollment-options', id] as const,
+      enrollmentRules: [...admin, 'enrollment-rules'] as const,
+      students: (query: StudentQuery) => [...admin, 'students', query] as const,
+      student: (id: string) => [...admin, 'student', id] as const,
+      studentHistory: (id: string, page: number) =>
+        [...admin, 'student', id, 'history', page] as const,
+      registration: (id: string) => [...admin, 'student', id, 'registration'] as const,
+      guardianLinks: (query: GuardianQuery) => [...admin, 'guardian-links', query] as const,
+      promotions: (query: PromotionQuery) => [...admin, 'promotions', query] as const,
+      promotion: (id: string) => [...admin, 'promotion', id] as const,
+      candidates: (sectionId: string, toYearId: string) =>
+        [...admin, 'candidates', sectionId, toYearId] as const,
+    },
+    /** What a student or a guardian reads. Never shares a key with what staff read. */
+    own: {
+      student: [context, 'own', 'student'] as const,
+      children: [context, 'own', 'children'] as const,
+      child: (id: string) => [context, 'own', 'child', id] as const,
     },
     notifications: [context, 'notifications'] as const,
   };
 };
+
+/** For pages without an account. They hold nothing about a person. */
+export const publicKeys = (institutionId: string) => ({
+  admissions: ['public', institutionId, 'admissions'] as const,
+});
 
 export type QueryKeys = ReturnType<typeof queryKeys>;

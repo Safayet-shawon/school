@@ -22,7 +22,7 @@ export function PageTabs({ label, tabs }: PageTabsProps) {
         setValue(next);
         const address = new URL(window.location.href);
         address.searchParams.set('tab', next);
-        window.history.replaceState(window.history.state, '', address);
+        window.history.replaceState(null, '', address);
       }}
     >
       <TabsList aria-label={label} className="mb-4">

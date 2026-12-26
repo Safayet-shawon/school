@@ -13,6 +13,11 @@ const demoOnly = [
   'Farhana Sultana',
   'ADM-1001',
   'apr_001',
+  'Tahmid Rahman',
+  'Shirin Rahman',
+  'std_rajarbag',
+  'apl_rajarbag',
+  'GRD-60412',
   'api/demo/reset',
 ];
 const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(

@@ -1,14 +1,19 @@
 import {
   Armchair,
+  Baby,
+  Backpack,
   BookOpen,
   Building2,
   CalendarDays,
   CalendarRange,
+  ClipboardList,
   Clock,
   DoorOpen,
   FileUp,
   GraduationCap,
+  HeartHandshake,
   History,
+  IdCard,
   Inbox,
   KeyRound,
   LayoutDashboard,
@@ -19,6 +24,7 @@ import {
   Scale,
   ShieldCheck,
   SlidersHorizontal,
+  TrendingUp,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,6 +36,15 @@ export type NavKey =
   | 'overview'
   | 'approvals'
   | 'notices'
+  | 'record'
+  | 'children'
+  | 'admission'
+  | 'applications'
+  | 'admission_settings'
+  | 'students'
+  | 'guardian_links'
+  | 'student_imports'
+  | 'promotions'
   | 'profile'
   | 'branding'
   | 'preferences'
@@ -49,7 +64,15 @@ export type NavKey =
   | 'activity';
 
 export type NavGroupKey =
-  'main' | 'institution' | 'academics' | 'people' | 'policies' | 'imports' | 'activity';
+  | 'main'
+  | 'admission'
+  | 'students'
+  | 'institution'
+  | 'academics'
+  | 'people'
+  | 'policies'
+  | 'imports'
+  | 'activity';
 
 export interface NavItem {
   key: NavKey;
@@ -89,7 +112,76 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         permission: 'approvals.view',
         ...admin,
       },
+      // Reached through being that student or a verified guardian, never through a permission.
+      { key: 'record', path: '/record', icon: IdCard, slugs: ['student'] },
+      { key: 'children', path: '/children', icon: Baby, slugs: ['guardian'] },
       { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
+    ],
+  },
+  {
+    key: 'admission',
+    icon: ClipboardList,
+    rules: [
+      {
+        key: 'admission',
+        path: '/admission',
+        icon: ClipboardList,
+        permission: 'admissions.view',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'applications',
+        path: '/admission/applications',
+        icon: Inbox,
+        permission: 'admissions.view',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'admission_settings',
+        path: '/admission/settings',
+        icon: SlidersHorizontal,
+        permission: 'admissions.configure',
+        ...admin,
+      },
+    ],
+  },
+  {
+    key: 'students',
+    icon: Backpack,
+    rules: [
+      {
+        key: 'students',
+        path: '/students',
+        icon: Backpack,
+        permission: 'students.view',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'guardian_links',
+        path: '/guardians',
+        icon: HeartHandshake,
+        permission: 'guardians.view',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'promotions',
+        path: '/promotions',
+        icon: TrendingUp,
+        permission: 'promotions.manage',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'student_imports',
+        path: '/student-imports',
+        icon: FileUp,
+        permission: 'students.import',
+        ...admin,
+      },
     ],
   },
   {

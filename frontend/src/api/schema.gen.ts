@@ -1375,7 +1375,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** What an assignment would grant, and which parts the caller may not give */
+        /**
+         * What an assignment would grant, and which parts the caller may not give
+         * @description Uses exactly the rules of grantAccess, so a preview without refusals can be given.
+         */
         post: operations["previewAccess"];
         delete?: never;
         options?: never;
@@ -1436,7 +1439,10 @@ export interface paths {
         /** Role assignments and delegations, past ones included */
         get: operations["listAssignments"];
         put?: never;
-        /** Give a role or a delegation. Nobody can give more than they hold themselves; the answer is then 403 escalation. */
+        /**
+         * Give a role or a delegation. Nobody can give more than they hold themselves; the answer is then 403 escalation.
+         * @description The account of a student or a guardian can receive neither. The answer is then 403 escalation with the code account_not_eligible, and nothing is saved or recorded.
+         */
         post: operations["grantAccess"];
         delete?: never;
         options?: never;
@@ -1474,7 +1480,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Earlier imports */
+        /** Earlier imports, of the school’s setup or of students */
         get: operations["listImports"];
         put?: never;
         /** Check every row again, then add the valid ones */
@@ -1525,6 +1531,822 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/admissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admissions a family may read about. Needs no account. */
+        get: operations["listPublicAdmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/admissions/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send an application. The same submissionKey never creates a second one. */
+        post: operations["submitApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/admissions/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Progress of one application. Needs its reference and the date of birth, and answers the same way when either is wrong. The backend must also limit how often it can be asked. */
+        post: operations["checkApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/admissions/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The family answers a request for information */
+        post: operations["answerApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts and seats, only for the part of the school the caller may see */
+        get: operations["getAdmissionOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/cycles": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Admission settings, newest first */
+        get: operations["listAdmissionCycles"];
+        put?: never;
+        /** Add an admission. It starts as a draft. */
+        post: operations["createAdmissionCycle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/cycles/{cycleId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one */
+        get: operations["getAdmissionCycle"];
+        /** Change one. Applications already sent stay as they are. */
+        put: operations["updateAdmissionCycle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/cycles/{cycleId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish, pause, close or reopen */
+        post: operations["changeAdmissionCycleStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Applications inside the caller’s part of the school */
+        get: operations["listApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One application. Guardians and documents need permissions of their own. */
+        get: operations["getApplication"];
+        /** Correct what the family wrote, with a reason */
+        put: operations["correctApplication"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start or resume a review, or ask the family for more */
+        post: operations["reviewApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a document was checked */
+        post: operations["checkApplicationDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}/assessments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the day of an assessment */
+        post: operations["scheduleAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}/assessments/{assessmentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record how an assessment went */
+        post: operations["recordAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The final decision. Needs admissions.decide and a role the admission names. */
+        post: operations["decideApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/applications/{applicationId}/enrollment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Sections, seats and suggested numbers for an accepted applicant */
+        get: operations["getEnrollmentOptions"];
+        put?: never;
+        /** Student record, account, role and enrollment in one step, or nothing at all */
+        post: operations["enrollApplicant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enrollment-rules": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** How rolls and student IDs are given */
+        get: operations["getEnrollmentRules"];
+        /** Change how rolls and student IDs are given */
+        put: operations["updateEnrollmentRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The student directory. Rows are short; a profile is loaded on its own. */
+        get: operations["listStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One profile, without the parts the caller may not see */
+        get: operations["getStudent"];
+        /** Correct an official record, with a reason */
+        put: operations["correctStudent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Active, inactive, completed or alumni */
+        post: operations["changeStudentStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/registration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The registration summary, for printing */
+        get: operations["getRegistration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/history": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Every change to this student’s record that the caller may know about */
+        get: operations["listStudentHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enroll someone who already has a student record, for example after a return */
+        post: operations["enrollStudent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/enrollments/{enrollmentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Another section or roll in the same class and year */
+        put: operations["correctEnrollment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/documents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a document the office received */
+        post: operations["addStudentDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a document was checked */
+        post: operations["checkStudentDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/achievements": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an achievement */
+        post: operations["addAchievement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/achievements/{achievementId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw an achievement. It stays in the history. */
+        post: operations["withdrawAchievement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/guardian-links": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a guardian to be linked. It gives no access until it is verified. */
+        post: operations["addGuardianLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardian-links": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Links to students inside the caller’s part of the school, those waiting for a decision first */
+        get: operations["listGuardianLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardian-links/{linkId}/verification": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify or refuse a link. Verifying gives the guardian access to this student only. */
+        post: operations["verifyGuardianLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardian-links/{linkId}/revocation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a link. Access stops with the next request. */
+        post: operations["revokeGuardianLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardian-links/{linkId}/primary": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make this the first person to contact */
+        post: operations["makePrimaryGuardian"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Promotion drafts and history */
+        get: operations["listPromotions"];
+        put?: never;
+        /** Prepare a promotion. Nothing changes for the students yet. */
+        post: operations["createPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/candidates": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Students of one section, with a suggested place in the next year */
+        get: operations["listPromotionCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{promotionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One promotion, checked against today’s records */
+        get: operations["getPromotion"];
+        /** Change a draft */
+        put: operations["updatePromotion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{promotionId}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carry out every line, or none if one of them has a problem */
+        post: operations["confirmPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{promotionId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drop a draft */
+        post: operations["cancelPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/student": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in student’s own record. No permission reaches anyone else’s. */
+        get: operations["getOwnStudentRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Students linked to the signed-in guardian by a verified link that is still in force */
+        get: operations["listOwnChildren"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One linked student. Anyone else answers 404, whether or not they exist. */
+        get: operations["getOwnChild"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1550,7 +2372,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -1834,13 +2656,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links";
         };
         MarkRead: {
             ids: string[];
@@ -1872,9 +2694,9 @@ export interface components {
         /** @enum {string} */
         ApprovalKind: "leave" | "admission" | "purchase" | "result_correction";
         /** @enum {string} */
-        AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned";
+        AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion";
         RecordBase: {
             id: string;
             version: number;
@@ -2136,6 +2958,7 @@ export interface components {
             classId?: string;
             groupId?: string | null;
             groupIds?: string[];
+            classIds?: string[];
             shiftId?: string;
             campusId?: string;
             capacity?: number;
@@ -2354,6 +3177,8 @@ export interface components {
             department: components["schemas"]["LocalizedText"];
             status: components["schemas"]["MemberStatus"];
             roles: components["schemas"]["RoleId"][];
+            /** @description Their student record, for someone who may see students */
+            studentId?: string;
             isSelf: boolean;
             /** @description False when this person holds access the caller does not */
             manageable: boolean;
@@ -2409,9 +3234,10 @@ export interface components {
             endsOn?: string;
             reason?: string;
         };
+        /** @description account_not_eligible means the account belongs to a student or a guardian. Such an account can hold no staff role and no delegation, whoever asks. */
         AccessRefusal: {
             /** @enum {string} */
-            code: "self" | "not_held" | "scope_too_wide" | "never_delegated" | "role_not_assignable" | "unknown_scope" | "end_date" | "nothing_chosen" | "already_held" | "member_inactive" | "whole_school_only";
+            code: "self" | "not_held" | "scope_too_wide" | "never_delegated" | "role_not_assignable" | "account_not_eligible" | "unknown_scope" | "end_date" | "nothing_chosen" | "already_held" | "member_inactive" | "whole_school_only";
             permission?: components["schemas"]["Permission"];
         };
         AccessPreview: {
@@ -2419,7 +3245,7 @@ export interface components {
             refusals: components["schemas"]["AccessRefusal"][];
             workspaceEnabled: boolean;
         };
-        /** @description paused means the person who delegated no longer holds the right, or is suspended */
+        /** @description paused means the person who delegated no longer holds the right, the account is not active, or the role does not belong on this kind of account */
         AssignmentRecord: {
             id: string;
             memberId: string;
@@ -2459,7 +3285,7 @@ export interface components {
             reason: string;
         };
         /** @enum {string} */
-        ImportKind: "classes" | "sections" | "subjects" | "rooms" | "accounts";
+        ImportKind: "classes" | "sections" | "subjects" | "rooms" | "accounts" | "students" | "enrollments" | "guardians";
         ImportRow: {
             line: number;
             values: {
@@ -2527,6 +3353,707 @@ export interface components {
         AuditPage: {
             items: components["schemas"]["AuditRecord"][];
             pageInfo: components["schemas"]["PageInfo"];
+        };
+        NamedRef: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        /** @description Where a student sits, with the names the records have today */
+        Placement: {
+            year: components["schemas"]["NamedRef"];
+            session: components["schemas"]["NamedRef"] | null;
+            campus: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            group: components["schemas"]["NamedRef"] | null;
+            shift: components["schemas"]["NamedRef"];
+            section: components["schemas"]["NamedRef"];
+        };
+        VersionOnly: {
+            version: number;
+        };
+        VersionedReason: {
+            version: number;
+            reason: string;
+        };
+        /** @enum {string} */
+        CycleStatus: "draft" | "published" | "paused" | "closed";
+        /**
+         * @description What a family can do today. It follows from the status and the dates.
+         * @enum {string}
+         */
+        AdmissionState: "open" | "upcoming" | "paused" | "closed";
+        /** @enum {string} */
+        FieldRule: "required" | "optional" | "hidden";
+        /** @enum {string} */
+        ApplicationField: "gender" | "blood_group" | "religion" | "nationality" | "previous_institution" | "address" | "student_phone" | "guardian_email" | "guardian_occupation";
+        /** @enum {string} */
+        DocumentKind: "student_photo" | "birth_registration" | "previous_result" | "guardian_identity" | "address_proof" | "other";
+        /** @enum {string} */
+        DocumentStatus: "submitted" | "verified" | "rejected";
+        /** @enum {string} */
+        DocumentType: "application/pdf" | "image/jpeg" | "image/png";
+        /**
+         * @description A draft exists only in the form the family has open. The school first knows an application when it is submitted.
+         * @enum {string}
+         */
+        ApplicationStatus: "submitted" | "under_review" | "needs_information" | "assessment_pending" | "accepted" | "waitlisted" | "rejected" | "enrolled";
+        /** @enum {string} */
+        ApplicationSort: "newest" | "oldest" | "name";
+        /** @enum {string} */
+        NextStep: "start_review" | "check_documents" | "wait_for_family" | "record_assessment" | "decide" | "enroll" | "none";
+        /** @enum {string} */
+        Gender: "female" | "male" | "other";
+        /** @enum {string} */
+        BloodGroup: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+        /**
+         * @description What the family calls the relationship. It proves nothing and gives no access.
+         * @enum {string}
+         */
+        Relationship: "father" | "mother" | "grandparent" | "sibling" | "relative" | "legal_guardian" | "other";
+        /** @enum {string} */
+        SeatState: "available" | "few" | "full";
+        /** @enum {string} */
+        StudentStatus: "active" | "inactive" | "completed" | "alumni";
+        /** @enum {string} */
+        StudentSort: "name" | "roll" | "newest";
+        /** @enum {string} */
+        EnrollmentStatus: "active" | "upcoming" | "completed" | "ended";
+        /** @enum {string} */
+        EnrollmentSource: "admission" | "import" | "promotion" | "manual" | "initial";
+        /** @enum {string} */
+        RegistrationStatus: "complete" | "documents_due";
+        /** @enum {string} */
+        GuardianState: "verified" | "pending" | "none";
+        /** @enum {string} */
+        GuardianLinkStatus: "pending" | "verified" | "rejected" | "revoked";
+        /** @enum {string} */
+        VerificationMethod: "seen_in_person" | "school_record" | "court_order";
+        /** @enum {string} */
+        RevocationBasis: "family_request" | "court_order" | "wrong_person" | "other";
+        /** @enum {string} */
+        AchievementKind: "academic" | "sports" | "culture" | "service" | "other";
+        /** @enum {string} */
+        PromotionStatus: "draft" | "confirmed" | "cancelled";
+        /** @enum {string} */
+        PromotionDecision: "promote" | "repeat" | "complete";
+        /**
+         * @description Within which part of a year a roll may be used only once
+         * @enum {string}
+         */
+        RollScope: "section" | "class_shift" | "class";
+        /** @description A class that takes applications. An empty list of sections means every matching section. */
+        AdmissionOffer: {
+            classId: string;
+            groupIds: string[];
+            shiftIds: string[];
+            campusIds: string[];
+            sectionIds: string[];
+        };
+        FieldSetting: {
+            field: components["schemas"]["ApplicationField"];
+            rule: components["schemas"]["FieldRule"];
+        };
+        DocumentSetting: {
+            kind: components["schemas"]["DocumentKind"];
+            required: boolean;
+        };
+        AdmissionCycleInput: {
+            name: components["schemas"]["LocalizedText"];
+            yearId: string;
+            sessionId: string | null;
+            /** Format: date */
+            opensOn: string;
+            /** Format: date */
+            closesOn: string;
+            offers: components["schemas"]["AdmissionOffer"][];
+            fields: components["schemas"]["FieldSetting"][];
+            documents: components["schemas"]["DocumentSetting"][];
+            instructions: components["schemas"]["LocalizedText"];
+            assessment: boolean;
+            waitlist: boolean;
+            decisionRoles: components["schemas"]["RoleId"][];
+        };
+        AdmissionCycleUpdate: components["schemas"]["AdmissionCycleInput"] & {
+            version: number;
+        };
+        /** @description Worked out from the sections of the year and the enrollments in them. Accepted applicants who are not enrolled yet hold a seat. */
+        SeatCount: {
+            classId: string;
+            groupId: string | null;
+            shiftId: string;
+            campusId: string;
+            capacity: number;
+            enrolled: number;
+            accepted: number;
+            available: number;
+        };
+        AdmissionCycle: components["schemas"]["AdmissionCycleInput"] & {
+            id: string;
+            version: number;
+            status: components["schemas"]["CycleStatus"];
+            state: components["schemas"]["AdmissionState"];
+            /** @description Null without the right to see applications */
+            applications: number | null;
+            seats: components["schemas"]["SeatCount"][];
+        };
+        AdmissionCyclePage: {
+            items: components["schemas"]["AdmissionCycle"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PublicChoice: {
+            group: components["schemas"]["NamedRef"] | null;
+            shift: components["schemas"]["NamedRef"];
+            campus: components["schemas"]["NamedRef"];
+            seats: components["schemas"]["SeatState"];
+        };
+        PublicOffer: {
+            class: components["schemas"]["NamedRef"];
+            choices: components["schemas"]["PublicChoice"][];
+        };
+        PublicAdmission: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            year: components["schemas"]["NamedRef"];
+            session: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            opensOn: string;
+            /** Format: date */
+            closesOn: string;
+            state: components["schemas"]["AdmissionState"];
+            instructions: components["schemas"]["LocalizedText"];
+            offers: components["schemas"]["PublicOffer"][];
+            fields: components["schemas"]["FieldSetting"][];
+            documents: components["schemas"]["DocumentSetting"][];
+            assessment: boolean;
+        };
+        ApplicantDetails: {
+            name: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            dateOfBirth: string;
+            gender?: components["schemas"]["Gender"];
+            bloodGroup?: components["schemas"]["BloodGroup"];
+            religion?: string;
+            nationality?: string;
+            previousInstitution?: string;
+            address?: string;
+            phone?: string;
+        };
+        GuardianDetails: {
+            name: components["schemas"]["LocalizedText"];
+            relationship: components["schemas"]["Relationship"];
+            phone: string;
+            email?: string;
+            occupation?: string;
+            primary: boolean;
+        };
+        /** @description What the server needs to know about a chosen file. The demo never sends the file itself. The live API first gives an upload permit and then takes its private file reference here. */
+        DocumentUpload: {
+            kind: components["schemas"]["DocumentKind"];
+            contentType: components["schemas"]["DocumentType"];
+            size: number;
+        };
+        Declaration: {
+            accurate: boolean;
+            privacy: boolean;
+        };
+        ApplicationSubmission: {
+            submissionKey: string;
+            cycleId: string;
+            classId: string;
+            groupId: string | null;
+            shiftId: string;
+            campusId: string;
+            student: components["schemas"]["ApplicantDetails"];
+            guardians: components["schemas"]["GuardianDetails"][];
+            documents: components["schemas"]["DocumentUpload"][];
+            declaration: components["schemas"]["Declaration"];
+        };
+        ApplicationReceipt: {
+            reference: string;
+            /** Format: date-time */
+            submittedAt: string;
+            class: components["schemas"]["NamedRef"];
+            year: components["schemas"]["NamedRef"];
+        };
+        ApplicationLookup: {
+            reference: string;
+            /** Format: date */
+            dateOfBirth: string;
+        };
+        InformationRequest: {
+            message: string;
+            documents: components["schemas"]["DocumentKind"][];
+        };
+        /** @description No name, address or document is ever part of this answer */
+        ApplicationProgress: {
+            reference: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            status: components["schemas"]["ApplicationStatus"];
+            class: components["schemas"]["NamedRef"];
+            year: components["schemas"]["NamedRef"];
+            /** Format: date */
+            assessmentOn: string | null;
+            request: components["schemas"]["InformationRequest"] | null;
+        };
+        ApplicationAnswer: {
+            reference: string;
+            /** Format: date */
+            dateOfBirth: string;
+            note: string;
+            documents: components["schemas"]["DocumentUpload"][];
+        };
+        /** @description A private reference. The file is only ever served by an authorised, short-lived address, never by this record. */
+        DocumentRecord: {
+            id: string;
+            kind: components["schemas"]["DocumentKind"];
+            contentType: components["schemas"]["DocumentType"];
+            size: number;
+            status: components["schemas"]["DocumentStatus"];
+            /** Format: date-time */
+            receivedAt: string;
+            note?: string;
+            checkedBy?: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            checkedAt?: string;
+        };
+        DocumentCheck: {
+            version: number;
+            status: components["schemas"]["DocumentStatus"];
+            note: string;
+        };
+        DocumentCount: {
+            required: number;
+            verified: number;
+        };
+        ApplicationSummary: {
+            id: string;
+            version: number;
+            reference: string;
+            status: components["schemas"]["ApplicationStatus"];
+            nextStep: components["schemas"]["NextStep"];
+            /** Format: date-time */
+            submittedAt: string;
+            name: components["schemas"]["LocalizedText"];
+            year: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            group: components["schemas"]["NamedRef"] | null;
+            shift: components["schemas"]["NamedRef"];
+            campus: components["schemas"]["NamedRef"];
+            documents: components["schemas"]["DocumentCount"] | null;
+        };
+        ApplicationPage: {
+            items: components["schemas"]["ApplicationSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        ApplicationEvent: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            actor: components["schemas"]["LocalizedText"];
+            from: components["schemas"]["ApplicationStatus"] | null;
+            to: components["schemas"]["ApplicationStatus"];
+            reason?: string;
+            exceptional: boolean;
+        };
+        Assessment: {
+            id: string;
+            /** Format: date */
+            heldOn: string;
+            status: components["schemas"]["AssessmentStatus"];
+            score: number | null;
+            note: string;
+            recordedBy: components["schemas"]["LocalizedText"] | null;
+        };
+        /** @enum {string} */
+        AssessmentStatus: "scheduled" | "completed" | "absent";
+        AssessmentInput: {
+            version: number;
+            /** Format: date */
+            heldOn: string;
+            note: string;
+        };
+        AssessmentResult: {
+            version: number;
+            status: components["schemas"]["AssessmentStatus"];
+            score: number | null;
+            note: string;
+        };
+        /** @description A message the family would get. Nothing is sent in the demo. */
+        SimulatedMessage: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            about: components["schemas"]["ApplicationStatus"];
+            simulated: boolean;
+        };
+        /** @enum {string} */
+        ApplicationAction: "start" | "ask" | "resume" | "check_documents" | "schedule" | "record_assessment" | "correct" | "accept" | "waitlist" | "reject" | "reopen" | "enroll";
+        /** @enum {string} */
+        DecisionBlock: "documents_unverified" | "assessment_unfinished" | "no_seats";
+        Application: components["schemas"]["ApplicationSummary"] & {
+            cycle: components["schemas"]["NamedRef"];
+            asks: components["schemas"]["AdmissionQuestions"];
+            student: components["schemas"]["ApplicantDetails"];
+            guardians: components["schemas"]["GuardianDetails"][] | null;
+            files: components["schemas"]["DocumentRecord"][] | null;
+            missingDocuments: components["schemas"]["DocumentKind"][];
+            assessments: components["schemas"]["Assessment"][];
+            request: components["schemas"]["InformationRequest"] | null;
+            answer: string | null;
+            events: components["schemas"]["ApplicationEvent"][];
+            messages: components["schemas"]["SimulatedMessage"][];
+            seats: components["schemas"]["SeatCount"] | null;
+            blocks: components["schemas"]["DecisionBlock"][];
+            allowed: components["schemas"]["ApplicationAction"][];
+            studentId: string | null;
+        };
+        /** @description What this admission asks for, so a correction or a request offers exactly that */
+        AdmissionQuestions: {
+            fields: components["schemas"]["FieldSetting"][];
+            documents: components["schemas"]["DocumentSetting"][];
+        };
+        ApplicationCorrection: {
+            version: number;
+            reason: string;
+            student: components["schemas"]["ApplicantDetails"];
+        };
+        ApplicationReview: {
+            version: number;
+            step: components["schemas"]["ReviewStep"];
+            message: string;
+            documents: components["schemas"]["DocumentKind"][];
+        };
+        /** @enum {string} */
+        ReviewStep: "start" | "ask" | "resume";
+        /** @description A reason is needed to reject, to reopen and for every exceptional decision */
+        ApplicationDecision: {
+            version: number;
+            decision: components["schemas"]["DecisionKind"];
+            reason: string;
+            exceptional: boolean;
+        };
+        /** @enum {string} */
+        DecisionKind: "accepted" | "waitlisted" | "rejected" | "reopened";
+        AdmissionClassCount: {
+            class: components["schemas"]["NamedRef"];
+            applications: number;
+            accepted: number;
+            enrolled: number;
+            capacity: number;
+            available: number;
+        };
+        AdmissionOverview: {
+            year: components["schemas"]["NamedRef"] | null;
+            total: number;
+            submitted: number;
+            underReview: number;
+            incomplete: number;
+            assessmentPending: number;
+            accepted: number;
+            waitlisted: number;
+            rejected: number;
+            enrolled: number;
+            enrollmentPending: number;
+            availableSeats: number;
+            classes: components["schemas"]["AdmissionClassCount"][];
+        };
+        EnrollmentPlace: {
+            section: components["schemas"]["NamedRef"];
+            shift: components["schemas"]["NamedRef"];
+            campus: components["schemas"]["NamedRef"];
+            group: components["schemas"]["NamedRef"] | null;
+            capacity: number;
+            enrolled: number;
+            available: number;
+            nextRoll: number;
+        };
+        EnrollmentOptions: {
+            year: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            sessions: components["schemas"]["NamedRef"][];
+            sections: components["schemas"]["EnrollmentPlace"][];
+            suggestedId: string;
+            rollScope: components["schemas"]["RollScope"];
+        };
+        EnrollmentInput: {
+            version: number;
+            sectionId: string;
+            sessionId: string | null;
+            roll: number;
+            institutionalId: string;
+            start: components["schemas"]["AccountStart"];
+        };
+        /** @enum {string} */
+        AccountStart: "active" | "invited";
+        EnrollmentRules: {
+            version: number;
+            rollScope: components["schemas"]["RollScope"];
+            idPrefix: string;
+        };
+        EnrollmentRulesUpdate: {
+            version: number;
+            rollScope: components["schemas"]["RollScope"];
+            idPrefix: string;
+            reason: string;
+        };
+        Enrollment: {
+            id: string;
+            version: number;
+            status: components["schemas"]["EnrollmentStatus"];
+            placement: components["schemas"]["Placement"];
+            roll: number;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string | null;
+            source: components["schemas"]["EnrollmentSource"];
+        };
+        StudentEnrollmentInput: {
+            version: number;
+            sectionId: string;
+            sessionId: string | null;
+            roll: number;
+            reason: string;
+        };
+        EnrollmentCorrection: {
+            version: number;
+            sectionId: string;
+            roll: number;
+            reason: string;
+        };
+        Registration: {
+            studentId: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            /** Format: date */
+            dateOfBirth: string;
+            enrollment: components["schemas"]["Enrollment"];
+            applicationReference: string | null;
+            registration: components["schemas"]["RegistrationStatus"];
+            accountStatus: components["schemas"]["MemberStatus"];
+        };
+        StudentSummary: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            status: components["schemas"]["StudentStatus"];
+            registration: components["schemas"]["RegistrationStatus"];
+            guardian: components["schemas"]["GuardianState"] | null;
+            enrollment: components["schemas"]["Enrollment"] | null;
+        };
+        StudentPage: {
+            items: components["schemas"]["StudentSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StudentPersonal: {
+            /** Format: date */
+            dateOfBirth: string;
+            gender?: components["schemas"]["Gender"];
+            bloodGroup?: components["schemas"]["BloodGroup"];
+            religion?: string;
+            nationality?: string;
+            previousInstitution?: string;
+            address?: string;
+            phone?: string;
+        };
+        Achievement: {
+            id: string;
+            version: number;
+            title: components["schemas"]["LocalizedText"];
+            kind: components["schemas"]["AchievementKind"];
+            /** Format: date */
+            awardedOn: string;
+            note: string;
+            withdrawnReason?: string;
+        };
+        AchievementInput: {
+            title: components["schemas"]["LocalizedText"];
+            kind: components["schemas"]["AchievementKind"];
+            /** Format: date */
+            awardedOn: string;
+            note: string;
+        };
+        /** @enum {string} */
+        StudentAction: "correct" | "change_status" | "enroll" | "add_document" | "check_document" | "add_achievement" | "link_guardian" | "verify_guardian";
+        StudentProfile: components["schemas"]["StudentSummary"] & {
+            version: number;
+            memberId: string | null;
+            personal: components["schemas"]["StudentPersonal"];
+            enrollments: components["schemas"]["Enrollment"][];
+            hiddenEnrollments: boolean;
+            guardians: components["schemas"]["GuardianLink"][] | null;
+            documents: components["schemas"]["DocumentRecord"][] | null;
+            missingDocuments: components["schemas"]["DocumentKind"][];
+            achievements: components["schemas"]["Achievement"][];
+            allowed: components["schemas"]["StudentAction"][];
+        };
+        StudentCorrection: {
+            version: number;
+            reason: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            personal: components["schemas"]["StudentPersonal"];
+        };
+        StudentDocumentInput: {
+            version: number;
+            kind: components["schemas"]["DocumentKind"];
+            contentType: components["schemas"]["DocumentType"];
+            size: number;
+        };
+        StudentHistoryEntry: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            actor: components["schemas"]["LocalizedText"];
+            action: components["schemas"]["AuditAction"];
+            resource: components["schemas"]["AuditResource"];
+            resourceName: components["schemas"]["LocalizedText"];
+            changes: components["schemas"]["AuditChange"][];
+            reason?: string;
+        };
+        StudentHistoryPage: {
+            items: components["schemas"]["StudentHistoryEntry"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description simulated is always true in the demo: nobody’s identity was really checked */
+        GuardianLink: {
+            id: string;
+            version: number;
+            status: components["schemas"]["GuardianLinkStatus"];
+            student: components["schemas"]["NamedRef"];
+            name: components["schemas"]["LocalizedText"];
+            relationship: components["schemas"]["Relationship"];
+            phone: string;
+            email?: string;
+            primary: boolean;
+            institutionalId: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            method?: components["schemas"]["VerificationMethod"];
+            decidedBy?: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            decidedAt?: string;
+            note?: string;
+            endedBy?: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            endedAt?: string;
+            endReason?: string;
+            basis?: components["schemas"]["RevocationBasis"];
+            simulated: boolean;
+        };
+        GuardianLinkPage: {
+            items: components["schemas"]["GuardianLink"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        GuardianLinkInput: {
+            name: components["schemas"]["LocalizedText"];
+            relationship: components["schemas"]["Relationship"];
+            phone: string;
+            email?: string;
+            primary: boolean;
+        };
+        /** @description existing says that institutionalId is an account this school already has. A matching name or phone number is never enough. */
+        GuardianVerification: {
+            version: number;
+            decision: components["schemas"]["VerificationDecision"];
+            method: components["schemas"]["VerificationMethod"];
+            institutionalId: string;
+            existing: boolean;
+            start: components["schemas"]["AccountStart"];
+            note: string;
+        };
+        /** @enum {string} */
+        VerificationDecision: "verified" | "rejected";
+        GuardianRevocation: {
+            version: number;
+            basis: components["schemas"]["RevocationBasis"];
+            reason: string;
+        };
+        PromotionLineInput: {
+            studentId: string;
+            decision: components["schemas"]["PromotionDecision"];
+            sectionId: string | null;
+            roll: number | null;
+            note: string;
+        };
+        PromotionInput: {
+            fromYearId: string;
+            toYearId: string;
+            lines: components["schemas"]["PromotionLineInput"][];
+        };
+        PromotionUpdate: {
+            version: number;
+            lines: components["schemas"]["PromotionLineInput"][];
+        };
+        PromotionLine: components["schemas"]["PromotionLineInput"] & {
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            from: components["schemas"]["Placement"] | null;
+            fromRoll: number | null;
+            to: components["schemas"]["Placement"] | null;
+            problems: components["schemas"]["PromotionProblem"][];
+            warnings: components["schemas"]["PromotionProblem"][];
+        };
+        /** @enum {string} */
+        PromotionProblem: "not_enrolled" | "already_enrolled" | "inactive" | "wrong_year" | "wrong_class" | "section_missing" | "section_full" | "roll_taken" | "roll_missing" | "not_last_class" | "outside_scope" | "group_changes";
+        PromotionCounts: {
+            promote: number;
+            repeat: number;
+            complete: number;
+        };
+        PromotionSummary: {
+            id: string;
+            version: number;
+            status: components["schemas"]["PromotionStatus"];
+            fromYear: components["schemas"]["NamedRef"];
+            toYear: components["schemas"]["NamedRef"];
+            createdBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            createdAt: string;
+            closedBy?: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            closedAt?: string;
+            reason?: string;
+            counts: components["schemas"]["PromotionCounts"];
+        };
+        PromotionPage: {
+            items: components["schemas"]["PromotionSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        Promotion: components["schemas"]["PromotionSummary"] & {
+            lines: components["schemas"]["PromotionLine"][];
+            ready: boolean;
+        };
+        PromotionCandidate: {
+            studentId: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            from: components["schemas"]["Placement"];
+            roll: number;
+            enrolledAlready: boolean;
+            suggested: components["schemas"]["PromotionLineInput"];
+        };
+        OwnGuardian: {
+            name: components["schemas"]["LocalizedText"];
+            relationship: components["schemas"]["Relationship"];
+            primary: boolean;
+        };
+        /** @description What a student sees about themselves, or a verified guardian about one linked student. Guardians never see each other here. */
+        OwnRecord: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            status: components["schemas"]["StudentStatus"];
+            /** Format: date */
+            dateOfBirth: string;
+            relationship?: components["schemas"]["Relationship"];
+            enrollment: components["schemas"]["Enrollment"] | null;
+            enrollments: components["schemas"]["Enrollment"][];
+            achievements: components["schemas"]["Achievement"][];
+            guardians: components["schemas"]["OwnGuardian"][];
         };
     };
     responses: {
@@ -5267,6 +6794,8 @@ export interface operations {
                 status?: components["schemas"]["MemberStatus"];
                 category?: components["schemas"]["UserCategory"];
                 role?: components["schemas"]["RoleId"];
+                /** @description Only people a role can be given to. Leaves out students, guardians and anyone suspended, before the list is cut into pages. */
+                assignable?: boolean;
                 page?: number;
                 pageSize?: number;
             };
@@ -5635,6 +7164,7 @@ export interface operations {
     listImports: {
         parameters: {
             query?: {
+                about?: "setup" | "students";
                 page?: number;
                 pageSize?: number;
             };
@@ -5744,6 +7274,1407 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPublicAdmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicAdmission"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationSubmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationReceipt"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationLookup"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationProgress"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationProgress"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAdmissionOverview: {
+        parameters: {
+            query?: {
+                yearId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdmissionCycles: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CycleStatus"];
+                yearId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionCyclePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAdmissionCycle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionCycleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionCycle"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAdmissionCycle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                cycleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionCycle"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAdmissionCycle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                cycleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionCycleUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionCycle"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAdmissionCycleStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                cycleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionCycle"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listApplications: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["ApplicationStatus"];
+                yearId?: string;
+                classId?: string;
+                shiftId?: string;
+                campusId?: string;
+                from?: string;
+                to?: string;
+                sort?: components["schemas"]["ApplicationSort"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getApplication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctApplication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewApplication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationReview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkApplicationDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCheck"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    scheduleAssessment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordAssessment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentResult"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideApplication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEnrollmentOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    enrollApplicant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEnrollmentRules: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateEnrollmentRules: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentRulesUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStudents: {
+        parameters: {
+            query?: {
+                q?: string;
+                yearId?: string;
+                classId?: string;
+                groupId?: string;
+                shiftId?: string;
+                campusId?: string;
+                sectionId?: string;
+                status?: components["schemas"]["StudentStatus"];
+                registration?: components["schemas"]["RegistrationStatus"];
+                guardian?: components["schemas"]["GuardianState"];
+                sort?: components["schemas"]["StudentSort"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStudent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctStudent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeStudentStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRegistration: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStudentHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentHistoryPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    enrollStudent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentEnrollmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctEnrollment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addStudentDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkStudentDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCheck"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAchievement: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AchievementInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawAchievement: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                achievementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProfile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addGuardianLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardianLinkInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianLink"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listGuardianLinks: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["GuardianLinkStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianLinkPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    verifyGuardianLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardianVerification"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianLink"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    revokeGuardianLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardianRevocation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianLink"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makePrimaryGuardian: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionOnly"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianLink"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPromotions: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PromotionStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createPromotion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromotionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Promotion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPromotionCandidates: {
+        parameters: {
+            query?: {
+                sectionId?: string;
+                toYearId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionCandidate"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPromotion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                promotionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Promotion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updatePromotion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                promotionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromotionUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Promotion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    confirmPromotion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                promotionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionOnly"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Promotion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelPromotion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                promotionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Promotion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnStudentRecord: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnRecord"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnChildren: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnRecord"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnChild: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnRecord"];
                 };
             };
             default: components["responses"]["Problem"];

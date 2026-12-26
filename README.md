@@ -1,6 +1,6 @@
 # Zerosoft26 School OS
 
-A multi-tenant, white-label school operating system. It is at **Phase 01: School Administration**. The frontend runs today on fictional data. The backend has not been started.
+A multi-tenant, white-label school operating system. It is at **Phase 02: Admission and Student Management**. The frontend runs today on fictional data. The backend has not been started.
 
 ## What is where
 
@@ -39,6 +39,11 @@ Open <http://localhost:3000>. On the sign-in page, choose an account under **Dem
 | To see                              | Do this                                          |
 | ----------------------------------- | ------------------------------------------------ |
 | The School Administration overview  | Sign in as School administrator                  |
+| Applying for admission as a family  | `/en/admission`, without signing in              |
+| A review and a decision             | Admission → Applications, as Farhana Sultana     |
+| Review without the right to decide  | Demo → account → Rubina Haque                    |
+| A student's own record              | Demo → account → Tahmid Rahman                   |
+| A guardian's linked children        | Demo → account → Shirin Rahman                   |
 | Another school's branding           | Demo → School                                    |
 | Loading, failure and empty states   | Demo → Network                                   |
 | What a delegated administrator sees | Demo → account → Kamrul Hasan                    |

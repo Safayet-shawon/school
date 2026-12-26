@@ -247,8 +247,10 @@ describe('who holds access is told only to those who may read every account', ()
       // The rest of the list stays whole, and the number beside the record agrees with it.
       const whole = (await answerOf(await uses(resource, id, admin))).body;
       expect(whole.map((item: { id: string }) => item.id)).toContain(`asg_limited_${resource}`);
+      // Admissions and enrollments have permissions of their own, so they are left out as well.
+      const kept = ['assignment', 'admission_cycle', 'enrollment'];
       expect(answer.body).toEqual(
-        whole.filter((item: { resource: string }) => item.resource !== 'assignment'),
+        whole.filter((item: { resource: string }) => !kept.includes(item.resource)),
       );
       expect((await read(`${path}/${id}`, anis)).dependents).toBe(answer.body.length);
     },
@@ -458,6 +460,14 @@ describe('dates of years, sessions and terms stay consistent', () => {
     const before = saved();
     expect((await addTerm({ endsOn: '2027-07-31' })).body.fields).toEqual({ startsOn: 'outside' });
     expect(saved()).toBe(before);
+    // Nobody may be enrolled in a session that is put away.
+    const kept = await refused(() =>
+      send(`${hsc}/status`, { status: 'archived', version: 1 }, admin),
+    );
+    expect(kept.body.code).toBe('in_use');
+    changeDataset(undefined, 'rajarbag', (data) => {
+      for (const row of data.enrollments) row.sessionId = null;
+    });
     await send(`${hsc}/status`, { status: 'archived', version: 1 }, admin);
     expect((await addTerm()).body.fields).toEqual({ sessionId: 'unknown' });
   });

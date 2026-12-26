@@ -40,6 +40,24 @@ All paths are under `/api/v1`.
 | `/imports`, `/imports/preview`                                                                              | Check a file, add its good rows, history   |
 | `GET /audit`                                                                                                | Activity history                           |
 
+### Admission and students
+
+| Path                                                                               | Purpose                                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET /public/admissions`                                                           | What families can apply for. No account needed                |
+| `POST /public/admissions/applications`, `/progress`, `/answers`                    | Apply, look up with reference and birthday, answer the school |
+| `/admissions/cycles`, `/{cycleId}`, `/status`                                      | Admissions: draft, published, paused, closed                  |
+| `GET /admissions/overview`                                                         | Counts of what waits, and seats by class                      |
+| `/admissions/applications`, `/{applicationId}`                                     | List, read, correct                                           |
+| `…/{applicationId}/review`, `/documents/{documentId}`, `/assessments`, `/decision` | The steps of a review                                         |
+| `…/{applicationId}/enrollment`                                                     | `GET` suggests a place, ID and roll. `POST` enrolls           |
+| `/enrollment-rules`                                                                | Form of student IDs, and where a roll may be used once        |
+| `/students`, `/{studentId}`, `/status`, `/registration`, `/history`                | Directory, profile, status, printable confirmation, history   |
+| `…/{studentId}/enrollments`, `/documents`, `/achievements`, `/guardian-links`      | Parts of a profile                                            |
+| `/guardian-links`, `/{linkId}/verification`, `/revocation`, `/primary`             | Who may see a student                                         |
+| `/promotions`, `/candidates`, `/{promotionId}`, `/confirmation`, `/cancellation`   | Drafts, their checks, and what was done                       |
+| `GET /me/student`, `/me/children`, `/me/children/{studentId}`                      | Own records, by who is signed in                              |
+
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
 
 ## Rules
@@ -47,7 +65,7 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 - **Errors** use one shape, `Problem`, with a stable `code`. The interface translates the code.
 - **Names and text for people** come in both languages: `{ "en": "…", "bn": "…" }`. A new notice is submitted in one language, and the mock returns that text for both. Administration forms ask for both.
 - **Times** are ISO 8601 with an offset. Days are `YYYY-MM-DD` in the institution's time zone.
-- **Lists** use `page` and `pageSize`, and return `pageInfo`.
+- **Lists** use `page` and `pageSize`, and return `pageInfo`. The API filters before it cuts a list into pages, so a screen never leaves out rows by itself. `/members?assignable=true`, for example, lists only people a role can be given to.
 - **The institution** is never a request parameter. The server works it out from the host and session. `X-Expected-Context` only says who the screen was drawn for; a mismatch returns 409 `context_changed`.
 - **Recovery** gives the same answer whether or not the ID exists.
 - **A decision made twice** returns 409.
@@ -59,8 +77,36 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 - **Dates** must exist in the calendar, so 31 November is refused. A term stays inside its session, or inside its year if it has no session. A session begins inside its year and may end after it. Changing a year or a session is refused with `cuts_records` if something in it would fall outside. An archived record passes the same checks before it comes back.
 - **A refused request saves nothing.**
 - **A finished year** is closed: 409 `record_locked`.
-- **Access wider than one's own** returns 403 `escalation`.
+- **Access wider than one's own** returns 403 `escalation`. So does a staff role or a delegation for the account of a student or a guardian, with the reason `account_not_eligible`. `/access/preview` applies exactly the same rules as `/access/assignments` and then lists no grants.
 - **Fields that are wrong** come back in `fields`, as a code for each field.
+
+## Admission and students: the rules
+
+**States.** Every other step answers 409 `conflict`.
+
+```
+Admission    draft → published ⇄ paused,  published | paused → closed
+                         closed → published (opened again, with a reason)
+Application  submitted → under_review ⇄ needs_information
+                         under_review ⇄ assessment_pending
+                         under_review → accepted | waitlisted | rejected
+                         waitlisted → accepted | rejected
+                         accepted | waitlisted | rejected → under_review (reopened, with a reason)
+                         accepted → enrolled
+Student      active ⇄ inactive,  active ⇄ completed ⇄ alumni
+Enrollment   upcoming → active → completed | ended
+Guardian     pending → verified | rejected,  verified → revoked
+Promotion    draft → confirmed | cancelled
+```
+
+- **Applying.** The form sends a `submissionKey`. The same key returns the same receipt and creates nothing. The same child for the same admission and class answers 409. An admission that is not open answers 409, also for a form opened before.
+- **Looking up.** Needs the reference and the date of birth. The answer to either being wrong is the same 404. It holds no names of guardians, no notes, no score and no reason.
+- **Accepting** is refused while needed documents are unchecked, the assessment is unfinished or no seat is free. `exceptional: true` with a reason goes ahead and is marked in the history. An accepted applicant holds a seat.
+- **Enrolling** is one transaction: account, role, student, enrollment, guardian requests, document records, application and history. If any check fails, nothing is saved. It works once.
+- **Checks on a place.** The year must not be finished. Class, group, shift, campus and session must belong to the section, and match the application. The section needs a free seat, and the roll must be free under the school's rule. The student ID must be free at the school.
+- **One open enrollment** for a student in a year. A correction stays inside the same year and class. A finished enrollment never changes.
+- **Promotion** keeps every old enrollment as it was and adds a new one. A draft may hold conflicts, a confirmation may not: all lines or none. The server checks again at that moment. The mock knows no results, so it never says who has passed.
+- **Documents** are described by kind, type and size. Files are not sent or kept yet.
 
 ## Audit records
 
@@ -74,7 +120,9 @@ The backend has to write these itself, in the same transaction as the change. Th
 
 ## Imports
 
-The browser reads the CSV and sends rows, at most 500. Columns that look like passwords are dropped on reading, and the API refuses any column that is not in the template. `/imports/preview` saves nothing. `/imports` checks every row again before adding the good ones.
+The browser reads the CSV and sends rows, at most 500. Columns that look like passwords are dropped on reading, and the API refuses any column that is not in the template. `/imports/preview` saves nothing. `/imports` checks every row again before adding the good ones, each on its own.
+
+For students, a repeated row is found by its student ID, or by name and date of birth, so sending a file twice adds nothing the second time. Guardian rows only ask for a link and never give access. Cells are treated as text. In files the app writes, a cell that begins like a formula gets a leading apostrophe.
 
 ## Changing the contract
 

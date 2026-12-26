@@ -21,7 +21,7 @@
     "test:live": "node scripts/check-live-build.mjs",
     "measure": "node scripts/measure.mjs",
     "api:types": "openapi-typescript ../contracts/openapi.yaml -o src/api/schema.gen.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+    "check": "corepack pnpm typecheck && corepack pnpm lint && corepack pnpm format:check && corepack pnpm test"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.29",

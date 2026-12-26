@@ -14,7 +14,8 @@ frontend/
     mocks/          Mock API, access rules and fictional records.
     i18n/           Languages, formats, localised links.
     config/         Environment, demo cookies, preferences.
-  messages/         en.json and bn.json, and administration/ for /admin
+  messages/         en.json and bn.json, administration/ for /admin,
+                    and student-records/ for admission and students
   scripts/          Performance measurement and the live-build check
   tests/            unit and e2e
 backend/            Reserved. Same section names, no code yet.
@@ -90,15 +91,36 @@ The language, institution and session are per request, so every page is rendered
 - Records point at each other by ID. `frontend/src/mocks/data/links.ts` knows every link, and answers "what uses this" for deleting and archiving.
 - Rules both sides need, such as grade boundaries, scopes and import columns, are in `platform/` and are used by the screen and the mock API alike. The API's answer is the one that counts.
 
+## Admission and students
+
+```
+Admission (cycle) ── offers ──> class, group, shifts, sections of one year
+Application ── for ──> admission + class + shift + campus
+     │ enrollment
+     v
+Person ── account (member, student ID, role) ── Student ── Enrollment ──> section, session, roll
+                                                   ├── Guardian link ──> guardian's account, once verified
+                                                   ├── Document record, Achievement
+                                                   └── made by ── Promotion line
+```
+
+- **Nothing is kept twice.** A student's name belongs to the person and the student ID to the account, so the profile and the accounts of Phase 01 always agree. Year, class, group, shift and campus of an enrollment come from its section.
+- **Rules** are in `src/mocks/rules` (`admissions`, `enrollment`, `promotion`, `student-imports`) and stand in for the backend. The steps every way into a class shares, such as opening and closing an enrollment, are in `src/mocks/data/lifecycle.ts`.
+- **`shared/student-records`** holds what several sections show: the form for a student's details, choosing a document, and the read-only record. The student and guardian sections use it without importing the administration.
+- **The public pages** are a section of their own, `public-admission`. They have no session, load none of the administration's code, and keep a half-written form only in the memory of the tab.
+- **Texts** for all of this are loaded only on these pages.
+
 ## Boundaries prepared for the backend
 
-| Concern          | Where it connects                                                     |
-| ---------------- | --------------------------------------------------------------------- |
-| Authentication   | `/auth/*` and `/session` in the contract; `platform/session`          |
-| Tenant isolation | `/institution`; the backend scopes every query by the resolved tenant |
-| Authorisation    | 403 with code `forbidden`; the backend decides                        |
-| Audit logging    | The backend writes records with each change; `/audit` lists them      |
-| Files            | Not started. Plan: private storage with short-lived links             |
+| Concern           | Where it connects                                                             |
+| ----------------- | ----------------------------------------------------------------------------- |
+| Authentication    | `/auth/*` and `/session` in the contract; `platform/session`                  |
+| Tenant isolation  | `/institution`; the backend scopes every query by the resolved tenant         |
+| Authorisation     | 403 with code `forbidden`; the backend decides                                |
+| Audit logging     | The backend writes records with each change; `/audit` lists them              |
+| Files             | Not started. Plan: private storage with short-lived links                     |
+| Guardian identity | `POST /guardian-links/{linkId}/verification` records a decision a person made |
+| Messages          | None is sent. Applications list what a family would have been told            |
 
 ## Conventions
 

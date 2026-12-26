@@ -12,21 +12,33 @@ import { cn } from '../lib/cn';
 interface CheckboxProps extends Omit<ComponentProps<typeof CheckboxPrimitive.Root>, 'children'> {
   label: ReactNode;
   hint?: ReactNode;
+  invalid?: boolean;
+  /** The message that explains why the box is refused. */
+  errorId?: string;
 }
 
 const boxStyles =
   'grid size-5.5 shrink-0 place-items-center border border-line-strong bg-surface transition-colors duration-(--dur-fast) disabled:opacity-55';
 
-export function Checkbox({ label, hint, className, ...props }: CheckboxProps) {
+export function Checkbox({
+  label,
+  hint,
+  invalid = false,
+  errorId,
+  className,
+  ...props
+}: CheckboxProps) {
   const id = useId();
+  const describedBy = [invalid && errorId, hint && `${id}-hint`].filter(Boolean).join(' ');
   return (
     <div className={cn('flex min-h-11 items-start gap-3 py-2.5', className)}>
       <CheckboxPrimitive.Root
         id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-describedby={describedBy || undefined}
+        aria-invalid={invalid || undefined}
         className={cn(
           boxStyles,
-          'group rounded-xs text-white data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
+          'group rounded-xs text-white aria-invalid:border-danger data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary',
         )}
         {...props}
       >
@@ -61,6 +73,7 @@ export interface RadioOption {
   value: string;
   label: string;
   hint?: string;
+  disabled?: boolean;
 }
 
 interface RadioCardsProps extends Omit<ComponentProps<typeof RadioPrimitive.Root>, 'children'> {
@@ -75,7 +88,8 @@ export function RadioCards({ options, className, ...props }: RadioCardsProps) {
         <RadioPrimitive.Item
           key={option.value}
           value={option.value}
-          className="group flex min-h-12 items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-2.5 text-left transition-colors duration-(--dur-fast) hover:border-primary-line data-[state=checked]:border-primary data-[state=checked]:bg-primary-soft"
+          disabled={option.disabled}
+          className="group flex min-h-12 items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-2.5 text-left transition-colors duration-(--dur-fast) hover:border-primary-line disabled:cursor-not-allowed disabled:bg-sunken disabled:hover:border-line data-[state=checked]:border-primary data-[state=checked]:bg-primary-soft"
         >
           <span className={cn(boxStyles, 'rounded-full group-data-[state=checked]:border-primary')}>
             <RadioPrimitive.Indicator className="size-2.5 animate-pop-in rounded-full bg-primary" />

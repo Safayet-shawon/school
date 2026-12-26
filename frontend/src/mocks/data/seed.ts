@@ -1,15 +1,17 @@
 import type { UserCategory } from '@/api/types';
 import { institutionPolicies } from '../access';
+import { applicationSeeds, cycleSeeds } from '../fixtures/admissions';
 import { activitySeeds, approvalSeeds, noticeSeeds, notificationSeeds } from '../fixtures/feeds';
 import { memberSeeds, type MemberSeed } from '../fixtures/members';
 import { peopleBySchool, personId, type PersonKey } from '../fixtures/people';
 import { freeTeacherSeeds, lessonSeeds } from '../fixtures/school';
 import { policySeeds, settingsSeed } from '../fixtures/settings';
 import { academicSeeds, recordId } from '../fixtures/structure';
+import { studentSeeds } from '../fixtures/students';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 2;
+export const datasetVersion = 3;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -80,34 +82,58 @@ export function createDataset(slug: string): Dataset {
     return scope;
   };
 
+  const academic = academicSeeds(slug);
+  const thisYear = academic.sections
+    .filter((row) => row.yearId === record('year-2026'))
+    .map((row) => row.id.replace(`${slug}_`, ''));
+  const enrolled = studentSeeds(slug, thisYear);
+  const applied = applicationSeeds(slug);
+
   return structuredClone<Dataset>({
     version: datasetVersion,
     institution: slug,
     settings: settingsSeed(slug),
-    ...academicSeeds(slug),
+    ...academic,
+    cycles: cycleSeeds(slug),
+    applications: applied.applications,
+    enrollmentRules: { version: 1, rollScope: 'section', idPrefix: 'STU-' },
+    students: enrolled.students,
+    enrollments: enrolled.enrollments,
+    documents: [...enrolled.documents, ...applied.documents],
+    guardianLinks: enrolled.guardianLinks,
+    promotions: [],
     policies: policySeeds(),
-    people: Object.fromEntries(keys.map((key) => [id(key), { id: id(key), name: name(key) }])),
-    members: members.map((seed) => ({
-      id: `mbr_${slug}_${seed.person}`,
-      userId: id(seed.person),
-      version: 1,
-      institutionalId: seed.code,
-      category: categoryOf(seed),
-      title: seed.title,
-      department: departments[categoryOf(seed)] ?? { en: '', bn: '' },
-      status: seed.suspended ? 'suspended' : 'active',
-    })),
-    assignments: members.flatMap((seed) =>
-      seed.roles.map(({ role, scope, delegation }, index) => ({
-        id: `mbr_${slug}_${seed.person}_${index + 1}`,
-        memberId: `mbr_${slug}_${seed.person}`,
-        role,
-        scope: scoped(scope),
-        ...(delegation ? { delegation } : {}),
-        grantedById: delegation?.grantedBy ?? null,
-        grantedAt: delegation ? '2026-11-01T09:00:00+06:00' : '2026-01-01T09:00:00+06:00',
+    people: {
+      ...Object.fromEntries(keys.map((key) => [id(key), { id: id(key), name: name(key) }])),
+      ...enrolled.people,
+    },
+    members: [
+      ...members.map((seed) => ({
+        id: `mbr_${slug}_${seed.person}`,
+        userId: id(seed.person),
+        version: 1,
+        institutionalId: seed.code,
+        category: categoryOf(seed),
+        title: seed.title,
+        department: departments[categoryOf(seed)] ?? { en: '', bn: '' },
+        status: seed.suspended ? ('suspended' as const) : ('active' as const),
       })),
-    ),
+      ...enrolled.members,
+    ],
+    assignments: [
+      ...members.flatMap((seed) =>
+        seed.roles.map(({ role, scope, delegation }, index) => ({
+          id: `mbr_${slug}_${seed.person}_${index + 1}`,
+          memberId: `mbr_${slug}_${seed.person}`,
+          role,
+          scope: scoped(scope),
+          ...(delegation ? { delegation } : {}),
+          grantedById: delegation?.grantedBy ?? null,
+          grantedAt: delegation ? '2026-11-01T09:00:00+06:00' : '2026-01-01T09:00:00+06:00',
+        })),
+      ),
+      ...enrolled.assignments,
+    ],
     roleOverrides: institutionPolicies[slug] ?? {},
     roleVersions: {},
     audit: auditSeeds(slug, { ...Object.fromEntries(keys.map((key) => [key, id(key)])) } as Record<
