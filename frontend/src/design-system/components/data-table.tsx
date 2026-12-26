@@ -17,10 +17,19 @@ interface DataTableProps<T> {
   rows: readonly T[];
   getKey: (row: T) => Key;
   className?: string;
+  /** Every record at once, without pages. A phone then draws only the records near its screen. */
+  long?: boolean;
 }
 
 /** A real table on wide screens; each row becomes a labelled record on phones. */
-export function DataTable<T>({ caption, columns, rows, getKey, className }: DataTableProps<T>) {
+export function DataTable<T>({
+  caption,
+  columns,
+  rows,
+  getKey,
+  className,
+  long,
+}: DataTableProps<T>) {
   return (
     <table role="table" className={cn('stack-table w-full border-collapse text-left', className)}>
       <caption className="sr-only">{caption}</caption>
@@ -47,7 +56,10 @@ export function DataTable<T>({ caption, columns, rows, getKey, className }: Data
           <tr
             key={getKey(row)}
             role="row"
-            className="border-b border-line px-4 py-4 transition-colors last:border-b-0 hover:bg-canvas md:px-0"
+            className={cn(
+              'border-b border-line px-4 py-4 transition-colors last:border-b-0 hover:bg-canvas md:px-0',
+              long && 'max-md:[contain-intrinsic-size:auto_12rem] max-md:[content-visibility:auto]',
+            )}
           >
             {columns.map((column) => (
               <td

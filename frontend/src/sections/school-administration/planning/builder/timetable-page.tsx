@@ -265,7 +265,10 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-title font-semibold">
               {t('title', { name })}
-              <StatusBadge status={timetable.state} />
+              {/* A line of its own on a phone, so nothing moves when the font arrives. */}
+              <span className="flex max-sm:w-full">
+                <StatusBadge status={timetable.state} />
+              </span>
             </h1>
             <p className="text-ink-secondary">
               {[
@@ -284,7 +287,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
           </div>
           <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
             {editable && dirty ? (
-              <Button onClick={doSave} loading={save.isPending} className="max-sm:flex-1">
+              <Button onClick={doSave} loading={save.isPending} className="max-sm:w-full">
                 <Save aria-hidden />
                 {t('save')}
               </Button>
@@ -293,7 +296,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
               <Button
                 onClick={() => setAsking('approve')}
                 disabled={blocking > 0}
-                className="max-sm:flex-1"
+                className="max-sm:w-full"
               >
                 <CalendarCheck aria-hidden />
                 {t('approve')}
@@ -303,7 +306,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
               <Button
                 onClick={() => setAsking('publish')}
                 disabled={blocking > 0}
-                className="max-sm:flex-1"
+                className="max-sm:w-full"
               >
                 <Send aria-hidden />
                 {t('publish')}
@@ -317,6 +320,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
             ) : null}
             {may('revise') ? (
               <Button
+                className="max-sm:w-full"
                 loading={revise.isPending}
                 onClick={() =>
                   revise.mutate(undefined, {

@@ -272,6 +272,7 @@ function Sections({
         <DataTable
           caption={t('sections')}
           rows={overview.sections}
+          long
           getKey={(row) => row.section.id}
           columns={[
             {
