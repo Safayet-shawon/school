@@ -1,8 +1,147 @@
 # Phase log
 
+## Phase 02: Admission and Student Management
+
+Status: **built and awaiting independent review. Not approved.** On branch `phase/02-admission-student-management`, started from `main` at `045002b`. Nothing is merged or deployed, and Phase 03 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                           |
+| ----- | ------------------------------------------------------------------------------------------------------- |
+| 02-A  | Contract, saved records, permissions, admission settings, the public form and the progress page         |
+| 02-B  | Admission overview, applications, review, documents, assessment, decisions, waiting list, reopening     |
+| 02-C  | Enrollment in one step, rules for student IDs and rolls, printable registration confirmation            |
+| 02-D  | Student directory and profile, corrections, status, documents, achievements, history                    |
+| 02-E  | Guardian requests, verification, ending access, a student's own record and a guardian's linked children |
+| 02-F  | Import of students, enrollments and guardian requests, promotion, completing school and former students |
+| 02-G  | One journey through all of it, isolation and regression tests, measurements, previews and documents     |
+
+The states each record goes through and the rules for them are in [API contracts](API_CONTRACTS.md#admission-and-students-the-rules). Who may do what is in [Permissions](PERMISSIONS.md#admission-and-students).
+
+### Decisions
+
+| Decision                                                                  | Reason                                                                                                            |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| A student is a person with an account, and an enrollment is separate      | The name and ID are kept once. Profile, accounts and sign-in always agree, and old years stay as they were        |
+| Year, class, group, shift and campus follow from the section              | A combination that does not exist cannot be saved                                                                 |
+| Outside someone's part of the school the answer is 404, not 403           | A refusal must not confirm that a record exists                                                                   |
+| An application is looked up with a random reference and the date of birth | Neither can be guessed from the other, and the answer is the same whichever is wrong                              |
+| A guardian link gives nothing until a person has verified it              | A name, phone number, email address or student ID proves nothing                                                  |
+| A guardian is not told who else is linked                                 | It can be a sensitive matter in a family                                                                          |
+| An accepted applicant holds a seat                                        | Otherwise more could be accepted than a class can take                                                            |
+| Exceptions are possible, with a reason, and marked in the history         | Schools make them. Hidden exceptions are worse than visible ones                                                  |
+| Promotion is all or nothing. An import adds each good row on its own      | A half-promoted section is hard to repair. A file with one wrong row should not hold back the others. Both say so |
+| No promotion is suggested from results                                    | There are none before Phase 06. The page says so, and a person decides for each student                           |
+| Attendance, results, fees and discipline are named, not shown             | An empty or invented figure would mislead                                                                         |
+| Class teachers get no access to student records yet                       | What they need for their own section belongs with the teacher panel in Phase 04                                   |
+
+### Assumptions to confirm with the school
+
+- Who reviews, who decides, and whether one person may do both
+- Which documents each class needs, whether there is an assessment, and how the waiting list is used
+- The form of student IDs (`STU-00000` in the samples), and whether a roll is unique in a section or in a class
+- What counts as proof for a guardian, and who may end access
+- That a promoted student normally keeps the section letter and roll, and that nobody below the last class can complete school
+- How long applications that led to nothing are kept
+- All Bangla text, which needs a native reader's review
+- Dates, seats and questions of every admission, which are invented
+
+### Test results
+
+Run on 26 December 2026, Windows 10, Node 24, Chrome, on production builds.
+
+| Check                                           | Result                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| Generated API types match the contract          | Pass                                                            |
+| Type check, lint with zero warnings, formatting | Pass                                                            |
+| Unit and contract tests                         | 317 of 317 pass. Phase 01 had 223                               |
+| Browser tests                                   | 183 of 183 pass. Phase 01 had 109                               |
+| Accessibility (axe, WCAG 2.2 AA)                | No violations on 50 pages, in both languages, at 390 and 1440px |
+| Sideways scrolling                              | None at 360, 390, 768, 1024 or 1440px on those pages            |
+| Production build                                | Pass in mock and live modes                                     |
+| Demo data in the live build                     | None in 147 browser files, and no mock address on the server    |
+
+One browser test follows a child through everything: application, review, documents, decision, enrollment, directory and accounts, guardian verification, the guardian's own view, and the end of that access. Refused requests are compared with the saved records before and after. Isolation is tested between schools, between parts of a school, between guardians, and after a change of account, including what stays in the browser.
+
+**Found by testing and fixed:**
+
+- Opening a record right after typing in a search did nothing. The late address change cancelled the opening. This concerned every list, also those of Phase 01.
+- The search box kept its text when the menu opened the same list again.
+- **A regression in Phase 01:** the form for giving access found nobody. It read the first twenty accounts and then left out students and guardians, which fill the whole first page now that a school has hundreds. The API leaves them out first now.
+- On a tablet the student directory was 80px too wide and the admission settings 11px. Their labels repeated the column titles; they are shorter now.
+- The school's name in the header of the public pages had a spoken name that left out part of the visible text.
+- Opening the filters on a phone took about 240 to 310 ms. The button answers first now, in about 110 to 130 ms.
+- A promotion draft said "passed" in Bangla, although no results are known.
+- `corepack pnpm check` stopped at once on a computer without a global pnpm, although the README promises that none is needed.
+- The live build carried one fictional name, in the sample table of the component showcase. The live check looks for the people and records of this phase as well now.
+- The contract test sometimes ran out of time on a busy computer. It prepares each schema once now and is about twenty times faster.
+
+### Performance
+
+Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer, not field data.
+
+| Page                     | LCP       | Buttons respond | Tap    | Layout shift | Script | Same page under load |
+| ------------------------ | --------- | --------------- | ------ | ------------ | ------ | -------------------- |
+| Admission form, English  | **1.4 s** | 3.9 s           | 208 ms | 0.000        | 354 KB | 1.5 to 2.0 s         |
+| Admission form, Bangla   | **1.6 s** | 4.2 s           | 208 ms | 0.001        | 354 KB | 1.6 to 2.4 s         |
+| Student list, English    | **1.8 s** | 3.9 s           | 120 ms | 0.000        | 326 KB | 1.7 to 2.9 s         |
+| Student list, Bangla     | **2.1 s** | 4.6 s           | 104 ms | 0.005        | 326 KB | 2.1 to 3.7 s         |
+| Student profile, English | **1.5 s** | 3.8 s           | 104 ms | 0.002        | 384 KB | 1.5 to 2.0 s         |
+| Student profile, Bangla  | **1.9 s** | 4.5 s           | 136 ms | 0.006        | 384 KB | 1.9 to 2.9 s         |
+
+Every page meets the 2.5 s target on a quiet computer. **With other programs running, some runs missed it:** the student list in both languages and the profile in Bangla. The last column shows the other runs of the same day, so these pages have little room to spare.
+
+The approved `main` was built and measured beside this branch to see whether older pages became slower. The ranges cover every run of the day, quiet or not. They overlap, so no clear slowdown was found:
+
+| Page             | Phase 01, as documented | `main`, same day | This branch, same day |
+| ---------------- | ----------------------- | ---------------- | --------------------- |
+| Overview, Bangla | 1.9 s                   | 1.8 to 4.0 s     | 1.9 to 3.6 s          |
+| People, Bangla   | 1.7 s                   | 1.7 to 3.4 s     | 2.0 to 3.1 s          |
+
+**Still slow:** as in earlier phases, a page can be read two to three seconds before its buttons respond. The first tap on the admission form takes just over the 200 ms usually called good. No real phone or network was used, and a real backend adds its own response time.
+
+### Known limitations
+
+- The mock API shows how the rules behave. **It protects nothing.** The backend has to enforce every one of them.
+- Sign-in, invitations and messages are simulated. A guardian is verified by a person in the office; no code or identity service is involved.
+- No file is kept. The demo records the kind, type and size of a document. Viewing, virus checks and private storage need the backend.
+- Nothing limits how often the public pages can be called. That is a duty of the backend.
+- A half-written application is lost with a reload, on purpose: nothing about a child is kept in the browser.
+- The overview's student totals and attendance are still the sample figures of Phase 00. They do not count the students added here.
+- Requests to the demo API without the demo cookie share one set of records. Browsers always have their own.
+- Imports add records and do not change existing ones. A promotion holds at most 300 students, and an import 500 rows.
+- The API does not refuse a staff role for a student's account. The form does not offer it.
+- Changes are written to the history. Refused attempts are not; the contract asks the backend for that.
+- A short confirmation message can cover a button at the bottom of a phone for a few seconds.
+- The limits listed for Phases 00 and 01 about browsers, screen readers, hosting and the fixed clock still apply.
+
+### Questions for the review
+
+- May the person who reviews an application also decide it?
+- Should an administrator be able to enroll into a full section, with a reason? Today that is refused.
+- Should a student's own record show the guardians linked to it? Today it shows those that are verified.
+- Should the API refuse staff roles for students altogether?
+
+### Previews
+
+| Desktop, English                                                   |                                                                            |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| ![Public application form](previews/phase-02/apply-desktop-en.png) | ![Admission overview](previews/phase-02/admission-desktop-en.png)          |
+| ![Applications](previews/phase-02/applications-desktop-en.png)     | ![Reviewing an application](previews/phase-02/review-desktop-en.png)       |
+| ![Enrollment](previews/phase-02/enroll-desktop-en.png)             | ![Student directory](previews/phase-02/students-desktop-en.png)            |
+| ![Student profile](previews/phase-02/student-desktop-en.png)       | ![Guardian links](previews/phase-02/guardians-desktop-en.png)              |
+| ![Verifying a guardian](previews/phase-02/verify-desktop-en.png)   | ![Checking a student import](previews/phase-02/import-desktop-en.png)      |
+| ![Promotion draft](previews/phase-02/promotion-desktop-en.png)     | ![A guardian's linked children](previews/phase-02/children-desktop-en.png) |
+
+| Mobile, Bangla                                                    |                                                                      |                                                               |                                                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Public application form](previews/phase-02/apply-mobile-bn.png) | ![Admission overview](previews/phase-02/admission-mobile-bn.png)     | ![Applications](previews/phase-02/applications-mobile-bn.png) | ![Reviewing an application](previews/phase-02/review-mobile-bn.png)       |
+| ![Enrollment](previews/phase-02/enroll-mobile-bn.png)             | ![Student directory](previews/phase-02/students-mobile-bn.png)       | ![Student profile](previews/phase-02/student-mobile-bn.png)   | ![Guardian links](previews/phase-02/guardians-mobile-bn.png)              |
+| ![Verifying a guardian](previews/phase-02/verify-mobile-bn.png)   | ![Checking a student import](previews/phase-02/import-mobile-bn.png) | ![Promotion draft](previews/phase-02/promotion-mobile-bn.png) | ![A guardian's linked children](previews/phase-02/children-mobile-bn.png) |
+
 ## Phase 01: School Administration
 
-Status: **corrected after an independent review, awaiting final approval.** On branch `phase/01-school-administration`. Nothing is merged or deployed, and Phase 02 has not started.
+Status: **approved** and merged into `main` at `045002b`. Nothing has been deployed.
 
 ### Completed
 
@@ -250,7 +389,7 @@ The first records come from the demo files on the same computer. A real backend 
 
 ### Remaining
 
-Phases 02 to 15. Each starts only after the previous one is approved.
+Phases 03 to 15. Each starts only after the previous one is approved.
 
 ### Previews
 

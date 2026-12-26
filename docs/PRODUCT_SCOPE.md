@@ -7,8 +7,8 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 | Phase | Scope                                   | Status            |
 | ----- | --------------------------------------- | ----------------- |
 | 00    | Foundation and design system            | Approved          |
-| 01    | School administration                   | Awaiting approval |
-| 02    | Admission and student management        | Not started       |
+| 01    | School administration                   | Approved          |
+| 02    | Admission and student management        | Awaiting approval |
 | 03    | Academic management                     | Not started       |
 | 04    | Teacher panel                           | Not started       |
 | 05    | Discipline management                   | Not started       |
@@ -42,6 +42,22 @@ Leave for **staff** stays, because it belongs to HR.
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
 
+## What Phase 02 contains
+
+| Part               | What works                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admission settings | Admissions for a year: dates, classes, groups, shifts, sections, questions, documents, assessment, waiting list, who decides. Draft, published, paused, closed |
+| Public application | A form in five short steps for families without an account, a reference, and a progress page that needs the reference and the date of birth                    |
+| Review             | Overview of what waits, applications with search and filters, documents, questions to the family, assessment, decision with reasons, exceptions, reopening     |
+| Enrollment         | An accepted applicant becomes a student in one step: account, student ID, class, roll and guardian requests. A printable registration confirmation             |
+| Students           | Directory, and a profile with personal details, guardians, enrollments, documents, achievements, and a history of every change                                 |
+| Guardians          | Requests, verification by a person, ending access with a reason, several children for one guardian                                                             |
+| Own records        | A student reads the own record. A verified guardian reads the linked children. The full portals stay in Phase 07                                               |
+| Import             | Students, enrollments and guardian requests from CSV, on the import of Phase 01                                                                                |
+| Promotion          | A draft for a section, a decision for each student, every conflict shown, all or nothing, and a history. Completing school and former students                 |
+
+It stops there on purpose. Attendance, marks, results, fees, discipline cases and messages belong to later phases. The profile names them as "not in this profile yet" and shows no invented figures.
+
 ## What Phase 01 contains
 
 | Part              | What works                                                                                                                                       |
@@ -54,7 +70,7 @@ Students, guardians, teachers, accountants, office staff, administrators and lea
 | Imports           | Classes, sections, subjects, rooms and staff accounts from CSV, with matching, checking and a history                                            |
 | Activity history  | Who changed what, when, from which value to which, and why                                                                                       |
 
-It stops there on purpose. Timetables, marks, examination schedules, discipline cases, payroll, admissions and student profiles belong to later phases. Policies are recorded here, and the phases that use them will apply them.
+It stops there on purpose. Timetables, marks, examination schedules, discipline cases and payroll belong to later phases. Policies are recorded here, and the phases that use them will apply them.
 
 ## What Phase 00 contains
 

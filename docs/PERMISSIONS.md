@@ -45,7 +45,7 @@ An administrator hands over chosen permissions until a date.
 - They receive only what is named, and only while the person who delegated still holds it.
 - They can never pass it on: `access.delegate` and `members.manage` cannot be delegated.
 - After the last day the access ends by itself. The longest delegation is one year.
-- For part of the school, only `attendance.view`, `academics.view` and `academics.manage` can be delegated. The other permissions mean the whole school.
+- For part of the school, only `attendance.view`, `academics.view`, `academics.manage` and the permissions for applications, students, documents, guardians, enrollment and promotion can be delegated. The other permissions mean the whole school, among them `admissions.configure` and `students.import`.
 
 ## Giving access
 
@@ -90,7 +90,46 @@ One set of saved records serves both the pages and the API: `frontend/src/mocks/
 | `audit.view`                         | Activity history                | Yes                      | If delegated                                     |
 | `platform.*`                         | Institutions, plans and billing | No                       | Zerosoft26 staff                                 |
 
-All of these are assumptions for the prototype. The school has to confirm its own rules. An import also needs the permission for the records it adds: `members.manage` for accounts, `academics.manage` for the rest.
+### Admission and students
+
+Each is checked on its own. None includes another.
+
+| Permission               | Allows                                                                 | Administrator, principal | Others                                   |
+| ------------------------ | ---------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
+| `admissions.view`        | See applications                                                       | Yes                      | Assistant head: shift. Admission officer |
+| `admissions.configure`   | Admissions, and the rules for student IDs and rolls. Whole school only | Yes                      | If delegated                             |
+| `admissions.review`      | Start a review, ask the family, plan and record an assessment, correct | Yes                      | Assistant head: shift. Admission officer |
+| `admissions.decide`      | Accept, put on the waiting list, reject, reopen                        | Yes                      | If delegated                             |
+| `enrollments.manage`     | Enroll, and correct a section or roll                                  | Yes                      | If delegated                             |
+| `students.view`          | Directory and profile                                                  | Yes                      | Assistant head: shift                    |
+| `students.manage`        | Correct details, change the status, add documents and achievements     | Yes                      | If delegated                             |
+| `students.import`        | Import files about students. Whole school only                         | Yes                      | If delegated                             |
+| `student_documents.view` | See which documents exist and their status, of applicants and students | Yes                      | Assistant head: shift. Admission officer |
+| `guardians.view`         | See guardians and their contact details, of applicants and students    | Yes                      | Assistant head: shift. Admission officer |
+| `guardians.manage`       | Add, verify and end guardian links                                     | Yes                      | If delegated                             |
+| `promotions.manage`      | Prepare and confirm promotions, together with `students.view`          | Yes                      | If delegated                             |
+
+- **Two rights for some steps.** Checking an applicant's document needs `admissions.review` and `student_documents.view`, and a student's needs `students.manage` and `student_documents.view`. Working with guardian links needs `guardians.manage` and `guardians.view`. Importing students or enrollments also needs `enrollments.manage`, and importing guardian requests `guardians.manage`.
+- **A decision needs more than the permission.** The admission names the roles that decide, and the person must hold one of them.
+- **Scope.** An application belongs to the class, shift and campus it asks for. A student belongs to the section of the current enrollment. Outside that part, lists, counts, search, single records and changes all behave as if the record did not exist: 404, not 403.
+- **Parts of a record.** Without `guardians.view` or `student_documents.view` those parts arrive as `null`, also inside an application, a profile, its history and a registration. Enrollments in sections the caller cannot see are left out, and the profile says that some are hidden.
+- **Class teachers** get none of these yet. What they need for their own section is a decision for Phase 04.
+
+### Students and guardians
+
+Ownership is separate from the permissions above, and no staff permission is involved.
+
+| Rule                                   | How it works                                                                                                           |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| A student sees one record              | `GET /me/student` takes no ID. It answers from the signed-in membership                                                |
+| A guardian sees verified children only | `GET /me/children/{studentId}` answers 404 for every other ID, whether that student exists or not                      |
+| A link starts without any access       | It comes from an application, an import or the office, and stays `pending` until a person verifies it                  |
+| What counts as proof                   | Seen in person with papers, school records, or a court order. The system never decides from a name, phone, email or ID |
+| An existing account                    | Is found only by its exact ID. A different name needs an explanation. Nobody can verify their own account              |
+| Ending access                          | Needs a cause and an explanation, and counts from the next request. The last link that ends also ends the role         |
+| What they do not see                   | Staff notes, reasons, decisions, documents, and who else asked to be linked                                            |
+
+All of these are assumptions for the prototype. The school has to confirm its own rules. An import also needs the permission for the records it adds: `members.manage` for accounts, `academics.manage` for school setup, and those named above for students.
 
 ## Notices and notifications
 
@@ -111,6 +150,9 @@ All of these are assumptions for the prototype. The school has to confirm its ow
 ## For the backend
 
 - Work out grants on the server and send them with the session.
-- Scope by record as well: a guardian sees their own children, a teacher their own classes.
+- Scope by record as well: a guardian sees only verified children, a student only the own record, a teacher only the own classes.
+- Scope the query itself, not its result. Totals, search, suggestions, exports and error texts must not show that a record outside the scope exists.
+- Limit how often the public admission addresses can be called, by network address and by reference. Use the same answer and the same time for a wrong reference and a wrong birthday.
+- Verify guardians with a real process. Messages, one-time codes and identity services are not connected.
 - Record who approved, declined, published, assigned or delegated, and when. See [Audit records](API_CONTRACTS.md#audit-records).
 - Check a grant and save it in one transaction, so two administrators cannot remove each other as the last one.

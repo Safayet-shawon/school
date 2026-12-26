@@ -12,6 +12,18 @@ Every address starts with a language: `/en` or `/bn`.
 | `/session-expired` | Shown when a session ends during use       |
 | `/unauthorized`    | Shown when a role may not open a page      |
 
+### Admission, for families
+
+No account is needed. These pages know nothing about other applications.
+
+| Path                  | Page                                                                 |
+| --------------------- | -------------------------------------------------------------------- |
+| `/admission`          | What is open, until when, and what to keep ready                     |
+| `/admission/apply`    | The form. `?for=` names the admission and `?step=` the step          |
+| `/admission/progress` | Status of one application, after its reference and the date of birth |
+
+The answers of a form are never part of an address and are not kept in the browser.
+
 ## Workspaces
 
 | Path                   | Role                              | Opens in | Now                |
@@ -24,7 +36,9 @@ Every address starts with a language: `/en` or `/bn`.
 | `/teacher`             | Class or subject teacher          | Phase 04 | Introduction       |
 | `/examinations`        | Examination controller            | Phase 06 | Introduction       |
 | `/student`             | Student                           | Phase 07 | Introduction       |
+| `/student/record`      | Student                           | Phase 07 | Own record         |
 | `/guardian`            | Guardian                          | Phase 07 | Introduction       |
+| `/guardian/children`   | Guardian                          | Phase 07 | Linked children    |
 | `/finance`             | Accounts officer                  | Phase 08 | Introduction       |
 | `/inventory`           | Inventory officer                 | Phase 09 | Introduction       |
 | `/hr`                  | HR officer                        | Phase 10 | Introduction       |
@@ -61,7 +75,27 @@ Each page needs the permission for the whole school, unless it says _any part_. 
 | `/admin/imports`     | Imports                                     | `imports.manage`           |
 | `/admin/activity`    | Activity history                            | `audit.view`               |
 
-Tabs and the year are kept in the address, for example `/admin/subjects?tab=mappings`. `/admin/people?role=` filters by role and `/admin/activity?record=` shows one record.
+### Admission and students
+
+These answer for one part of the school as well, unless it says _whole school_.
+
+| Path                                         | Page                                    | Permission                               |
+| -------------------------------------------- | --------------------------------------- | ---------------------------------------- |
+| `/admin/admission`                           | What is waiting, and seats by class     | `admissions.view`                        |
+| `/admin/admission/applications`              | Applications                            | `admissions.view`                        |
+| `/admin/admission/applications/<id>`         | Review and decision                     | `admissions.view`, and one for each step |
+| `/admin/admission/applications/<id>/enroll`  | Enrollment                              | `enrollments.manage`                     |
+| `/admin/admission/settings`, `/new`, `/<id>` | Admissions, and rules for IDs and rolls | `admissions.configure`, whole school     |
+| `/admin/students`                            | Student directory                       | `students.view`                          |
+| `/admin/students/<id>`                       | Profile                                 | `students.view`, and one for some tabs   |
+| `/admin/students/<id>/registration`          | Registration confirmation, for printing | `students.view`                          |
+| `/admin/guardians`                           | Guardian links, those waiting first     | `guardians.view`                         |
+| `/admin/promotions`, `/new`, `/<id>`         | Promotions, a new draft, one promotion  | `promotions.manage` and `students.view`  |
+| `/admin/student-imports`                     | Student import                          | `students.import`, whole school          |
+
+An address of a record outside the caller's part of the school answers as if the record did not exist.
+
+Search, filters, order and page of these lists are in the address, so going back, reloading and sharing keep them. Tabs and the year are kept in the address, for example `/admin/subjects?tab=mappings`. `/admin/people?role=` filters by role and `/admin/activity?record=` shows one record.
 
 ## Internal
 
