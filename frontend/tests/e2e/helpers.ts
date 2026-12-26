@@ -6,7 +6,7 @@ interface DemoState {
   network?: string;
 }
 
-const url = 'http://localhost:3000';
+const url = `http://localhost:${process.env.PW_PORT ?? '3000'}`;
 
 export async function setDemo(context: BrowserContext, { account, tenant, network }: DemoState) {
   const values = { zs_demo_account: account, zs_demo_tenant: tenant, zs_demo_network: network };

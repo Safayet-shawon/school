@@ -97,6 +97,19 @@ describe('who can take a lesson', () => {
   });
 });
 
+describe('a lesson that has ended', () => {
+  it('says so, and gets nobody any more', async () => {
+    // The clock stands at 10:42.
+    const today = await lessonsOf('2026-11-17');
+    for (const row of today) expect(row.over).toBe(row.endsAt <= '10:42');
+    const ended = today.find((row) => row.over)!;
+    expect(today.some((row) => !row.over)).toBe(true);
+    await refused(() => assign(ended.id, 'usr_golam'), 409);
+    expect((await lessonsOf('2026-11-16')).every((row) => row.over)).toBe(true);
+    expect((await lessonsOf('2026-11-18')).some((row) => row.over)).toBe(false);
+  });
+});
+
 describe('a cover', () => {
   it('shows up for both teachers and the class, and leaves the routine alone', async () => {
     const { lesson, teachers } = await lessonAndChoices();

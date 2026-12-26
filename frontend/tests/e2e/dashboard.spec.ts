@@ -116,7 +116,9 @@ test('demo controls change the account and the school', async ({ page }) => {
   await page.getByRole('button', { name: 'Demo controls' }).click();
   await page.getByRole('combobox', { name: 'School' }).click();
   await page.getByRole('option', { name: 'Shapla Model School' }).click();
-  await expect(page.getByText('1,269', { exact: true })).toBeVisible();
+  // Only inside the page: a page that is still arriving holds its text a second time, hidden.
+  const students = page.getByRole('main').getByText('1,269', { exact: true });
+  await expect(students).toBeVisible();
   await responds(page);
   const primary = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--brand-primary'),

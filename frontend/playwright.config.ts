@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 const channel = process.env.PW_CHANNEL ?? 'chrome';
 const chrome = channel ? { channel } : {};
 
+/** Set PW_PORT when something else already uses port 3000. */
+const port = process.env.PW_PORT ?? '3000';
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -18,7 +21,7 @@ export default defineConfig({
   use: {
     // Some browsers refuse service workers, so nothing may depend on one.
     serviceWorkers: 'block',
-    baseURL: 'http://localhost:3000',
+    baseURL: `http://localhost:${port}`,
     // Recording every run makes the browsers slow enough to fail on their own.
     trace: 'on-first-retry',
     ...chrome,
@@ -32,8 +35,8 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'], ...chrome }, testMatch: /mobile/ },
   ],
   webServer: {
-    command: 'corepack pnpm start',
-    url: 'http://localhost:3000/en/login',
+    command: `corepack pnpm start -p ${port}`,
+    url: `http://localhost:${port}/en/login`,
     reuseExistingServer: true,
   },
 });
