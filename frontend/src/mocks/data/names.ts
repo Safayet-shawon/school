@@ -84,4 +84,13 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   guardian_link: { en: 'guardian link', bn: 'অভিভাবক সংযোগ' },
   student_document: { en: 'student document', bn: 'শিক্ষার্থীর কাগজ' },
   promotion: { en: 'promotion', bn: 'শ্রেণি উন্নয়ন' },
+  period_template: { en: 'period times', bn: 'পিরিয়ডের সময়সূচি' },
+  scheduling_settings: { en: 'scheduling settings', bn: 'রুটিনের সেটিংস' },
+  weekly_need: { en: 'weekly periods', bn: 'সাপ্তাহিক পিরিয়ড' },
+  availability: { en: 'availability', bn: 'সময়ের সীমা' },
+  timetable: { en: 'routine', bn: 'রুটিন' },
+  curriculum: { en: 'syllabus', bn: 'পাঠ্যসূচি' },
+  syllabus_progress: { en: 'syllabus progress', bn: 'পাঠ্যসূচির অগ্রগতি' },
+  lesson_plan: { en: 'lesson plan', bn: 'পাঠ পরিকল্পনা' },
+  homework: { en: 'homework', bn: 'বাড়ির কাজ' },
 };

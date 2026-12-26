@@ -8,7 +8,8 @@ import type {
 } from '@/api/types';
 import { can, scopesOf } from '@/platform/access/permissions';
 import { reachesSection } from '@/platform/access/scopes';
-import { schoolDay, type AttendanceSource } from '../fixtures/school';
+import { timesOverlap } from '@/shared/school-time';
+import { demoDate, schoolDay, uncoveredTime, type AttendanceSource } from '../fixtures/school';
 import { recordId } from '../fixtures/structure';
 import type { ActivityRecord, ApprovalRecord, Dataset, NoticeRecord } from './types';
 import { actorName, sectionName } from './names';
@@ -78,12 +79,17 @@ export function notificationsFor(
 }
 
 export function schoolDayView(data: Dataset): SchoolDay {
-  const covered = new Set(data.covers.map((cover) => cover.lessonId));
-  const busy = new Set(data.covers.map((cover) => cover.teacherId));
+  // The same covers as in the routines, so sending someone from either page counts on both.
+  const covers = data.covers.filter(
+    (cover) =>
+      cover.status === 'assigned' && cover.date === demoDate && timesOverlap(cover, uncoveredTime),
+  );
+  const covered = new Set(covers.map((cover) => cover.sectionId));
+  const busy = new Set(covers.map((cover) => cover.teacherId));
   return schoolDay(
     data.institution,
     data.lessons
-      .filter((lesson) => !covered.has(lesson.id))
+      .filter((lesson) => !covered.has(lesson.sectionId))
       .map(({ id, teacherId, sectionId, subjectId }) => {
         const section = data.sections.find((item) => item.id === sectionId)!;
         return {

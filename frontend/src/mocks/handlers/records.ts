@@ -339,6 +339,14 @@ const auditNeeds: Partial<Record<AuditRow['resource'], Permission>> = {
   promotion: 'students.view',
   guardian_link: 'guardians.view',
   student_document: 'student_documents.view',
+  // A reason in these can say why a teacher is away.
+  availability: 'timetables.manage',
+  cover: 'cover.assign',
+  timetable: 'timetables.view',
+  curriculum: 'curriculum.view',
+  syllabus_progress: 'curriculum.view',
+  lesson_plan: 'planning.view',
+  homework: 'planning.view',
 };
 
 /** Read only on purpose: a wrong entry is answered with a new change, never by editing history. */

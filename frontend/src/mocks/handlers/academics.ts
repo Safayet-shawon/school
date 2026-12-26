@@ -16,6 +16,10 @@ import { coversScope, reachesSection } from '@/platform/access/scopes';
 import { today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { dependenciesOf, yearClosed } from '../data/links';
+import { seesCurriculum } from '../data/curriculum';
+import { reachesCourse, sectionBy } from '../data/schedule';
+import { seesTimetable } from '../data/timetables';
+import { seesPlan } from './planning';
 import { mappingName, plain, sectionName } from '../data/names';
 import { reachesPlace, sectionOf } from '../data/students';
 import type { Dataset } from '../data/types';
@@ -173,6 +177,16 @@ function usesOf(context: Context, data: Dataset, resource: AuditResource, id: st
   }
   for (const row of data.enrollments) {
     if (reachesPlace(session, 'students.view', sectionOf(data, row))) open.add(row.id);
+  }
+  if (can(session, 'timetables.view')) for (const row of data.periodTemplates) open.add(row.id);
+  for (const row of data.timetables) if (seesTimetable(data, session, row)) open.add(row.id);
+  for (const row of data.curriculums) if (seesCurriculum(data, session, row)) open.add(row.id);
+  for (const row of [...data.lessonPlans, ...data.homework]) {
+    if (seesPlan(data, session, row)) open.add(row.id);
+  }
+  for (const row of data.covers) {
+    const section = sectionBy(data, row.sectionId);
+    if (reachesCourse(session, 'cover.assign', section, row.subjectId)) open.add(row.id);
   }
   const seesAccess = canEverywhere(session, 'members.view');
   return found.filter((item) => (item.resource === 'assignment' ? seesAccess : open.has(item.id)));

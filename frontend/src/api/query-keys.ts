@@ -7,6 +7,15 @@ import type {
 import type { ApplicationQuery } from './services/admissions';
 import type { ApprovalQuery } from './services/approvals';
 import type { NoticeQuery } from './services/notices';
+import type {
+  CoverQuery,
+  DayRange,
+  HomeworkQuery,
+  OverviewQuery,
+  PlanQuery,
+  ScheduleQuery,
+  TimetableQuery,
+} from './services/planning';
 import type { RecordKey, RecordQuery } from './services/records';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { ShiftFilter } from './types';
@@ -70,6 +79,38 @@ export const queryKeys = (context: string) => {
       promotion: (id: string) => [...admin, 'promotion', id] as const,
       candidates: (sectionId: string, toYearId: string) =>
         [...admin, 'candidates', sectionId, toYearId] as const,
+      /** Routines, syllabuses and plans. They follow from the records above, so they share a root. */
+      planning: {
+        overview: (query: OverviewQuery) => [...admin, 'planning', 'overview', query] as const,
+        templates: (yearId: string | undefined) =>
+          [...admin, 'planning', 'templates', yearId ?? null] as const,
+        settings: [...admin, 'planning', 'settings'] as const,
+        needs: (yearId: string | undefined) =>
+          [...admin, 'planning', 'needs', yearId ?? null] as const,
+        availability: [...admin, 'planning', 'availability'] as const,
+        timetables: (query: TimetableQuery) => [...admin, 'planning', 'timetables', query] as const,
+        timetable: (id: string) => [...admin, 'planning', 'timetable', id] as const,
+        check: (id: string, entries: string) =>
+          [...admin, 'planning', 'timetable', id, 'check', entries] as const,
+        suggestions: (id: string, entries: string, slot: string) =>
+          [...admin, 'planning', 'timetable', id, 'suggestions', entries, slot] as const,
+        occupancy: (id: string) => [...admin, 'planning', 'timetable', id, 'occupancy'] as const,
+        schedule: (query: ScheduleQuery) => [...admin, 'planning', 'schedule', query] as const,
+        ownRoutine: (query: DayRange) => [...admin, 'planning', 'own-routine', query] as const,
+        covers: (query: CoverQuery) => [...admin, 'planning', 'covers', query] as const,
+        coverDay: (date: string) => [...admin, 'planning', 'cover-day', date] as const,
+        coverOptions: (lessonId: string) =>
+          [...admin, 'planning', 'cover-options', lessonId] as const,
+        syllabuses: (yearId: string | undefined) =>
+          [...admin, 'planning', 'syllabuses', yearId ?? null] as const,
+        syllabus: (id: string) => [...admin, 'planning', 'syllabus', id] as const,
+        progress: (id: string, sectionId: string) =>
+          [...admin, 'planning', 'syllabus', id, 'progress', sectionId] as const,
+        options: [...admin, 'planning', 'options'] as const,
+        calendar: (query: DayRange) => [...admin, 'planning', 'calendar', query] as const,
+        lessonPlans: (query: PlanQuery) => [...admin, 'planning', 'lesson-plans', query] as const,
+        homework: (query: HomeworkQuery) => [...admin, 'planning', 'homework', query] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.4.0
+  version: 0.5.0
   description: >
-    Phase 00, 01 and 02 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02 and 03 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -122,17 +122,41 @@ paths:
         default: { $ref: '#/components/responses/Problem' }
   /cover-assignments:
     parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listCovers
+      summary: Covers in the caller's scope, cancelled ones included
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/CoverStatus' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/CoverPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
     post:
       operationId: assignCover
+      summary: Send another teacher to one lesson on one date
+      description: >-
+        A dated exception. The routine itself stays as it is. The teacher is checked again here,
+        whatever the screen offered.
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/CoverRequest' } } }
       responses:
         '200':
-          {
-            description: The updated school day,
-            content: { application/json: { schema: { $ref: '#/components/schemas/SchoolDay' } } },
-          }
+          description: >-
+            A lesson from the school day was covered. The updated school day. Needs cover.assign for
+            the whole institution.
+          content: { application/json: { schema: { $ref: '#/components/schemas/SchoolDay' } } }
+        '201':
+          description: A lesson from a schedule was covered
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CoverAssignment' } } }
         default: { $ref: '#/components/responses/Problem' }
   /approvals:
     parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
@@ -2756,6 +2780,877 @@ paths:
             content: { application/json: { schema: { $ref: '#/components/schemas/OwnRecord' } } },
           }
         default: { $ref: '#/components/responses/Problem' }
+  /academics/overview:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getAcademicOverview
+      summary: Where routines, teachers and syllabuses stand, for the part of the school the caller may see
+      description: >-
+        Every figure is counted from the saved records on each request. Records outside the
+        caller's scope are neither listed nor counted.
+      parameters:
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: termId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: groupId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AcademicOverview' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /period-templates:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listPeriodTemplates
+      parameters:
+        - { name: yearId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { type: array, items: { $ref: '#/components/schemas/PeriodTemplate' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createPeriodTemplate
+      description: Needs timetables.manage for the whole institution, because every class of a shift shares its periods.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PeriodTemplateInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PeriodTemplate' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /period-templates/{templateId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: templateId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updatePeriodTemplate
+      description: >-
+        Refused with in_use once a published routine is built on it, so that no routine of the past
+        changes its times. Copy it instead.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PeriodTemplateUpdate' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PeriodTemplate' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /period-templates/{templateId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: templateId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: setPeriodTemplateStatus
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Changed,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PeriodTemplate' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /scheduling-settings:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getSchedulingSettings
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/SchedulingSettings' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateSchedulingSettings
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/SchedulingSettingsUpdate' } },
+            },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/SchedulingSettings' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /weekly-needs:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listWeeklyNeeds
+      summary: How many periods a week each subject of a class needs
+      parameters:
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/WeeklyNeed' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /weekly-needs/{mappingId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: mappingId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updateWeeklyNeed
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/WeeklyNeedUpdate' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/WeeklyNeed' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /availability:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listAvailability
+      summary: Times a teacher, a room or a section cannot have a lesson, or would rather not
+      parameters:
+        - { name: kind, in: query, schema: { $ref: '#/components/schemas/AvailabilityKind' } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/Availability' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createAvailability
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/AvailabilityInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/Availability' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /availability/{availabilityId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: availabilityId, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: removeAvailability
+      responses:
+        '204': { description: Removed }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listTimetables
+      summary: Every version of the routines in the caller's scope
+      description: Drafts and reviewed versions appear only to people who prepare or publish routines.
+      parameters:
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/TimetableState' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/TimetablePage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createTimetable
+      summary: Start a draft, empty or copied from an earlier version of the same section
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/TimetableCreate' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Timetable' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/check:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: checkTimetable
+      summary: Find conflicts in entries that are not saved yet
+      description: Runs the same rules as publishing and saves nothing.
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json: { schema: { $ref: '#/components/schemas/TimetableCheckRequest' } },
+            },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/TimetableCheck' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/suggestions:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: suggestLessons
+      summary: Lessons that fit without a blocking conflict
+      description: >-
+        For one period, every lesson that fits, in a fixed order. Without a period, one lesson for
+        each free period, chosen by the same order. The same question always gets the same answer.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/SuggestionRequest' } } },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: '#/components/schemas/LessonSuggestion' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/publications:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: publishTimetables
+      summary: Publish one or several routines from a date, all together or not at all
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/TimetablePublication' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Published,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: '#/components/schemas/TimetableSummary' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/{timetableId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: timetableId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getTimetable
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Timetable' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateTimetable
+      summary: Save a draft. Conflicts are reported and kept, because a draft may be unfinished.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/TimetableUpdate' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Timetable' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: discardTimetable
+      summary: Discard a draft that was never published
+      responses:
+        '204': { description: Discarded }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/{timetableId}/occupancy:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: timetableId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getTimetableOccupancy
+      summary: When the teachers of this section and the rooms are taken elsewhere
+      description: Times only. Which class or which reason takes them is never said here.
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/Occupancy' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/{timetableId}/review:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: timetableId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: reviewTimetable
+      summary: Approve a draft for publishing, or return it for correction with a reason
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/TimetableReview' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Timetable' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /timetables/{timetableId}/withdrawal:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: timetableId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: withdrawTimetable
+      summary: Take back a published routine that has not started yet. The one before it continues.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/TimetableWithdrawal' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Withdrawn,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Timetable' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /schedule:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getSchedule
+      summary: Lessons on real dates, from the routine that was in force on each of them
+      description: >-
+        At most 42 days. Only published routines count. Closures, examinations and cover teachers
+        are already applied, and the weekly routine itself never changes because of them.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: teacherId, in: query, schema: { type: string } }
+        - { name: roomId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Schedule' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/routine:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getOwnRoutine
+      summary: A teacher's own lessons, their regular ones and those they cover
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/OwnRoutine' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/routine:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnClassRoutine
+      summary: The published routine of a student's own section, for that student or a linked guardian
+      description: Prepared for the portals of Phase 07. No screen uses it yet.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Schedule' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/homework:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnHomework
+      summary: Published homework and classwork of a student's own section
+      description: Prepared for the portals of Phase 07. No screen uses it yet.
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/OwnHomework' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /cover-assignments/day:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getCoverDay
+      summary: The lessons of one day that a cover teacher could be sent to
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/ScheduleDay' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /cover-assignments/options:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getCoverOptions
+      summary: Teachers who are free for one lesson on its date
+      parameters:
+        - { name: lessonId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/CoverOptions' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /cover-assignments/{coverId}/cancellation:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: coverId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelCover
+      summary: Cancel a cover. It stays in the history with the reason.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CoverCancellation' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Cancelled,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/CoverAssignment' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /curriculums:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listCurriculums
+      summary: The syllabus of each subject of each class, and how far every section has come
+      parameters:
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { type: array, items: { $ref: '#/components/schemas/CurriculumPlan' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createCurriculum
+      summary: Start a draft. It copies the approved version when there is one.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CurriculumCreate' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Curriculum' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /curriculums/{curriculumId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: curriculumId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getCurriculum
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Curriculum' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateCurriculum
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CurriculumUpdate' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Curriculum' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: discardCurriculum
+      responses:
+        '204': { description: Discarded }
+        default: { $ref: '#/components/responses/Problem' }
+  /curriculums/{curriculumId}/approval:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: curriculumId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: approveCurriculum
+      summary: Approve a draft. The version approved before it stays readable.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CurriculumApproval' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Approved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Curriculum' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /curriculums/{curriculumId}/progress:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: curriculumId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getSyllabusProgress
+      parameters:
+        - { name: sectionId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/SyllabusProgress' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: recordSyllabusProgress
+      summary: Add a new line to the progress of one chapter. Earlier lines stay.
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProgressInput' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/SyllabusProgress' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /lesson-plans:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listLessonPlans
+      description: Drafts appear only to people who may change them.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PlanStatus' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/LessonPlanPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createLessonPlan
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/LessonPlanInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content: { application/json: { schema: { $ref: '#/components/schemas/LessonPlan' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /lesson-plans/{planId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: planId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getLessonPlan
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/LessonPlan' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateLessonPlan
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/LessonPlanUpdate' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/LessonPlan' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /lesson-plans/{planId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: planId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: setLessonPlanStatus
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Changed,
+            content: { application/json: { schema: { $ref: '#/components/schemas/LessonPlan' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /homework:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listHomework
+      summary: Homework and classwork that is planned or given
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+        - { name: kind, in: query, schema: { $ref: '#/components/schemas/HomeworkKind' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PlanStatus' } }
+        - { name: lessonPlanId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/HomeworkPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createHomework
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/HomeworkInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Homework' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /homework/{homeworkId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: homeworkId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getHomework
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Homework' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateHomework
+      description: Work that families can already see needs a reason, and what it said before is kept.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/HomeworkUpdate' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Saved,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Homework' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /homework/{homeworkId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: homeworkId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: setHomeworkStatus
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Changed,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Homework' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /planning/options:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getPlanningOptions
+      summary: The sections, subjects and chapters the caller may plan for
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PlanningOptions' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /planning/calendar:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getPlanningCalendar
+      summary: For each day, how many lessons, covers, lesson plans and homework there are
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/PlanningDay' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     ExpectedContext:
@@ -2794,6 +3689,7 @@ components:
               in_use,
               record_locked,
               escalation,
+              schedule_conflict,
             ]
         title: { type: string }
         fields: { type: object, additionalProperties: { type: string } }
@@ -2874,6 +3770,15 @@ components:
           guardians.view,
           guardians.manage,
           promotions.manage,
+          timetables.view,
+          timetables.manage,
+          timetables.publish,
+          curriculum.view,
+          curriculum.manage,
+          curriculum.approve,
+          curriculum.progress,
+          planning.view,
+          planning.manage,
         ]
     PlatformPermission:
       type: string
@@ -3136,7 +4041,10 @@ components:
     CoverRequest:
       type: object
       required: [lessonId, teacherId]
-      properties: { lessonId: { type: string }, teacherId: { type: string } }
+      properties:
+        lessonId: { type: string, description: 'From the school day, or from a schedule' }
+        teacherId: { type: string }
+        reason: { type: string, maxLength: 500 }
     ShiftFilter: { type: string, description: A shift ID, or "all" }
     AttendanceReport:
       type: object
@@ -3243,11 +4151,16 @@ components:
       required: [id, kind, title, at, read, target]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [approval, notice, attendance, access, admission] }
+        kind: { type: string, enum: [approval, notice, attendance, access, admission, timetable] }
         title: { $ref: '#/components/schemas/LocalizedText' }
         at: { type: string, format: date-time }
         read: { type: boolean }
-        target: { type: string, enum: [approvals, notices, overview, applications, guardian_links] }
+        target:
+          {
+            type: string,
+            enum:
+              [approvals, notices, overview, applications, guardian_links, timetables, routines],
+          }
     MarkRead:
       type: object
       required: [ids]
@@ -3347,6 +4260,15 @@ components:
             guardian_link,
             student_document,
             promotion,
+            period_template,
+            scheduling_settings,
+            weekly_need,
+            availability,
+            timetable,
+            curriculum,
+            syllabus_progress,
+            lesson_plan,
+            homework,
           ],
       }
     RecordBase:
@@ -5444,3 +6366,1167 @@ components:
         enrollments: { type: array, items: { $ref: '#/components/schemas/Enrollment' } }
         achievements: { type: array, items: { $ref: '#/components/schemas/Achievement' } }
         guardians: { type: array, items: { $ref: '#/components/schemas/OwnGuardian' } }
+    PeriodKind: { type: string, enum: [lesson, assembly, break, other] }
+    TemplatePeriod:
+      type: object
+      required: [id, kind, number, name, startsAt, endsAt]
+      properties:
+        id: { type: string, description: Stays the same when the times change }
+        kind: { $ref: '#/components/schemas/PeriodKind' }
+        number: { type: [integer, 'null'], minimum: 1, maximum: 20, description: Only for lessons }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        startsAt: { type: string, description: 08:15 }
+        endsAt: { type: string }
+    TemplateDay:
+      type: object
+      description: The periods of one or several days of the week. A day in no list has no lessons.
+      required: [weekdays, periods]
+      properties:
+        weekdays: { type: array, items: { $ref: '#/components/schemas/Weekday' } }
+        periods: { type: array, items: { $ref: '#/components/schemas/TemplatePeriod' } }
+    PeriodTemplateInput:
+      type: object
+      required: [name, yearId, shiftId, campusId, days]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        yearId: { type: string }
+        shiftId: { type: string }
+        campusId: { type: [string, 'null'], description: Null when every campus uses it }
+        days: { type: array, items: { $ref: '#/components/schemas/TemplateDay' } }
+    PeriodTemplateUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/PeriodTemplateInput' }
+        - { type: object, required: [version], properties: { version: { type: integer } } }
+    PeriodTemplate:
+      allOf:
+        - { $ref: '#/components/schemas/PeriodTemplateInput' }
+        - type: object
+          required: [id, version, status, uses, locked]
+          properties:
+            id: { type: string }
+            version: { type: integer }
+            status: { $ref: '#/components/schemas/RecordStatus' }
+            uses: { type: integer, description: Routines the caller may see that are built on it }
+            locked:
+              { type: boolean, description: A published routine or a closed year holds it as it is }
+    SchedulingSettingsInput:
+      type: object
+      required:
+        [
+          requireReview,
+          separateReviewer,
+          maxLessonsPerDay,
+          maxLessonsInRow,
+          maxLessonsPerWeek,
+          examinationsPauseLessons,
+        ]
+      properties:
+        requireReview:
+          { type: boolean, description: A routine must be reviewed before it is published }
+        separateReviewer:
+          { type: boolean, description: Whoever changed a draft last may not review it }
+        maxLessonsPerDay:
+          {
+            type: integer,
+            minimum: 1,
+            maximum: 12,
+            description: Recommended limit for a teacher. Going over it only warns.,
+          }
+        maxLessonsInRow: { type: integer, minimum: 1, maximum: 12 }
+        maxLessonsPerWeek: { type: integer, minimum: 1, maximum: 60 }
+        examinationsPauseLessons:
+          { type: boolean, description: Lessons stop on days the calendar marks as an examination }
+    SchedulingSettings:
+      allOf:
+        - { $ref: '#/components/schemas/SchedulingSettingsInput' }
+        - type: object
+          required: [version, sample]
+          properties:
+            version: { type: integer }
+            sample:
+              { type: boolean, description: Example values nobody at the school has confirmed yet }
+    SchedulingSettingsUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/SchedulingSettingsInput' }
+        - { type: object, required: [version], properties: { version: { type: integer } } }
+    WeeklyNeed:
+      type: object
+      required:
+        [mappingId, version, yearId, class, subject, requiredPeriods, recommendedPeriods, mayChange]
+      properties:
+        mappingId: { type: string }
+        version: { type: integer, description: 0 until someone saves it }
+        yearId: { type: string }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        requiredPeriods:
+          {
+            type: integer,
+            minimum: 0,
+            maximum: 30,
+            description: A routine with fewer cannot be published,
+          }
+        recommendedPeriods:
+          {
+            type: [integer, 'null'],
+            minimum: 0,
+            maximum: 30,
+            description: A different number only warns,
+          }
+        mayChange: { type: boolean }
+    WeeklyNeedUpdate:
+      type: object
+      required: [version, requiredPeriods, recommendedPeriods]
+      properties:
+        version: { type: integer }
+        requiredPeriods: { type: integer, minimum: 0, maximum: 30 }
+        recommendedPeriods: { type: [integer, 'null'], minimum: 0, maximum: 30 }
+    AvailabilityKind: { type: string, enum: [teacher, room, section] }
+    AvailabilityInput:
+      type: object
+      required: [kind, recordId, weekday, startsAt, endsAt, strength, reason]
+      properties:
+        kind: { $ref: '#/components/schemas/AvailabilityKind' }
+        recordId:
+          {
+            type: string,
+            description: 'The user ID of a teacher, or the ID of a room or a section',
+          }
+        weekday: { $ref: '#/components/schemas/Weekday' }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        strength: { type: string, enum: [blocked, avoid], description: '"avoid" only warns' }
+        reason: { type: string, maxLength: 300 }
+    Availability:
+      type: object
+      required: [id, kind, recordId, name, weekday, startsAt, endsAt, strength, reason]
+      properties:
+        id: { type: string }
+        kind: { $ref: '#/components/schemas/AvailabilityKind' }
+        recordId: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        weekday: { $ref: '#/components/schemas/Weekday' }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        strength: { type: string, enum: [blocked, avoid] }
+        reason:
+          {
+            type: [string, 'null'],
+            description: Null for a caller who does not prepare routines for the whole school,
+          }
+    TimetableStatus: { type: string, enum: [draft, reviewed, published, withdrawn] }
+    TimetableState:
+      type: string
+      description: The status, and for a published routine whether it is in force today
+      enum: [draft, reviewed, running, upcoming, past, withdrawn]
+    TimetableEntry:
+      type: object
+      required: [id, weekday, periodId, subjectId, teacherId, roomId]
+      properties:
+        id:
+          {
+            type: string,
+            description: The server gives a new entry its own ID when the draft is saved,
+          }
+        weekday: { $ref: '#/components/schemas/Weekday' }
+        periodId: { type: string }
+        subjectId: { type: string }
+        teacherId: { type: [string, 'null'] }
+        roomId: { type: [string, 'null'] }
+    ConflictCode:
+      type: string
+      enum:
+        - teacher_overlap
+        - section_overlap
+        - room_overlap
+        - cover_overlap
+        - teacher_missing
+        - teacher_inactive
+        - teacher_not_assigned
+        - teacher_unavailable
+        - subject_not_planned
+        - room_unavailable
+        - room_blocked
+        - room_too_small
+        - room_other_campus
+        - section_unavailable
+        - break_period
+        - no_school_day
+        - period_missing
+        - outside_shift
+        - template_unusable
+        - too_few_periods
+        - version_overlap
+        - teacher_overlap_draft
+        - room_overlap_draft
+        - teacher_avoid
+        - room_reserved
+        - room_missing
+        - subject_repeated
+        - too_many_in_day
+        - too_many_in_row
+        - too_many_in_week
+        - other_than_recommended
+        - covers_end
+    ScheduleConflict:
+      type: object
+      description: >-
+        One thing that is wrong or worth a look. "blocking" stops publishing and "warning" never does.
+        When the other side lies outside the caller's scope, "other" is null and nothing about it is said.
+      required:
+        [
+          id,
+          code,
+          severity,
+          entryIds,
+          weekday,
+          startsAt,
+          endsAt,
+          subject,
+          person,
+          count,
+          limit,
+          other,
+        ]
+      properties:
+        id: { type: string }
+        code: { $ref: '#/components/schemas/ConflictCode' }
+        severity: { type: string, enum: [blocking, warning] }
+        entryIds: { type: array, items: { type: string } }
+        weekday: { type: [integer, 'null'], minimum: 0, maximum: 6 }
+        startsAt: { type: [string, 'null'] }
+        endsAt: { type: [string, 'null'] }
+        subject: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        person:
+          {
+            description: The teacher or the room it is about,
+            oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }],
+          }
+        count: { type: [integer, 'null'] }
+        limit: { type: [integer, 'null'] }
+        other:
+          oneOf:
+            - type: object
+              required: [timetableId, section, subject]
+              properties:
+                timetableId: { type: string }
+                section: { $ref: '#/components/schemas/LocalizedText' }
+                subject: { $ref: '#/components/schemas/LocalizedText' }
+            - { type: 'null' }
+    TimetableSummary:
+      type: object
+      required:
+        [
+          id,
+          version,
+          revision,
+          status,
+          state,
+          section,
+          yearId,
+          classId,
+          shiftId,
+          campusId,
+          templateId,
+          effectiveFrom,
+          effectiveTo,
+          lessons,
+          blocking,
+          warnings,
+          updatedAt,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        revision: { type: integer, description: Counts the routines of one section }
+        status: { $ref: '#/components/schemas/TimetableStatus' }
+        state: { $ref: '#/components/schemas/TimetableState' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        yearId: { type: string }
+        classId: { type: string }
+        shiftId: { type: string }
+        campusId: { type: string }
+        templateId: { type: string }
+        effectiveFrom: { type: [string, 'null'], format: date }
+        effectiveTo: { type: [string, 'null'], format: date }
+        lessons: { type: integer }
+        blocking: { type: integer }
+        warnings: { type: integer }
+        updatedAt: { type: string, format: date-time }
+    TimetablePage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/TimetableSummary' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    TimetableSubject:
+      type: object
+      description: A subject this section takes, with the teacher the subject plan names
+      required: [subject, teacher, requiredPeriods, recommendedPeriods]
+      properties:
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        teacher: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        requiredPeriods: { type: integer }
+        recommendedPeriods: { type: [integer, 'null'] }
+    TimetableEvent:
+      type: object
+      required: [at, actor, action]
+      properties:
+        at: { type: string, format: date-time }
+        actor: { $ref: '#/components/schemas/LocalizedText' }
+        action:
+          {
+            type: string,
+            enum: [created, saved, reviewed, returned, published, replaced, withdrawn, continued],
+          }
+        reason: { type: string }
+    TimetableAction:
+      { type: string, enum: [edit, approve, return, publish, withdraw, revise, discard] }
+    Timetable:
+      allOf:
+        - { $ref: '#/components/schemas/TimetableSummary' }
+        - type: object
+          required: [entries, template, subjects, homeRoomId, conflicts, events, actions, versions]
+          properties:
+            entries: { type: array, items: { $ref: '#/components/schemas/TimetableEntry' } }
+            template: { $ref: '#/components/schemas/PeriodTemplate' }
+            subjects: { type: array, items: { $ref: '#/components/schemas/TimetableSubject' } }
+            homeRoomId: { type: [string, 'null'] }
+            conflicts: { type: array, items: { $ref: '#/components/schemas/ScheduleConflict' } }
+            events: { type: array, items: { $ref: '#/components/schemas/TimetableEvent' } }
+            actions:
+              {
+                type: array,
+                description: What the caller may do with it now,
+                items: { $ref: '#/components/schemas/TimetableAction' },
+              }
+            versions:
+              type: array
+              description: Every version of this section the caller may see, the newest first
+              items:
+                type: object
+                required: [id, revision, state, effectiveFrom, effectiveTo]
+                properties:
+                  id: { type: string }
+                  revision: { type: integer }
+                  state: { $ref: '#/components/schemas/TimetableState' }
+                  effectiveFrom: { type: [string, 'null'], format: date }
+                  effectiveTo: { type: [string, 'null'], format: date }
+    TimetableCreate:
+      type: object
+      required: [sectionId, templateId, copyFromId]
+      properties:
+        sectionId: { type: string }
+        templateId: { type: string }
+        copyFromId: { type: [string, 'null'] }
+    TimetableUpdate:
+      type: object
+      required: [version, templateId, entries]
+      properties:
+        version: { type: integer }
+        templateId: { type: string }
+        entries:
+          { type: array, maxItems: 200, items: { $ref: '#/components/schemas/TimetableEntry' } }
+    TimetableCheckRequest:
+      type: object
+      required: [timetableId, templateId, entries]
+      properties:
+        timetableId: { type: string }
+        templateId: { type: string }
+        entries:
+          { type: array, maxItems: 200, items: { $ref: '#/components/schemas/TimetableEntry' } }
+        effectiveFrom:
+          { type: string, format: date, description: The day it would start. Tomorrow is assumed. }
+    TimetableCheck:
+      type: object
+      required: [conflicts, blocking, warnings]
+      properties:
+        conflicts: { type: array, items: { $ref: '#/components/schemas/ScheduleConflict' } }
+        blocking: { type: integer }
+        warnings: { type: integer }
+    SuggestionRequest:
+      type: object
+      required: [timetableId, templateId, entries]
+      properties:
+        timetableId: { type: string }
+        templateId: { type: string }
+        entries:
+          { type: array, maxItems: 200, items: { $ref: '#/components/schemas/TimetableEntry' } }
+        slot:
+          type: object
+          description: Left out to ask for every free period at once
+          required: [weekday, periodId]
+          properties:
+            { weekday: { $ref: '#/components/schemas/Weekday' }, periodId: { type: string } }
+    LessonSuggestion:
+      type: object
+      required: [weekday, periodId, subjectId, teacherId, roomId, remaining]
+      properties:
+        weekday: { $ref: '#/components/schemas/Weekday' }
+        periodId: { type: string }
+        subjectId: { type: string }
+        teacherId: { type: string }
+        roomId: { type: [string, 'null'] }
+        remaining:
+          { type: integer, description: Required periods still missing before this lesson is added }
+    Occupancy:
+      type: object
+      required: [kind, recordId, weekday, startsAt, endsAt, strength]
+      properties:
+        kind: { type: string, enum: [teacher, room] }
+        recordId: { type: string }
+        weekday: { $ref: '#/components/schemas/Weekday' }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        strength: { type: string, enum: [blocked, avoid] }
+    TimetableReview:
+      type: object
+      required: [version, step, reason]
+      properties:
+        version: { type: integer }
+        step: { type: string, enum: [approve, return] }
+        reason: { type: string, maxLength: 500, description: Needed when it is returned }
+    TimetablePublication:
+      type: object
+      required: [items, effectiveFrom, note]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items:
+            type: object
+            required: [id, version]
+            properties: { id: { type: string }, version: { type: integer } }
+        effectiveFrom: { type: string, format: date }
+        note: { type: string, maxLength: 500 }
+    TimetableWithdrawal:
+      type: object
+      required: [version, reason]
+      properties:
+        { version: { type: integer }, reason: { type: string, minLength: 1, maxLength: 500 } }
+    ScheduledLesson:
+      type: object
+      required:
+        [
+          id,
+          date,
+          timetableId,
+          section,
+          shiftId,
+          period,
+          subject,
+          room,
+          teacher,
+          startsAt,
+          endsAt,
+          state,
+          cover,
+        ]
+      properties:
+        id: { type: string, description: Names one lesson on one date }
+        date: { type: string, format: date }
+        timetableId:
+          { type: [string, 'null'], description: Null for a cover of a class without a routine }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        shiftId: { type: string }
+        period:
+          type: object
+          required: [id, number, name]
+          properties:
+            id: { type: string }
+            number: { type: [integer, 'null'] }
+            name: { $ref: '#/components/schemas/LocalizedText' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        room: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        teacher:
+          {
+            description: Whose lesson it regularly is,
+            oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }],
+          }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        state:
+          {
+            type: string,
+            enum: [planned, paused],
+            description: Paused by a closure,
+            a holiday or an examination,
+          }
+        cover:
+          description: Who takes it on this date only
+          oneOf:
+            - type: object
+              required: [id, teacher]
+              properties:
+                { id: { type: string }, teacher: { $ref: '#/components/schemas/NamedRef' } }
+            - { type: 'null' }
+    SchedulePause:
+      type: object
+      required: [shiftId, kind, name, startsAt, endsAt]
+      properties:
+        shiftId: { type: string }
+        kind: { $ref: '#/components/schemas/PeriodKind' }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        startsAt: { type: string }
+        endsAt: { type: string }
+    ScheduleDay:
+      type: object
+      required: [date, weekday, open, events, pauses, lessons]
+      properties:
+        date: { type: string, format: date }
+        weekday: { $ref: '#/components/schemas/Weekday' }
+        open:
+          {
+            type: boolean,
+            description: 'False at the weekend, on a holiday, during a closure and on days without lessons',
+          }
+        events:
+          type: array
+          items:
+            type: object
+            required: [id, title, category]
+            properties:
+              id: { type: string }
+              title: { $ref: '#/components/schemas/LocalizedText' }
+              category: { $ref: '#/components/schemas/EventCategory' }
+        pauses: { type: array, items: { $ref: '#/components/schemas/SchedulePause' } }
+        lessons: { type: array, items: { $ref: '#/components/schemas/ScheduledLesson' } }
+    Schedule:
+      type: object
+      required: [from, to, days]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        days: { type: array, items: { $ref: '#/components/schemas/ScheduleDay' } }
+    OwnRoutine:
+      allOf:
+        - { $ref: '#/components/schemas/Schedule' }
+        - type: object
+          required: [now, next, teaches, workload]
+          properties:
+            now: { type: string, format: date-time }
+            next:
+              {
+                description: The lesson running now or the next one,
+                oneOf: [{ $ref: '#/components/schemas/ScheduledLesson' }, { type: 'null' }],
+              }
+            teaches:
+              type: array
+              description: From the subject plans and the routine in force
+              items:
+                type: object
+                required: [section, subject, lessons]
+                properties:
+                  section: { $ref: '#/components/schemas/NamedRef' }
+                  subject: { $ref: '#/components/schemas/NamedRef' }
+                  lessons: { type: integer, description: Regular lessons in a week }
+            workload:
+              type: object
+              required: [lessons, minutes, covers, recommended, sample]
+              properties:
+                lessons: { type: integer, description: Regular lessons in a week }
+                minutes: { type: integer }
+                covers: { type: integer, description: Covers inside the days asked for }
+                recommended: { type: integer, description: The school's recommended weekly limit }
+                sample: { type: boolean, description: That limit is only an example so far }
+    CoverStatus: { type: string, enum: [assigned, cancelled] }
+    CoverAssignment:
+      type: object
+      required:
+        [
+          id,
+          version,
+          status,
+          date,
+          section,
+          subject,
+          room,
+          startsAt,
+          endsAt,
+          regularTeacher,
+          teacher,
+          reason,
+          assignedBy,
+          assignedAt,
+          mayCancel,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/CoverStatus' }
+        date: { type: string, format: date }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        room: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        regularTeacher: { $ref: '#/components/schemas/NamedRef' }
+        teacher: { $ref: '#/components/schemas/NamedRef' }
+        reason: { type: string }
+        assignedBy: { $ref: '#/components/schemas/LocalizedText' }
+        assignedAt: { type: string, format: date-time }
+        cancelledBy: { $ref: '#/components/schemas/LocalizedText' }
+        cancelledAt: { type: string, format: date-time }
+        cancelReason: { type: string }
+        mayCancel: { type: boolean }
+    CoverPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CoverAssignment' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    CoverOptions:
+      type: object
+      required: [lesson, teachers]
+      properties:
+        lesson: { $ref: '#/components/schemas/ScheduledLesson' }
+        teachers:
+          type: array
+          description: Only teachers who are free. Why others are not is not said.
+          items:
+            type: object
+            required: [id, name, teachesSubject, lessonsThatDay, prefersNot]
+            properties:
+              id: { type: string }
+              name: { $ref: '#/components/schemas/LocalizedText' }
+              teachesSubject: { type: boolean }
+              lessonsThatDay: { type: integer }
+              prefersNot: { type: boolean }
+    CoverCancellation:
+      type: object
+      required: [version, reason]
+      properties:
+        { version: { type: integer }, reason: { type: string, minLength: 1, maxLength: 500 } }
+    CurriculumStatus: { type: string, enum: [draft, approved, superseded] }
+    SyllabusTopic:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+    SyllabusChapter:
+      type: object
+      required: [id, termId, title, objectives, topics, plannedLessons, targetDate]
+      properties:
+        id:
+          {
+            type: string,
+            description: 'Stays the same in every later version, so progress stays connected',
+          }
+        termId: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        objectives: { type: string, maxLength: 1000 }
+        topics: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/SyllabusTopic' } }
+        plannedLessons: { type: integer, minimum: 1, maximum: 100 }
+        targetDate: { type: string, format: date }
+    SectionProgress:
+      type: object
+      description: >-
+        "percent" is the share of planned lessons that is done. A completed chapter counts in full.
+        Any other counts the lessons taught, at most the lessons planned. "expected" is the share of
+        planned lessons in chapters whose target date has passed.
+      required: [section, percent, expected, completed, pending, behind]
+      properties:
+        section: { $ref: '#/components/schemas/NamedRef' }
+        percent: { type: integer }
+        expected: { type: integer }
+        completed: { type: integer }
+        pending: { type: integer }
+        behind:
+          {
+            type: integer,
+            description: Chapters whose target date has passed and that are not completed,
+          }
+    CurriculumPlan:
+      type: object
+      required: [yearId, class, subject, approved, draft, sections, mayStart]
+      properties:
+        yearId: { type: string }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        approved:
+          oneOf:
+            - type: object
+              required: [id, revision, chapters, lessons]
+              properties:
+                {
+                  id: { type: string },
+                  revision: { type: integer },
+                  chapters: { type: integer },
+                  lessons: { type: integer },
+                }
+            - { type: 'null' }
+        draft:
+          description: Null when there is none or the caller may not see it
+          oneOf:
+            - type: object
+              required: [id, revision]
+              properties: { id: { type: string }, revision: { type: integer } }
+            - { type: 'null' }
+        sections: { type: array, items: { $ref: '#/components/schemas/SectionProgress' } }
+        mayStart: { type: boolean, description: The caller may start a new draft }
+    CurriculumCreate:
+      type: object
+      required: [yearId, classId, subjectId]
+      properties:
+        { yearId: { type: string }, classId: { type: string }, subjectId: { type: string } }
+    CurriculumUpdate:
+      type: object
+      required: [version, chapters]
+      properties:
+        version: { type: integer }
+        chapters:
+          { type: array, maxItems: 60, items: { $ref: '#/components/schemas/SyllabusChapter' } }
+    CurriculumApproval:
+      type: object
+      required: [version, note]
+      properties: { version: { type: integer }, note: { type: string, maxLength: 500 } }
+    Curriculum:
+      type: object
+      required:
+        [
+          id,
+          version,
+          yearId,
+          class,
+          subject,
+          status,
+          revision,
+          chapters,
+          sections,
+          versions,
+          approvedBy,
+          approvedAt,
+          note,
+          updatedAt,
+          actions,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        yearId: { type: string }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        status: { $ref: '#/components/schemas/CurriculumStatus' }
+        revision: { type: integer }
+        chapters: { type: array, items: { $ref: '#/components/schemas/SyllabusChapter' } }
+        sections: { type: array, items: { $ref: '#/components/schemas/SectionProgress' } }
+        versions:
+          type: array
+          items:
+            type: object
+            required: [id, revision, status, approvedAt]
+            properties:
+              id: { type: string }
+              revision: { type: integer }
+              status: { $ref: '#/components/schemas/CurriculumStatus' }
+              approvedAt: { type: [string, 'null'], format: date-time }
+        approvedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        approvedAt: { type: [string, 'null'], format: date-time }
+        note: { type: string }
+        updatedAt: { type: string, format: date-time }
+        actions: { type: array, items: { type: string, enum: [edit, approve, revise, discard] } }
+    ProgressStatus: { type: string, enum: [not_started, in_progress, completed, needs_revision] }
+    ProgressLine:
+      type: object
+      required: [status, topicIds, lessonsTaught, note, by, at, revision]
+      properties:
+        status: { $ref: '#/components/schemas/ProgressStatus' }
+        topicIds: { type: array, items: { type: string } }
+        lessonsTaught: { type: integer }
+        note: { type: string }
+        by: { $ref: '#/components/schemas/LocalizedText' }
+        at: { type: string, format: date-time }
+        revision: { type: integer, description: The version of the syllabus it was written against }
+    ChapterProgress:
+      type: object
+      required: [chapterId, version, status, topicIds, lessonsTaught, history]
+      properties:
+        chapterId: { type: string }
+        version:
+          {
+            type: integer,
+            description: 'How many lines there are. Sent back with a change, so nobody overwrites another.',
+          }
+        status: { $ref: '#/components/schemas/ProgressStatus' }
+        topicIds: { type: array, items: { type: string } }
+        lessonsTaught: { type: integer }
+        history:
+          {
+            type: array,
+            description: Every line,
+            the newest first,
+            items: { $ref: '#/components/schemas/ProgressLine' },
+          }
+    SyllabusProgress:
+      type: object
+      required: [curriculumId, summary, chapters, mayUpdate]
+      properties:
+        curriculumId: { type: string }
+        summary: { $ref: '#/components/schemas/SectionProgress' }
+        chapters: { type: array, items: { $ref: '#/components/schemas/ChapterProgress' } }
+        mayUpdate: { type: boolean }
+    ProgressInput:
+      type: object
+      required: [sectionId, chapterId, version, status, topicIds, lessonsTaught, note]
+      properties:
+        sectionId: { type: string }
+        chapterId: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/ProgressStatus' }
+        topicIds: { type: array, items: { type: string } }
+        lessonsTaught: { type: integer, minimum: 0, maximum: 200 }
+        note: { type: string, maxLength: 500 }
+    PlanStatus: { type: string, enum: [draft, published, archived] }
+    ChapterRef:
+      type: object
+      required: [curriculumId, id, title]
+      properties:
+        curriculumId: { type: string }
+        id: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+    LessonPlanInput:
+      type: object
+      required:
+        [
+          title,
+          sectionId,
+          subjectId,
+          teacherId,
+          date,
+          lessonId,
+          chapterId,
+          topicIds,
+          objectives,
+          activities,
+          materials,
+          durationMinutes,
+          notes,
+        ]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        sectionId: { type: string }
+        subjectId: { type: string }
+        teacherId: { type: string }
+        date: { type: string, format: date }
+        lessonId: { type: [string, 'null'], description: The lesson of the routine it is for }
+        chapterId: { type: [string, 'null'] }
+        topicIds: { type: array, items: { type: string } }
+        objectives: { type: string, minLength: 1, maxLength: 1000 }
+        activities: { type: string, maxLength: 2000 }
+        materials: { type: string, maxLength: 1000 }
+        durationMinutes: { type: integer, minimum: 5, maximum: 240 }
+        notes: { type: string, maxLength: 1000 }
+    LessonPlanUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/LessonPlanInput' }
+        - { type: object, required: [version], properties: { version: { type: integer } } }
+    LessonPlan:
+      type: object
+      required:
+        [
+          id,
+          version,
+          status,
+          title,
+          section,
+          subject,
+          teacher,
+          year,
+          term,
+          date,
+          lesson,
+          chapter,
+          topics,
+          objectives,
+          activities,
+          materials,
+          durationMinutes,
+          notes,
+          homework,
+          mayChange,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/PlanStatus' }
+        title: { type: string }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        teacher: { $ref: '#/components/schemas/NamedRef' }
+        year: { $ref: '#/components/schemas/NamedRef' }
+        term: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        date: { type: string, format: date }
+        lesson:
+          description: Null when it is not tied to the routine, or the routine changed since
+          oneOf:
+            - type: object
+              required: [id, startsAt, endsAt, period]
+              properties:
+                {
+                  id: { type: string },
+                  startsAt: { type: string },
+                  endsAt: { type: string },
+                  period: { $ref: '#/components/schemas/LocalizedText' },
+                }
+            - { type: 'null' }
+        chapter: { oneOf: [{ $ref: '#/components/schemas/ChapterRef' }, { type: 'null' }] }
+        topics: { type: array, items: { $ref: '#/components/schemas/SyllabusTopic' } }
+        objectives: { type: string }
+        activities: { type: string }
+        materials: { type: string }
+        durationMinutes: { type: integer }
+        notes: { type: string }
+        homework:
+          { type: integer, description: Homework and classwork tied to it that the caller may see }
+        mayChange: { type: boolean }
+    LessonPlanPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LessonPlan' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    HomeworkKind: { type: string, enum: [homework, classwork] }
+    HomeworkFile:
+      type: object
+      description: Only what is known about a file. The contents are not stored in this phase.
+      required: [name, contentType, size]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        size: { type: integer, minimum: 1, maximum: 5242880 }
+    HomeworkInput:
+      type: object
+      required:
+        [
+          kind,
+          title,
+          instructions,
+          sectionId,
+          subjectId,
+          teacherId,
+          lessonPlanId,
+          chapterId,
+          assignedOn,
+          dueOn,
+          files,
+        ]
+      properties:
+        kind: { $ref: '#/components/schemas/HomeworkKind' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        instructions: { type: string, minLength: 1, maxLength: 2000 }
+        sectionId: { type: string }
+        subjectId: { type: string }
+        teacherId: { type: string }
+        lessonPlanId: { type: [string, 'null'] }
+        chapterId: { type: [string, 'null'] }
+        assignedOn: { type: string, format: date }
+        dueOn: { type: string, format: date }
+        files: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/HomeworkFile' } }
+    HomeworkUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/HomeworkInput' }
+        - type: object
+          required: [version, reason]
+          properties: { version: { type: integer }, reason: { type: string, maxLength: 500 } }
+    HomeworkAmendment:
+      type: object
+      required: [at, by, reason, before]
+      properties:
+        at: { type: string, format: date-time }
+        by: { $ref: '#/components/schemas/LocalizedText' }
+        reason: { type: string }
+        before:
+          type: object
+          description: What it said until then
+          required: [title, instructions, assignedOn, dueOn]
+          properties:
+            title: { type: string }
+            instructions: { type: string }
+            assignedOn: { type: string, format: date }
+            dueOn: { type: string, format: date }
+    Homework:
+      type: object
+      required:
+        [
+          id,
+          version,
+          status,
+          kind,
+          title,
+          instructions,
+          section,
+          subject,
+          teacher,
+          lessonPlan,
+          chapter,
+          assignedOn,
+          dueOn,
+          files,
+          amendments,
+          mayChange,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/PlanStatus' }
+        kind: { $ref: '#/components/schemas/HomeworkKind' }
+        title: { type: string }
+        instructions: { type: string }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        teacher: { $ref: '#/components/schemas/NamedRef' }
+        lessonPlan:
+          oneOf:
+            - type: object
+              required: [id, title]
+              properties: { id: { type: string }, title: { type: string } }
+            - { type: 'null' }
+        chapter: { oneOf: [{ $ref: '#/components/schemas/ChapterRef' }, { type: 'null' }] }
+        assignedOn: { type: string, format: date }
+        dueOn: { type: string, format: date }
+        files: { type: array, items: { $ref: '#/components/schemas/HomeworkFile' } }
+        amendments: { type: array, items: { $ref: '#/components/schemas/HomeworkAmendment' } }
+        mayChange: { type: boolean }
+    HomeworkPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Homework' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    OwnHomework:
+      type: object
+      description: What a family may read. Drafts and the history of changes are left out.
+      required: [id, kind, title, instructions, subject, teacher, assignedOn, dueOn, files]
+      properties:
+        id: { type: string }
+        kind: { $ref: '#/components/schemas/HomeworkKind' }
+        title: { type: string }
+        instructions: { type: string }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        teacher: { $ref: '#/components/schemas/NamedRef' }
+        assignedOn: { type: string, format: date }
+        dueOn: { type: string, format: date }
+        files: { type: array, items: { $ref: '#/components/schemas/HomeworkFile' } }
+    PlanningOptions:
+      type: object
+      required: [today, courses]
+      properties:
+        today: { type: string, format: date }
+        courses:
+          type: array
+          description: One subject of one section, with the teacher the subject plan names
+          items:
+            type: object
+            required: [section, classId, subject, teachers, chapters]
+            properties:
+              section: { $ref: '#/components/schemas/NamedRef' }
+              classId: { type: string }
+              subject: { $ref: '#/components/schemas/NamedRef' }
+              teachers: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+              chapters:
+                type: array
+                items:
+                  type: object
+                  required: [id, title, topics]
+                  properties:
+                    id: { type: string }
+                    title: { $ref: '#/components/schemas/LocalizedText' }
+                    topics: { type: array, items: { $ref: '#/components/schemas/SyllabusTopic' } }
+    PlanningDay:
+      type: object
+      required: [date, open, lessons, covers, lessonPlans, homeworkDue]
+      properties:
+        date: { type: string, format: date }
+        open: { type: boolean }
+        lessons: { type: integer }
+        covers: { type: integer }
+        lessonPlans: { type: integer }
+        homeworkDue: { type: integer }
+    AcademicOverview:
+      type: object
+      required: [yearId, counts, sections, missingTeachers, attention, events]
+      properties:
+        yearId: { type: [string, 'null'] }
+        counts:
+          type: object
+          required:
+            [
+              sections,
+              published,
+              drafts,
+              withoutRoutine,
+              courses,
+              coursesWithoutTeacher,
+              syllabuses,
+              syllabusesApproved,
+            ]
+          properties:
+            sections: { type: integer }
+            published: { type: integer, description: Sections with a routine in force or coming up }
+            drafts: { type: integer }
+            withoutRoutine: { type: integer }
+            courses:
+              {
+                type: integer,
+                description: Subjects counted once for every section that takes them,
+              }
+            coursesWithoutTeacher: { type: integer }
+            syllabuses:
+              { type: integer, description: Subjects counted once for every class that takes them }
+            syllabusesApproved: { type: integer }
+        sections:
+          type: array
+          items:
+            type: object
+            required:
+              [
+                section,
+                classId,
+                shiftId,
+                room,
+                students,
+                courses,
+                withoutTeacher,
+                routine,
+                draft,
+                syllabuses,
+                syllabusesApproved,
+              ]
+            properties:
+              section: { $ref: '#/components/schemas/NamedRef' }
+              classId: { type: string }
+              shiftId: { type: string }
+              room: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+              students:
+                { type: [integer, 'null'], description: Null when the caller may not see students }
+              courses: { type: integer }
+              withoutTeacher: { type: integer }
+              routine:
+                { oneOf: [{ $ref: '#/components/schemas/TimetableSummary' }, { type: 'null' }] }
+              draft:
+                { oneOf: [{ $ref: '#/components/schemas/TimetableSummary' }, { type: 'null' }] }
+              syllabuses: { type: integer }
+              syllabusesApproved: { type: integer }
+        missingTeachers:
+          type: array
+          items:
+            type: object
+            required: [mappingId, section, subject]
+            properties:
+              mappingId: { type: string }
+              section: { $ref: '#/components/schemas/NamedRef' }
+              subject: { $ref: '#/components/schemas/NamedRef' }
+        attention:
+          {
+            type: array,
+            description: Routines with something that blocks them,
+            items: { $ref: '#/components/schemas/TimetableSummary' },
+          }
+        events:
+          {
+            type: array,
+            description: The next dates of the calendar. Empty without calendar.view.,
+            items: { $ref: '#/components/schemas/CalendarEvent' },
+          }

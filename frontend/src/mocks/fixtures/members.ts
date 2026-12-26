@@ -97,7 +97,7 @@ export const memberSeeds: Record<string, MemberSeed[]> = {
         role('subject_teacher', {
           kind: 'subject',
           subjectId: 'english',
-          sectionIds: ['c8-a', 'c8-c'],
+          sectionIds: ['c8-a', 'c8-c', 'c9-a', 'c9-b', 'c10-a'],
         }),
       ],
     },
@@ -151,7 +151,7 @@ export const memberSeeds: Record<string, MemberSeed[]> = {
         role('subject_teacher', {
           kind: 'subject',
           subjectId: 'physics',
-          sectionIds: ['c9-a', 'c11-a'],
+          sectionIds: ['c9-a', 'c9-b', 'c11-a'],
         }),
       ],
     },

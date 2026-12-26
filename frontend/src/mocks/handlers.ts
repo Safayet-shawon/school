@@ -3,7 +3,6 @@ import type {
   ApprovalDecision,
   ApprovalStatus,
   Audience,
-  CoverRequest,
   LoginRequest,
   NoticeDraft,
   PasswordReset,
@@ -31,16 +30,22 @@ import {
 import { signInIdOf } from './fixtures/accounts';
 import { demoPassword, demoRecoveryCode } from './fixtures/credentials';
 import { attendanceReport, dashboardSummary } from './fixtures/school';
+import { academicOverviewHandlers } from './handlers/academic-overview';
 import { academicHandlers } from './handlers/academics';
 import { admissionHandlers } from './handlers/admissions';
+import { curriculumHandlers } from './handlers/curriculum';
 import { guardianHandlers } from './handlers/guardians';
 import { institutionHandlers } from './handlers/institution';
 import { ownRecordHandlers } from './handlers/own-records';
 import { peopleHandlers } from './handlers/people';
+import { planningHandlers } from './handlers/planning';
 import { promotionHandlers } from './handlers/promotions';
 import { publicAdmissionHandlers } from './handlers/public-admissions';
 import { recordHandlers as importAndAuditHandlers } from './handlers/records';
+import { scheduleHandlers } from './handlers/schedules';
 import { studentHandlers } from './handlers/students';
+import { timetableSetupHandlers } from './handlers/timetable-setup';
+import { timetableHandlers } from './handlers/timetables';
 import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
 
 /** A locked ID opens again after a while, or when the demo data is reset. */
@@ -153,31 +158,6 @@ const dashboardHandlers = [
     return HttpResponse.json(
       context.empty ? [] : data.activity.slice(0, 6).map((item) => activityView(data, item)),
     );
-  }),
-
-  http.post(url('/cover-assignments'), async (info) => {
-    const context = await open(info, 'cover.assign');
-    if (context instanceof Response) return context;
-    const { lessonId, teacherId } = (await info.request.json()) as CoverRequest;
-    return context.change((data) => {
-      const day = schoolDayView(data);
-      const lesson = day.uncovered.find((item) => item.id === lessonId);
-      const teacher = day.availableTeachers.find((item) => item.id === teacherId);
-      if (!lesson || !teacher) return problem(409, 'conflict', 'Already covered or teacher busy');
-      data.covers.push({ lessonId, teacherId, assignedById: context.session.user.id });
-      audit(data, context.session, {
-        action: 'assigned',
-        resource: 'cover',
-        resourceId: lessonId,
-        resourceName: lesson.className,
-        changes: [{ field: 'coverTeacher', before: null, after: teacher.name }],
-      });
-      record(data, context.session, 'staff', {
-        en: `sent ${teacher.name.en} to cover ${lesson.className.en}`,
-        bn: `${lesson.className.bn}-এ ${teacher.name.bn}-কে বদলি শিক্ষক দিয়েছেন`,
-      });
-      return HttpResponse.json(schoolDayView(data));
-    });
   }),
 ];
 
@@ -344,4 +324,10 @@ export const handlers = [
   ...guardianHandlers,
   ...promotionHandlers,
   ...ownRecordHandlers,
+  ...academicOverviewHandlers,
+  ...timetableSetupHandlers,
+  ...timetableHandlers,
+  ...scheduleHandlers,
+  ...curriculumHandlers,
+  ...planningHandlers,
 ];

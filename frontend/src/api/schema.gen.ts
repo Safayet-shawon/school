@@ -170,8 +170,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Covers in the caller's scope, cancelled ones included */
+        get: operations["listCovers"];
         put?: never;
+        /**
+         * Send another teacher to one lesson on one date
+         * @description A dated exception. The routine itself stays as it is. The teacher is checked again here, whatever the screen offered.
+         */
         post: operations["assignCover"];
         delete?: never;
         options?: never;
@@ -2347,6 +2352,781 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academics/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where routines, teachers and syllabuses stand, for the part of the school the caller may see
+         * @description Every figure is counted from the saved records on each request. Records outside the caller's scope are neither listed nor counted.
+         */
+        get: operations["getAcademicOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/period-templates": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPeriodTemplates"];
+        put?: never;
+        /** @description Needs timetables.manage for the whole institution, because every class of a shift shares its periods. */
+        post: operations["createPeriodTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/period-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Refused with in_use once a published routine is built on it, so that no routine of the past changes its times. Copy it instead. */
+        put: operations["updatePeriodTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/period-templates/{templateId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["setPeriodTemplateStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scheduling-settings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSchedulingSettings"];
+        put: operations["updateSchedulingSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weekly-needs": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** How many periods a week each subject of a class needs */
+        get: operations["listWeeklyNeeds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weekly-needs/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateWeeklyNeed"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Times a teacher, a room or a section cannot have a lesson, or would rather not */
+        get: operations["listAvailability"];
+        put?: never;
+        post: operations["createAvailability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability/{availabilityId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                availabilityId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeAvailability"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every version of the routines in the caller's scope
+         * @description Drafts and reviewed versions appear only to people who prepare or publish routines.
+         */
+        get: operations["listTimetables"];
+        put?: never;
+        /** Start a draft, empty or copied from an earlier version of the same section */
+        post: operations["createTimetable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/check": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find conflicts in entries that are not saved yet
+         * @description Runs the same rules as publishing and saves nothing.
+         */
+        post: operations["checkTimetable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/suggestions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lessons that fit without a blocking conflict
+         * @description For one period, every lesson that fits, in a fixed order. Without a period, one lesson for each free period, chosen by the same order. The same question always gets the same answer.
+         */
+        post: operations["suggestLessons"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/publications": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish one or several routines from a date, all together or not at all */
+        post: operations["publishTimetables"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/{timetableId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getTimetable"];
+        /** Save a draft. Conflicts are reported and kept, because a draft may be unfinished. */
+        put: operations["updateTimetable"];
+        post?: never;
+        /** Discard a draft that was never published */
+        delete: operations["discardTimetable"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/{timetableId}/occupancy": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * When the teachers of this section and the rooms are taken elsewhere
+         * @description Times only. Which class or which reason takes them is never said here.
+         */
+        get: operations["getTimetableOccupancy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/{timetableId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a draft for publishing, or return it for correction with a reason */
+        post: operations["reviewTimetable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetables/{timetableId}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a published routine that has not started yet. The one before it continues. */
+        post: operations["withdrawTimetable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lessons on real dates, from the routine that was in force on each of them
+         * @description At most 42 days. Only published routines count. Closures, examinations and cover teachers are already applied, and the weekly routine itself never changes because of them.
+         */
+        get: operations["getSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/routine": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** A teacher's own lessons, their regular ones and those they cover */
+        get: operations["getOwnRoutine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/routine": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The published routine of a student's own section, for that student or a linked guardian
+         * @description Prepared for the portals of Phase 07. No screen uses it yet.
+         */
+        get: operations["getOwnClassRoutine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/homework": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Published homework and classwork of a student's own section
+         * @description Prepared for the portals of Phase 07. No screen uses it yet.
+         */
+        get: operations["getOwnHomework"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cover-assignments/day": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The lessons of one day that a cover teacher could be sent to */
+        get: operations["getCoverDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cover-assignments/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Teachers who are free for one lesson on its date */
+        get: operations["getCoverOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cover-assignments/{coverId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                coverId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a cover. It stays in the history with the reason. */
+        post: operations["cancelCover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/curriculums": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The syllabus of each subject of each class, and how far every section has come */
+        get: operations["listCurriculums"];
+        put?: never;
+        /** Start a draft. It copies the approved version when there is one. */
+        post: operations["createCurriculum"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/curriculums/{curriculumId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getCurriculum"];
+        put: operations["updateCurriculum"];
+        post?: never;
+        delete: operations["discardCurriculum"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/curriculums/{curriculumId}/approval": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a draft. The version approved before it stays readable. */
+        post: operations["approveCurriculum"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/curriculums/{curriculumId}/progress": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getSyllabusProgress"];
+        put?: never;
+        /** Add a new line to the progress of one chapter. Earlier lines stay. */
+        post: operations["recordSyllabusProgress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lesson-plans": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Drafts appear only to people who may change them. */
+        get: operations["listLessonPlans"];
+        put?: never;
+        post: operations["createLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lesson-plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getLessonPlan"];
+        put: operations["updateLessonPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lesson-plans/{planId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["setLessonPlanStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homework": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Homework and classwork that is planned or given */
+        get: operations["listHomework"];
+        put?: never;
+        post: operations["createHomework"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homework/{homeworkId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getHomework"];
+        /** @description Work that families can already see needs a reason, and what it said before is kept. */
+        put: operations["updateHomework"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homework/{homeworkId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["setHomeworkStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planning/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The sections, subjects and chapters the caller may plan for */
+        get: operations["getPlanningOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planning/calendar": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** For each day, how many lessons, covers, lesson plans and homework there are */
+        get: operations["getPlanningCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2354,7 +3134,7 @@ export interface components {
         Problem: {
             status: number;
             /** @enum {string} */
-            code: "invalid_credentials" | "account_locked" | "session_expired" | "forbidden" | "not_found" | "validation_failed" | "conflict" | "context_changed" | "server_error" | "network_error" | "stale_record" | "duplicate" | "in_use" | "record_locked" | "escalation";
+            code: "invalid_credentials" | "account_locked" | "session_expired" | "forbidden" | "not_found" | "validation_failed" | "conflict" | "context_changed" | "server_error" | "network_error" | "stale_record" | "duplicate" | "in_use" | "record_locked" | "escalation" | "schedule_conflict";
             title: string;
             fields?: {
                 [key: string]: string;
@@ -2372,7 +3152,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -2564,8 +3344,10 @@ export interface components {
             availableTeachers: components["schemas"]["PersonRef"][];
         };
         CoverRequest: {
+            /** @description From the school day, or from a schedule */
             lessonId: string;
             teacherId: string;
+            reason?: string;
         };
         /** @description A shift ID */
         ShiftFilter: string;
@@ -2656,13 +3438,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines";
         };
         MarkRead: {
             ids: string[];
@@ -2696,7 +3478,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework";
         RecordBase: {
             id: string;
             version: number;
@@ -4055,6 +4837,746 @@ export interface components {
             achievements: components["schemas"]["Achievement"][];
             guardians: components["schemas"]["OwnGuardian"][];
         };
+        /** @enum {string} */
+        PeriodKind: "lesson" | "assembly" | "break" | "other";
+        TemplatePeriod: {
+            /** @description Stays the same when the times change */
+            id: string;
+            kind: components["schemas"]["PeriodKind"];
+            /** @description Only for lessons */
+            number: number | null;
+            name: components["schemas"]["LocalizedText"];
+            /** @description 08:15 */
+            startsAt: string;
+            endsAt: string;
+        };
+        /** @description The periods of one or several days of the week. A day in no list has no lessons. */
+        TemplateDay: {
+            weekdays: components["schemas"]["Weekday"][];
+            periods: components["schemas"]["TemplatePeriod"][];
+        };
+        PeriodTemplateInput: {
+            name: components["schemas"]["LocalizedText"];
+            yearId: string;
+            shiftId: string;
+            /** @description Null when every campus uses it */
+            campusId: string | null;
+            days: components["schemas"]["TemplateDay"][];
+        };
+        PeriodTemplateUpdate: components["schemas"]["PeriodTemplateInput"] & {
+            version: number;
+        };
+        PeriodTemplate: components["schemas"]["PeriodTemplateInput"] & {
+            id: string;
+            version: number;
+            status: components["schemas"]["RecordStatus"];
+            /** @description Routines the caller may see that are built on it */
+            uses: number;
+            /** @description A published routine or a closed year holds it as it is */
+            locked: boolean;
+        };
+        SchedulingSettingsInput: {
+            /** @description A routine must be reviewed before it is published */
+            requireReview: boolean;
+            /** @description Whoever changed a draft last may not review it */
+            separateReviewer: boolean;
+            /** @description Recommended limit for a teacher. Going over it only warns. */
+            maxLessonsPerDay: number;
+            maxLessonsInRow: number;
+            maxLessonsPerWeek: number;
+            /** @description Lessons stop on days the calendar marks as an examination */
+            examinationsPauseLessons: boolean;
+        };
+        SchedulingSettings: components["schemas"]["SchedulingSettingsInput"] & {
+            version: number;
+            /** @description Example values nobody at the school has confirmed yet */
+            sample: boolean;
+        };
+        SchedulingSettingsUpdate: components["schemas"]["SchedulingSettingsInput"] & {
+            version: number;
+        };
+        WeeklyNeed: {
+            mappingId: string;
+            /** @description 0 until someone saves it */
+            version: number;
+            yearId: string;
+            class: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            /** @description A routine with fewer cannot be published */
+            requiredPeriods: number;
+            /** @description A different number only warns */
+            recommendedPeriods: number | null;
+            mayChange: boolean;
+        };
+        WeeklyNeedUpdate: {
+            version: number;
+            requiredPeriods: number;
+            recommendedPeriods: number | null;
+        };
+        /** @enum {string} */
+        AvailabilityKind: "teacher" | "room" | "section";
+        AvailabilityInput: {
+            kind: components["schemas"]["AvailabilityKind"];
+            /** @description The user ID of a teacher, or the ID of a room or a section */
+            recordId: string;
+            weekday: components["schemas"]["Weekday"];
+            startsAt: string;
+            endsAt: string;
+            /**
+             * @description "avoid" only warns
+             * @enum {string}
+             */
+            strength: "blocked" | "avoid";
+            reason: string;
+        };
+        Availability: {
+            id: string;
+            kind: components["schemas"]["AvailabilityKind"];
+            recordId: string;
+            name: components["schemas"]["LocalizedText"];
+            weekday: components["schemas"]["Weekday"];
+            startsAt: string;
+            endsAt: string;
+            /** @enum {string} */
+            strength: "blocked" | "avoid";
+            /** @description Null for a caller who does not prepare routines for the whole school */
+            reason: string | null;
+        };
+        /** @enum {string} */
+        TimetableStatus: "draft" | "reviewed" | "published" | "withdrawn";
+        /**
+         * @description The status, and for a published routine whether it is in force today
+         * @enum {string}
+         */
+        TimetableState: "draft" | "reviewed" | "running" | "upcoming" | "past" | "withdrawn";
+        TimetableEntry: {
+            /** @description The server gives a new entry its own ID when the draft is saved */
+            id: string;
+            weekday: components["schemas"]["Weekday"];
+            periodId: string;
+            subjectId: string;
+            teacherId: string | null;
+            roomId: string | null;
+        };
+        /** @enum {string} */
+        ConflictCode: "teacher_overlap" | "section_overlap" | "room_overlap" | "cover_overlap" | "teacher_missing" | "teacher_inactive" | "teacher_not_assigned" | "teacher_unavailable" | "subject_not_planned" | "room_unavailable" | "room_blocked" | "room_too_small" | "room_other_campus" | "section_unavailable" | "break_period" | "no_school_day" | "period_missing" | "outside_shift" | "template_unusable" | "too_few_periods" | "version_overlap" | "teacher_overlap_draft" | "room_overlap_draft" | "teacher_avoid" | "room_reserved" | "room_missing" | "subject_repeated" | "too_many_in_day" | "too_many_in_row" | "too_many_in_week" | "other_than_recommended" | "covers_end";
+        /** @description One thing that is wrong or worth a look. "blocking" stops publishing and "warning" never does. When the other side lies outside the caller's scope, "other" is null and nothing about it is said. */
+        ScheduleConflict: {
+            id: string;
+            code: components["schemas"]["ConflictCode"];
+            /** @enum {string} */
+            severity: "blocking" | "warning";
+            entryIds: string[];
+            weekday: number | null;
+            startsAt: string | null;
+            endsAt: string | null;
+            subject: components["schemas"]["LocalizedText"] | null;
+            /** @description The teacher or the room it is about */
+            person: components["schemas"]["LocalizedText"] | null;
+            count: number | null;
+            limit: number | null;
+            other: {
+                timetableId: string;
+                section: components["schemas"]["LocalizedText"];
+                subject: components["schemas"]["LocalizedText"];
+            } | null;
+        };
+        TimetableSummary: {
+            id: string;
+            version: number;
+            /** @description Counts the routines of one section */
+            revision: number;
+            status: components["schemas"]["TimetableStatus"];
+            state: components["schemas"]["TimetableState"];
+            section: components["schemas"]["NamedRef"];
+            yearId: string;
+            classId: string;
+            shiftId: string;
+            campusId: string;
+            templateId: string;
+            /** Format: date */
+            effectiveFrom: string | null;
+            /** Format: date */
+            effectiveTo: string | null;
+            lessons: number;
+            blocking: number;
+            warnings: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TimetablePage: {
+            items: components["schemas"]["TimetableSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description A subject this section takes, with the teacher the subject plan names */
+        TimetableSubject: {
+            subject: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"] | null;
+            requiredPeriods: number;
+            recommendedPeriods: number | null;
+        };
+        TimetableEvent: {
+            /** Format: date-time */
+            at: string;
+            actor: components["schemas"]["LocalizedText"];
+            /** @enum {string} */
+            action: "created" | "saved" | "reviewed" | "returned" | "published" | "replaced" | "withdrawn" | "continued";
+            reason?: string;
+        };
+        /** @enum {string} */
+        TimetableAction: "edit" | "approve" | "return" | "publish" | "withdraw" | "revise" | "discard";
+        Timetable: components["schemas"]["TimetableSummary"] & {
+            entries: components["schemas"]["TimetableEntry"][];
+            template: components["schemas"]["PeriodTemplate"];
+            subjects: components["schemas"]["TimetableSubject"][];
+            homeRoomId: string | null;
+            conflicts: components["schemas"]["ScheduleConflict"][];
+            events: components["schemas"]["TimetableEvent"][];
+            /** @description What the caller may do with it now */
+            actions: components["schemas"]["TimetableAction"][];
+            /** @description Every version of this section the caller may see, the newest first */
+            versions: {
+                id: string;
+                revision: number;
+                state: components["schemas"]["TimetableState"];
+                /** Format: date */
+                effectiveFrom: string | null;
+                /** Format: date */
+                effectiveTo: string | null;
+            }[];
+        };
+        TimetableCreate: {
+            sectionId: string;
+            templateId: string;
+            copyFromId: string | null;
+        };
+        TimetableUpdate: {
+            version: number;
+            templateId: string;
+            entries: components["schemas"]["TimetableEntry"][];
+        };
+        TimetableCheckRequest: {
+            timetableId: string;
+            templateId: string;
+            entries: components["schemas"]["TimetableEntry"][];
+            /**
+             * Format: date
+             * @description The day it would start. Tomorrow is assumed.
+             */
+            effectiveFrom?: string;
+        };
+        TimetableCheck: {
+            conflicts: components["schemas"]["ScheduleConflict"][];
+            blocking: number;
+            warnings: number;
+        };
+        SuggestionRequest: {
+            timetableId: string;
+            templateId: string;
+            entries: components["schemas"]["TimetableEntry"][];
+            /** @description Left out to ask for every free period at once */
+            slot?: {
+                weekday: components["schemas"]["Weekday"];
+                periodId: string;
+            };
+        };
+        LessonSuggestion: {
+            weekday: components["schemas"]["Weekday"];
+            periodId: string;
+            subjectId: string;
+            teacherId: string;
+            roomId: string | null;
+            /** @description Required periods still missing before this lesson is added */
+            remaining: number;
+        };
+        Occupancy: {
+            /** @enum {string} */
+            kind: "teacher" | "room";
+            recordId: string;
+            weekday: components["schemas"]["Weekday"];
+            startsAt: string;
+            endsAt: string;
+            /** @enum {string} */
+            strength: "blocked" | "avoid";
+        };
+        TimetableReview: {
+            version: number;
+            /** @enum {string} */
+            step: "approve" | "return";
+            /** @description Needed when it is returned */
+            reason: string;
+        };
+        TimetablePublication: {
+            items: {
+                id: string;
+                version: number;
+            }[];
+            /** Format: date */
+            effectiveFrom: string;
+            note: string;
+        };
+        TimetableWithdrawal: {
+            version: number;
+            reason: string;
+        };
+        ScheduledLesson: {
+            /** @description Names one lesson on one date */
+            id: string;
+            /** Format: date */
+            date: string;
+            /** @description Null for a cover of a class without a routine */
+            timetableId: string | null;
+            section: components["schemas"]["NamedRef"];
+            shiftId: string;
+            period: {
+                id: string;
+                number: number | null;
+                name: components["schemas"]["LocalizedText"];
+            };
+            subject: components["schemas"]["NamedRef"];
+            room: components["schemas"]["NamedRef"] | null;
+            /** @description Whose lesson it regularly is */
+            teacher: components["schemas"]["NamedRef"] | null;
+            startsAt: string;
+            endsAt: string;
+            /**
+             * @description Paused by a closure
+             * @enum {string}
+             */
+            state: "planned" | "paused";
+            /** @description Who takes it on this date only */
+            cover: {
+                id: string;
+                teacher: components["schemas"]["NamedRef"];
+            } | null;
+        };
+        SchedulePause: {
+            shiftId: string;
+            kind: components["schemas"]["PeriodKind"];
+            name: components["schemas"]["LocalizedText"];
+            startsAt: string;
+            endsAt: string;
+        };
+        ScheduleDay: {
+            /** Format: date */
+            date: string;
+            weekday: components["schemas"]["Weekday"];
+            /** @description False at the weekend, on a holiday, during a closure and on days without lessons */
+            open: boolean;
+            events: {
+                id: string;
+                title: components["schemas"]["LocalizedText"];
+                category: components["schemas"]["EventCategory"];
+            }[];
+            pauses: components["schemas"]["SchedulePause"][];
+            lessons: components["schemas"]["ScheduledLesson"][];
+        };
+        Schedule: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            days: components["schemas"]["ScheduleDay"][];
+        };
+        OwnRoutine: components["schemas"]["Schedule"] & {
+            /** Format: date-time */
+            now: string;
+            /** @description The lesson running now or the next one */
+            next: components["schemas"]["ScheduledLesson"] | null;
+            /** @description From the subject plans and the routine in force */
+            teaches: {
+                section: components["schemas"]["NamedRef"];
+                subject: components["schemas"]["NamedRef"];
+                /** @description Regular lessons in a week */
+                lessons: number;
+            }[];
+            workload: {
+                /** @description Regular lessons in a week */
+                lessons: number;
+                minutes: number;
+                /** @description Covers inside the days asked for */
+                covers: number;
+                /** @description The school's recommended weekly limit */
+                recommended: number;
+                /** @description That limit is only an example so far */
+                sample: boolean;
+            };
+        };
+        /** @enum {string} */
+        CoverStatus: "assigned" | "cancelled";
+        CoverAssignment: {
+            id: string;
+            version: number;
+            status: components["schemas"]["CoverStatus"];
+            /** Format: date */
+            date: string;
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            room: components["schemas"]["NamedRef"] | null;
+            startsAt: string;
+            endsAt: string;
+            regularTeacher: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"];
+            reason: string;
+            assignedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            assignedAt: string;
+            cancelledBy?: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            cancelledAt?: string;
+            cancelReason?: string;
+            mayCancel: boolean;
+        };
+        CoverPage: {
+            items: components["schemas"]["CoverAssignment"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        CoverOptions: {
+            lesson: components["schemas"]["ScheduledLesson"];
+            /** @description Only teachers who are free. Why others are not is not said. */
+            teachers: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                teachesSubject: boolean;
+                lessonsThatDay: number;
+                prefersNot: boolean;
+            }[];
+        };
+        CoverCancellation: {
+            version: number;
+            reason: string;
+        };
+        /** @enum {string} */
+        CurriculumStatus: "draft" | "approved" | "superseded";
+        SyllabusTopic: {
+            id: string;
+            title: components["schemas"]["LocalizedText"];
+        };
+        SyllabusChapter: {
+            /** @description Stays the same in every later version, so progress stays connected */
+            id: string;
+            termId: string;
+            title: components["schemas"]["LocalizedText"];
+            objectives: string;
+            topics: components["schemas"]["SyllabusTopic"][];
+            plannedLessons: number;
+            /** Format: date */
+            targetDate: string;
+        };
+        /** @description "percent" is the share of planned lessons that is done. A completed chapter counts in full. Any other counts the lessons taught, at most the lessons planned. "expected" is the share of planned lessons in chapters whose target date has passed. */
+        SectionProgress: {
+            section: components["schemas"]["NamedRef"];
+            percent: number;
+            expected: number;
+            completed: number;
+            pending: number;
+            /** @description Chapters whose target date has passed and that are not completed */
+            behind: number;
+        };
+        CurriculumPlan: {
+            yearId: string;
+            class: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            approved: {
+                id: string;
+                revision: number;
+                chapters: number;
+                lessons: number;
+            } | null;
+            /** @description Null when there is none or the caller may not see it */
+            draft: {
+                id: string;
+                revision: number;
+            } | null;
+            sections: components["schemas"]["SectionProgress"][];
+            /** @description The caller may start a new draft */
+            mayStart: boolean;
+        };
+        CurriculumCreate: {
+            yearId: string;
+            classId: string;
+            subjectId: string;
+        };
+        CurriculumUpdate: {
+            version: number;
+            chapters: components["schemas"]["SyllabusChapter"][];
+        };
+        CurriculumApproval: {
+            version: number;
+            note: string;
+        };
+        Curriculum: {
+            id: string;
+            version: number;
+            yearId: string;
+            class: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            status: components["schemas"]["CurriculumStatus"];
+            revision: number;
+            chapters: components["schemas"]["SyllabusChapter"][];
+            sections: components["schemas"]["SectionProgress"][];
+            versions: {
+                id: string;
+                revision: number;
+                status: components["schemas"]["CurriculumStatus"];
+                /** Format: date-time */
+                approvedAt: string | null;
+            }[];
+            approvedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            approvedAt: string | null;
+            note: string;
+            /** Format: date-time */
+            updatedAt: string;
+            actions: ("edit" | "approve" | "revise" | "discard")[];
+        };
+        /** @enum {string} */
+        ProgressStatus: "not_started" | "in_progress" | "completed" | "needs_revision";
+        ProgressLine: {
+            status: components["schemas"]["ProgressStatus"];
+            topicIds: string[];
+            lessonsTaught: number;
+            note: string;
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+            /** @description The version of the syllabus it was written against */
+            revision: number;
+        };
+        ChapterProgress: {
+            chapterId: string;
+            /** @description How many lines there are. Sent back with a change, so nobody overwrites another. */
+            version: number;
+            status: components["schemas"]["ProgressStatus"];
+            topicIds: string[];
+            lessonsTaught: number;
+            /** @description Every line */
+            history: components["schemas"]["ProgressLine"][];
+        };
+        SyllabusProgress: {
+            curriculumId: string;
+            summary: components["schemas"]["SectionProgress"];
+            chapters: components["schemas"]["ChapterProgress"][];
+            mayUpdate: boolean;
+        };
+        ProgressInput: {
+            sectionId: string;
+            chapterId: string;
+            version: number;
+            status: components["schemas"]["ProgressStatus"];
+            topicIds: string[];
+            lessonsTaught: number;
+            note: string;
+        };
+        /** @enum {string} */
+        PlanStatus: "draft" | "published" | "archived";
+        ChapterRef: {
+            curriculumId: string;
+            id: string;
+            title: components["schemas"]["LocalizedText"];
+        };
+        LessonPlanInput: {
+            title: string;
+            sectionId: string;
+            subjectId: string;
+            teacherId: string;
+            /** Format: date */
+            date: string;
+            /** @description The lesson of the routine it is for */
+            lessonId: string | null;
+            chapterId: string | null;
+            topicIds: string[];
+            objectives: string;
+            activities: string;
+            materials: string;
+            durationMinutes: number;
+            notes: string;
+        };
+        LessonPlanUpdate: components["schemas"]["LessonPlanInput"] & {
+            version: number;
+        };
+        LessonPlan: {
+            id: string;
+            version: number;
+            status: components["schemas"]["PlanStatus"];
+            title: string;
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"];
+            year: components["schemas"]["NamedRef"];
+            term: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            date: string;
+            /** @description Null when it is not tied to the routine, or the routine changed since */
+            lesson: {
+                id: string;
+                startsAt: string;
+                endsAt: string;
+                period: components["schemas"]["LocalizedText"];
+            } | null;
+            chapter: components["schemas"]["ChapterRef"] | null;
+            topics: components["schemas"]["SyllabusTopic"][];
+            objectives: string;
+            activities: string;
+            materials: string;
+            durationMinutes: number;
+            notes: string;
+            /** @description Homework and classwork tied to it that the caller may see */
+            homework: number;
+            mayChange: boolean;
+        };
+        LessonPlanPage: {
+            items: components["schemas"]["LessonPlan"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        HomeworkKind: "homework" | "classwork";
+        /** @description Only what is known about a file. The contents are not stored in this phase. */
+        HomeworkFile: {
+            name: string;
+            /** @enum {string} */
+            contentType: "application/pdf" | "image/jpeg" | "image/png";
+            size: number;
+        };
+        HomeworkInput: {
+            kind: components["schemas"]["HomeworkKind"];
+            title: string;
+            instructions: string;
+            sectionId: string;
+            subjectId: string;
+            teacherId: string;
+            lessonPlanId: string | null;
+            chapterId: string | null;
+            /** Format: date */
+            assignedOn: string;
+            /** Format: date */
+            dueOn: string;
+            files: components["schemas"]["HomeworkFile"][];
+        };
+        HomeworkUpdate: components["schemas"]["HomeworkInput"] & {
+            version: number;
+            reason: string;
+        };
+        HomeworkAmendment: {
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            reason: string;
+            /** @description What it said until then */
+            before: {
+                title: string;
+                instructions: string;
+                /** Format: date */
+                assignedOn: string;
+                /** Format: date */
+                dueOn: string;
+            };
+        };
+        Homework: {
+            id: string;
+            version: number;
+            status: components["schemas"]["PlanStatus"];
+            kind: components["schemas"]["HomeworkKind"];
+            title: string;
+            instructions: string;
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"];
+            lessonPlan: {
+                id: string;
+                title: string;
+            } | null;
+            chapter: components["schemas"]["ChapterRef"] | null;
+            /** Format: date */
+            assignedOn: string;
+            /** Format: date */
+            dueOn: string;
+            files: components["schemas"]["HomeworkFile"][];
+            amendments: components["schemas"]["HomeworkAmendment"][];
+            mayChange: boolean;
+        };
+        HomeworkPage: {
+            items: components["schemas"]["Homework"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description What a family may read. Drafts and the history of changes are left out. */
+        OwnHomework: {
+            id: string;
+            kind: components["schemas"]["HomeworkKind"];
+            title: string;
+            instructions: string;
+            subject: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"];
+            /** Format: date */
+            assignedOn: string;
+            /** Format: date */
+            dueOn: string;
+            files: components["schemas"]["HomeworkFile"][];
+        };
+        PlanningOptions: {
+            /** Format: date */
+            today: string;
+            /** @description One subject of one section, with the teacher the subject plan names */
+            courses: {
+                section: components["schemas"]["NamedRef"];
+                classId: string;
+                subject: components["schemas"]["NamedRef"];
+                teachers: components["schemas"]["NamedRef"][];
+                chapters: {
+                    id: string;
+                    title: components["schemas"]["LocalizedText"];
+                    topics: components["schemas"]["SyllabusTopic"][];
+                }[];
+            }[];
+        };
+        PlanningDay: {
+            /** Format: date */
+            date: string;
+            open: boolean;
+            lessons: number;
+            covers: number;
+            lessonPlans: number;
+            homeworkDue: number;
+        };
+        AcademicOverview: {
+            yearId: string | null;
+            counts: {
+                sections: number;
+                /** @description Sections with a routine in force or coming up */
+                published: number;
+                drafts: number;
+                withoutRoutine: number;
+                /** @description Subjects counted once for every section that takes them */
+                courses: number;
+                coursesWithoutTeacher: number;
+                /** @description Subjects counted once for every class that takes them */
+                syllabuses: number;
+                syllabusesApproved: number;
+            };
+            sections: {
+                section: components["schemas"]["NamedRef"];
+                classId: string;
+                shiftId: string;
+                room: components["schemas"]["LocalizedText"] | null;
+                /** @description Null when the caller may not see students */
+                students: number | null;
+                courses: number;
+                withoutTeacher: number;
+                routine: components["schemas"]["TimetableSummary"] | null;
+                draft: components["schemas"]["TimetableSummary"] | null;
+                syllabuses: number;
+                syllabusesApproved: number;
+            }[];
+            missingTeachers: {
+                mappingId: string;
+                section: components["schemas"]["NamedRef"];
+                subject: components["schemas"]["NamedRef"];
+            }[];
+            /** @description Routines with something that blocks them */
+            attention: components["schemas"]["TimetableSummary"][];
+            /** @description The next dates of the calendar. Empty without calendar.view. */
+            events: components["schemas"]["CalendarEvent"][];
+        };
     };
     responses: {
         /** @description RFC 9457 problem details */
@@ -4285,6 +5807,36 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    listCovers: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                status?: components["schemas"]["CoverStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     assignCover: {
         parameters: {
             query?: never;
@@ -4301,13 +5853,22 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The updated school day */
+            /** @description A lesson from the school day was covered. The updated school day. Needs cover.assign for the whole institution. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["SchoolDay"];
+                };
+            };
+            /** @description A lesson from a schedule was covered */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverAssignment"];
                 };
             };
             default: components["responses"]["Problem"];
@@ -8675,6 +10236,1418 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnRecord"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAcademicOverview: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                termId?: string;
+                campusId?: string;
+                shiftId?: string;
+                classId?: string;
+                groupId?: string;
+                sectionId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPeriodTemplates: {
+        parameters: {
+            query?: {
+                yearId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodTemplate"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createPeriodTemplate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodTemplate"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updatePeriodTemplate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodTemplateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodTemplate"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setPeriodTemplateStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodTemplate"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSchedulingSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulingSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateSchedulingSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchedulingSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulingSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listWeeklyNeeds: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                classId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyNeed"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateWeeklyNeed: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyNeedUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyNeed"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAvailability: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["AvailabilityKind"];
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Availability"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAvailability: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityInput"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Availability"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    removeAvailability: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                availabilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listTimetables: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                classId?: string;
+                shiftId?: string;
+                campusId?: string;
+                sectionId?: string;
+                state?: components["schemas"]["TimetableState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetablePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableCreate"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timetable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableCheck"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    suggestLessons: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonSuggestion"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishTimetables: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetablePublication"];
+            };
+        };
+        responses: {
+            /** @description Published */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableSummary"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timetable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timetable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    discardTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getTimetableOccupancy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Occupancy"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableReview"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timetable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawTimetable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                timetableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableWithdrawal"];
+            };
+        };
+        responses: {
+            /** @description Withdrawn */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timetable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSchedule: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                campusId?: string;
+                shiftId?: string;
+                classId?: string;
+                sectionId?: string;
+                teacherId?: string;
+                roomId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Schedule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnRoutine: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnRoutine"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnClassRoutine: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Schedule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnHomework: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnHomework"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCoverDay: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleDay"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCoverOptions: {
+        parameters: {
+            query: {
+                lessonId: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelCover: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                coverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverCancellation"];
+            };
+        };
+        responses: {
+            /** @description Cancelled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverAssignment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCurriculums: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                classId?: string;
+                subjectId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlan"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createCurriculum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurriculumCreate"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Curriculum"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCurriculum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Curriculum"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateCurriculum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurriculumUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Curriculum"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    discardCurriculum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveCurriculum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurriculumApproval"];
+            };
+        };
+        responses: {
+            /** @description Approved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Curriculum"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSyllabusProgress: {
+        parameters: {
+            query: {
+                sectionId: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyllabusProgress"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordSyllabusProgress: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                curriculumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgressInput"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyllabusProgress"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLessonPlans: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                classId?: string;
+                sectionId?: string;
+                subjectId?: string;
+                status?: components["schemas"]["PlanStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setLessonPlanStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listHomework: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                classId?: string;
+                sectionId?: string;
+                subjectId?: string;
+                kind?: components["schemas"]["HomeworkKind"];
+                status?: components["schemas"]["PlanStatus"];
+                lessonPlanId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createHomework: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkInput"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Homework"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getHomework: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Homework"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateHomework: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Homework"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setHomeworkStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Homework"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlanningOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlanningCalendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningDay"][];
                 };
             };
             default: components["responses"]["Problem"];

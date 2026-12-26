@@ -368,15 +368,15 @@ export function academicSeeds(slug: string): AcademicData {
       practicalMarks: practical,
     })),
     mappings: [
-      mapping('bangla', 'bangla', 6, [], teachersHere ? { 'c6-d': 'kaniz' } : {}),
-      mapping('mathematics', 'mathematics', 6),
+      mapping('bangla', 'bangla', 6, [], teachersHere ? { 'c6-b': 'kaniz', 'c6-d': 'kaniz' } : {}),
+      mapping('mathematics', 'mathematics', 6, [], teachersHere ? { 'c6-b': 'delwar' } : {}),
       mapping('mathematics', 'mathematics', 7, [], slug === 'shapla' ? { 'c7-a': 'nasrin' } : {}),
       mapping(
         'english',
         'english',
         8,
         [],
-        teachersHere ? { 'c8-a': 'sadia', 'c8-c': 'sadia' } : {},
+        teachersHere ? { 'c8-a': 'sadia', 'c8-b': 'shamima', 'c8-c': 'sadia' } : {},
       ),
       mapping(
         'bangla',
@@ -392,11 +392,41 @@ export function academicSeeds(slug: string): AcademicData {
         [],
         teachersHere ? { 'c9-a': 'nasrin', 'c9-b': 'nasrin' } : {},
       ),
-      mapping('physics', 'physics', 9, ['science'], teachersHere ? { 'c9-a': 'golam' } : {}),
+      mapping(
+        'physics',
+        'physics',
+        9,
+        ['science'],
+        teachersHere ? { 'c9-a': 'golam', 'c9-b': 'golam' } : {},
+      ),
       mapping('mathematics', 'mathematics', 10, [], teachersHere ? { 'c10-a': 'nasrin' } : {}),
       mapping('physics', 'physics', 10, ['science'], teachersHere ? { 'c10-a': 'delwar' } : {}),
       mapping('physics', 'physics', 11, ['science'], teachersHere ? { 'c11-a': 'golam' } : {}),
       mapping('ict', 'ict', 11),
+      // The launch school has a few more, so that a class has a routine worth looking at.
+      ...(teachersHere
+        ? [
+            mapping('bangla', 'bangla', 8, [], {
+              'c8-a': 'habibur',
+              'c8-b': 'kaniz',
+              'c8-c': 'kaniz',
+            }),
+            mapping('mathematics', 'mathematics', 8, [], {
+              'c8-a': 'delwar',
+              'c8-b': 'delwar',
+              'c8-c': 'delwar',
+            }),
+            mapping('english', 'english', 9, [], { 'c9-a': 'sadia', 'c9-b': 'sadia' }),
+            mapping('religion', 'religion', 9, [], { 'c9-a': 'kaniz', 'c9-b': 'kaniz' }),
+            mapping('global-studies', 'global-studies', 9, [], {
+              'c9-a': 'shamima',
+              'c9-b': 'shamima',
+            }),
+            mapping('bangla', 'bangla', 10, [], { 'c10-a': 'habibur' }),
+            mapping('english', 'english', 10, [], { 'c10-a': 'sadia' }),
+            mapping('religion', 'religion', 10, [], { 'c10-a': 'kaniz' }),
+          ]
+        : []),
     ],
     rooms: [
       ...levels.flatMap((level) =>

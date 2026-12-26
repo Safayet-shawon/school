@@ -12,39 +12,55 @@ import type {
   Assessment,
   AssignmentRecord,
   AuditRecord,
+  AvailabilityInput,
   CalendarEvent,
   Campus,
   ClassGroup,
   ClassLevel,
+  CoverStatus,
+  CurriculumStatus,
   CycleStatus,
   DocumentRecord,
   EnrollmentRules,
   EnrollmentSource,
   GuardianDetails,
   GuardianLink,
+  HomeworkAmendment,
+  HomeworkInput,
   ImportRun,
   InformationRequest,
   InstitutionSettings,
+  LessonPlanInput,
   LocalizedText,
   Member,
   Notice,
+  PeriodTemplateInput,
   Permission,
+  PlanStatus,
   PolicyKind,
   PolicyRevision,
+  ProgressLine,
   PromotionLineInput,
   PromotionStatus,
+  RecordStatus,
   RoleAssignment,
   RoleId,
   Room,
+  SchedulingSettings,
   Section,
   Shift,
   StudentPersonal,
   StudentStatus,
   Subject,
   SubjectMapping,
+  SyllabusChapter,
   Term,
+  TimetableEntry,
+  TimetableEvent,
+  TimetableStatus,
   UncoveredLesson,
   User,
+  WeeklyNeedUpdate,
 } from '@/api/types';
 import type { SectionFacts } from '@/platform/access/scopes';
 import type { RoleOverrides } from '../access';
@@ -88,10 +104,108 @@ export interface FreeTeacherRecord {
   detail: LocalizedText;
 }
 
-export interface CoverRecord {
-  lessonId: string;
+/**
+ * Another teacher for one lesson on one date. It keeps what the lesson was, so the
+ * history still reads correctly after the routine has changed.
+ */
+export interface CoverRow {
+  id: string;
+  version: number;
+  status: CoverStatus;
+  date: string;
+  sectionId: string;
+  subjectId: string;
+  roomId: string | null;
+  startsAt: string;
+  endsAt: string;
+  regularTeacherId: string;
   teacherId: string;
+  reason: string;
   assignedById: string;
+  assignedAt: string;
+  cancelledById?: string;
+  cancelledAt?: string;
+  cancelReason?: string;
+}
+
+export type PeriodTemplateRow = PeriodTemplateInput & {
+  id: string;
+  version: number;
+  status: RecordStatus;
+};
+
+/** Kept apart from the subject plan, so planning a routine never needs the right to change plans. */
+export type WeeklyNeedRow = WeeklyNeedUpdate & { mappingId: string };
+export type AvailabilityRow = AvailabilityInput & { id: string };
+export type TimetableEventRow = Omit<TimetableEvent, 'actor'> & { actorId: string };
+
+/** One version of the routine of one section. Year, class, shift and campus follow from the section. */
+export interface TimetableRow {
+  id: string;
+  version: number;
+  revision: number;
+  status: TimetableStatus;
+  sectionId: string;
+  templateId: string;
+  entries: TimetableEntry[];
+  effectiveFrom: string | null;
+  /** Null while nothing replaces it. It then runs until its academic year ends. */
+  effectiveTo: string | null;
+  updatedAt: string;
+  changedById: string;
+  events: TimetableEventRow[];
+}
+
+export interface CurriculumRow {
+  id: string;
+  version: number;
+  yearId: string;
+  classId: string;
+  subjectId: string;
+  status: CurriculumStatus;
+  revision: number;
+  chapters: SyllabusChapter[];
+  approvedById: string | null;
+  approvedAt: string | null;
+  note: string;
+  updatedAt: string;
+}
+
+/** The progress of one section through one chapter. Lines are only ever added, oldest first. */
+export interface ProgressRow {
+  sectionId: string;
+  chapterId: string;
+  lines: (Omit<ProgressLine, 'by'> & { byId: string })[];
+}
+
+export type LessonPlanRow = LessonPlanInput & {
+  id: string;
+  version: number;
+  status: PlanStatus;
+  /** The version of the syllabus the chapter was chosen from. */
+  curriculumId: string | null;
+};
+
+export type HomeworkRow = HomeworkInput & {
+  id: string;
+  version: number;
+  status: PlanStatus;
+  curriculumId: string | null;
+  amendments: (Omit<HomeworkAmendment, 'by'> & { byId: string })[];
+};
+
+/** Everything Phase 03 adds. It points at the academic records and repeats none of them. */
+export interface PlanningData {
+  periodTemplates: PeriodTemplateRow[];
+  scheduling: SchedulingSettings;
+  weeklyNeeds: WeeklyNeedRow[];
+  availability: AvailabilityRow[];
+  timetables: TimetableRow[];
+  covers: CoverRow[];
+  curriculums: CurriculumRow[];
+  progress: ProgressRow[];
+  lessonPlans: LessonPlanRow[];
+  homework: HomeworkRow[];
 }
 
 /** What is saved of a master record. The rest is worked out from the other records. */
@@ -235,7 +349,7 @@ export interface StudentData {
   promotions: PromotionRow[];
 }
 
-export interface Dataset extends AcademicData, StudentData {
+export interface Dataset extends AcademicData, StudentData, PlanningData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;
@@ -256,7 +370,6 @@ export interface Dataset extends AcademicData, StudentData {
   reads: Record<string, string[]>;
   lessons: LessonRecord[];
   freeTeachers: FreeTeacherRecord[];
-  covers: CoverRecord[];
   /** Wrong passwords for each ID, with the real time of the last one. */
   failedLogins: Record<string, { count: number; at: number }>;
   /** Numbers new records, so an ID is never used twice. */

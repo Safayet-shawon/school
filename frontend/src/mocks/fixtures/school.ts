@@ -166,6 +166,9 @@ const periods: SchoolDay['periods'] = [
   lesson(7, '12:45', '13:25'),
 ];
 
+/** The fourth period, in which the demo's own moment lies. */
+export const uncoveredTime = { startsAt: '10:15', endsAt: '10:55' };
+
 /** Lessons this period whose own teacher is away. */
 export const lessonSeeds: { id: string; section: string; subject: string; by: PersonKey }[] = [
   { id: 'l1', section: 'c8-c', subject: 'english', by: 'shamima' },
