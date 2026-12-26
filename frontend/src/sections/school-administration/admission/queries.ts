@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { publicKeys } from '@/api/query-keys';
 import { admissionsService } from '@/api/services/admissions';
-import type { AdmissionCycle, AdmissionCycleInput, StatusChange } from '@/api/types';
+import type { AdmissionCycle, AdmissionCycleInput, Application, StatusChange } from '@/api/types';
 import { useQueryKeys, useWorkspace } from '@/platform/workspace-context';
 import { useRefreshAdmin } from '../kit/queries';
 
@@ -44,5 +44,30 @@ export function useCycleStatus() {
     mutationFn: ({ id, ...change }: StatusChange & { id: string }) =>
       admissionsService.setCycleStatus(id, change),
     onSuccess,
+  });
+}
+
+export function useApplication(id: string) {
+  const keys = useQueryKeys();
+  return useQuery({
+    queryKey: keys.admin.application(id),
+    queryFn: ({ signal }) => admissionsService.application(id, signal),
+  });
+}
+
+/**
+ * One change to one application. The version on screen goes along with it, so a
+ * decision never lands on something the reader has not seen.
+ */
+export function useApplicationChange({ id, version }: Pick<Application, 'id' | 'version'>) {
+  const client = useQueryClient();
+  const keys = useQueryKeys();
+  const refresh = useRefreshAdmin();
+  return useMutation({
+    mutationFn: (send: (id: string, version: number) => Promise<Application>) => send(id, version),
+    onSuccess: (next) => {
+      client.setQueryData(keys.admin.application(id), next);
+      void refresh();
+    },
   });
 }

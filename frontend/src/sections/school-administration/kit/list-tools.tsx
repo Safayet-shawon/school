@@ -2,10 +2,10 @@
 
 import { ListFilter, SearchX, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { PageInfo } from '@/api/types';
 import { Button } from '@/design-system/components/button';
-import { SearchInput } from '@/design-system/components/input';
+import { DateInput, SearchInput } from '@/design-system/components/input';
 import { Pagination } from '@/design-system/components/pagination';
 import { Select, type SelectOption } from '@/design-system/components/select';
 import { StateMessage } from '@/design-system/components/states';
@@ -16,9 +16,11 @@ export interface ListFilterDefinition {
   key: string;
   /** Says what is being filtered, for example "Shift". */
   label: string;
+  /** A list of choices, or a day to choose from the calendar. */
+  kind?: 'choice' | 'day';
   /** The choice that shows everything. Left out when one value must always be chosen. */
   all?: string;
-  options: readonly SelectOption[];
+  options?: readonly SelectOption[];
 }
 
 export type FilterValues = Record<string, string | undefined>;
@@ -72,24 +74,59 @@ export function ListToolbar({
           !open && 'max-sm:hidden',
         )}
       >
-        {filters.map((filter) => (
-          <Select
-            key={filter.key}
-            aria-label={filter.label}
-            value={values[filter.key] ?? everything}
-            onValueChange={(value) =>
-              onChange(filter.key, value === everything ? undefined : value)
-            }
-            options={
-              filter.all
-                ? [{ value: everything, label: filter.all }, ...filter.options]
-                : filter.options
-            }
-            className="sm:w-auto sm:min-w-40"
-          />
-        ))}
+        {filters.map((filter) =>
+          filter.kind === 'day' ? (
+            <DayFilter
+              key={filter.key}
+              label={filter.label}
+              value={values[filter.key] ?? ''}
+              onChange={(value) => onChange(filter.key, value || undefined)}
+            />
+          ) : (
+            <Select
+              key={filter.key}
+              aria-label={filter.label}
+              value={values[filter.key] ?? everything}
+              onValueChange={(value) =>
+                onChange(filter.key, value === everything ? undefined : value)
+              }
+              options={
+                filter.all
+                  ? [{ value: everything, label: filter.all }, ...(filter.options ?? [])]
+                  : (filter.options ?? [])
+              }
+              className="sm:w-auto sm:min-w-40"
+            />
+          ),
+        )}
       </div>
       {children}
+    </div>
+  );
+}
+
+/** The label stays in sight, because an empty date box does not say what it is for. */
+function DayFilter({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className="text-label whitespace-nowrap text-ink-secondary max-sm:w-28">
+        {label}
+      </label>
+      <DateInput
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="sm:w-40"
+      />
     </div>
   );
 }

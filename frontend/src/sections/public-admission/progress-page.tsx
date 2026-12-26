@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { Check, SearchX } from 'lucide-react';
+import { SearchX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -12,14 +12,12 @@ import { publicAdmissionsService } from '@/api/services/admissions';
 import type {
   ApplicationLookup,
   ApplicationProgress,
-  ApplicationStatus,
   DocumentKind,
 } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Card } from '@/design-system/components/card';
 import { Alert, StateMessage } from '@/design-system/components/states';
 import { Text } from '@/design-system/components/typography';
-import { cn } from '@/design-system/lib/cn';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
 import { latinDigits } from '@/shared/digits';
@@ -28,6 +26,7 @@ import { day, optionalText, text } from '@/shared/forms/schemas';
 import { useDates } from '@/shared/forms/use-dates';
 import { uploadOf } from '@/shared/student-records/document-file';
 import { DemoFilesNotice, DocumentPicker } from '@/shared/student-records/document-picker';
+import { stageOf, stages, Stages } from '@/shared/student-records/stages';
 import { useRecordWords } from '@/shared/student-records/use-record-words';
 
 const lookupSchema = z.object({
@@ -137,19 +136,6 @@ function ConnectionProblem() {
   );
 }
 
-const stages = ['sent', 'review', 'decision', 'enrollment'] as const;
-/** The stage an application stands at. The ones before it are done. */
-const stageOf: Record<ApplicationStatus, number> = {
-  submitted: 1,
-  under_review: 1,
-  needs_information: 1,
-  assessment_pending: 1,
-  waitlisted: 2,
-  rejected: 3,
-  accepted: 3,
-  enrolled: 4,
-};
-
 function Progress({
   lookup,
   progress,
@@ -167,9 +153,6 @@ function Progress({
   const dates = useDates();
   const heading = useRef<HTMLHeadingElement>(null);
   const { status, request } = progress;
-  // A refusal ends the way before the enrollment.
-  const shown = status === 'rejected' ? stages.slice(0, 3) : stages;
-  const at = stageOf[status];
   useEffect(() => heading.current?.focus({ preventScroll: true }), [status]);
   return (
     <>
@@ -185,43 +168,13 @@ function Progress({
       ) : null}
 
       <Card className="mt-6 px-4 py-5 md:px-6">
-        <ol aria-label={t('stages')} className="grid sm:auto-cols-fr sm:grid-flow-col">
-          {shown.map((stage, index) => (
-            <li
-              key={stage}
-              aria-current={index === at ? 'step' : undefined}
-              className="relative flex gap-3 pb-5 last:pb-0 sm:flex-col sm:gap-2 sm:pb-0"
-            >
-              {index < shown.length - 1 ? (
-                <span
-                  aria-hidden
-                  className={cn(
-                    'absolute top-8 bottom-1 left-[0.8125rem] w-0.5 sm:top-[0.8125rem] sm:right-2 sm:bottom-auto sm:left-9 sm:h-0.5 sm:w-auto',
-                    index < at ? 'bg-primary' : 'bg-line',
-                  )}
-                />
-              ) : null}
-              <span
-                className={cn(
-                  'grid size-7 shrink-0 place-items-center rounded-full border text-label font-semibold',
-                  index < at && 'border-primary bg-primary text-white',
-                  index === at && 'border-primary bg-primary-soft text-primary',
-                  index > at && 'border-line-strong text-ink-muted',
-                )}
-              >
-                {index < at ? <Check className="size-4" aria-hidden /> : format.number(index + 1)}
-              </span>
-              <span
-                className={cn(
-                  'pt-0.5 sm:pt-0',
-                  index === at ? 'font-semibold' : index > at && 'text-ink-muted',
-                )}
-              >
-                {t(`stage_${stage}`)}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <Stages
+          label={t('stages')}
+          names={(status === 'rejected' ? stages.slice(0, 3) : stages).map((stage) =>
+            t(`stage_${stage}`),
+          )}
+          at={stageOf[status]}
+        />
         <p className="mt-5 border-t border-line pt-3 text-label text-ink-secondary">
           {t('sentAndChanged', {
             sent: format.dateTime(new Date(progress.submittedAt), 'date'),

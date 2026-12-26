@@ -4886,6 +4886,7 @@ components:
           required:
             [
               cycle,
+              asks,
               student,
               guardians,
               files,
@@ -4902,6 +4903,7 @@ components:
             ]
           properties:
             cycle: { $ref: '#/components/schemas/NamedRef' }
+            asks: { $ref: '#/components/schemas/AdmissionQuestions' }
             student: { $ref: '#/components/schemas/ApplicantDetails' }
             guardians:
               { type: [array, 'null'], items: { $ref: '#/components/schemas/GuardianDetails' } }
@@ -4917,6 +4919,13 @@ components:
             blocks: { type: array, items: { $ref: '#/components/schemas/DecisionBlock' } }
             allowed: { type: array, items: { $ref: '#/components/schemas/ApplicationAction' } }
             studentId: { type: [string, 'null'] }
+    AdmissionQuestions:
+      type: object
+      description: 'What this admission asks for, so a correction or a request offers exactly that'
+      required: [fields, documents]
+      properties:
+        fields: { type: array, items: { $ref: '#/components/schemas/FieldSetting' } }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentSetting' } }
     ApplicationCorrection:
       type: object
       required: [version, reason, student]

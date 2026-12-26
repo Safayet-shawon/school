@@ -14,7 +14,7 @@ interface ReasonDialogProps {
   description: string;
   confirmLabel: string;
   tone?: 'primary' | 'danger';
-  reason: 'required' | 'none';
+  reason: 'required' | 'optional' | 'none';
   loading: boolean;
   /** Why the last attempt was refused, in words. */
   problem: string | null;
@@ -34,16 +34,17 @@ export function ReasonDialog({ reason: rule, problem, onConfirm, ...dialog }: Re
       onConfirm={() => {
         const text = reason.trim();
         setMissing(rule === 'required' && !text);
-        if (rule === 'none' || text) onConfirm(text);
+        if (rule !== 'required' || text) onConfirm(text);
       }}
     >
       {problem ? <Alert live tone="danger" title={problem} className="mb-4" /> : null}
-      {rule === 'required' ? (
+      {rule !== 'none' ? (
         <Field
           label={t('common.reason')}
           hint={t('common.reasonHint')}
           error={missing ? t('errors.required') : undefined}
-          required
+          required={rule === 'required'}
+          optionalText={rule === 'required' ? undefined : common('optional')}
         >
           <Textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
         </Field>

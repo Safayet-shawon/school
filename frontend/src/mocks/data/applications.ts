@@ -192,6 +192,7 @@ export function applicationView(data: Dataset, session: Session, row: Applicatio
   return {
     ...applicationSummary(data, session, row),
     cycle: { id: cycle.id, name: cycle.name },
+    asks: { fields: cycle.fields, documents: cycle.documents },
     student: row.student,
     guardians: reachesPlace(session, 'guardians.view', place) ? row.guardians : null,
     files: seesDocuments ? files.map((file) => documentView(data, file)) : null,

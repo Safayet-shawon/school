@@ -46,7 +46,9 @@ export function useList(start: FilterValues = {}) {
 }
 
 /** What the panel needs to know, wherever a list keeps it: in the page or in the address. */
-export type ListState = Omit<ReturnType<typeof useList>, 'query'>;
+export type ListState = Omit<ReturnType<typeof useList>, 'query' | 'setPage'> & {
+  setPage: (page: number) => void;
+};
 
 interface ListPanelProps<T> {
   title: string;

@@ -3688,6 +3688,7 @@ export interface components {
         DecisionBlock: "documents_unverified" | "assessment_unfinished" | "no_seats";
         Application: components["schemas"]["ApplicationSummary"] & {
             cycle: components["schemas"]["NamedRef"];
+            asks: components["schemas"]["AdmissionQuestions"];
             student: components["schemas"]["ApplicantDetails"];
             guardians: components["schemas"]["GuardianDetails"][] | null;
             files: components["schemas"]["DocumentRecord"][] | null;
@@ -3701,6 +3702,11 @@ export interface components {
             blocks: components["schemas"]["DecisionBlock"][];
             allowed: components["schemas"]["ApplicationAction"][];
             studentId: string | null;
+        };
+        /** @description What this admission asks for, so a correction or a request offers exactly that */
+        AdmissionQuestions: {
+            fields: components["schemas"]["FieldSetting"][];
+            documents: components["schemas"]["DocumentSetting"][];
         };
         ApplicationCorrection: {
             version: number;

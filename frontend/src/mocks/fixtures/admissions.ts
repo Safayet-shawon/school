@@ -181,6 +181,9 @@ export function applicationSeeds(slug: string): {
     const applicationId = `apl_${slug}_${index + 1}`;
     const child = inventedChild(index + 400);
     const level = [6, 7, 9][index % 3]!;
+    const group = level >= 9 ? groups[Math.floor(index / 3) % groups.length]! : null;
+    // Science meets in the morning and the other groups by day, as the sections do.
+    const morning = group ? group === 'science' : index % 2 === 0;
     const day = (offset: number) => String(Math.max(1, 16 - index + offset)).padStart(2, '0');
     const month = slug === 'meghna' ? '10' : '11';
     const time = (offset: number) => `2026-${month}-${day(offset)}T1${offset}:15:00+06:00`;
@@ -210,8 +213,8 @@ export function applicationSeeds(slug: string): {
       status,
       submittedAt: time(0),
       classId: id(`c${level}`),
-      groupId: level >= 9 ? id(groups[index % groups.length]!) : null,
-      shiftId: id(index % 2 === 0 ? 'morning' : 'day'),
+      groupId: group && id(group),
+      shiftId: id(morning ? 'morning' : 'day'),
       campusId: id('campus-main'),
       student: {
         name: child.name,
