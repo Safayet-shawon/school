@@ -7,13 +7,19 @@ import { routing } from './routing';
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-  const [{ default: base }, { default: Admin }, { default: records }, { timeZone }] =
-    await Promise.all([
-      import(`../../messages/${locale}.json`),
-      import(`../../messages/administration/${locale}.json`),
-      import(`../../messages/student-records/${locale}.json`),
-      getInstitution(),
-    ]);
-  const messages = { ...base, Admin, ...records };
+  const [
+    { default: base },
+    { default: Admin },
+    { default: records },
+    { default: Planning },
+    { timeZone },
+  ] = await Promise.all([
+    import(`../../messages/${locale}.json`),
+    import(`../../messages/administration/${locale}.json`),
+    import(`../../messages/student-records/${locale}.json`),
+    import(`../../messages/academic-planning/${locale}.json`),
+    getInstitution(),
+  ]);
+  const messages = { ...base, Admin, Planning, ...records };
   return { locale, messages, formats, timeZone };
 });
