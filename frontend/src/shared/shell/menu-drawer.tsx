@@ -5,10 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useSignOut } from '@/shared/auth/sign-out-button';
 import { Avatar } from '@/design-system/components/avatar';
 import { Button } from '@/design-system/components/button';
+import { Disclosure } from '@/design-system/components/collapsible';
 import { Drawer } from '@/design-system/components/overlay';
 import { useLocalized } from '@/i18n/localized';
+import { Link } from '@/i18n/navigation';
 import { useWorkspace } from '@/platform/workspace-context';
 import { useLanguageSwitch } from './language-switch';
+import { useNav } from './use-nav';
 import { PlannedAreas } from './planned-areas';
 import { usePersonDetails } from './use-person-details';
 import { WorkspaceSwitcher } from './workspace-switcher';
@@ -27,6 +30,7 @@ export function MenuDrawer({
   const { title } = usePersonDetails();
   const language = useLanguageSwitch();
   const signOut = useSignOut();
+  const groups = useNav().filter((group) => group.key !== 'main');
 
   return (
     <Drawer
@@ -42,6 +46,42 @@ export function MenuDrawer({
           <p className="text-label text-ink-secondary">{title}</p>
         </div>
       </div>
+      {groups.length > 0 ? (
+        <nav aria-label={t('mainNav')} className="border-t border-line px-3 py-3">
+          {groups.map((group) => (
+            <Disclosure
+              key={group.key}
+              defaultOpen={group.current}
+              title={
+                <span className="flex items-center gap-3">
+                  <group.icon
+                    className="size-5 shrink-0 text-ink-muted"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  {t(`group_${group.key}`)}
+                </span>
+              }
+              triggerClassName="px-2 font-medium"
+            >
+              <ul className="mb-2 ml-4.5 border-l border-line pl-3">
+                {group.items.map((item) => (
+                  <li key={item.key}>
+                    <Link
+                      href={item.href}
+                      aria-current={item.current ? 'page' : undefined}
+                      onClick={() => onOpenChange(false)}
+                      className="flex min-h-11 items-center rounded-control px-3 text-ink-secondary aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                    >
+                      {t(`nav_${item.key}`)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Disclosure>
+          ))}
+        </nav>
+      ) : null}
       <div className="grid gap-4 border-t border-line px-5 py-5">
         <WorkspaceSwitcher />
         <PlannedAreas />

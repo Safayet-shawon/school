@@ -9,10 +9,9 @@ import { Select } from '@/design-system/components/select';
 import { demoCookies, networkConditions, readDemoCookie, setDemoCookie } from '@/config/demo';
 import { Link } from '@/i18n/navigation';
 import { useLocalized } from '@/i18n/localized';
-import { accountsAt, titleOf } from '@/mocks/fixtures/accounts';
 import { institutions } from '@/mocks/fixtures/institutions';
-import { homePath } from '@/platform/session/client';
 import { useWorkspace } from '@/platform/workspace-context';
+import { demoAccountsAt, useDemoAccounts } from './use-demo-accounts';
 
 export function DemoControls() {
   const t = useTranslations('Demo');
@@ -26,7 +25,7 @@ export function DemoControls() {
     window.location.assign(`/${locale}${path}`);
   };
 
-  const accounts = accountsAt(institution.slug);
+  const accounts = useDemoAccounts();
 
   return (
     <>
@@ -34,14 +33,13 @@ export function DemoControls() {
         <Select
           value={session.user.id}
           options={accounts.map((account) => ({
-            value: account.user.id,
-            label: localized(titleOf(account)),
-            detail: localized(account.user.name),
+            value: account.userId,
+            label: localized(account.title),
+            detail: localized(account.name),
           }))}
           onValueChange={(id) => {
-            const account = accounts.find((item) => item.user.id === id)!;
             setDemoCookie(demoCookies.account, id);
-            openAt(homePath(account));
+            openAt(accounts.find((item) => item.userId === id)!.home);
           }}
         />
       </Field>
@@ -49,13 +47,13 @@ export function DemoControls() {
         <Select
           value={institution.slug}
           options={institutions.map((item) => ({ value: item.slug, label: localized(item.name) }))}
-          onValueChange={(slug) => {
+          onValueChange={async (slug) => {
+            const there = await demoAccountsAt(slug);
             setDemoCookie(demoCookies.tenant, slug);
             // Someone who works at both schools stays signed in. Anyone else becomes its administrator.
-            const there = accountsAt(slug);
-            const next = there.find((item) => item.user.id === session.user.id) ?? there[0]!;
-            setDemoCookie(demoCookies.account, next.user.id);
-            openAt(homePath(next));
+            const next = there.find((item) => item.userId === session.user.id) ?? there[0]!;
+            setDemoCookie(demoCookies.account, next.userId);
+            openAt(next.home);
           }}
         />
       </Field>

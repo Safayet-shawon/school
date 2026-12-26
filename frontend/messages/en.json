@@ -28,7 +28,12 @@
     "conflict": "Someone else has already dealt with this. Refresh to see the latest.",
     "server_error": "The school system is not responding. Try again in a moment.",
     "network_error": "The school system cannot be reached. Check your internet, then reload this page.",
-    "context_changed": "The person or school changed in another tab. The page is reloading."
+    "context_changed": "The person or school changed in another tab. The page is reloading.",
+    "stale_record": "Someone else changed this after you opened it. Load the latest version and make your change again.",
+    "duplicate": "Something with the same name or code already exists.",
+    "in_use": "Other records use this, so it cannot be removed or archived yet.",
+    "record_locked": "This belongs to a finished academic year and can no longer change.",
+    "escalation": "You can only give access that you hold yourself."
   },
   "States": {
     "errorTitle": "This could not be loaded",
@@ -145,7 +150,31 @@
     "account": "Your account",
     "signOut": "Sign out",
     "switchLanguage": "বাংলা",
-    "switchLanguageLabel": "Change language to Bangla"
+    "switchLanguageLabel": "Change language to Bangla",
+    "group_main": "Overview",
+    "group_institution": "Institution",
+    "group_academics": "Academic setup",
+    "group_people": "People and access",
+    "group_policies": "Policies",
+    "group_imports": "Imports",
+    "group_activity": "Activity history",
+    "nav_profile": "School profile",
+    "nav_branding": "Logo and colours",
+    "nav_preferences": "Preferences",
+    "nav_campuses": "Campuses",
+    "nav_setup": "Setup guide",
+    "nav_years": "Years and terms",
+    "nav_shifts": "Shifts",
+    "nav_classes": "Classes and sections",
+    "nav_subjects": "Subjects",
+    "nav_rooms": "Rooms",
+    "nav_calendar": "Calendar",
+    "nav_people": "People",
+    "nav_roles": "Roles",
+    "nav_access": "Access given",
+    "nav_policies": "Policies",
+    "nav_imports": "Imports",
+    "nav_activity": "Activity history"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",
@@ -217,8 +246,6 @@
       "description": "Last {days} school days",
       "shift": "Shift",
       "shift_all": "All",
-      "shift_morning": "Morning",
-      "shift_day": "Day",
       "target": "Target {rate}",
       "chartLabel": "Line chart of daily attendance. Use the left and right arrow keys to read each day.",
       "showTable": "Show as table",
@@ -334,5 +361,9 @@
     "published": "Notice published",
     "scheduled": "Scheduled",
     "scheduledToast": "Notice scheduled. It appears on the date you chose."
+  },
+  "Start": {
+    "title": "Hello, {name}",
+    "body": "These are the parts of the school you can work with."
   }
 }

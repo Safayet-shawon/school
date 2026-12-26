@@ -1,0 +1,115 @@
+import { delay, HttpResponse } from 'msw';
+import type { Permission, Problem, ProblemCode, Session } from '@/api/types';
+import { demoCookies, type NetworkCondition } from '@/config/demo';
+import { contextKey } from '@/platform/access/context';
+import { can, canEverywhere } from '@/platform/access/permissions';
+import { today } from './clock';
+import { sessionFor } from './data/sessions';
+import { changeDataset, readDataset } from './data/store';
+import type { Dataset } from './data/types';
+import { findInstitution } from './fixtures/institutions';
+
+export const url = (path: string) => `*/api/v1${path}`;
+
+const latency: Record<NetworkCondition, number> = {
+  normal: 220,
+  slow: 2600,
+  failing: 400,
+  empty: 220,
+};
+
+export type Cookies = Record<string, string | undefined>;
+
+export function problem(
+  status: number,
+  code: ProblemCode,
+  title: string,
+  fields?: Problem['fields'],
+) {
+  const body: Problem = { status, code, title, ...(fields ? { fields } : {}) };
+  return HttpResponse.json(body, {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+}
+
+/** Problems found in a form. "duplicate" alone is a conflict; anything else needs correcting. */
+export function fieldsProblem(fields: Record<string, string>) {
+  const codes = Object.values(fields);
+  return codes.every((code) => code === 'duplicate')
+    ? problem(409, 'duplicate', 'Already used', fields)
+    : problem(422, 'validation_failed', 'Something is missing or not correct', fields);
+}
+
+export interface Context {
+  slug: string;
+  owner: string | undefined;
+  session: Session;
+  empty: boolean;
+  read: () => Dataset;
+  change: <T>(change: (data: Dataset) => T) => T;
+}
+
+export const slugOf = (cookies: Cookies) => findInstitution(cookies[demoCookies.tenant]).slug;
+
+/** Resolved from the saved memberships each time, so a change counts from the next request on. */
+export const sessionOf = (cookies: Cookies) =>
+  sessionFor(
+    (slug) => readDataset(cookies[demoCookies.data], slug),
+    slugOf(cookies),
+    cookies[demoCookies.account],
+    today(),
+  );
+
+/**
+ * Applies the simulated network, then checks in order: signed in, the screen was
+ * drawn for this person and institution, an active member here, and the permission.
+ */
+export async function open(
+  { cookies, request }: { cookies: Cookies; request: Request },
+  permission: Permission | null,
+  { everywhere = true } = {},
+): Promise<Context | Response> {
+  const condition = (cookies[demoCookies.network] ?? 'normal') as NetworkCondition;
+  await delay(process.env.NODE_ENV === 'test' ? 0 : (latency[condition] ?? latency.normal));
+  if (condition === 'failing') return problem(503, 'server_error', 'Simulated outage');
+  const session = sessionOf(cookies);
+  if (!session) return problem(401, 'session_expired', 'Sign in again');
+  const expected = request.headers.get('X-Expected-Context');
+  if (expected && expected !== contextKey(session)) {
+    return problem(409, 'context_changed', 'The person or institution has changed');
+  }
+  if (session.membership?.status !== 'active') {
+    return problem(403, 'forbidden', 'Not an active member of this institution');
+  }
+  const holds = everywhere ? canEverywhere : can;
+  if (permission && !holds(session, permission)) {
+    return problem(403, 'forbidden', `Requires ${permission}`);
+  }
+  const slug = slugOf(cookies);
+  const owner = cookies[demoCookies.data];
+  return {
+    slug,
+    owner,
+    session,
+    empty: condition === 'empty',
+    read: () => readDataset(owner, slug),
+    change: (change) => changeDataset(owner, slug, change),
+  };
+}
+
+export const queryOf = (request: Request) => new URL(request.url).searchParams;
+
+export function paginate<T>(items: readonly T[], request: Request) {
+  const params = queryOf(request);
+  const page = Math.max(1, Number(params.get('page')) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(params.get('pageSize')) || 20));
+  return {
+    items: items.slice((page - 1) * pageSize, page * pageSize),
+    pageInfo: { page, pageSize, total: items.length },
+  };
+}
+
+export const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
+
+export const bodyOf = async <T>(request: Request) => (await request.json()) as T;

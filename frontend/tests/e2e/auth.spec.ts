@@ -88,13 +88,14 @@ for (const tenant of ['rajarbag', 'shapla', 'meghna']) {
     test.setTimeout(120_000);
     await setDemo(context, { tenant });
     const picker = page.getByRole('combobox', { name: 'Sign in as' });
-    await page.goto('/en/login');
+    await openReady(page, '/en/login');
     await picker.click();
+    await expect(page.getByRole('option').first()).toBeVisible();
     const count = await page.getByRole('option').count();
     expect(count).toBeGreaterThan(5);
     for (let index = 0; index < count; index += 1) {
       await context.clearCookies({ name: 'zs_demo_account' });
-      await page.goto('/en/login');
+      await openReady(page, '/en/login');
       await picker.click();
       await page.getByRole('option').nth(index).click();
       await page.getByRole('button', { name: 'Sign in', exact: true }).click();

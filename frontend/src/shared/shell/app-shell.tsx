@@ -7,6 +7,7 @@ import { rememberSidebar } from '@/config/preferences';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { BottomNav } from './bottom-nav';
 import { MenuDrawer } from './menu-drawer';
+import { SectionNav } from './section-nav';
 import { Sidebar } from './sidebar';
 import { TopBar } from './top-bar';
 
@@ -26,6 +27,8 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
     () =>
       sessionEvents.listen((event) => {
         if (event === 'expired') router.replace('/session-expired');
+        // Rights were given or taken away: the server draws the page with the new ones.
+        else if (event === 'access') router.refresh();
         // Another tab changed the person or the school, so this page is drawn again from the start.
         else window.location.reload();
       }),
@@ -56,6 +59,7 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
           tabIndex={-1}
           className="flex-1 px-4 pt-5 pb-28 outline-none md:px-6 md:pb-12 xl:px-8"
         >
+          <SectionNav />
           <div key={pathname} className="mx-auto max-w-360 animate-page-in">
             {children}
           </div>

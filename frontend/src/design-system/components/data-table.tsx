@@ -32,7 +32,7 @@ export function DataTable<T>({ caption, columns, rows, getKey, className }: Data
               role="columnheader"
               scope="col"
               className={cn(
-                'h-11 px-4 text-caption font-semibold text-ink-secondary first:pl-6 last:pr-6',
+                'h-11 px-2.5 text-caption font-semibold text-ink-secondary first:pl-6 last:pr-6 lg:px-4 lg:first:pl-6 lg:last:pr-6',
                 column.align === 'end' && 'text-right',
                 column.className,
               )}
@@ -55,7 +55,7 @@ export function DataTable<T>({ caption, columns, rows, getKey, className }: Data
                 role="cell"
                 data-label={column.role ? undefined : column.header}
                 className={cn(
-                  'py-1 align-middle md:px-4 md:py-3.5 md:first:pl-6 md:last:pr-6',
+                  'py-1 align-middle md:px-2.5 md:py-3.5 md:first:pl-6 md:last:pr-6 lg:px-4 lg:first:pl-6 lg:last:pr-6',
                   column.role === 'action' && 'pt-3 md:pt-3.5',
                   column.align === 'end' && 'tabular-nums md:text-right',
                   column.className,

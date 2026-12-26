@@ -5,8 +5,8 @@ import { createContext, use, useEffect, useLayoutEffect, useMemo, type ReactNode
 import { queryKeys, type QueryKeys } from '@/api/query-keys';
 import { expectContext } from '@/api/request-context';
 import type { Institution, Permission, Session } from '@/api/types';
-import { contextKey } from './access/context';
-import { canEverywhere } from './access/permissions';
+import { cacheContext, contextKey } from './access/context';
+import { can, canEverywhere } from './access/permissions';
 import { workspaceBySlug, type WorkspaceDefinition } from './navigation/workspaces';
 
 interface WorkspaceValue {
@@ -35,15 +35,19 @@ export function WorkspaceProvider({
   if (!workspace) throw new Error(`Unknown workspace "${slug}"`);
   const client = useQueryClient();
   const context = contextKey(session);
-  const keys = useMemo(() => queryKeys(context), [context]);
+  const cache = cacheContext(session);
+  const keys = useMemo(() => queryKeys(cache), [cache]);
 
   // A layout effect, so it is in place before any card below sends its first request.
-  useLayoutEffect(() => expectContext(context), [context]);
+  useLayoutEffect(
+    () => expectContext(context, session.accessVersion),
+    [context, session.accessVersion],
+  );
 
-  // Keys already keep people apart. This also removes the last person's records from memory.
+  // Keys already keep people and rights apart. This also removes the old records from memory.
   useEffect(() => {
-    client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== context });
-  }, [client, context]);
+    client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== cache });
+  }, [client, cache]);
 
   return (
     <WorkspaceContext value={{ institution, session, workspace, keys }}>
@@ -65,4 +69,10 @@ export const useQueryKeys = () => useWorkspace().keys;
 export function useCan() {
   const { session } = useWorkspace();
   return (permission: Permission) => canEverywhere(session, permission);
+}
+
+/** Holds the permission at least somewhere. The answer from the API is limited to that part. */
+export function useCanAnywhere() {
+  const { session } = useWorkspace();
+  return (permission: Permission) => can(session, permission);
 }

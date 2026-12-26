@@ -1,10 +1,11 @@
-import type { Grant, Membership, Permission, RoleAssignment, RoleId } from '@/api/types';
+import type { Grant, Membership, Permission, RoleAssignment, RoleId, Scope } from '@/api/types';
+import { neverDelegated } from '@/platform/access/scopes';
 
 /**
  * Stands in for the backend's access rules, which own these decisions. Screens
  * never read this file: they only see the grants that arrive with the session.
  */
-const everything: readonly Permission[] = [
+export const everything: readonly Permission[] = [
   'dashboard.view',
   'attendance.view',
   'attendance.export',
@@ -20,6 +21,12 @@ const everything: readonly Permission[] = [
   'members.view',
   'members.manage',
   'access.delegate',
+  'calendar.view',
+  'calendar.manage',
+  'policies.view',
+  'policies.manage',
+  'imports.manage',
+  'audit.view',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -42,35 +49,42 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   inventory: ['notices.view'],
   hr: ['notices.view'],
   campus_services: ['notices.view'],
+  general_staff: ['notices.view'],
 };
 
-/** An institution can change what a role means without touching any other institution. */
-const institutionPolicies: Record<string, Partial<Record<RoleId, readonly Permission[]>>> = {
+export type RoleOverrides = Partial<Record<RoleId, Permission[]>>;
+
+/**
+ * An institution can change what a role means without touching any other
+ * institution. These are the starting changes; later ones are saved with its records.
+ */
+export const institutionPolicies: Record<string, RoleOverrides> = {
   meghna: { exam_controller: ['notices.view', 'attendance.view'] },
 };
 
-/** Handing on the right to delegate would let access spread without anyone noticing. */
-const neverDelegated: readonly Permission[] = ['access.delegate', 'members.manage'];
-
 /** Who may read a notice depends on its audience, not on a shift or a section. */
-const alwaysInstitutionWide: readonly Permission[] = ['notices.view'];
+export const alwaysInstitutionWide: readonly Permission[] = ['notices.view'];
 
 export function activeAssignments(assignments: readonly RoleAssignment[], today: string) {
   return assignments.filter(({ delegation }) => !delegation || delegation.endsOn >= today);
 }
 
-/** Adds up a person's roles. `holds` answers what the person who delegated may do now. */
+/** Whether the person who delegated may still do this, over all of this scope, today. */
+export type Holds = (userId: string, permission: Permission, scope: Scope) => boolean;
+
+/** Adds up a person's roles into what they may do. */
 export function resolveGrants(
   slug: string,
   assignments: readonly RoleAssignment[],
-  holds: (userId: string, permission: Permission) => boolean,
+  holds: Holds,
+  overrides: RoleOverrides = institutionPolicies[slug] ?? {},
 ): Grant[] {
   const grants = new Map<string, Grant>();
   for (const { role, scope, delegation } of assignments) {
-    const base = institutionPolicies[slug]?.[role] ?? roleTemplates[role];
+    const base = overrides[role] ?? roleTemplates[role];
     const extra = (role === 'delegated_admin' && delegation ? delegation.permissions : []).filter(
       (permission) =>
-        !neverDelegated.includes(permission) && holds(delegation!.grantedBy, permission),
+        !neverDelegated.includes(permission) && holds(delegation!.grantedBy, permission, scope),
     );
     for (const permission of [...base, ...extra]) {
       const reach = alwaysInstitutionWide.includes(permission)

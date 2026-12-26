@@ -1,4 +1,4 @@
-type SessionEvent = 'expired' | 'changed';
+type SessionEvent = 'expired' | 'changed' | 'access';
 type Listener = (event: SessionEvent) => void;
 
 const listeners = new Set<Listener>();

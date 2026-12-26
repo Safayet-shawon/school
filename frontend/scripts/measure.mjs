@@ -8,11 +8,14 @@
 import { chromium } from '@playwright/test';
 
 const origin = process.argv[2] ?? 'http://localhost:3000';
+// A third argument measures one page only, for example /en/admin/classes.
 const pages = [
   { path: '/en/login' },
   { path: '/bn/login' },
   { path: '/en/admin', signedIn: true },
   { path: '/bn/admin', signedIn: true },
+  { path: '/en/admin/classes', signedIn: true },
+  { path: '/bn/admin/people', signedIn: true },
 ];
 const visits = 3;
 
@@ -78,12 +81,16 @@ async function visit({ path, signedIn }) {
   await page.addInitScript(observe);
 
   const start = Date.now();
-  const control = signedIn ? 'main button[aria-pressed]' : 'form button[type=button]';
+  const control = signedIn
+    ? path.endsWith('/admin')
+      ? 'main button[aria-pressed]'
+      : 'main button'
+    : 'form button[type=button]';
   await page.goto(origin + path, { waitUntil: 'commit' });
   if (signedIn) {
     await page.waitForFunction(
       () =>
-        document.querySelector('main h2, main h3') &&
+        document.querySelector('main h2, main h3, main table') &&
         !document.querySelector('main [role=status][aria-label]'),
       null,
       { timeout: 60_000 },
@@ -100,7 +107,8 @@ async function visit({ path, signedIn }) {
   }));
   await page
     .locator(control)
-    .nth(signedIn ? 1 : 0)
+    .filter({ visible: true })
+    .nth(control.includes('pressed') ? 1 : 0)
     .tap();
   await page.waitForTimeout(500);
   const tap = await page.evaluate(() => window.seen.tap);
@@ -108,7 +116,7 @@ async function visit({ path, signedIn }) {
   return { ...seen, tap, data, usable, bytes };
 }
 
-for (const target of pages) {
+for (const target of pages.filter(({ path }) => !process.argv[3] || path === process.argv[3])) {
   const runs = [];
   for (let index = 0; index < visits; index += 1) runs.push(await visit(target));
   const of = (pick) => median(runs.map(pick));

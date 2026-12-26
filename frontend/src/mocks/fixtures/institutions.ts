@@ -5,6 +5,14 @@ const everyWorkspace = workspaces
   .map((workspace) => workspace.slug)
   .filter((slug): slug is WorkspaceId => slug !== 'platform');
 
+/** School settings that an administrator can change later. */
+const regional = {
+  defaultLanguage: 'en',
+  timeZone: 'Asia/Dhaka',
+  weekStartsOn: 0,
+  weekend: [5, 6],
+} satisfies Partial<Institution>;
+
 /**
  * The first entry is the launch client: its name, emblem and colours are real,
  * everything recorded under it is invented. The other two schools do not exist.
@@ -24,6 +32,7 @@ export const institutions: readonly Institution[] = [
     },
     theme: { primary: '#1262C7', signature: '#311D62', secondary: '#0878D8', sun: '#D81828' },
     enabledWorkspaces: everyWorkspace,
+    ...regional,
   },
   {
     id: 'inst_shapla',
@@ -39,6 +48,7 @@ export const institutions: readonly Institution[] = [
     },
     theme: { primary: '#0B6B4F', signature: '#0E3B34', secondary: '#1E8A6A', sun: '#F0A81C' },
     enabledWorkspaces: ['admin', 'leadership', 'teacher', 'student', 'guardian', 'finance'],
+    ...regional,
   },
   {
     id: 'inst_meghna',
@@ -54,6 +64,7 @@ export const institutions: readonly Institution[] = [
     },
     theme: { primary: '#9A2A4B', signature: '#4A1430', secondary: '#B8446A', sun: '#F2B134' },
     enabledWorkspaces: ['admin', 'leadership', 'teacher', 'examinations', 'student', 'hr'],
+    ...regional,
   },
 ];
 

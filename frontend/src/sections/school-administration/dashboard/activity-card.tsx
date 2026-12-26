@@ -5,6 +5,7 @@ import {
   FileCheck2,
   History,
   Megaphone,
+  Settings2,
   UserPlus,
   UsersRound,
   type LucideIcon,
@@ -24,6 +25,7 @@ const icons: Record<ActivityEntry['kind'], LucideIcon> = {
   notice: Megaphone,
   admission: UserPlus,
   staff: UsersRound,
+  administration: Settings2,
 };
 
 export function ActivityCard({ className }: { className?: string }) {

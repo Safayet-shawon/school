@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { QueryProvider } from '@/api/query-provider';
@@ -45,7 +45,13 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [institution, t] = await Promise.all([getInstitution(), getTranslations('Common')]);
+  const [institution, t, messages] = await Promise.all([
+    getInstitution(),
+    getTranslations('Common'),
+    getMessages(),
+  ]);
+  // The administration screens bring their own words. See (manage)/layout.tsx.
+  const everyday = { ...messages, Admin: undefined };
 
   return (
     <html
@@ -54,7 +60,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       style={themeStyle(institution.theme)}
     >
       <body>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={everyday}>
           <QueryProvider>
             <MotionProvider>
               <TooltipProvider delayDuration={400}>{children}</TooltipProvider>

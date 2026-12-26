@@ -23,7 +23,7 @@ export function SearchDialog({
   const notices = useTranslations('Notices');
   const router = useRouter();
   const can = useCan();
-  const nav = useNav();
+  const nav = useNav().flatMap((group) => group.items);
   const language = useLanguageSwitch();
   const { workspace } = useWorkspace();
   const others = useOwnWorkspaces().filter((item) => item.slug !== workspace.slug);

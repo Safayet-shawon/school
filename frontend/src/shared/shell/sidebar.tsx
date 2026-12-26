@@ -10,11 +10,47 @@ import { homePath } from '@/platform/session/client';
 import { Emblem } from '@/platform/tenancy/emblem';
 import { useWorkspace } from '@/platform/workspace-context';
 import { PlannedAreas } from './planned-areas';
-import { useNav } from './use-nav';
+import { useNav, type NavGroupView } from './use-nav';
 import { WorkspaceSwitcher } from './workspace-switcher';
 
 /** Visible only while the sidebar is wide. The narrow rail keeps short labels under its icons. */
 const wideOnly = 'hidden lg:group-data-[collapsed=false]/shell:block';
+
+const itemStyles =
+  'flex min-h-15 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-caption font-medium text-ink-secondary transition-colors duration-(--dur-fast) hover:bg-canvas hover:text-ink aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary data-active:font-semibold data-active:text-primary lg:group-data-[collapsed=false]/shell:min-h-10 lg:group-data-[collapsed=false]/shell:flex-row lg:group-data-[collapsed=false]/shell:justify-start lg:group-data-[collapsed=false]/shell:gap-3 lg:group-data-[collapsed=false]/shell:px-3 lg:group-data-[collapsed=false]/shell:text-label lg:group-data-[collapsed=false]/shell:data-active:text-ink max-lg:data-active:bg-primary-soft group-data-[collapsed=true]/shell:data-active:bg-primary-soft';
+
+/** Opens the first page of a section. The open section lists its other pages below. */
+function SidebarGroup({ group }: { group: NavGroupView }) {
+  const t = useTranslations('Shell');
+  const Icon = group.icon;
+  return (
+    <li>
+      <Link
+        href={group.items[0]!.href}
+        data-active={group.current || undefined}
+        className={itemStyles}
+      >
+        <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+        {t(`group_${group.key}`)}
+      </Link>
+      {group.current ? (
+        <ul className={cn(wideOnly, 'mt-0.5 mb-2 ml-5.5 border-l border-line pl-2')}>
+          {group.items.map((item) => (
+            <li key={item.key}>
+              <Link
+                href={item.href}
+                aria-current={item.current ? 'page' : undefined}
+                className="flex min-h-9 items-center rounded-control px-3 text-label font-medium text-ink-secondary transition-colors duration-(--dur-fast) hover:bg-canvas hover:text-ink aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+              >
+                {t(`nav_${item.key}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const t = useTranslations('Shell');
@@ -44,18 +80,24 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         </div>
         <nav aria-label={t('mainNav')}>
           <ul className="grid gap-1">
-            {nav.map(({ key, href, icon: Icon, current }) => (
-              <li key={key}>
-                <Link
-                  href={href}
-                  aria-current={current ? 'page' : undefined}
-                  className="flex min-h-15 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-caption font-medium text-ink-secondary transition-colors duration-(--dur-fast) hover:bg-canvas hover:text-ink aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:group-data-[collapsed=false]/shell:min-h-10 lg:group-data-[collapsed=false]/shell:flex-row lg:group-data-[collapsed=false]/shell:justify-start lg:group-data-[collapsed=false]/shell:gap-3 lg:group-data-[collapsed=false]/shell:px-3 lg:group-data-[collapsed=false]/shell:text-label"
-                >
-                  <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-                  {t(`nav_${key}`)}
-                </Link>
-              </li>
-            ))}
+            {nav.map((group) =>
+              group.key === 'main' || group.items.length === 1 ? (
+                group.items.map((item) => (
+                  <li key={item.key}>
+                    <Link
+                      href={item.href}
+                      aria-current={item.current ? 'page' : undefined}
+                      className={itemStyles}
+                    >
+                      <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+                      {t(`nav_${item.key}`)}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <SidebarGroup key={group.key} group={group} />
+              ),
+            )}
           </ul>
         </nav>
         <div className={cn(wideOnly, 'mt-6')}>

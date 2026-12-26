@@ -4,135 +4,38 @@ import type {
   ApprovalStatus,
   Audience,
   CoverRequest,
-  LocalizedText,
   LoginRequest,
   NoticeDraft,
   PasswordReset,
-  Permission,
-  Problem,
-  ProblemCode,
   RecoveryRequest,
   Session,
-  ShiftFilter,
 } from '@/api/types';
-import { demoCookies, type NetworkCondition } from '@/config/demo';
-import { contextKey } from '@/platform/access/context';
-import { can, canEverywhere, reachesShift } from '@/platform/access/permissions';
+import { demoCookies } from '@/config/demo';
+import { can, reachesShift } from '@/platform/access/permissions';
+import { isCalendarDay } from '@/shared/calendar-day';
 import { clock, today } from './clock';
+import { audit, record } from './data/audit';
+import { plain } from './data/names';
+import { accountsIn, inactiveIn, institutionIn } from './data/sessions';
 import { changeDataset, readDataset } from './data/store';
-import type { ActivityRecord, Dataset } from './data/types';
 import {
   activityView,
   approvalView,
+  attendanceSource,
   newestFirst,
   noticeView,
   notificationsFor,
   receives,
   schoolDayView,
 } from './data/views';
-import {
-  accountsAt,
-  demoPassword,
-  demoRecoveryCode,
-  sessionAt,
-  signInIdOf,
-  suspendedAt,
-} from './fixtures/accounts';
-import { findInstitution } from './fixtures/institutions';
+import { signInIdOf } from './fixtures/accounts';
+import { demoPassword, demoRecoveryCode } from './fixtures/credentials';
 import { attendanceReport, dashboardSummary } from './fixtures/school';
-
-const url = (path: string) => `*/api/v1${path}`;
-const latency: Record<NetworkCondition, number> = {
-  normal: 220,
-  slow: 2600,
-  failing: 400,
-  empty: 220,
-};
-
-type Cookies = Record<string, string | undefined>;
-
-function problem(status: number, code: ProblemCode, title: string, fields?: Problem['fields']) {
-  const body: Problem = { status, code, title, ...(fields ? { fields } : {}) };
-  return HttpResponse.json(body, {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  });
-}
-
-interface Context {
-  slug: string;
-  session: Session;
-  empty: boolean;
-  read: () => Dataset;
-  change: <T>(change: (data: Dataset) => T) => T;
-}
-
-const slugOf = (cookies: Cookies) => findInstitution(cookies[demoCookies.tenant]).slug;
-const sessionOf = (cookies: Cookies) =>
-  sessionAt(slugOf(cookies), cookies[demoCookies.account], today());
-
-/**
- * Applies the simulated network, then checks in order: signed in, the screen was
- * drawn for this person and institution, an active member here, and the permission.
- */
-async function open(
-  { cookies, request }: { cookies: Cookies; request: Request },
-  permission: Permission | null,
-  { everywhere = true } = {},
-): Promise<Context | Response> {
-  const condition = (cookies[demoCookies.network] ?? 'normal') as NetworkCondition;
-  await delay(process.env.NODE_ENV === 'test' ? 0 : (latency[condition] ?? latency.normal));
-  if (condition === 'failing') return problem(503, 'server_error', 'Simulated outage');
-  const session = sessionOf(cookies);
-  if (!session) return problem(401, 'session_expired', 'Sign in again');
-  const expected = request.headers.get('X-Expected-Context');
-  if (expected && expected !== contextKey(session)) {
-    return problem(409, 'context_changed', 'The person or institution has changed');
-  }
-  if (session.membership?.status !== 'active') {
-    return problem(403, 'forbidden', 'Not an active member of this institution');
-  }
-  const holds = everywhere ? canEverywhere : can;
-  if (permission && !holds(session, permission)) {
-    return problem(403, 'forbidden', `Requires ${permission}`);
-  }
-  const slug = slugOf(cookies);
-  const owner = cookies[demoCookies.data];
-  return {
-    slug,
-    session,
-    empty: condition === 'empty',
-    read: () => readDataset(owner, slug),
-    change: (change) => changeDataset(owner, slug, change),
-  };
-}
-
-function paginate<T>(items: T[], request: Request) {
-  const params = new URL(request.url).searchParams;
-  const page = Math.max(1, Number(params.get('page')) || 1);
-  const pageSize = Math.min(100, Math.max(1, Number(params.get('pageSize')) || 20));
-  return {
-    items: items.slice((page - 1) * pageSize, page * pageSize),
-    pageInfo: { page, pageSize, total: items.length },
-  };
-}
-
-const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
-
-function record(
-  data: Dataset,
-  session: Session,
-  kind: ActivityRecord['kind'],
-  summary: LocalizedText,
-) {
-  data.activity.unshift({
-    id: nextId(data, 'act'),
-    kind,
-    actorId: session.user.id,
-    summary,
-    at: clock.now,
-  });
-}
+import { academicHandlers } from './handlers/academics';
+import { institutionHandlers } from './handlers/institution';
+import { peopleHandlers } from './handlers/people';
+import { recordHandlers as importAndAuditHandlers } from './handlers/records';
+import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
 
 /** A locked ID opens again after a while, or when the demo data is reset. */
 const maxAttempts = 5;
@@ -140,7 +43,7 @@ const lockMs = 5 * 60 * 1000;
 
 const authHandlers = [
   http.get(url('/institution'), ({ cookies }) =>
-    HttpResponse.json(findInstitution(cookies[demoCookies.tenant])),
+    HttpResponse.json(institutionIn(readDataset(cookies[demoCookies.data], slugOf(cookies)))),
   ),
 
   http.get(url('/session'), ({ cookies }) => {
@@ -157,11 +60,13 @@ const authHandlers = [
     const id = institutionalId.trim().toUpperCase();
     const slug = slugOf(cookies);
     const owner = cookies[demoCookies.data];
-    const failed = readDataset(owner, slug).failedLogins[id];
+    const saved = readDataset(owner, slug);
+    const accounts = accountsIn(saved, today());
+    const failed = saved.failedLogins[id];
     const count = failed && Date.now() - failed.at < lockMs ? failed.count : 0;
     if (count >= maxAttempts) return problem(423, 'account_locked', 'Too many attempts');
     const matches = (item: Session) => signInIdOf(item) === id;
-    if (password !== demoPassword || ![...accountsAt(slug), ...suspendedAt(slug)].some(matches)) {
+    if (password !== demoPassword || ![...accounts, ...inactiveIn(saved, today())].some(matches)) {
       changeDataset(owner, slug, (data) => {
         data.failedLogins[id] = { count: count + 1, at: Date.now() };
       });
@@ -172,10 +77,10 @@ const authHandlers = [
         delete data.failedLogins[id];
       });
     }
-    const account = accountsAt(slug, today()).find(matches);
+    const account = accounts.find(matches);
     return account
       ? HttpResponse.json(account)
-      : problem(403, 'forbidden', 'This membership is suspended');
+      : problem(403, 'forbidden', 'This membership is not active');
   }),
 
   http.post(url('/auth/logout'), () => new HttpResponse(null, { status: 204 })),
@@ -221,11 +126,17 @@ const dashboardHandlers = [
   http.get(url('/dashboard/attendance'), async (info) => {
     const context = await open(info, 'attendance.view', { everywhere: false });
     if (context instanceof Response) return context;
-    const shift = (new URL(info.request.url).searchParams.get('shift') ?? 'all') as ShiftFilter;
-    if (!reachesShift(context.session, 'attendance.view', shift)) {
+    const shift = new URL(info.request.url).searchParams.get('shift') ?? 'all';
+    const reaches = (id: string) => reachesShift(context.session, 'attendance.view', id);
+    if (!reaches(shift)) {
       return problem(403, 'forbidden', `attendance.view does not reach shift "${shift}"`);
     }
-    const report = attendanceReport(context.slug, shift);
+    const report = attendanceReport(
+      context.slug,
+      // The sample figures are kept per school, under the short ID.
+      shift.replace(`${context.slug}_`, ''),
+      attendanceSource(context.read(), today(), reaches),
+    );
     return HttpResponse.json(context.empty ? { ...report, days: [], classes: [] } : report);
   }),
 
@@ -248,6 +159,13 @@ const dashboardHandlers = [
       const teacher = day.availableTeachers.find((item) => item.id === teacherId);
       if (!lesson || !teacher) return problem(409, 'conflict', 'Already covered or teacher busy');
       data.covers.push({ lessonId, teacherId, assignedById: context.session.user.id });
+      audit(data, context.session, {
+        action: 'assigned',
+        resource: 'cover',
+        resourceId: lessonId,
+        resourceName: lesson.className,
+        changes: [{ field: 'coverTeacher', before: null, after: teacher.name }],
+      });
       record(data, context.session, 'staff', {
         en: `sent ${teacher.name.en} to cover ${lesson.className.en}`,
         bn: `${lesson.className.bn}-এ ${teacher.name.bn}-কে বদলি শিক্ষক দিয়েছেন`,
@@ -266,7 +184,7 @@ function noticeProblems(draft: NoticeDraft): Record<string, string> {
   if (!title || title.length > 90) fields.title = 'length';
   if (!body || body.length > 4000) fields.body = 'length';
   if (!audiences.includes(draft.audience)) fields.audience = 'unknown';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.publishOn)) fields.publishOn = 'invalid';
+  if (!isCalendarDay(draft.publishOn)) fields.publishOn = 'invalid';
   else if (draft.publishOn < today()) fields.publishOn = 'past';
   return fields;
 }
@@ -303,6 +221,14 @@ const recordHandlers = [
       approval.dueToday = false;
       approval.decidedById = context.session.user.id;
       if (reason) approval.reason = reason;
+      audit(data, context.session, {
+        action: 'decided',
+        resource: 'approval',
+        resourceId: approval.id,
+        resourceName: approval.title,
+        changes: [{ field: 'status', before: plain('pending'), after: plain(decision) }],
+        reason,
+      });
       record(data, context.session, 'approval', {
         en: `${decision} “${approval.title.en}”`,
         bn: `“${approval.title.bn}” ${decision === 'approved' ? 'অনুমোদন করেছেন' : 'প্রত্যাখ্যান করেছেন'}`,
@@ -348,6 +274,13 @@ const recordHandlers = [
         authorId: context.session.user.id,
       };
       data.notices.unshift(notice);
+      audit(data, context.session, {
+        action: 'published',
+        resource: 'notice',
+        resourceId: notice.id,
+        resourceName: notice.title,
+        changes: [{ field: 'publishOn', before: null, after: plain(draft.publishOn) }],
+      });
       // It reaches people through the notice, so it stays hidden until the notice's own date.
       data.notifications.unshift({
         id: nextId(data, 'ntf'),
@@ -391,4 +324,12 @@ const recordHandlers = [
   }),
 ];
 
-export const handlers = [...authHandlers, ...dashboardHandlers, ...recordHandlers];
+export const handlers = [
+  ...authHandlers,
+  ...dashboardHandlers,
+  ...recordHandlers,
+  ...institutionHandlers,
+  ...academicHandlers,
+  ...peopleHandlers,
+  ...importAndAuditHandlers,
+];

@@ -5,6 +5,12 @@
     scroll-padding-top: 5rem;
   }
 
+  /* Quiet scroll bars inside panels. The page keeps the one its browser draws. */
+  body * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
   body {
     background: var(--canvas);
     color: var(--ink);

@@ -24,10 +24,21 @@ export function contrastRatio(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Checks to run before an institution's colours are accepted. */
-export function themeIssues(theme: Institution['theme']): string[] {
-  const issues: string[] = [];
-  if (contrastRatio(theme.primary, '#FFFFFF') < 4.5) issues.push('primary');
+/** Mixes a colour into white, as the soft backgrounds in tokens.css do. */
+function tint(hex: string, share: number) {
+  const channel = (start: number) =>
+    Math.round(parseInt(hex.slice(start, start + 2), 16) * share + 255 * (1 - share))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+/** Checks to run before an institution's colours are accepted. Names each colour that fails. */
+export function themeIssues(theme: Institution['theme']): (keyof Institution['theme'])[] {
+  const issues: (keyof Institution['theme'])[] = [];
+  // Selected items show this colour as text on a soft tint of itself, the hardest case to read.
+  if (contrastRatio(theme.primary, tint(theme.primary, 0.12)) < 4.5) issues.push('primary');
   if (contrastRatio(theme.signature, '#FFFFFF') < 7) issues.push('signature');
+  if (contrastRatio(theme.secondary, '#FFFFFF') < 3) issues.push('secondary');
   return issues;
 }

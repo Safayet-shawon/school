@@ -11,6 +11,8 @@ import { workspaces } from '@/platform/navigation/workspaces';
 import { contrastRatio, themeIssues } from '@/platform/tenancy/theme';
 import bn from '@messages/bn.json';
 import en from '@messages/en.json';
+import adminBn from '@messages/administration/bn.json';
+import adminEn from '@messages/administration/en.json';
 
 const { periods, now } = schoolDay('rajarbag', [], []);
 const at = (time: string) => `2026-11-17T${time}:00+06:00`;
@@ -46,6 +48,7 @@ describe('attendance', () => {
     const csv = attendanceCsv(
       {
         target: 0.92,
+        shifts: [],
         days: [{ date: '2026-11-17', present: 9, enrolled: 10 }],
         classes: [{ id: 'x', name: { en: '=SUM(A1)', bn: '' }, present: 1, enrolled: 2 }],
       },
@@ -63,11 +66,11 @@ describe('attendance', () => {
 describe('agreed scope', () => {
   it('never offers a module the school has excluded', () => {
     const records = institutions.map(({ slug }) => [accountsAt(slug), createDataset(slug)]);
-    const everything = JSON.stringify([workspaces, en, records]);
+    const everything = JSON.stringify([workspaces, en, adminEn, records]);
     expect(everything).not.toMatch(
       /transport|librar|transfer|testimonial|certificate|student leave/i,
     );
-    const bangla = JSON.stringify([bn, records]);
+    const bangla = JSON.stringify([bn, adminBn, records]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);
   });
 });
@@ -102,22 +105,28 @@ describe('languages', () => {
     );
   const names = (text: string) =>
     [...new Set([...text.matchAll(/\{(\w+)/g)].map((match) => match[1]))].sort();
-  const bangla = new Map(flatten(bn));
 
-  it('has the same messages in English and Bangla', () => {
-    expect([...bangla.keys()].sort()).toEqual(
-      flatten(en)
-        .map(([key]) => key)
-        .sort(),
-    );
-  });
+  describe.each([
+    ['shared', en, bn],
+    ['school administration', adminEn, adminBn],
+  ])('%s', (_, english, translated) => {
+    const bangla = new Map(flatten(translated));
 
-  it('uses the same values in both', () => {
-    const plural = /plural/;
-    for (const [key, text] of flatten(en)) {
-      if (plural.test(text)) continue;
-      expect([key, names(bangla.get(key)!)]).toEqual([key, names(text)]);
-    }
+    it('has the same messages in English and Bangla', () => {
+      expect([...bangla.keys()].sort()).toEqual(
+        flatten(english)
+          .map(([key]) => key)
+          .sort(),
+      );
+    });
+
+    it('uses the same values in both', () => {
+      const plural = /plural/;
+      for (const [key, text] of flatten(english)) {
+        if (plural.test(text)) continue;
+        expect([key, names(bangla.get(key)!)]).toEqual([key, names(text)]);
+      }
+    });
   });
 
   it('keeps vowel signs in Bengali initials', () => {

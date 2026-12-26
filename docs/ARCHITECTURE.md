@@ -14,7 +14,7 @@ frontend/
     mocks/          Mock API, access rules and fictional records.
     i18n/           Languages, formats, localised links.
     config/         Environment, demo cookies, preferences.
-  messages/         en.json and bn.json
+  messages/         en.json and bn.json, and administration/ for /admin
   scripts/          Performance measurement and the live-build check
   tests/            unit and e2e
 backend/            Reserved. Same section names, no code yet.
@@ -82,6 +82,14 @@ The language, institution and session are per request, so every page is rendered
 - A section lists its first records in a `reads.ts` file, and the page passes them to `Prefetched`. A read that fails is left out, and that card loads and reports the problem by itself.
 - Dialogs, search and the demo controls are separate downloads. `whenOpened` fetches a dialog's code when it opens, or four seconds after the page loads.
 
+## School administration
+
+- `kit/` holds what every page shares: lists with search and filters, forms in a drawer, archiving, and error texts. A new kind of record needs columns and a form, not a new page design.
+- Its texts are in `messages/administration/` and load only on its pages, so other workspaces do not carry them.
+- Forms load when they open. The overview does not include them.
+- Records point at each other by ID. `frontend/src/mocks/data/links.ts` knows every link, and answers "what uses this" for deleting and archiving.
+- Rules both sides need, such as grade boundaries, scopes and import columns, are in `platform/` and are used by the screen and the mock API alike. The API's answer is the one that counts.
+
 ## Boundaries prepared for the backend
 
 | Concern          | Where it connects                                                     |
@@ -89,7 +97,7 @@ The language, institution and session are per request, so every page is rendered
 | Authentication   | `/auth/*` and `/session` in the contract; `platform/session`          |
 | Tenant isolation | `/institution`; the backend scopes every query by the resolved tenant |
 | Authorisation    | 403 with code `forbidden`; the backend decides                        |
-| Audit logging    | The backend records decisions; `/activity` shows them                 |
+| Audit logging    | The backend writes records with each change; `/audit` lists them      |
 | Files            | Not started. Plan: private storage with short-lived links             |
 
 ## Conventions

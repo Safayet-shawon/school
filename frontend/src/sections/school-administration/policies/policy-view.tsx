@@ -1,0 +1,210 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type {
+  ApprovalPolicy,
+  AttendancePolicy,
+  CorrectionPolicy,
+  DisciplinePolicy,
+  GradingTemplate,
+  PolicyRevision,
+  RoleId,
+} from '@/api/types';
+import { Badge } from '@/design-system/components/badge';
+import { DataTable } from '@/design-system/components/data-table';
+import { useLocalized } from '@/i18n/localized';
+import { useFormat } from '@/i18n/use-format';
+import { Facts } from '../kit/facts';
+import { GradeScale } from './grade-scale';
+
+/** One version of a policy, read as sentences and tables rather than as a form. */
+export function PolicyView({ revision }: { revision: PolicyRevision }) {
+  if (revision.attendance) return <Attendance policy={revision.attendance} />;
+  if (revision.grading) {
+    return (
+      <div className="grid gap-8">
+        {revision.grading.templates.map((template) => (
+          <Grading key={template.id} template={template} />
+        ))}
+      </div>
+    );
+  }
+  if (revision.discipline) return <Discipline policy={revision.discipline} />;
+  if (revision.approvals) return <Approvals policy={revision.approvals} />;
+  if (revision.corrections) return <Corrections policy={revision.corrections} />;
+  return null;
+}
+
+function useWords() {
+  const t = useTranslations('Admin.policies');
+  const names = useTranslations('Admin.roles.names');
+  const format = useFormat();
+  return {
+    t,
+    format,
+    yes: (value: boolean) => t(value ? 'yes' : 'no'),
+    roles: (ids: readonly RoleId[]) => ids.map((id) => names(id)).join(', '),
+    percent: (value: number) => t('percent', { count: format.number(value) }),
+  };
+}
+
+function Attendance({ policy }: { policy: AttendancePolicy }) {
+  const { t, yes, percent } = useWords();
+  return (
+    <>
+      <div className="mb-3" aria-hidden>
+        <div className="relative h-3 rounded-full bg-sunken">
+          <span
+            className="absolute inset-y-0 left-0 rounded-full bg-primary"
+            style={{ width: `${policy.targetPercent}%` }}
+          />
+          <span
+            className="absolute -inset-y-1 w-0.5 bg-ink"
+            style={{ left: `${policy.minimumPercent}%` }}
+          />
+        </div>
+      </div>
+      <Facts
+        items={[
+          [t('targetPercent'), percent(policy.targetPercent)],
+          [t('minimumPercent'), percent(policy.minimumPercent)],
+          [t('lateAfterMinutes'), t('minutes', { count: policy.lateAfterMinutes })],
+          [t('absentAfterMinutes'), t('minutes', { count: policy.absentAfterMinutes })],
+          [t('lateCountsAsPresent'), yes(policy.lateCountsAsPresent)],
+          [t('countBy'), t(`countBy_${policy.countBy}`)],
+        ]}
+      />
+    </>
+  );
+}
+
+function Grading({ template }: { template: GradingTemplate }) {
+  const { t, yes, percent, format } = useWords();
+  const localized = useLocalized();
+  const bands = [...template.bands].sort((a, b) => b.from - a.from);
+  return (
+    <section>
+      <h3 className="mb-3 flex items-center gap-3 text-lead font-semibold">
+        {localized(template.name)}
+        {template.isDefault ? <Badge tone="info">{t('main')}</Badge> : null}
+      </h3>
+      <GradeScale bands={template.bands} passPercent={template.passPercent} />
+      <DataTable
+        caption={localized(template.name)}
+        className="mt-4"
+        rows={bands}
+        getKey={(band) => band.grade}
+        columns={[
+          {
+            key: 'grade',
+            header: t('grade'),
+            role: 'lead',
+            cell: (band) => <span className="font-semibold">{band.grade}</span>,
+          },
+          {
+            key: 'marks',
+            header: t('scale'),
+            cell: (band) =>
+              t('marksRange', { from: format.number(band.from), to: format.number(band.to) }),
+          },
+          {
+            key: 'point',
+            header: t('point'),
+            align: 'end',
+            cell: (band) => format.number(band.point, { minimumFractionDigits: 2 }),
+          },
+        ]}
+      />
+      <Facts
+        items={[
+          [t('passPercent'), percent(template.passPercent)],
+          [t('maxPoint'), format.number(template.maxPoint, { minimumFractionDigits: 2 })],
+          [t('optionalSubjectBonus'), yes(template.optionalSubjectBonus)],
+        ]}
+      />
+    </section>
+  );
+}
+
+function Discipline({ policy }: { policy: DisciplinePolicy }) {
+  const { t, format, roles } = useWords();
+  const localized = useLocalized();
+  return (
+    <>
+      <Facts items={[[t('countWithinDays'), t('days', { count: policy.countWithinDays })]]} />
+      <ol className="mt-4 grid">
+        {policy.steps.map((step, index) => (
+          <li
+            key={step.afterIncidents}
+            className="relative grid grid-cols-[2.25rem_1fr] gap-3 pb-6 before:absolute before:top-9 before:bottom-0 before:left-4.5 before:w-px before:bg-line last:pb-0 last:before:hidden"
+          >
+            <span className="grid size-9 place-items-center rounded-full bg-primary-soft font-semibold text-primary">
+              {format.number(index + 1)}
+            </span>
+            <div>
+              <h3 className="font-semibold">{localized(step.name)}</h3>
+              <p className="text-label text-ink-secondary">
+                {t('afterCount', { count: step.afterIncidents })}. {t('handledBy')}:{' '}
+                {roles([step.handledBy])}
+              </p>
+              {step.informGuardian ? (
+                <p className="text-label text-ink-muted">{t('informGuardian')}</p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function Approvals({ policy }: { policy: ApprovalPolicy }) {
+  const { t, roles } = useWords();
+  const words = useTranslations('Admin.policies');
+  return (
+    <DataTable
+      caption={t('kind_approvals')}
+      rows={policy.rules}
+      getKey={(rule) => rule.kind}
+      columns={[
+        {
+          key: 'kind',
+          header: t('kind_approvals'),
+          role: 'lead',
+          cell: (rule) => <span className="font-semibold">{words(`request_${rule.kind}`)}</span>,
+        },
+        { key: 'by', header: t('approvers'), cell: (rule) => roles(rule.approvers) },
+        {
+          key: 'second',
+          header: t('secondApprover'),
+          cell: (rule) =>
+            rule.secondApprover ? (
+              roles([rule.secondApprover])
+            ) : (
+              <span className="text-ink-muted">{t('noSecond')}</span>
+            ),
+        },
+        {
+          key: 'days',
+          header: t('answerWithinDays'),
+          cell: (rule) => t('days', { count: rule.answerWithinDays }),
+        },
+      ]}
+    />
+  );
+}
+
+function Corrections({ policy }: { policy: CorrectionPolicy }) {
+  const { t, yes, roles } = useWords();
+  return (
+    <Facts
+      items={[
+        [t('requestedBy'), roles(policy.requestedBy)],
+        [t('approvedBy'), roles(policy.approvedBy)],
+        [t('windowDays'), t('days', { count: policy.windowDays })],
+        [t('reasonRequired'), yes(policy.reasonRequired)],
+        [t('allowInClosedYear'), yes(policy.allowInClosedYear)],
+      ]}
+    />
+  );
+}

@@ -13,7 +13,7 @@ Person
 ```
 
 - **Membership.** A person can belong to several institutions, with a different title, ID and roles in each. Without an active membership nothing opens there.
-- **Scope.** The part of the school a role reaches: the whole institution, one shift, some sections, or one subject in some sections.
+- **Scope.** The part of the school a role reaches: the whole institution, one campus, one shift, one academic year, some classes, some sections, or one subject in some sections.
 - **Grants.** The backend adds up the assignments and sends the result with the session. Screens read only grants and never ask which role someone has.
 - **Platform access** is separate. Zerosoft26 staff hold no school permission, and no school role gives platform access.
 
@@ -34,6 +34,7 @@ Person
 | `inventory`       | Institution           | `inventory`    |
 | `hr`              | Institution           | `hr`           |
 | `campus_services` | Institution           | `campus`       |
+| `general_staff`   | Institution           | `campus`       |
 
 A person can hold several roles. Workspaces and roles are separate lists, so several roles can share a workspace. An institution can change what a role allows without affecting any other.
 
@@ -43,7 +44,29 @@ An administrator hands over chosen permissions until a date.
 
 - They receive only what is named, and only while the person who delegated still holds it.
 - They can never pass it on: `access.delegate` and `members.manage` cannot be delegated.
-- After the last day the access ends by itself.
+- After the last day the access ends by itself. The longest delegation is one year.
+- For part of the school, only `attendance.view`, `academics.view` and `academics.manage` can be delegated. The other permissions mean the whole school.
+
+## Giving access
+
+**Nobody gives a permission or a scope wider than their own.** The API checks it on every request, and the form shows its answer before anything is saved.
+
+- `coversScope` in `frontend/src/platform/access/scopes.ts` compares what the giver holds with what is asked, using the school's sections. When it is unsure it refuses: a shift never counts as a whole class, because the class may gain a section in another shift.
+- Nobody can give access to themselves, end their own, suspend themselves, or change a role in a way that widens their own access.
+- The school's last person who can manage access cannot be suspended or lose it.
+- Someone who holds access the administrator lacks is locked to that administrator.
+- Full administrator, principal and delegated administrator are fixed. The other staff roles can be changed at each school. Student and guardian follow from admission and cannot be given.
+- Platform permissions are refused at a school.
+- A delegation ends on a real calendar day, from today up to one year ahead.
+- An account from another school can be linked only if the list of linkable people would offer it: active staff, at a school the same person administers. Students, guardians and inactive accounts are refused.
+
+Reaching a record does not mean reaching everything it names. A subject plan often spans several shifts, so someone limited to one shift sees only that shift's sections and teachers in it, in lists, on its own address and in what a change returns. They cannot save a plan that also covers sections they cannot see.
+
+Each permission is checked on its own. `/dependencies` lists an item only if the caller could open it. `/dependencies` names the people whose access is limited to a record only to someone with `members.view` for the whole school. Reading every academic record is not enough. Such a record still cannot be removed, and the answer is the same 409 `in_use`.
+
+Access that ended, expired or was paused stops counting at the next request, in the API and in pages. Answers carry `X-Access-Version`. When it changes, the open screen drops its cached records and asks for the session again, so nothing from the old access stays visible.
+
+One set of saved records serves both the pages and the API: `frontend/src/mocks/data/sessions.ts` reads the same memberships and assignments the screens edit. **This shows how the rules behave. It does not protect anything.**
 
 ## Permissions
 
@@ -56,13 +79,18 @@ An administrator hands over chosen permissions until a date.
 | `cover.assign`                       | Send a teacher to a class       | Yes                      | If delegated                                     |
 | `notices.view`                       | Read notices addressed to them  | Yes                      | Every member                                     |
 | `notices.publish`                    | Publish, and see scheduled ones | Yes                      | If delegated                                     |
-| `settings.view`, `settings.manage`   | Reserved for Phase 01           | Yes                      | If delegated                                     |
-| `academics.view`, `academics.manage` | Reserved for Phase 01           | Yes                      | View: assistant head, class and subject teachers |
-| `members.view`, `members.manage`     | Reserved for Phase 01           | Yes                      | View: assistant head, class teacher              |
-| `access.delegate`                    | Reserved for Phase 01           | Yes                      | Never                                            |
+| `settings.view`, `settings.manage`   | Institution, colours, campuses  | Yes                      | If delegated                                     |
+| `academics.view`, `academics.manage` | Years, classes, subjects, rooms | Yes                      | View: assistant head, class and subject teachers |
+| `calendar.view`, `calendar.manage`   | Calendar                        | Yes                      | If delegated                                     |
+| `policies.view`, `policies.manage`   | Policies                        | Yes                      | If delegated                                     |
+| `members.view`                       | See accounts and access         | Yes                      | View: assistant head, class teacher              |
+| `members.manage`                     | Accounts and what roles allow   | Yes                      | Never                                            |
+| `access.delegate`                    | Give and end access             | Yes                      | Never                                            |
+| `imports.manage`                     | Import files                    | Yes                      | If delegated                                     |
+| `audit.view`                         | Activity history                | Yes                      | If delegated                                     |
 | `platform.*`                         | Institutions, plans and billing | No                       | Zerosoft26 staff                                 |
 
-The reserved permissions exist in the contract and the rules, but no screen uses them yet. All of these are assumptions for the prototype, and the school's own rules should be confirmed in Phase 01.
+All of these are assumptions for the prototype. The school has to confirm its own rules. An import also needs the permission for the records it adds: `members.manage` for accounts, `academics.manage` for the rest.
 
 ## Notices and notifications
 
@@ -77,10 +105,12 @@ The reserved permissions exist in the contract and the rules, but no screen uses
 - In a component: `const can = useCan(); can('notices.publish')`. It is true only for the whole institution. Use `reachesShift` where a smaller scope is enough.
 - In a page: `await requireSession('approvals.view')`
 - Navigation: a rule in `nav-items.ts` names the permission it needs
-- Rules used by the demo, standing in for the backend: `frontend/src/mocks/access.ts`
+- For part of the school: `useCanAnywhere`, and the API returns only that part
+- Rules used by the demo, standing in for the backend: `frontend/src/mocks/access.ts` and `frontend/src/mocks/rules/access.ts`
 
 ## For the backend
 
 - Work out grants on the server and send them with the session.
 - Scope by record as well: a guardian sees their own children, a teacher their own classes.
-- Record who approved, declined, published, assigned or delegated, and when.
+- Record who approved, declined, published, assigned or delegated, and when. See [Audit records](API_CONTRACTS.md#audit-records).
+- Check a grant and save it in one transaction, so two administrators cannot remove each other as the last one.

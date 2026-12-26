@@ -13,25 +13,32 @@ import { Skeleton, StateMessage } from '@/design-system/components/states';
 import { Segmented } from '@/design-system/components/tabs';
 import { cn } from '@/design-system/lib/cn';
 import { useLocalized } from '@/i18n/localized';
-import { reachesShift } from '@/platform/access/permissions';
+import { reachesShift, scopesOf } from '@/platform/access/permissions';
 import { useCan, useWorkspace } from '@/platform/workspace-context';
 import { QueryView } from '@/shared/shell/query-view';
 import { AttendanceChart } from './attendance-chart';
 import { useAttendance } from './queries';
 import { useAttendanceDownload } from './use-attendance-download';
 
-const shifts = ['all', 'morning', 'day'] as const satisfies readonly ShiftFilter[];
-
 export function AttendanceCard({ className }: { className?: string }) {
   const t = useTranslations('Dashboard.attendance');
   const format = useFormat();
+  const localized = useLocalized();
   const { session } = useWorkspace();
   const mayExport = useCan()('attendance.export');
-  const reachable = shifts.filter((value) => reachesShift(session, 'attendance.view', value));
-  const [shift, setShift] = useState<ShiftFilter>(reachable[0] ?? 'all');
+  const [shift, setShift] = useState<ShiftFilter>(() => {
+    const own = scopesOf(session, 'attendance.view').find((scope) => scope.kind === 'shift');
+    return own && !reachesShift(session, 'attendance.view', 'all') ? own.shift : 'all';
+  });
   const [asTable, setAsTable] = useState(false);
   const query = useAttendance(shift);
   const download = useAttendanceDownload();
+  const options = [
+    ...(reachesShift(session, 'attendance.view', 'all')
+      ? [{ value: 'all', label: t('shift_all') }]
+      : []),
+    ...(query.data?.shifts ?? []).map(({ id, name }) => ({ value: id, label: localized(name) })),
+  ];
 
   return (
     <Card aria-labelledby="attendance-title" className={className}>
@@ -41,12 +48,7 @@ export function AttendanceCard({ className }: { className?: string }) {
         title={t('title')}
         description={t('description', { days: format.number(query.data?.days.length || 12) })}
         action={
-          <Segmented
-            label={t('shift')}
-            value={shift}
-            onValueChange={setShift}
-            options={reachable.map((value) => ({ value, label: t(`shift_${value}`) }))}
-          />
+          <Segmented label={t('shift')} value={shift} onValueChange={setShift} options={options} />
         }
       />
       <QueryView query={query} loading={<ChartSkeleton />}>
