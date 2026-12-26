@@ -58,6 +58,28 @@ All paths are under `/api/v1`.
 | `/promotions`, `/candidates`, `/{promotionId}`, `/confirmation`, `/cancellation`   | Drafts, their checks, and what was done                       |
 | `GET /me/student`, `/me/children`, `/me/children/{studentId}`                      | Own records, by who is signed in                              |
 
+### Academic management
+
+| Path                                                                | Purpose                                                               |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET /academics/overview`                                           | What every section has and lacks, counted from the records            |
+| `/period-templates`, `/{templateId}`, `/status`                     | Periods and breaks of a shift                                         |
+| `/weekly-needs`, `/{mappingId}`                                     | Required and recommended lessons a week                               |
+| `/availability`, `/{availabilityId}`                                | Times a teacher, room or section is not available                     |
+| `/scheduling-settings`                                              | The school's rules for routines                                       |
+| `/timetables`, `/{timetableId}`                                     | Versions of a section's routine. `PUT` saves a draft                  |
+| `POST /timetables/check`, `/suggestions`                            | Conflicts of an unsaved week, and lessons that fit. Both save nothing |
+| `GET /timetables/{timetableId}/occupancy`                           | When teachers and rooms are taken, without saying by whom             |
+| `POST /timetables/{timetableId}/review`, `/withdrawal`              | Approve or return, and take back a version that has not started       |
+| `POST /timetables/publications`                                     | Publish one or several sections from a date                           |
+| `GET /schedule`                                                     | Lessons on real dates, at most 42 days                                |
+| `GET /me/routine`                                                   | A teacher's own days, subjects and workload                           |
+| `GET /me/students/{studentId}/routine`, `/homework`                 | Prepared for the portals of Phase 07                                  |
+| `/cover-assignments`, `/day`, `/options`, `/{coverId}/cancellation` | Substitutes                                                           |
+| `/curriculums`, `/{curriculumId}`, `/approval`, `/progress`         | Syllabus versions and progress                                        |
+| `/lesson-plans`, `/homework`, each with `/{id}` and `/status`       | Plans                                                                 |
+| `GET /planning/options`, `/planning/calendar`                       | What a teacher can plan for, and each day at a glance                 |
+
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
 
 ## Rules
@@ -107,6 +129,36 @@ Promotion    draft → confirmed | cancelled
 - **One open enrollment** for a student in a year. A correction stays inside the same year and class. A finished enrollment never changes.
 - **Promotion** keeps every old enrollment as it was and adds a new one. A draft may hold conflicts, a confirmation may not: all lines or none. The server checks again at that moment. The mock knows no results, so it never says who has passed.
 - **Documents** are described by kind, type and size. Files are not sent or kept yet.
+
+## Academic management: the rules
+
+**States.** Every other step answers 409.
+
+```
+Routine      draft → reviewed → published,  reviewed → draft (returned, with a reason)
+                         published → withdrawn (only before it starts)
+Syllabus     draft → approved → superseded (by the next approved version)
+Chapter      not_started | in_progress | completed | needs_revision, in any order
+Plan         draft → published → archived,  draft → archived → draft
+Substitute   assigned → cancelled (with a reason)
+```
+
+- **A week and its dates.** A routine describes a week. `/schedule` turns it into dates: it takes the version in force on each date, leaves out weekends, holidays and closures, and adds substitutes. Yesterday therefore still shows yesterday's routine.
+- **Which version is in force** follows from `effectiveFrom`. A new version ends the one before it on the day before. Two versions of a section never overlap. Publishing starts today at the earliest, inside the academic year.
+- **Real times are compared,** not period numbers, because two shifts can overlap. 08:15 to 08:55 and 08:55 to 09:35 do not.
+- **Conflicts that stop a publication:** a teacher, section or room used twice, also in another section's published routine; no teacher, an inactive one, or one who is not assigned to the subject; a teacher, room or section that is not available; a room with too few seats or on another campus; a lesson in a break, on a weekly holiday or outside the shift; a subject the section does not take; fewer lessons than required; another version starting on or after the date.
+- **Recommendations** never stop anything: more lessons in a day, in a row or in a week than recommended, a time better avoided, no room yet, a subject twice on a day, a collision with a draft.
+- **A draft may hold conflicts.** It can be saved and shows them. Reviewing and publishing cannot. The server checks again at both moments, whatever the screen said.
+- **Publishing several** is one transaction. They are checked against each other as well. If one is stale or has a conflict, nothing is published.
+- **Substitutes after a new version starts** are cancelled if their lesson no longer exists, with a record. The check says how many before it happens.
+- **Suggestions** follow a fixed order and pass every rule that stops a publication. The same week always gives the same answer. They are proposals, not the best possible routine.
+- **A substitute** is an exception for one date and changes no routine. The teacher must be active, have no lesson and no other substitution at that time, and be available. This is checked again on saving. A reason is required and kept.
+- **Progress** counts lessons: `(all planned lessons of completed chapters + the taught ones of the others, at most as many as planned) ÷ all planned lessons`. What should be done by today is the share of chapters whose target date has passed. Nothing is estimated.
+- **Progress is a list of lines.** A change adds a line and never rewrites one. It belongs to a section and a chapter and stays when a new version of the syllabus keeps that chapter.
+- **A published homework** can be changed with a reason. The old title, text and due date stay readable.
+- **Files** of homework are described by name, type and size only.
+
+**Assumptions to confirm with the school.** The required lessons, all limits, and the three rules (a review is required, the reviewer may be the author, no lessons on examination days) are samples, marked as such on the page.
 
 ## Audit records
 

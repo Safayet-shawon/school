@@ -8,8 +8,8 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 | ----- | --------------------------------------- | ----------------- |
 | 00    | Foundation and design system            | Approved          |
 | 01    | School administration                   | Approved          |
-| 02    | Admission and student management        | Awaiting approval |
-| 03    | Academic management                     | Not started       |
+| 02    | Admission and student management        | Approved          |
+| 03    | Academic management                     | Awaiting approval |
 | 04    | Teacher panel                           | Not started       |
 | 05    | Discipline management                   | Not started       |
 | 06    | Examination management                  | Not started       |
@@ -41,6 +41,22 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 03 contains
+
+| Part                      | What works                                                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Academic overview         | What each section has and what is missing: teachers, routine, syllabus, conflicts, coming events. Every number is counted from the records, and each leads to the next step                                  |
+| Periods and rules         | Period plans for each shift with breaks and other times for some days, required and recommended lessons for each subject, times when a teacher, room or section is not available, and the school's own rules |
+| Routine builder           | A week to click, drag or edit with the keyboard, a day view on phones, undo and redo, suggestions for free places, and an explanation of every conflict                                                      |
+| Publication               | Draft, reviewed, published, with return for correction, a start date, versions and a history. Several sections can be published together, all or none                                                        |
+| Routines                  | By day, week and month for the school or any part of it, a teacher or a room, and on paper                                                                                                                   |
+| Teachers                  | Their own routine, next class, free periods and workload, their sections' syllabus, lesson plans and homework                                                                                                |
+| Substitutes               | For one lesson on one date, only from teachers who are free, with a record of every assignment and cancellation                                                                                              |
+| Syllabus                  | Chapters and topics by term, planned lessons and target dates, versions, and progress for each section                                                                                                       |
+| Lesson and homework plans | Written by hand, tied to chapter, lesson and date, with a record of later changes, and a calendar of everything planned                                                                                      |
+
+It stops there on purpose. Attendance and what happens in the classroom belong to Phase 04, handing in homework to a later phase, examinations to Phase 06 and the student and guardian portals to Phase 07. The contract already has read-only addresses for those portals, and no screen uses them yet. Suggestions follow fixed rules; there is no artificial intelligence.
 
 ## What Phase 02 contains
 

@@ -15,7 +15,8 @@ frontend/
     i18n/           Languages, formats, localised links.
     config/         Environment, demo cookies, preferences.
   messages/         en.json and bn.json, administration/ for /admin,
-                    and student-records/ for admission and students
+                    student-records/ for admission and students,
+                    and academic-planning/ for routines, syllabus and plans
   scripts/          Performance measurement and the live-build check
   tests/            unit and e2e
 backend/            Reserved. Same section names, no code yet.
@@ -109,6 +110,30 @@ Person ── account (member, student ID, role) ── Student ── Enrollmen
 - **`shared/student-records`** holds what several sections show: the form for a student's details, choosing a document, and the read-only record. The student and guardian sections use it without importing the administration.
 - **The public pages** are a section of their own, `public-admission`. They have no session, load none of the administration's code, and keep a half-written form only in the memory of the tab.
 - **Texts** for all of this are loaded only on these pages.
+
+## Academic management
+
+```
+Shift ── Period plan ── days ── periods
+                 │
+Section ── Routine version ── entries: weekday + period + subject + teacher + room
+   │             │ effectiveFrom … effectiveTo
+   │             └── on a date ── Substitute (lesson, date, teacher, reason)
+   │
+Class + subject + year ── Syllabus version ── chapters ── topics
+   │                              │
+   ├── Progress lines (section + chapter)
+   ├── Lesson plan (section, subject, chapter, date, lesson)
+   └── Homework or classwork ── amendments,  belongs to a lesson plan or not
+```
+
+- **Nothing is kept twice.** Sections, subjects, teachers, rooms, years and the calendar are those of Phase 01, and students those of Phase 02. Who teaches what is the subject plan. A routine stores only IDs, and an entry never repeats a time: that belongs to the period plan, which cannot change once a published routine uses it.
+- **One way to substitute.** The cover assignments of the overview were extended by a date and a reason. Both screens write the same records.
+- **`src/mocks/rules/scheduling.ts`** holds the conflicts and suggestions, `src/mocks/data/schedule.ts` turns a week into dates. They stand in for the backend, and the screens never decide on their own: the builder sends the unsaved week to `/timetables/check`.
+- **`shared/academic-planning`** holds what administration and teachers both see: week, day and month views, printing, syllabus and plans. `shared/records` holds the lists and forms that were in the administration's kit.
+- **The builder** keeps its steps in a reducer without any screen (`builder/board.ts`), so undo, redo, swapping and comparing are tested on their own. Dragging is one of three ways; every step also works with click and keyboard.
+
+For a future PostgreSQL schema: `period_template`, `period`, `availability`, `weekly_need`, `timetable`, `timetable_entry`, `cover_assignment`, `curriculum`, `chapter`, `topic`, `progress_line`, `lesson_plan`, `homework`, `homework_amendment`, each with `institution_id`. An exclusion constraint on section and date range prevents two versions in force. Teachers and rooms across sections need a check in the same transaction with a lock for the year, because times come from another table. No database exists yet.
 
 ## Boundaries prepared for the backend
 

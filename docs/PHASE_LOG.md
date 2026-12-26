@@ -1,8 +1,145 @@
 # Phase log
 
+## Phase 03: Academic Management, Smart Timetable and Curriculum Planning
+
+Status: **implemented, awaiting an independent review. Not approved.** On branch `phase/03-academic-management`, started from `main` at `9e5b071`. Nothing is merged or deployed, and Phase 04 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------ |
+| 03-A  | Contract, saved records, permissions, and an academic overview that counts what is there and what is missing |
+| 03-B  | Period plans for each shift, weekly lessons, availability, and the school's rules                            |
+| 03-C  | The routine builder: click, drag, keyboard, day view for phones, undo, suggestions, comparison, versions     |
+| 03-D  | Conflicts with explanations, review and return, publication of one or several sections, history              |
+| 03-E  | Routines by day, week and month, a teacher's own routine, and substitutes for one date                       |
+| 03-F  | Syllabus versions, chapters, topics, and progress for each section                                           |
+| 03-G  | Lesson plans, homework and classwork, amendments, and a planning calendar                                    |
+| 03-H  | One journey through all of it, isolation and regression tests, previews and documents                        |
+
+The states and rules are in [API contracts](API_CONTRACTS.md#academic-management-the-rules), who may do what in [Permissions](PERMISSIONS.md#academic-management), and how the records belong together in [Architecture](ARCHITECTURE.md#academic-management).
+
+### Decisions
+
+| Decision                                                           | Reason                                                                                              |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| A routine is a week, and dates are worked out from it              | Holidays, substitutes and new versions never need a change in the routine itself                    |
+| Conflicts compare real times, not period numbers                   | The morning and the day shift overlap for almost an hour                                            |
+| A draft may be saved with conflicts, but not reviewed or published | Building a routine passes through states that do not work yet                                       |
+| A published version never changes                                  | Families and teachers must be able to look up what was valid. A change is a new version from a date |
+| Several sections are published together or not at all              | Two halves of an exchange between sections do not work alone                                        |
+| Substitutes extend the cover assignments of Phase 00               | Two lists of the same thing would disagree sooner or later                                          |
+| A conflict with a hidden section says "taken", not by whom         | A refusal must not reveal records outside someone's part                                            |
+| Suggestions follow fixed rules and are never applied by themselves | A person can check why they are offered. No artificial intelligence is involved                     |
+| Progress is counted from recorded lessons                          | An estimate would look like a fact                                                                  |
+| Dragging is one way of three                                       | It does not work with a keyboard or on a phone                                                      |
+| Class teachers read, subject teachers write                        | The subject plan says who is responsible. A class teacher usually has a subject as well             |
+| No feature opens for students and guardians yet                    | Their portals are Phase 07. The contract is ready, limited to verified children                     |
+
+### Assumptions to confirm with the school
+
+- Period times, breaks, required lessons and all limits, which are samples
+- Whether somebody else has to review a routine, and whether lessons take place on examination days
+- Whether the assistant head may prepare routines and send substitutes for the own shift
+- Who approves a syllabus, and whether subject teachers record progress themselves
+- How long a teacher may change a published homework
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+Run on 27 December 2026, Windows 10, Node 24, Chrome, on production builds.
+
+| Check                                                         | Result                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Generated API types match the contract                        | Pass                                                            |
+| Type check, lint with zero warnings, formatting               | Pass                                                            |
+| Unit and contract tests                                       | 498 of 498 pass. Phase 02 had 372                               |
+| Browser tests                                                 | 251 of 251 pass, none flaky. Phase 02 had 185                   |
+| New browser tests for routines and planning, three times each | 60 of 60 runs pass                                              |
+| Accessibility (axe, WCAG 2.2 AA)                              | No violations on 73 pages, in both languages, at 390 and 1440px |
+| Sideways scrolling, of the page and of every table            | None at 360, 390, 768, 1024 or 1440px on those pages            |
+| Production build                                              | Pass in mock and live modes                                     |
+| Demo data in the live build                                   | None in 173 browser files, and no mock address on the server    |
+
+One browser test follows a routine through everything: a missing teacher, three conflicts, their correction, review, publication, a substitute for one lesson, and the view of both teachers. Others follow a chapter to its lesson plan and homework, a new version beside the old one, and a whole edit with the keyboard alone. Refused requests are compared with the saved records before and after.
+
+The first complete run was not green: 23 of 251 tests failed. Twenty of them named real faults in width and accessibility on the new pages, which are listed below. One showed two faults in the substitutes, and its own expectation of a text was wrong as well. Two were faults of the tests: one changed the account while the page was still loading, and one of Phase 00 found a text twice while the page was arriving. No test was removed or skipped. The second one looks inside the page only now.
+
+**Found by testing and fixed:**
+
+- Moving a lesson in the builder could exchange the internal IDs of two lessons.
+- The form for a substitute called the reason optional, and the API refused to save without one. It is marked as needed now.
+- While another day was loading, the buttons of the day before could still be pressed, so a substitute could be planned for the wrong date. They do not respond until the new day is there.
+- "Assign substitute" was offered for lessons that were already over. The API tells the page now.
+- After adding a lesson with the keyboard, the focus could get lost on a slow computer.
+- The week was 50px too wide for a tablet, and the day of all sections 402px. The week fits now, and many sections become a list where the table has no room.
+- The period plans were 42px too wide on a phone in Bangla, and the syllabus list 4 to 5px on tablets.
+- The days of the month and the choice of a section on the syllabus page had no proper spoken names.
+- In a long list of possible substitutes the choices were squeezed together.
+- On a phone the academic overview opened with six filters in front of everything else.
+- In Bangla the routine page jumped while its font was loading (layout shift 0.244, now 0.085).
+
+### Performance
+
+Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data.
+
+| Page                       | LCP              | Buttons respond | Tap           | Layout shift | Script |
+| -------------------------- | ---------------- | --------------- | ------------- | ------------ | ------ |
+| Academic overview, English | **2.3 s**        | 4.3 to 4.5 s    | 112 to 136 ms | 0.005        | 331 KB |
+| Academic overview, Bangla  | **2.8 to 2.9 s** | 4.8 to 5.3 s    | 128 to 160 ms | 0.003        | 331 KB |
+| Routine builder, English   | **1.7 s**        | 4.5 s           | 88 ms         | 0.001        | 358 KB |
+| Routine builder, Bangla    | **2.2 s**        | 5.3 s           | 80 ms         | 0.085        | 358 KB |
+| Routines, English          | **2.0 s**        | 4.3 s           | 128 ms        | 0.000        | 333 KB |
+| Routines, Bangla           | **2.2 to 2.3 s** | 4.8 to 5.1 s    | 136 to 192 ms | 0.004        | 333 KB |
+
+**The academic overview in Bangla misses the 2.5 s target.** It shows all 28 sections at once. A phone draws only those near its screen now, which saved about a tenth. For comparison on the same day: the overview of the school in Bangla took 2.2 s and the student list 2.2 to 2.5 s. As in earlier phases, a page can be read two to three seconds before its buttons respond.
+
+### Known limitations
+
+- The mock API shows how the rules behave. **It protects nothing.** The backend has to enforce every one of them, with a lock where two people publish at the same time.
+- Suggestions fill places one after another. They do not search for the best routine of a whole school, and a full week usually needs a few manual exchanges.
+- Some browsers, among them Firefox, do not drag buttons. Clicking and the keyboard do the same there. Tested was Chrome only.
+- Two weeks in turn, lessons of divided groups and one teacher for two sections at the same time are not supported. A double lesson is two lessons in a row.
+- A routine belongs to one section. A collision with a draft of someone else is a recommendation until one of the two is published.
+- Files of homework are only described. Nothing is uploaded, and nobody can hand in anything.
+- Nobody gets a message about a new routine or a substitute outside the app.
+- The overview still shows two sample lessons of Phase 00 at 10:15 for sections of the day shift, which starts later. They stay until attendance is real.
+- The unsaved week of a draft is lost with a reload. The page warns before it is left.
+- The limits listed for earlier phases about browsers, screen readers, hosting and the fixed clock still apply.
+
+### Questions for the review
+
+- Should a class teacher be able to record progress for the whole section?
+- Should a published routine be changeable on the same day, for example after a teacher leaves? Today a new version starts on the next day if one is already running.
+- Should a substitute need the approval of a second person?
+
+### Previews
+
+Desktop is 1440px wide, tablet 768px and mobile 390px.
+
+| Desktop, English                                                     |                                                                      |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Academic overview](previews/phase-03/overview-desktop-en.png)      | ![Routine builder](previews/phase-03/builder-desktop-en.png)         |
+| ![A conflict explained](previews/phase-03/conflicts-desktop-en.png)  | ![Publishing a routine](previews/phase-03/publish-desktop-en.png)    |
+| ![A published routine](previews/phase-03/routines-desktop-en.png)    | ![A teacher's own routine](previews/phase-03/teacher-desktop-en.png) |
+| ![Substitute teachers](previews/phase-03/substitutes-desktop-en.png) | ![Syllabus and progress](previews/phase-03/syllabus-desktop-en.png)  |
+| ![Lesson plans](previews/phase-03/planning-desktop-en.png)           | ![Planning calendar](previews/phase-03/calendar-desktop-en.png)      |
+| ![Periods and rules](previews/phase-03/periods-desktop-en.png)       | ![Homework and classwork](previews/phase-03/homework-desktop-en.png) |
+
+| Tablet, English                                                     |                                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Academic overview](previews/phase-03/overview-tablet-en.png)      | ![Routine builder](previews/phase-03/builder-tablet-en.png)        |
+| ![Substitute teachers](previews/phase-03/substitutes-tablet-en.png) | ![Syllabus and progress](previews/phase-03/syllabus-tablet-en.png) |
+
+| Mobile, Bangla                                                   |                                                                     |                                                                     |                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Academic overview](previews/phase-03/overview-mobile-bn.png)   | ![Routine builder](previews/phase-03/builder-mobile-bn.png)         | ![A conflict explained](previews/phase-03/conflicts-mobile-bn.png)  | ![Publishing a routine](previews/phase-03/publish-mobile-bn.png)    |
+| ![A published routine](previews/phase-03/routines-mobile-bn.png) | ![A teacher's own routine](previews/phase-03/teacher-mobile-bn.png) | ![Substitute teachers](previews/phase-03/substitutes-mobile-bn.png) | ![Syllabus and progress](previews/phase-03/syllabus-mobile-bn.png)  |
+| ![Lesson plans](previews/phase-03/planning-mobile-bn.png)        | ![Planning calendar](previews/phase-03/calendar-mobile-bn.png)      | ![Periods and rules](previews/phase-03/periods-mobile-bn.png)       | ![Homework and classwork](previews/phase-03/homework-mobile-bn.png) |
+
 ## Phase 02: Admission and Student Management
 
-Status: **corrected after an independent review, awaiting a second one. Not approved.** On branch `phase/02-admission-student-management`, started from `main` at `045002b`. Nothing is merged or deployed, and Phase 03 has not started.
+Status: **approved** and merged into `main` at `9e5b071` ([pull request 2](https://github.com/Safayet-shawon/school/pull/2)). Nothing has been deployed.
 
 ### Completed
 
