@@ -87,8 +87,12 @@ export const accessService = {
     }),
 };
 
+/** Records of the school's setup, or of its students. Each needs a right of its own. */
+export type ImportSubject = 'setup' | 'students';
+
 export const importsService = {
-  list: (query: Paging, signal?: AbortSignal) => api.get('/imports', { query, signal }),
+  list: (query: Paging & { about: ImportSubject }, signal?: AbortSignal) =>
+    api.get('/imports', { query, signal }),
   preview: (body: ImportRequest) => api.post('/imports/preview', { body }),
   run: (body: ImportRequest) => api.post('/imports', { body }),
 };

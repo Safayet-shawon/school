@@ -174,7 +174,18 @@
     "nav_access": "Access given",
     "nav_policies": "Policies",
     "nav_imports": "Imports",
-    "nav_activity": "Activity history"
+    "nav_activity": "Activity history",
+    "group_admission": "Admission",
+    "group_students": "Students",
+    "nav_admission": "Admission overview",
+    "nav_applications": "Applications",
+    "nav_admission_settings": "Admission settings",
+    "nav_students": "Student directory",
+    "nav_guardian_links": "Guardians",
+    "nav_student_imports": "Student import",
+    "nav_promotions": "Promotion",
+    "nav_record": "My record",
+    "nav_children": "My children"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

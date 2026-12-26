@@ -9,19 +9,21 @@ import { useWorkspace } from '@/platform/workspace-context';
 export function useNav() {
   const { workspace, session } = useWorkspace();
   const pathname = usePathname();
-  return useMemo(
-    () =>
-      navGroupsFor(workspace, session).map((group) => {
-        const items = group.items.map((item) => ({
-          ...item,
-          current:
-            pathname === item.href ||
-            (item.key !== 'overview' && pathname.startsWith(`${item.href}/`)),
-        }));
-        return { ...group, items, current: items.some((item) => item.current) };
-      }),
-    [workspace, session, pathname],
-  );
+  return useMemo(() => {
+    const groups = navGroupsFor(workspace, session);
+    // Pages can lie under one another, so the longest address that fits is the open one.
+    const open = groups
+      .flatMap(({ items }) => items)
+      .filter(
+        ({ key, href }) =>
+          pathname === href || (key !== 'overview' && pathname.startsWith(`${href}/`)),
+      )
+      .sort((a, b) => b.href.length - a.href.length)[0];
+    return groups.map((group) => {
+      const items = group.items.map((item) => ({ ...item, current: item.key === open?.key }));
+      return { ...group, items, current: items.some((item) => item.current) };
+    });
+  }, [workspace, session, pathname]);
 }
 
 export type NavGroupView = ReturnType<typeof useNav>[number];

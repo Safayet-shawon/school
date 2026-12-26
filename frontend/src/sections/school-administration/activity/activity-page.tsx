@@ -4,11 +4,15 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   Archive,
   ArchiveRestore,
+  BadgeCheck,
   Ban,
   CirclePause,
   CirclePlay,
+  CircleX,
   FileUp,
+  GraduationCap,
   History,
+  Inbox,
   KeyRound,
   Megaphone,
   PencilLine,
@@ -17,6 +21,7 @@ import {
   Scale,
   ShieldCheck,
   Trash2,
+  TrendingUp,
   UserPlus,
   UsersRound,
   type LucideIcon,
@@ -37,7 +42,7 @@ import { ListPanel, useList } from '../kit/list-panel';
 import { PageHeader } from '../kit/page-header';
 import { useChangeWords } from './use-change-words';
 
-const actionIcons: Record<AuditAction, LucideIcon> = {
+export const actionIcons: Record<AuditAction, LucideIcon> = {
   created: Plus,
   updated: PencilLine,
   status_changed: RefreshCw,
@@ -54,6 +59,11 @@ const actionIcons: Record<AuditAction, LucideIcon> = {
   decided: Scale,
   published: Megaphone,
   assigned: UsersRound,
+  submitted: Inbox,
+  verified: BadgeCheck,
+  rejected: CircleX,
+  enrolled: GraduationCap,
+  promoted: TrendingUp,
 };
 const actions = Object.keys(actionIcons) as AuditAction[];
 const resources: readonly AuditResource[] = [
@@ -78,6 +88,14 @@ const resources: readonly AuditResource[] = [
   'approval',
   'notice',
   'cover',
+  'admission_cycle',
+  'application',
+  'enrollment_rules',
+  'student',
+  'enrollment',
+  'guardian_link',
+  'student_document',
+  'promotion',
 ];
 
 export function ActivityPage() {

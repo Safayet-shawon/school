@@ -22,6 +22,7 @@ const rajarbag = {
   selina: text('Selina Khatun', 'সেলিনা খাতুন'),
   anis: text('Anisur Rahman', 'আনিসুর রহমান'),
   roksana: text('Roksana Parvin', 'রোকসানা পারভীন'),
+  rubina: text('Rubina Haque', 'রুবিনা হক'),
 };
 
 export type PersonKey = keyof typeof rajarbag;
@@ -45,6 +46,7 @@ const shapla: Record<PersonKey, LocalizedText> = {
   selina: text('Hasina Banu', 'হাসিনা বানু'),
   anis: text('Mizanur Rahman', 'মিজানুর রহমান'),
   roksana: text('Lipi Khatun', 'লিপি খাতুন'),
+  rubina: text('Shaheda Akter', 'শাহেদা আক্তার'),
 };
 
 const meghna: Record<PersonKey, LocalizedText> = {
@@ -66,6 +68,7 @@ const meghna: Record<PersonKey, LocalizedText> = {
   selina: text('Dilruba Yasmin', 'দিলরুবা ইয়াসমিন'),
   anis: text('Ruma Chowdhury', 'রুমা চৌধুরী'),
   roksana: text('Jamal Uddin', 'জামাল উদ্দিন'),
+  rubina: text('Masud Parvez', 'মাসুদ পারভেজ'),
 };
 
 export const peopleBySchool: Record<string, Record<PersonKey, LocalizedText>> = {

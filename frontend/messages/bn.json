@@ -174,7 +174,18 @@
     "nav_access": "দেওয়া অনুমতি",
     "nav_policies": "নীতিমালা",
     "nav_imports": "ইমপোর্ট",
-    "nav_activity": "কাজের ইতিহাস"
+    "nav_activity": "কাজের ইতিহাস",
+    "group_admission": "ভর্তি",
+    "group_students": "শিক্ষার্থী",
+    "nav_admission": "ভর্তির সারসংক্ষেপ",
+    "nav_applications": "ভর্তির আবেদন",
+    "nav_admission_settings": "ভর্তির সেটিংস",
+    "nav_students": "শিক্ষার্থী তালিকা",
+    "nav_guardian_links": "অভিভাবক",
+    "nav_student_imports": "শিক্ষার্থী ইমপোর্ট",
+    "nav_promotions": "শ্রেণি উন্নয়ন",
+    "nav_record": "আমার তথ্য",
+    "nav_children": "আমার সন্তান"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",

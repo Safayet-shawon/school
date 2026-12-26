@@ -32,9 +32,15 @@ import { signInIdOf } from './fixtures/accounts';
 import { demoPassword, demoRecoveryCode } from './fixtures/credentials';
 import { attendanceReport, dashboardSummary } from './fixtures/school';
 import { academicHandlers } from './handlers/academics';
+import { admissionHandlers } from './handlers/admissions';
+import { guardianHandlers } from './handlers/guardians';
 import { institutionHandlers } from './handlers/institution';
+import { ownRecordHandlers } from './handlers/own-records';
 import { peopleHandlers } from './handlers/people';
+import { promotionHandlers } from './handlers/promotions';
+import { publicAdmissionHandlers } from './handlers/public-admissions';
 import { recordHandlers as importAndAuditHandlers } from './handlers/records';
+import { studentHandlers } from './handlers/students';
 import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
 
 /** A locked ID opens again after a while, or when the demo data is reset. */
@@ -332,4 +338,10 @@ export const handlers = [
   ...academicHandlers,
   ...peopleHandlers,
   ...importAndAuditHandlers,
+  ...publicAdmissionHandlers,
+  ...admissionHandlers,
+  ...studentHandlers,
+  ...guardianHandlers,
+  ...promotionHandlers,
+  ...ownRecordHandlers,
 ];

@@ -257,6 +257,16 @@ export function academicSeeds(slug: string): AcademicData {
         endsOn: '2027-06-30',
         classIds: [11, 12].map((level) => id(`c${level}`)),
       },
+      {
+        ...base,
+        id: id('session-school-2027'),
+        yearId: id('year-2027'),
+        name: text('School session 2027', 'স্কুল সেশন ২০২৭'),
+        code: 'SCH-27',
+        startsOn: '2027-01-01',
+        endsOn: '2027-12-31',
+        classIds: [6, 7, 8, 9, 10].map((level) => id(`c${level}`)),
+      },
     ],
     terms: [
       ...(['2025', '2026'] as const).flatMap((year) =>
@@ -326,10 +336,26 @@ export function academicSeeds(slug: string): AcademicData {
         })),
       ),
       // A little history, to show that a finished year stays readable and closed.
-      ...([9, 10] as const).map((level) => ({
-        ...section(id('year-2025'), level, 'a'),
-        id: id(`c${level}-a-2025`),
+      ...(
+        [
+          [8, 'b'],
+          [9, 'a'],
+          [10, 'a'],
+        ] as const
+      ).map(([level, letter]) => ({
+        ...section(id('year-2025'), level, letter),
+        id: id(`c${level}-${letter}-2025`),
       })),
+      // Next year's sections, so there is somewhere to admit and promote students into.
+      ...levels.flatMap((level) =>
+        school.sections(level).map((letter) => ({
+          ...section(id('year-2027'), level, letter),
+          id: id(`c${level}-${letter}-2027`),
+          capacity: 60,
+          roomId: null,
+          classTeacherId: null,
+        })),
+      ),
     ],
     subjects: subjects.map(([key, code, name, category, practical]) => ({
       ...base,

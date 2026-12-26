@@ -8,6 +8,7 @@ import type {
   ClassGroupInput,
   ClassLevelInput,
   LocalizedText,
+  RollScope,
   RoomInput,
   SectionInput,
   ShiftInput,
@@ -18,6 +19,19 @@ import type {
 import { isCalendarDay } from '@/shared/calendar-day';
 
 export type Fields = Record<string, string>;
+
+type Place = Pick<SectionInput, 'yearId' | 'classId' | 'shiftId' | 'campusId'> & { id: string };
+
+/** Whether two sections share a set of rolls, by the rule the school has chosen. */
+export function sharesRolls(scope: RollScope, a: Place, b: Place): boolean {
+  if (scope === 'section') return a.id === b.id;
+  return (
+    a.yearId === b.yearId &&
+    a.classId === b.classId &&
+    a.campusId === b.campusId &&
+    (scope === 'class' || a.shiftId === b.shiftId)
+  );
+}
 
 /** Checks one record against the others. Answers with a short code for each wrong field. */
 type Check<Input> = (data: Dataset, input: Input, currentId: string | null) => Fields;
@@ -128,6 +142,15 @@ const session: Check<AcademicSessionInput> = (data, input, id) => {
   else if (!input.classIds.every((item) => byId(data.classes, item))) fields.classIds = 'unknown';
   const terms = data.terms.filter((row) => id !== null && row.sessionId === id);
   if (!fields.yearId && terms.some((row) => row.yearId !== input.yearId)) fields.yearId = 'in_use';
+  // Students enrolled in this session and admissions for it stay where they are.
+  const enrolled = data.enrollments
+    .filter((row) => id !== null && row.sessionId === id)
+    .map((row) => byId(data.sections, row.sectionId)!);
+  if (enrolled.some((row) => row.yearId !== input.yearId)) fields.yearId = 'in_use';
+  if (data.cycles.some((row) => id && row.sessionId === id && row.yearId !== input.yearId)) {
+    fields.yearId = 'in_use';
+  }
+  if (enrolled.some((row) => !input.classIds.includes(row.classId))) fields.classIds = 'in_use';
   if (checkRange(fields, input)) {
     if (own && !beginsIn(input, own)) fields.startsOn = 'outside';
     if (terms.some((row) => !within(row, input))) fields.endsOn = 'cuts_records';
@@ -266,6 +289,27 @@ const section: Check<SectionInput> = (data, input, id) => {
     );
     if (left) fields.groupId = 'in_use';
   }
+
+  // Enrollments take their class, group and year from the section, so those stay as they are.
+  const students = data.enrollments.filter((row) => row.sectionId === id);
+  if (before && students.length > 0) {
+    if (moved) fields.classId = 'in_use';
+    if (before.groupId !== input.groupId) fields.groupId = 'in_use';
+    const open = students.filter((row) => !row.closedAs);
+    if (!fields.capacity && input.capacity < open.length) fields.capacity = 'below_enrolled';
+    if (before.shiftId !== input.shiftId || before.campusId !== input.campusId) {
+      const next = { ...before, ...input };
+      const clash = data.enrollments.some((row) => {
+        if (row.closedAs || row.sectionId === id) return false;
+        const other = byId(data.sections, row.sectionId)!;
+        return (
+          sharesRolls(data.enrollmentRules.rollScope, next, other) &&
+          open.some((item) => item.roll === row.roll)
+        );
+      });
+      if (clash) fields.shiftId ??= 'rolls_clash';
+    }
+  }
   return fields;
 };
 
@@ -338,7 +382,10 @@ const room: Check<RoomInput> = (data, input, id) => {
   if (!input.building?.trim()) fields.building = 'required';
   if (!input.category) fields.category = 'required';
   if (!isWhole(input.capacity, 1, 5000)) fields.capacity = 'number';
-  const inside = data.sections.filter((row) => row.roomId === id && row.status === 'active');
+  // A new room has no ID yet. A section without a room is not inside it.
+  const inside = data.sections.filter(
+    (row) => id !== null && row.roomId === id && row.status === 'active',
+  );
   if (!fields.capacity && inside.some((row) => row.capacity > input.capacity)) {
     fields.capacity = 'below_section';
   }

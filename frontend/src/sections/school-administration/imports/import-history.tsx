@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { FileClock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { importsService } from '@/api/services/administration';
+import { importsService, type ImportSubject } from '@/api/services/administration';
 import type { ImportRun } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Card, CardHeader } from '@/design-system/components/card';
@@ -22,7 +22,7 @@ const SkippedDialog = whenOpened(() =>
   import('./skipped-dialog').then((module) => module.SkippedDialog),
 );
 
-export function ImportHistory() {
+export function ImportHistory({ about }: { about: ImportSubject }) {
   const t = useTranslations('Admin.imports');
   const words = useTranslations('Admin.common');
   const common = useTranslations('Common');
@@ -35,8 +35,8 @@ export function ImportHistory() {
     run: null,
   });
   const query = useQuery({
-    queryKey: keys.admin.imports(page),
-    queryFn: ({ signal }) => importsService.list({ page, pageSize }, signal),
+    queryKey: keys.admin.imports(about, page),
+    queryFn: ({ signal }) => importsService.list({ about, page, pageSize }, signal),
     placeholderData: keepPreviousData,
   });
   return (

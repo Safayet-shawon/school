@@ -9,7 +9,8 @@ export interface SectionFacts {
   campusId: string;
 }
 
-type Facts = Omit<SectionFacts, 'id'> & { id?: string };
+/** An application has a class, a shift and a campus, but no section yet. */
+export type Facts = Omit<SectionFacts, 'id'> & { id?: string };
 
 /** Whether one scope reaches a section. For one subject of it, name the subject as well. */
 export function reachesSection(scope: Scope, section: Facts, subjectId?: string): boolean {
@@ -85,6 +86,16 @@ export const narrowPermissions: readonly Permission[] = [
   'attendance.view',
   'academics.view',
   'academics.manage',
+  'admissions.view',
+  'admissions.review',
+  'admissions.decide',
+  'enrollments.manage',
+  'students.view',
+  'students.manage',
+  'student_documents.view',
+  'guardians.view',
+  'guardians.manage',
+  'promotions.manage',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

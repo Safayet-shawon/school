@@ -10,6 +10,7 @@ import type {
 import { coversScope } from '@/platform/access/scopes';
 import { activeAssignments, audiencesOf, resolveGrants, type Holds } from '../access';
 import { institutions } from '../fixtures/institutions';
+import { titleOf } from './students';
 import type { AssignmentRow, Dataset, MemberRow } from './types';
 
 const text = (en: string, bn: string): LocalizedText => ({ en, bn });
@@ -90,7 +91,7 @@ function membershipOf(data: Dataset, member: MemberRow, today: string): Membersh
     id: member.id,
     institutionId: institutionId(data.institution),
     institutionalId: member.institutionalId,
-    title: member.title,
+    title: titleOf(data, member),
     status: member.status,
     audiences: audiencesOf(assignments),
     assignments,

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.3.0
+  version: 0.4.0
   description: >
-    Phase 00 and 01 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01 and 02 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -1828,8 +1828,9 @@ paths:
     parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: listImports
-      summary: Earlier imports
+      summary: Earlier imports, of the school’s setup or of students
       parameters:
+        - { name: about, in: query, schema: { type: string, enum: [setup, students] } }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
         - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
@@ -1892,6 +1893,857 @@ paths:
           {
             description: OK,
             content: { application/json: { schema: { $ref: '#/components/schemas/AuditPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /public/admissions:
+    get:
+      operationId: listPublicAdmissions
+      summary: Admissions a family may read about. Needs no account.
+      security: []
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: '#/components/schemas/PublicAdmission' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /public/admissions/applications:
+    post:
+      operationId: submitApplication
+      summary: Send an application. The same submissionKey never creates a second one.
+      security: []
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ApplicationSubmission' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ApplicationReceipt' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /public/admissions/progress:
+    post:
+      operationId: checkApplication
+      summary: Progress of one application. Needs its reference and the date of birth, and answers the same way when either is wrong. The backend must also limit how often it can be asked.
+      security: []
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ApplicationLookup' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json: { schema: { $ref: '#/components/schemas/ApplicationProgress' } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /public/admissions/answers:
+    post:
+      operationId: answerApplication
+      summary: The family answers a request for information
+      security: []
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ApplicationAnswer' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json: { schema: { $ref: '#/components/schemas/ApplicationProgress' } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/overview:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getAdmissionOverview
+      summary: Counts and seats, only for the part of the school the caller may see
+      parameters:
+        - { name: yearId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AdmissionOverview' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/cycles:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listAdmissionCycles
+      summary: Admission settings, newest first
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/CycleStatus' } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AdmissionCyclePage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createAdmissionCycle
+      summary: Add an admission. It starts as a draft.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/AdmissionCycleInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AdmissionCycle' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/cycles/{cycleId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getAdmissionCycle
+      summary: Read one
+      parameters:
+        - { name: cycleId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AdmissionCycle' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateAdmissionCycle
+      summary: Change one. Applications already sent stay as they are.
+      parameters:
+        - { name: cycleId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/AdmissionCycleUpdate' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AdmissionCycle' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/cycles/{cycleId}/status:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: changeAdmissionCycleStatus
+      summary: Publish, pause, close or reopen
+      parameters:
+        - { name: cycleId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AdmissionCycle' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listApplications
+      summary: Applications inside the caller’s part of the school
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ApplicationStatus' } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: sort, in: query, schema: { $ref: '#/components/schemas/ApplicationSort' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ApplicationPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getApplication
+      summary: One application. Guardians and documents need permissions of their own.
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: correctApplication
+      summary: Correct what the family wrote, with a reason
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ApplicationCorrection' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}/review:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: reviewApplication
+      summary: Start or resume a review, or ask the family for more
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ApplicationReview' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}/documents/{documentId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: checkApplicationDocument
+      summary: Record that a document was checked
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+        - { name: documentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DocumentCheck' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}/assessments:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: scheduleAssessment
+      summary: Set the day of an assessment
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AssessmentInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}/assessments/{assessmentId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: recordAssessment
+      summary: Record how an assessment went
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+        - { name: assessmentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AssessmentResult' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}/decision:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: decideApplication
+      summary: The final decision. Needs admissions.decide and a role the admission names.
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ApplicationDecision' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Application' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /admissions/applications/{applicationId}/enrollment:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getEnrollmentOptions
+      summary: Sections, seats and suggested numbers for an accepted applicant
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/EnrollmentOptions' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: enrollApplicant
+      summary: Student record, account, role and enrollment in one step, or nothing at all
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EnrollmentInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/Registration' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /enrollment-rules:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getEnrollmentRules
+      summary: How rolls and student IDs are given
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/EnrollmentRules' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateEnrollmentRules
+      summary: Change how rolls and student IDs are given
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/EnrollmentRulesUpdate' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/EnrollmentRules' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listStudents
+      summary: The student directory. Rows are short; a profile is loaded on its own.
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: groupId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/StudentStatus' } }
+        - {
+            name: registration,
+            in: query,
+            schema: { $ref: '#/components/schemas/RegistrationStatus' },
+          }
+        - { name: guardian, in: query, schema: { $ref: '#/components/schemas/GuardianState' } }
+        - { name: sort, in: query, schema: { $ref: '#/components/schemas/StudentSort' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/StudentPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getStudent
+      summary: One profile, without the parts the caller may not see
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: correctStudent
+      summary: Correct an official record, with a reason
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/StudentCorrection' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/status:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: changeStudentStatus
+      summary: Active, inactive, completed or alumni
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/registration:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getRegistration
+      summary: The registration summary, for printing
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/Registration' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/history:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listStudentHistory
+      summary: Every change to this student’s record that the caller may know about
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentHistoryPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/enrollments:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: enrollStudent
+      summary: Enroll someone who already has a student record, for example after a return
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/StudentEnrollmentInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/enrollments/{enrollmentId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    put:
+      operationId: correctEnrollment
+      summary: Another section or roll in the same class and year
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+        - { name: enrollmentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/EnrollmentCorrection' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/documents:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: addStudentDocument
+      summary: Record a document the office received
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/StudentDocumentInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/documents/{documentId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: checkStudentDocument
+      summary: Record that a document was checked
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+        - { name: documentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DocumentCheck' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/achievements:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: addAchievement
+      summary: Add an achievement
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AchievementInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/achievements/{achievementId}/withdraw:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: withdrawAchievement
+      summary: Withdraw an achievement. It stays in the history.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+        - { name: achievementId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VersionedReason' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentProfile' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/guardian-links:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: addGuardianLink
+      summary: Ask for a guardian to be linked. It gives no access until it is verified.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/GuardianLinkInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/GuardianLink' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /guardian-links:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listGuardianLinks
+      summary: Links to students inside the caller’s part of the school
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/GuardianLinkStatus' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/GuardianLinkPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /guardian-links/{linkId}/verification:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: verifyGuardianLink
+      summary: Verify or refuse a link. Verifying gives the guardian access to this student only.
+      parameters:
+        - { name: linkId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/GuardianVerification' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/GuardianLink' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /guardian-links/{linkId}/revocation:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: revokeGuardianLink
+      summary: End a link. Access stops with the next request.
+      parameters:
+        - { name: linkId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/GuardianRevocation' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/GuardianLink' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /guardian-links/{linkId}/primary:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: makePrimaryGuardian
+      summary: Make this the first person to contact
+      parameters:
+        - { name: linkId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VersionOnly' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/GuardianLink' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /promotions:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listPromotions
+      summary: Promotion drafts and history
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PromotionStatus' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PromotionPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createPromotion
+      summary: Prepare a promotion. Nothing changes for the students yet.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PromotionInput' } } }
+      responses:
+        '201':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Promotion' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /promotions/candidates:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listPromotionCandidates
+      summary: Students of one section, with a suggested place in the next year
+      parameters:
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: toYearId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: '#/components/schemas/PromotionCandidate' } },
+                  },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /promotions/{promotionId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getPromotion
+      summary: One promotion, checked against today’s records
+      parameters:
+        - { name: promotionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Promotion' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updatePromotion
+      summary: Change a draft
+      parameters:
+        - { name: promotionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PromotionUpdate' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Promotion' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /promotions/{promotionId}/confirmation:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: confirmPromotion
+      summary: Carry out every line, or none if one of them has a problem
+      parameters:
+        - { name: promotionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VersionOnly' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Promotion' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /promotions/{promotionId}/cancellation:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: cancelPromotion
+      summary: Drop a draft
+      parameters:
+        - { name: promotionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VersionedReason' } } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Promotion' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/student:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getOwnStudentRecord
+      summary: The signed-in student’s own record. No permission reaches anyone else’s.
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/OwnRecord' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/children:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listOwnChildren
+      summary: Students linked to the signed-in guardian by a verified link that is still in force
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/OwnRecord' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/children/{studentId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getOwnChild
+      summary: One linked student. Anyone else answers 404, whether or not they exist.
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/OwnRecord' } } },
           }
         default: { $ref: '#/components/responses/Problem' }
 components:
@@ -2000,6 +2852,18 @@ components:
           policies.manage,
           imports.manage,
           audit.view,
+          admissions.view,
+          admissions.configure,
+          admissions.review,
+          admissions.decide,
+          enrollments.manage,
+          students.view,
+          students.manage,
+          students.import,
+          student_documents.view,
+          guardians.view,
+          guardians.manage,
+          promotions.manage,
         ]
     PlatformPermission:
       type: string
@@ -2369,11 +3233,11 @@ components:
       required: [id, kind, title, at, read, target]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [approval, notice, attendance, access] }
+        kind: { type: string, enum: [approval, notice, attendance, access, admission] }
         title: { $ref: '#/components/schemas/LocalizedText' }
         at: { type: string, format: date-time }
         read: { type: boolean }
-        target: { type: string, enum: [approvals, notices, overview] }
+        target: { type: string, enum: [approvals, notices, overview, applications, guardian_links] }
     MarkRead:
       type: object
       required: [ids]
@@ -2432,6 +3296,11 @@ components:
             decided,
             published,
             assigned,
+            submitted,
+            verified,
+            rejected,
+            enrolled,
+            promoted,
           ],
       }
     AuditResource:
@@ -2460,6 +3329,14 @@ components:
             approval,
             notice,
             cover,
+            admission_cycle,
+            application,
+            enrollment_rules,
+            student,
+            enrollment,
+            guardian_link,
+            student_document,
+            promotion,
           ],
       }
     RecordBase:
@@ -2910,6 +3787,7 @@ components:
         classId: { type: string }
         groupId: { type: [string, 'null'] }
         groupIds: { type: array, items: { type: string } }
+        classIds: { type: array, items: { type: string } }
         shiftId: { type: string }
         campusId: { type: string }
         capacity: { type: integer }
@@ -3261,6 +4139,8 @@ components:
         department: { $ref: '#/components/schemas/LocalizedText' }
         status: { $ref: '#/components/schemas/MemberStatus' }
         roles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        studentId:
+          { type: string, description: 'Their student record, for someone who may see students' }
         isSelf: { type: boolean }
         manageable:
           { type: boolean, description: False when this person holds access the caller does not }
@@ -3410,7 +4290,11 @@ components:
         version: { type: integer }
         permissions: { type: array, items: { $ref: '#/components/schemas/Permission' } }
         reason: { type: string, minLength: 1, maxLength: 300 }
-    ImportKind: { type: string, enum: [classes, sections, subjects, rooms, accounts] }
+    ImportKind:
+      {
+        type: string,
+        enum: [classes, sections, subjects, rooms, accounts, students, enrollments, guardians],
+      }
     ImportRow:
       type: object
       required: [line, values]
@@ -3507,3 +4391,1031 @@ components:
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/AuditRecord' } }
         pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    NamedRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+    Placement:
+      type: object
+      description: 'Where a student sits, with the names the records have today'
+      required: [year, session, campus, class, group, shift, section]
+      properties:
+        year: { $ref: '#/components/schemas/NamedRef' }
+        session: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        campus: { $ref: '#/components/schemas/NamedRef' }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        group: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        shift: { $ref: '#/components/schemas/NamedRef' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+    VersionOnly:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer }
+    VersionedReason:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { type: integer }
+        reason: { type: string }
+    CycleStatus: { type: string, enum: [draft, published, paused, closed] }
+    AdmissionState:
+      {
+        type: string,
+        enum: [open, upcoming, paused, closed],
+        description: 'What a family can do today. It follows from the status and the dates.',
+      }
+    FieldRule: { type: string, enum: [required, optional, hidden] }
+    ApplicationField:
+      {
+        type: string,
+        enum:
+          [
+            gender,
+            blood_group,
+            religion,
+            nationality,
+            previous_institution,
+            address,
+            student_phone,
+            guardian_email,
+            guardian_occupation,
+          ],
+      }
+    DocumentKind:
+      {
+        type: string,
+        enum:
+          [
+            student_photo,
+            birth_registration,
+            previous_result,
+            guardian_identity,
+            address_proof,
+            other,
+          ],
+      }
+    DocumentStatus: { type: string, enum: [submitted, verified, rejected] }
+    DocumentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+    ApplicationStatus:
+      {
+        type: string,
+        enum:
+          [
+            submitted,
+            under_review,
+            needs_information,
+            assessment_pending,
+            accepted,
+            waitlisted,
+            rejected,
+            enrolled,
+          ],
+        description: 'A draft exists only in the form the family has open. The school first knows an application when it is submitted.',
+      }
+    ApplicationSort: { type: string, enum: [newest, oldest, name] }
+    NextStep:
+      {
+        type: string,
+        enum:
+          [start_review, check_documents, wait_for_family, record_assessment, decide, enroll, none],
+      }
+    Gender: { type: string, enum: [female, male, other] }
+    BloodGroup: { type: string, enum: [A+, A-, B+, B-, AB+, AB-, O+, O-] }
+    Relationship:
+      {
+        type: string,
+        enum: [father, mother, grandparent, sibling, relative, legal_guardian, other],
+        description: 'What the family calls the relationship. It proves nothing and gives no access.',
+      }
+    SeatState: { type: string, enum: [available, few, full] }
+    StudentStatus: { type: string, enum: [active, inactive, completed, alumni] }
+    StudentSort: { type: string, enum: [name, roll, newest] }
+    EnrollmentStatus: { type: string, enum: [active, upcoming, completed, ended] }
+    EnrollmentSource: { type: string, enum: [admission, import, promotion, manual, initial] }
+    RegistrationStatus: { type: string, enum: [complete, documents_due] }
+    GuardianState: { type: string, enum: [verified, pending, none] }
+    GuardianLinkStatus: { type: string, enum: [pending, verified, rejected, revoked] }
+    VerificationMethod: { type: string, enum: [seen_in_person, school_record, court_order] }
+    RevocationBasis: { type: string, enum: [family_request, court_order, wrong_person, other] }
+    AchievementKind: { type: string, enum: [academic, sports, culture, service, other] }
+    PromotionStatus: { type: string, enum: [draft, confirmed, cancelled] }
+    PromotionDecision: { type: string, enum: [promote, repeat, complete] }
+    RollScope:
+      {
+        type: string,
+        enum: [section, class_shift, class],
+        description: 'Within which part of a year a roll may be used only once',
+      }
+    AdmissionOffer:
+      type: object
+      description: 'A class that takes applications. An empty list of sections means every matching section.'
+      required: [classId, groupIds, shiftIds, campusIds, sectionIds]
+      properties:
+        classId: { type: string }
+        groupIds: { type: array, items: { type: string } }
+        shiftIds: { type: array, items: { type: string } }
+        campusIds: { type: array, items: { type: string } }
+        sectionIds: { type: array, items: { type: string } }
+    FieldSetting:
+      type: object
+      required: [field, rule]
+      properties:
+        field: { $ref: '#/components/schemas/ApplicationField' }
+        rule: { $ref: '#/components/schemas/FieldRule' }
+    DocumentSetting:
+      type: object
+      required: [kind, required]
+      properties:
+        kind: { $ref: '#/components/schemas/DocumentKind' }
+        required: { type: boolean }
+    AdmissionCycleInput:
+      type: object
+      required:
+        [
+          name,
+          yearId,
+          sessionId,
+          opensOn,
+          closesOn,
+          offers,
+          fields,
+          documents,
+          instructions,
+          assessment,
+          waitlist,
+          decisionRoles,
+        ]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        yearId: { type: string }
+        sessionId: { type: [string, 'null'] }
+        opensOn: { type: string, format: date }
+        closesOn: { type: string, format: date }
+        offers: { type: array, items: { $ref: '#/components/schemas/AdmissionOffer' } }
+        fields: { type: array, items: { $ref: '#/components/schemas/FieldSetting' } }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentSetting' } }
+        instructions: { $ref: '#/components/schemas/LocalizedText' }
+        assessment: { type: boolean }
+        waitlist: { type: boolean }
+        decisionRoles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+    AdmissionCycleUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/AdmissionCycleInput' }
+        - type: object
+          required: [version]
+          properties:
+            version: { type: integer }
+    SeatCount:
+      type: object
+      description: 'Worked out from the sections of the year and the enrollments in them. Accepted applicants who are not enrolled yet hold a seat.'
+      required: [classId, groupId, shiftId, campusId, capacity, enrolled, accepted, available]
+      properties:
+        classId: { type: string }
+        groupId: { type: [string, 'null'] }
+        shiftId: { type: string }
+        campusId: { type: string }
+        capacity: { type: integer }
+        enrolled: { type: integer }
+        accepted: { type: integer }
+        available: { type: integer }
+    AdmissionCycle:
+      allOf:
+        - { $ref: '#/components/schemas/AdmissionCycleInput' }
+        - type: object
+          required: [id, version, status, state, applications, seats]
+          properties:
+            id: { type: string }
+            version: { type: integer }
+            status: { $ref: '#/components/schemas/CycleStatus' }
+            state: { $ref: '#/components/schemas/AdmissionState' }
+            applications:
+              { type: [integer, 'null'], description: 'Null without the right to see applications' }
+            seats: { type: array, items: { $ref: '#/components/schemas/SeatCount' } }
+    AdmissionCyclePage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdmissionCycle' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    PublicChoice:
+      type: object
+      required: [group, shift, campus, seats]
+      properties:
+        group: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        shift: { $ref: '#/components/schemas/NamedRef' }
+        campus: { $ref: '#/components/schemas/NamedRef' }
+        seats: { $ref: '#/components/schemas/SeatState' }
+    PublicOffer:
+      type: object
+      required: [class, choices]
+      properties:
+        class: { $ref: '#/components/schemas/NamedRef' }
+        choices: { type: array, items: { $ref: '#/components/schemas/PublicChoice' } }
+    PublicAdmission:
+      type: object
+      required:
+        [
+          id,
+          name,
+          year,
+          session,
+          opensOn,
+          closesOn,
+          state,
+          instructions,
+          offers,
+          fields,
+          documents,
+          assessment,
+        ]
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        year: { $ref: '#/components/schemas/NamedRef' }
+        session: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        opensOn: { type: string, format: date }
+        closesOn: { type: string, format: date }
+        state: { $ref: '#/components/schemas/AdmissionState' }
+        instructions: { $ref: '#/components/schemas/LocalizedText' }
+        offers: { type: array, items: { $ref: '#/components/schemas/PublicOffer' } }
+        fields: { type: array, items: { $ref: '#/components/schemas/FieldSetting' } }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentSetting' } }
+        assessment: { type: boolean }
+    ApplicantDetails:
+      type: object
+      required: [name, dateOfBirth]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        dateOfBirth: { type: string, format: date }
+        gender: { $ref: '#/components/schemas/Gender' }
+        bloodGroup: { $ref: '#/components/schemas/BloodGroup' }
+        religion: { type: string }
+        nationality: { type: string }
+        previousInstitution: { type: string }
+        address: { type: string }
+        phone: { type: string }
+    GuardianDetails:
+      type: object
+      required: [name, relationship, phone, primary]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        relationship: { $ref: '#/components/schemas/Relationship' }
+        phone: { type: string }
+        email: { type: string }
+        occupation: { type: string }
+        primary: { type: boolean }
+    DocumentUpload:
+      type: object
+      description: 'What the server needs to know about a chosen file. The demo never sends the file itself. The live API first gives an upload permit and then takes its private file reference here.'
+      required: [kind, contentType, size]
+      properties:
+        kind: { $ref: '#/components/schemas/DocumentKind' }
+        contentType: { $ref: '#/components/schemas/DocumentType' }
+        size: { type: integer }
+    Declaration:
+      type: object
+      required: [accurate, privacy]
+      properties:
+        accurate: { type: boolean }
+        privacy: { type: boolean }
+    ApplicationSubmission:
+      type: object
+      required:
+        [
+          submissionKey,
+          cycleId,
+          classId,
+          groupId,
+          shiftId,
+          campusId,
+          student,
+          guardians,
+          documents,
+          declaration,
+        ]
+      properties:
+        submissionKey: { type: string }
+        cycleId: { type: string }
+        classId: { type: string }
+        groupId: { type: [string, 'null'] }
+        shiftId: { type: string }
+        campusId: { type: string }
+        student: { $ref: '#/components/schemas/ApplicantDetails' }
+        guardians: { type: array, items: { $ref: '#/components/schemas/GuardianDetails' } }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentUpload' } }
+        declaration: { $ref: '#/components/schemas/Declaration' }
+    ApplicationReceipt:
+      type: object
+      required: [reference, submittedAt, class, year]
+      properties:
+        reference: { type: string }
+        submittedAt: { type: string, format: date-time }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        year: { $ref: '#/components/schemas/NamedRef' }
+    ApplicationLookup:
+      type: object
+      required: [reference, dateOfBirth]
+      properties:
+        reference: { type: string }
+        dateOfBirth: { type: string, format: date }
+    InformationRequest:
+      type: object
+      required: [message, documents]
+      properties:
+        message: { type: string }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentKind' } }
+    ApplicationProgress:
+      type: object
+      description: 'No name, address or document is ever part of this answer'
+      required: [reference, submittedAt, updatedAt, status, class, year, assessmentOn, request]
+      properties:
+        reference: { type: string }
+        submittedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        year: { $ref: '#/components/schemas/NamedRef' }
+        assessmentOn: { type: [string, 'null'], format: date }
+        request: { oneOf: [{ $ref: '#/components/schemas/InformationRequest' }, { type: 'null' }] }
+    ApplicationAnswer:
+      type: object
+      required: [reference, dateOfBirth, note, documents]
+      properties:
+        reference: { type: string }
+        dateOfBirth: { type: string, format: date }
+        note: { type: string }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentUpload' } }
+    DocumentRecord:
+      type: object
+      description: 'A private reference. The file is only ever served by an authorised, short-lived address, never by this record.'
+      required: [id, kind, contentType, size, status, receivedAt]
+      properties:
+        id: { type: string }
+        kind: { $ref: '#/components/schemas/DocumentKind' }
+        contentType: { $ref: '#/components/schemas/DocumentType' }
+        size: { type: integer }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        receivedAt: { type: string, format: date-time }
+        note: { type: string }
+        checkedBy: { $ref: '#/components/schemas/LocalizedText' }
+        checkedAt: { type: string, format: date-time }
+    DocumentCheck:
+      type: object
+      required: [version, status, note]
+      properties:
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        note: { type: string }
+    DocumentCount:
+      type: object
+      required: [required, verified]
+      properties:
+        required: { type: integer }
+        verified: { type: integer }
+    ApplicationSummary:
+      type: object
+      required:
+        [
+          id,
+          version,
+          reference,
+          status,
+          nextStep,
+          submittedAt,
+          name,
+          year,
+          class,
+          group,
+          shift,
+          campus,
+          documents,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        reference: { type: string }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        nextStep: { $ref: '#/components/schemas/NextStep' }
+        submittedAt: { type: string, format: date-time }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        year: { $ref: '#/components/schemas/NamedRef' }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        group: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        shift: { $ref: '#/components/schemas/NamedRef' }
+        campus: { $ref: '#/components/schemas/NamedRef' }
+        documents: { oneOf: [{ $ref: '#/components/schemas/DocumentCount' }, { type: 'null' }] }
+    ApplicationPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ApplicationSummary' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    ApplicationEvent:
+      type: object
+      required: [id, at, actor, from, to, exceptional]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actor: { $ref: '#/components/schemas/LocalizedText' }
+        from: { oneOf: [{ $ref: '#/components/schemas/ApplicationStatus' }, { type: 'null' }] }
+        to: { $ref: '#/components/schemas/ApplicationStatus' }
+        reason: { type: string }
+        exceptional: { type: boolean }
+    Assessment:
+      type: object
+      required: [id, heldOn, status, score, note, recordedBy]
+      properties:
+        id: { type: string }
+        heldOn: { type: string, format: date }
+        status: { $ref: '#/components/schemas/AssessmentStatus' }
+        score: { type: [integer, 'null'] }
+        note: { type: string }
+        recordedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+    AssessmentStatus: { type: string, enum: [scheduled, completed, absent] }
+    AssessmentInput:
+      type: object
+      required: [version, heldOn, note]
+      properties:
+        version: { type: integer }
+        heldOn: { type: string, format: date }
+        note: { type: string }
+    AssessmentResult:
+      type: object
+      required: [version, status, score, note]
+      properties:
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/AssessmentStatus' }
+        score: { type: [integer, 'null'] }
+        note: { type: string }
+    SimulatedMessage:
+      type: object
+      description: 'A message the family would get. Nothing is sent in the demo.'
+      required: [id, at, about, simulated]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        about: { $ref: '#/components/schemas/ApplicationStatus' }
+        simulated: { type: boolean }
+    ApplicationAction:
+      {
+        type: string,
+        enum:
+          [
+            start,
+            ask,
+            resume,
+            check_documents,
+            schedule,
+            record_assessment,
+            correct,
+            accept,
+            waitlist,
+            reject,
+            reopen,
+            enroll,
+          ],
+      }
+    DecisionBlock: { type: string, enum: [documents_unverified, assessment_unfinished, no_seats] }
+    Application:
+      allOf:
+        - { $ref: '#/components/schemas/ApplicationSummary' }
+        - type: object
+          required:
+            [
+              cycle,
+              student,
+              guardians,
+              files,
+              missingDocuments,
+              assessments,
+              request,
+              answer,
+              events,
+              messages,
+              seats,
+              blocks,
+              allowed,
+              studentId,
+            ]
+          properties:
+            cycle: { $ref: '#/components/schemas/NamedRef' }
+            student: { $ref: '#/components/schemas/ApplicantDetails' }
+            guardians:
+              { type: [array, 'null'], items: { $ref: '#/components/schemas/GuardianDetails' } }
+            files: { type: [array, 'null'], items: { $ref: '#/components/schemas/DocumentRecord' } }
+            missingDocuments: { type: array, items: { $ref: '#/components/schemas/DocumentKind' } }
+            assessments: { type: array, items: { $ref: '#/components/schemas/Assessment' } }
+            request:
+              { oneOf: [{ $ref: '#/components/schemas/InformationRequest' }, { type: 'null' }] }
+            answer: { type: [string, 'null'] }
+            events: { type: array, items: { $ref: '#/components/schemas/ApplicationEvent' } }
+            messages: { type: array, items: { $ref: '#/components/schemas/SimulatedMessage' } }
+            seats: { oneOf: [{ $ref: '#/components/schemas/SeatCount' }, { type: 'null' }] }
+            blocks: { type: array, items: { $ref: '#/components/schemas/DecisionBlock' } }
+            allowed: { type: array, items: { $ref: '#/components/schemas/ApplicationAction' } }
+            studentId: { type: [string, 'null'] }
+    ApplicationCorrection:
+      type: object
+      required: [version, reason, student]
+      properties:
+        version: { type: integer }
+        reason: { type: string }
+        student: { $ref: '#/components/schemas/ApplicantDetails' }
+    ApplicationReview:
+      type: object
+      required: [version, step, message, documents]
+      properties:
+        version: { type: integer }
+        step: { $ref: '#/components/schemas/ReviewStep' }
+        message: { type: string }
+        documents: { type: array, items: { $ref: '#/components/schemas/DocumentKind' } }
+    ReviewStep: { type: string, enum: [start, ask, resume] }
+    ApplicationDecision:
+      type: object
+      description: 'A reason is needed to reject, to reopen and for every exceptional decision'
+      required: [version, decision, reason, exceptional]
+      properties:
+        version: { type: integer }
+        decision: { $ref: '#/components/schemas/DecisionKind' }
+        reason: { type: string }
+        exceptional: { type: boolean }
+    DecisionKind: { type: string, enum: [accepted, waitlisted, rejected, reopened] }
+    AdmissionClassCount:
+      type: object
+      required: [class, applications, accepted, enrolled, capacity, available]
+      properties:
+        class: { $ref: '#/components/schemas/NamedRef' }
+        applications: { type: integer }
+        accepted: { type: integer }
+        enrolled: { type: integer }
+        capacity: { type: integer }
+        available: { type: integer }
+    AdmissionOverview:
+      type: object
+      required:
+        [
+          year,
+          total,
+          submitted,
+          underReview,
+          incomplete,
+          assessmentPending,
+          accepted,
+          waitlisted,
+          rejected,
+          enrolled,
+          enrollmentPending,
+          availableSeats,
+          classes,
+        ]
+      properties:
+        year: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        total: { type: integer }
+        submitted: { type: integer }
+        underReview: { type: integer }
+        incomplete: { type: integer }
+        assessmentPending: { type: integer }
+        accepted: { type: integer }
+        waitlisted: { type: integer }
+        rejected: { type: integer }
+        enrolled: { type: integer }
+        enrollmentPending: { type: integer }
+        availableSeats: { type: integer }
+        classes: { type: array, items: { $ref: '#/components/schemas/AdmissionClassCount' } }
+    EnrollmentPlace:
+      type: object
+      required: [section, shift, campus, group, capacity, enrolled, available, nextRoll]
+      properties:
+        section: { $ref: '#/components/schemas/NamedRef' }
+        shift: { $ref: '#/components/schemas/NamedRef' }
+        campus: { $ref: '#/components/schemas/NamedRef' }
+        group: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        capacity: { type: integer }
+        enrolled: { type: integer }
+        available: { type: integer }
+        nextRoll: { type: integer }
+    EnrollmentOptions:
+      type: object
+      required: [year, class, sessions, sections, suggestedId, rollScope]
+      properties:
+        year: { $ref: '#/components/schemas/NamedRef' }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        sessions: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        sections: { type: array, items: { $ref: '#/components/schemas/EnrollmentPlace' } }
+        suggestedId: { type: string }
+        rollScope: { $ref: '#/components/schemas/RollScope' }
+    EnrollmentInput:
+      type: object
+      required: [version, sectionId, sessionId, roll, institutionalId, start]
+      properties:
+        version: { type: integer }
+        sectionId: { type: string }
+        sessionId: { type: [string, 'null'] }
+        roll: { type: integer }
+        institutionalId: { type: string }
+        start: { $ref: '#/components/schemas/AccountStart' }
+    AccountStart: { type: string, enum: [active, invited] }
+    EnrollmentRules:
+      type: object
+      required: [version, rollScope, idPrefix]
+      properties:
+        version: { type: integer }
+        rollScope: { $ref: '#/components/schemas/RollScope' }
+        idPrefix: { type: string }
+    EnrollmentRulesUpdate:
+      type: object
+      required: [version, rollScope, idPrefix, reason]
+      properties:
+        version: { type: integer }
+        rollScope: { $ref: '#/components/schemas/RollScope' }
+        idPrefix: { type: string }
+        reason: { type: string }
+    Enrollment:
+      type: object
+      required: [id, version, status, placement, roll, startsOn, endsOn, source]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/EnrollmentStatus' }
+        placement: { $ref: '#/components/schemas/Placement' }
+        roll: { type: integer }
+        startsOn: { type: string, format: date }
+        endsOn: { type: [string, 'null'], format: date }
+        source: { $ref: '#/components/schemas/EnrollmentSource' }
+    StudentEnrollmentInput:
+      type: object
+      required: [version, sectionId, sessionId, roll, reason]
+      properties:
+        version: { type: integer }
+        sectionId: { type: string }
+        sessionId: { type: [string, 'null'] }
+        roll: { type: integer }
+        reason: { type: string }
+    EnrollmentCorrection:
+      type: object
+      required: [version, sectionId, roll, reason]
+      properties:
+        version: { type: integer }
+        sectionId: { type: string }
+        roll: { type: integer }
+        reason: { type: string }
+    Registration:
+      type: object
+      required:
+        [
+          studentId,
+          name,
+          institutionalId,
+          dateOfBirth,
+          enrollment,
+          applicationReference,
+          registration,
+          accountStatus,
+        ]
+      properties:
+        studentId: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        dateOfBirth: { type: string, format: date }
+        enrollment: { $ref: '#/components/schemas/Enrollment' }
+        applicationReference: { type: [string, 'null'] }
+        registration: { $ref: '#/components/schemas/RegistrationStatus' }
+        accountStatus: { $ref: '#/components/schemas/MemberStatus' }
+    StudentSummary:
+      type: object
+      required: [id, name, institutionalId, status, registration, guardian, enrollment]
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        status: { $ref: '#/components/schemas/StudentStatus' }
+        registration: { $ref: '#/components/schemas/RegistrationStatus' }
+        guardian: { oneOf: [{ $ref: '#/components/schemas/GuardianState' }, { type: 'null' }] }
+        enrollment: { oneOf: [{ $ref: '#/components/schemas/Enrollment' }, { type: 'null' }] }
+    StudentPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StudentSummary' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    StudentPersonal:
+      type: object
+      required: [dateOfBirth]
+      properties:
+        dateOfBirth: { type: string, format: date }
+        gender: { $ref: '#/components/schemas/Gender' }
+        bloodGroup: { $ref: '#/components/schemas/BloodGroup' }
+        religion: { type: string }
+        nationality: { type: string }
+        previousInstitution: { type: string }
+        address: { type: string }
+        phone: { type: string }
+    Achievement:
+      type: object
+      required: [id, version, title, kind, awardedOn, note]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        kind: { $ref: '#/components/schemas/AchievementKind' }
+        awardedOn: { type: string, format: date }
+        note: { type: string }
+        withdrawnReason: { type: string }
+    AchievementInput:
+      type: object
+      required: [title, kind, awardedOn, note]
+      properties:
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        kind: { $ref: '#/components/schemas/AchievementKind' }
+        awardedOn: { type: string, format: date }
+        note: { type: string }
+    StudentAction:
+      {
+        type: string,
+        enum:
+          [
+            correct,
+            change_status,
+            enroll,
+            add_document,
+            check_document,
+            add_achievement,
+            link_guardian,
+            verify_guardian,
+          ],
+      }
+    StudentProfile:
+      allOf:
+        - { $ref: '#/components/schemas/StudentSummary' }
+        - type: object
+          required:
+            [
+              version,
+              memberId,
+              personal,
+              enrollments,
+              hiddenEnrollments,
+              guardians,
+              documents,
+              missingDocuments,
+              achievements,
+              allowed,
+            ]
+          properties:
+            version: { type: integer }
+            memberId: { type: [string, 'null'] }
+            personal: { $ref: '#/components/schemas/StudentPersonal' }
+            enrollments: { type: array, items: { $ref: '#/components/schemas/Enrollment' } }
+            hiddenEnrollments: { type: boolean }
+            guardians:
+              { type: [array, 'null'], items: { $ref: '#/components/schemas/GuardianLink' } }
+            documents:
+              { type: [array, 'null'], items: { $ref: '#/components/schemas/DocumentRecord' } }
+            missingDocuments: { type: array, items: { $ref: '#/components/schemas/DocumentKind' } }
+            achievements: { type: array, items: { $ref: '#/components/schemas/Achievement' } }
+            allowed: { type: array, items: { $ref: '#/components/schemas/StudentAction' } }
+    StudentCorrection:
+      type: object
+      required: [version, reason, name, institutionalId, personal]
+      properties:
+        version: { type: integer }
+        reason: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        personal: { $ref: '#/components/schemas/StudentPersonal' }
+    StudentDocumentInput:
+      type: object
+      required: [version, kind, contentType, size]
+      properties:
+        version: { type: integer }
+        kind: { $ref: '#/components/schemas/DocumentKind' }
+        contentType: { $ref: '#/components/schemas/DocumentType' }
+        size: { type: integer }
+    StudentHistoryEntry:
+      type: object
+      required: [id, at, actor, action, resource, resourceName, changes]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actor: { $ref: '#/components/schemas/LocalizedText' }
+        action: { $ref: '#/components/schemas/AuditAction' }
+        resource: { $ref: '#/components/schemas/AuditResource' }
+        resourceName: { $ref: '#/components/schemas/LocalizedText' }
+        changes: { type: array, items: { $ref: '#/components/schemas/AuditChange' } }
+        reason: { type: string }
+    StudentHistoryPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StudentHistoryEntry' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    GuardianLink:
+      type: object
+      description: 'simulated is always true in the demo: nobody’s identity was really checked'
+      required:
+        [
+          id,
+          version,
+          status,
+          student,
+          name,
+          relationship,
+          phone,
+          primary,
+          institutionalId,
+          requestedAt,
+          simulated,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/GuardianLinkStatus' }
+        student: { $ref: '#/components/schemas/NamedRef' }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        relationship: { $ref: '#/components/schemas/Relationship' }
+        phone: { type: string }
+        email: { type: string }
+        primary: { type: boolean }
+        institutionalId: { type: [string, 'null'] }
+        requestedAt: { type: string, format: date-time }
+        method: { $ref: '#/components/schemas/VerificationMethod' }
+        decidedBy: { $ref: '#/components/schemas/LocalizedText' }
+        decidedAt: { type: string, format: date-time }
+        note: { type: string }
+        endedBy: { $ref: '#/components/schemas/LocalizedText' }
+        endedAt: { type: string, format: date-time }
+        endReason: { type: string }
+        basis: { $ref: '#/components/schemas/RevocationBasis' }
+        simulated: { type: boolean }
+    GuardianLinkPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/GuardianLink' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    GuardianLinkInput:
+      type: object
+      required: [name, relationship, phone, primary]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        relationship: { $ref: '#/components/schemas/Relationship' }
+        phone: { type: string }
+        email: { type: string }
+        primary: { type: boolean }
+    GuardianVerification:
+      type: object
+      description: 'existing says that institutionalId is an account this school already has. A matching name or phone number is never enough.'
+      required: [version, decision, method, institutionalId, existing, start, note]
+      properties:
+        version: { type: integer }
+        decision: { $ref: '#/components/schemas/VerificationDecision' }
+        method: { $ref: '#/components/schemas/VerificationMethod' }
+        institutionalId: { type: string }
+        existing: { type: boolean }
+        start: { $ref: '#/components/schemas/AccountStart' }
+        note: { type: string }
+    VerificationDecision: { type: string, enum: [verified, rejected] }
+    GuardianRevocation:
+      type: object
+      required: [version, basis, reason]
+      properties:
+        version: { type: integer }
+        basis: { $ref: '#/components/schemas/RevocationBasis' }
+        reason: { type: string }
+    PromotionLineInput:
+      type: object
+      required: [studentId, decision, sectionId, roll, note]
+      properties:
+        studentId: { type: string }
+        decision: { $ref: '#/components/schemas/PromotionDecision' }
+        sectionId: { type: [string, 'null'] }
+        roll: { type: [integer, 'null'] }
+        note: { type: string }
+    PromotionInput:
+      type: object
+      required: [fromYearId, toYearId, lines]
+      properties:
+        fromYearId: { type: string }
+        toYearId: { type: string }
+        lines: { type: array, items: { $ref: '#/components/schemas/PromotionLineInput' } }
+    PromotionUpdate:
+      type: object
+      required: [version, lines]
+      properties:
+        version: { type: integer }
+        lines: { type: array, items: { $ref: '#/components/schemas/PromotionLineInput' } }
+    PromotionLine:
+      allOf:
+        - { $ref: '#/components/schemas/PromotionLineInput' }
+        - type: object
+          required: [name, institutionalId, from, fromRoll, to, problems, warnings]
+          properties:
+            name: { $ref: '#/components/schemas/LocalizedText' }
+            institutionalId: { type: string }
+            from: { oneOf: [{ $ref: '#/components/schemas/Placement' }, { type: 'null' }] }
+            fromRoll: { type: [integer, 'null'] }
+            to: { oneOf: [{ $ref: '#/components/schemas/Placement' }, { type: 'null' }] }
+            problems: { type: array, items: { $ref: '#/components/schemas/PromotionProblem' } }
+            warnings: { type: array, items: { $ref: '#/components/schemas/PromotionProblem' } }
+    PromotionProblem:
+      {
+        type: string,
+        enum:
+          [
+            not_enrolled,
+            already_enrolled,
+            inactive,
+            wrong_year,
+            wrong_class,
+            section_missing,
+            section_full,
+            roll_taken,
+            roll_missing,
+            not_last_class,
+            outside_scope,
+            group_changes,
+          ],
+      }
+    PromotionCounts:
+      type: object
+      required: [promote, repeat, complete]
+      properties:
+        promote: { type: integer }
+        repeat: { type: integer }
+        complete: { type: integer }
+    PromotionSummary:
+      type: object
+      required: [id, version, status, fromYear, toYear, createdBy, createdAt, counts]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/PromotionStatus' }
+        fromYear: { $ref: '#/components/schemas/NamedRef' }
+        toYear: { $ref: '#/components/schemas/NamedRef' }
+        createdBy: { $ref: '#/components/schemas/LocalizedText' }
+        createdAt: { type: string, format: date-time }
+        closedBy: { $ref: '#/components/schemas/LocalizedText' }
+        closedAt: { type: string, format: date-time }
+        reason: { type: string }
+        counts: { $ref: '#/components/schemas/PromotionCounts' }
+    PromotionPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PromotionSummary' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    Promotion:
+      allOf:
+        - { $ref: '#/components/schemas/PromotionSummary' }
+        - type: object
+          required: [lines, ready]
+          properties:
+            lines: { type: array, items: { $ref: '#/components/schemas/PromotionLine' } }
+            ready: { type: boolean }
+    PromotionCandidate:
+      type: object
+      required: [studentId, name, institutionalId, from, roll, enrolledAlready, suggested]
+      properties:
+        studentId: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        from: { $ref: '#/components/schemas/Placement' }
+        roll: { type: integer }
+        enrolledAlready: { type: boolean }
+        suggested: { $ref: '#/components/schemas/PromotionLineInput' }
+    OwnGuardian:
+      type: object
+      required: [name, relationship, primary]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        relationship: { $ref: '#/components/schemas/Relationship' }
+        primary: { type: boolean }
+    OwnRecord:
+      type: object
+      description: 'What a student sees about themselves, or a verified guardian about one linked student. Guardians never see each other here.'
+      required:
+        [
+          id,
+          name,
+          institutionalId,
+          status,
+          dateOfBirth,
+          enrollment,
+          enrollments,
+          achievements,
+          guardians,
+        ]
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        status: { $ref: '#/components/schemas/StudentStatus' }
+        dateOfBirth: { type: string, format: date }
+        relationship: { $ref: '#/components/schemas/Relationship' }
+        enrollment: { oneOf: [{ $ref: '#/components/schemas/Enrollment' }, { type: 'null' }] }
+        enrollments: { type: array, items: { $ref: '#/components/schemas/Enrollment' } }
+        achievements: { type: array, items: { $ref: '#/components/schemas/Achievement' } }
+        guardians: { type: array, items: { $ref: '#/components/schemas/OwnGuardian' } }

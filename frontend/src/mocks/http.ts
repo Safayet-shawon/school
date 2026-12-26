@@ -98,6 +98,24 @@ export async function open(
   };
 }
 
+export type PublicContext = Omit<Context, 'session'>;
+
+/** For pages a family opens without an account. The school follows from the address, as always. */
+export async function openPublic({ cookies }: { cookies: Cookies }) {
+  const condition = (cookies[demoCookies.network] ?? 'normal') as NetworkCondition;
+  await delay(process.env.NODE_ENV === 'test' ? 0 : (latency[condition] ?? latency.normal));
+  if (condition === 'failing') return problem(503, 'server_error', 'Simulated outage');
+  const slug = slugOf(cookies);
+  const owner = cookies[demoCookies.data];
+  return {
+    slug,
+    owner,
+    empty: condition === 'empty',
+    read: () => readDataset(owner, slug),
+    change: (change) => changeDataset(owner, slug, change),
+  } satisfies PublicContext as PublicContext;
+}
+
 export const queryOf = (request: Request) => new URL(request.url).searchParams;
 
 export function paginate<T>(items: readonly T[], request: Request) {
@@ -111,5 +129,19 @@ export function paginate<T>(items: readonly T[], request: Request) {
 }
 
 export const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
+
+export const stale = () =>
+  problem(409, 'stale_record', 'Someone changed this record after you opened it');
+export const missing = () => problem(404, 'not_found', 'No such record');
+export const outOfScope = () =>
+  problem(403, 'forbidden', 'Outside the part of the school you manage');
+export const reasonNeeded = () =>
+  problem(422, 'validation_failed', 'A reason is required', { reason: 'required' });
+
+/** A reason as it is kept, or nothing when only spaces were sent. */
+export const reasonOf = (value: unknown) =>
+  String(value ?? '')
+    .trim()
+    .slice(0, 500);
 
 export const bodyOf = async <T>(request: Request) => (await request.json()) as T;

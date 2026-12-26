@@ -15,6 +15,22 @@ export const permissionGroups = {
     'policies.view',
     'policies.manage',
   ],
+  admission: [
+    'admissions.view',
+    'admissions.review',
+    'admissions.decide',
+    'admissions.configure',
+    'enrollments.manage',
+  ],
+  students: [
+    'students.view',
+    'students.manage',
+    'student_documents.view',
+    'guardians.view',
+    'guardians.manage',
+    'promotions.manage',
+    'students.import',
+  ],
   people: ['members.view', 'members.manage', 'access.delegate'],
   records: ['imports.manage', 'audit.view'],
 } as const satisfies Record<string, readonly Permission[]>;
@@ -23,7 +39,7 @@ export type PermissionGroup = keyof typeof permissionGroups;
 export const permissionGroupNames = Object.keys(permissionGroups) as PermissionGroup[];
 export const allPermissions: readonly Permission[] = Object.values(permissionGroups).flat();
 
-/** Given by admission, which comes in a later phase. */
+/** Follow from an enrollment or a verified guardian link. Nobody gives them by hand. */
 const byAdmission: readonly RoleId[] = ['student', 'guardian'];
 export const staffRoles = [
   'school_admin',

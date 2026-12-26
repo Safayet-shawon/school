@@ -25,6 +25,14 @@ export function mappingName(data: Dataset, mapping: { subjectId: string; classId
   return join(subject, level);
 }
 
+/** Families send applications without an account, so the history names them this way. */
+export const publicActor = 'public';
+const applicant: LocalizedText = { en: 'Family, online', bn: 'পরিবার, অনলাইনে' };
+
+/** Who did something, also when it was a family without an account. */
+export const actorName = (data: Dataset, id: string): LocalizedText =>
+  id === publicActor ? applicant : (data.people[id]?.name ?? plain('—'));
+
 /** The name behind an ID, whichever kind of record it is. Audit entries keep names, not IDs. */
 export function nameOfId(data: Dataset, id: string): LocalizedText | undefined {
   const section = data.sections.find((item) => item.id === id);
@@ -68,4 +76,12 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   approval: { en: 'request', bn: 'আবেদন' },
   notice: { en: 'notice', bn: 'নোটিশ' },
   cover: { en: 'cover', bn: 'বদলি শিক্ষক' },
+  admission_cycle: { en: 'admission', bn: 'ভর্তি কার্যক্রম' },
+  application: { en: 'application', bn: 'ভর্তির আবেদন' },
+  enrollment_rules: { en: 'enrollment rules', bn: 'নিবন্ধনের নিয়ম' },
+  student: { en: 'student record', bn: 'শিক্ষার্থীর তথ্য' },
+  enrollment: { en: 'enrollment', bn: 'শ্রেণিতে নিবন্ধন' },
+  guardian_link: { en: 'guardian link', bn: 'অভিভাবক সংযোগ' },
+  student_document: { en: 'student document', bn: 'শিক্ষার্থীর কাগজ' },
+  promotion: { en: 'promotion', bn: 'শ্রেণি উন্নয়ন' },
 };

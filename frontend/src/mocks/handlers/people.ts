@@ -25,6 +25,7 @@ import { everything, roleTemplates } from '../access';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { nameOfId, plain } from '../data/names';
+import { reachesStudent, studentOfMember, titleOf } from '../data/students';
 import { assignmentsInForce, grantsOf, ownScopes, sessionFor } from '../data/sessions';
 import { readDataset } from '../data/store';
 import type { AssignmentRow, Dataset, MemberRow } from '../data/types';
@@ -150,6 +151,7 @@ const inForce = (data: Dataset, member: MemberRow) => assignmentsInForce(data, m
 function memberView(data: Dataset, member: MemberRow): Member {
   return {
     ...member,
+    title: titleOf(data, member),
     name: data.people[member.userId]!.name,
     roles: [...new Set(inForce(data, member).map((item) => item.role))],
   };
@@ -196,6 +198,7 @@ function linkable(context: Context): Map<string, Linkable> {
 
 function detailView(context: Context, data: Dataset, member: MemberRow): MemberDetail {
   const active = member.status === 'active' ? inForce(data, member) : [];
+  const student = studentOfMember(data, member.id);
   const sources = active.map((item) => ({ id: item.id, grants: grantsOf(data, [item]) }));
   return {
     ...memberView(data, member),
@@ -226,6 +229,9 @@ function detailView(context: Context, data: Dataset, member: MemberRow): MemberD
           .filter((item) => item.teacherId === member.userId)
           .map((item) => ({ subjectId: row.subjectId, sectionId: item.sectionId })),
       ),
+    ...(student && reachesStudent(data, context.session, 'students.view', student)
+      ? { studentId: student.id }
+      : {}),
     otherInstitutions: sharedSchools(context)
       .filter((other) => other.members.some((row) => row.userId === member.userId))
       .map((other) => other.settings.profile.name),
@@ -246,16 +252,26 @@ export function memberProblems(
   current: MemberRow | null,
 ): Fields {
   const fields: Fields = {};
+  const family = (category: UserCategory | undefined) =>
+    category === 'student' || category === 'guardian';
   checkText(fields, 'name', input.name);
-  checkText(fields, 'title', input.title);
+  // What a student or a guardian is called follows from the enrollment and the link.
+  if (!family(current?.category)) checkText(fields, 'title', input.title);
   checkCode(fields, 'institutionalId', input.institutionalId);
   if (!categories.includes(input.category)) fields.category = 'required';
-  // Student and guardian records begin with admission, not here.
-  else if (
-    (input.category === 'student' || input.category === 'guardian') &&
-    current?.category !== input.category
-  ) {
-    fields.category = 'later_phase';
+  // Student and guardian accounts begin with an enrollment or a verified link, not here.
+  else if (family(input.category) && current?.category !== input.category) {
+    fields.category = 'by_admission';
+  } else if (family(current?.category) && current!.category !== input.category) {
+    fields.category = 'on_profile';
+  }
+  // Their name and ID are part of an official record, so they are corrected there.
+  if (current?.category === 'student') {
+    const name = data.people[current.userId]!.name;
+    if (JSON.stringify(trimmed(input.name)) !== JSON.stringify(name)) fields.name = 'on_profile';
+    if (input.institutionalId?.trim().toUpperCase() !== current.institutionalId) {
+      fields.institutionalId = 'on_profile';
+    }
   }
   const id = input.institutionalId?.trim().toUpperCase();
   if (
@@ -396,6 +412,8 @@ const memberHandlers = [
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
       const person = data.people[member.userId]!;
       const next = { name: trimmed(input.name), ...memberFields(input) };
+      if (member.category === 'student' || member.category === 'guardian')
+        next.title = member.title;
       const changes = changesBetween(data, { ...member, name: person.name }, next);
       if (changes.length > 0) {
         const { name, ...rest } = next;

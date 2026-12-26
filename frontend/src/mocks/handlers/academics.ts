@@ -17,6 +17,7 @@ import { today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { dependenciesOf, yearClosed } from '../data/links';
 import { mappingName, plain, sectionName } from '../data/names';
+import { reachesPlace, sectionOf } from '../data/students';
 import type { Dataset } from '../data/types';
 import {
   bodyOf,
@@ -166,7 +167,14 @@ function usesOf(context: Context, data: Dataset, resource: AuditResource, id: st
     if (!list || !can(context.session, permissionFor(list.key, 'view'))) continue;
     for (const row of visible(context, data, list.key, rowsOf(data, list.key))) open.add(row.id);
   }
-  const seesAccess = canEverywhere(context.session, 'members.view');
+  const { session } = context;
+  if (can(session, 'admissions.view') || can(session, 'admissions.configure')) {
+    for (const row of data.cycles) open.add(row.id);
+  }
+  for (const row of data.enrollments) {
+    if (reachesPlace(session, 'students.view', sectionOf(data, row))) open.add(row.id);
+  }
+  const seesAccess = canEverywhere(session, 'members.view');
   return found.filter((item) => (item.resource === 'assignment' ? seesAccess : open.has(item.id)));
 }
 
@@ -467,26 +475,38 @@ function referenceOf(context: Context, data: Dataset): AcademicReference {
   const everywhere = (['academics.view', 'members.view', 'access.delegate'] as const).some(
     (permission) => canEverywhere(context.session, permission),
   );
+  const mine = new Set(
+    visible(context, data, 'sections', rowsOf(data, 'sections')).map((row) => row.id),
+  );
+  // Filters and forms about students offer the sections their own permissions reach.
+  for (const row of data.sections) {
+    if (studentReaders.some((permission) => reachesPlace(context.session, permission, row))) {
+      mine.add(row.id);
+    }
+  }
   const sections = sorted(data, 'sections', rowsOf(data, 'sections'));
+  const seesStaff = staffReaders.some((permission) => can(context.session, permission));
   return {
     today: today(),
     activeYearId: data.years.find((row) => row.status === 'active')?.id ?? null,
     defaultSectionCapacity: data.settings.preferences.defaultSectionCapacity,
     campuses: all('campuses'),
     years: all('years', range),
-    sessions: all('sessions', ['yearId', ...range]),
+    sessions: all('sessions', ['yearId', 'classIds', ...range]),
     terms: all('terms', ['yearId', ...range]),
     shifts: all('shifts'),
     classes: all('classes', ['groupIds']),
     groups: all('groups'),
-    sections: (everywhere ? sections : visible(context, data, 'sections', sections)).map((row) => ({
-      ...item(row, ['yearId', 'classId', 'groupId', 'shiftId', 'campusId']),
-      name: sectionName(data, row as never),
-    })),
+    sections: sections
+      .filter((row) => everywhere || mine.has(row.id))
+      .map((row) => ({
+        ...item(row, ['yearId', 'classId', 'groupId', 'shiftId', 'campusId']),
+        name: sectionName(data, row as never),
+      })),
     subjects: all('subjects'),
     rooms: all('rooms', ['campusId', 'capacity']),
     teachers: data.members
-      .filter((member) => isTeacher(data, member.userId))
+      .filter((member) => seesStaff && isTeacher(data, member.userId))
       .map((member) => ({
         id: member.userId,
         name: data.people[member.userId]!.name,
@@ -559,13 +579,29 @@ export function readinessOf(data: Dataset): AcademicReadiness {
   };
 }
 
-const referenceReaders: readonly Permission[] = [
+/** These work with students. They need the names of classes and sections, but not of staff. */
+const studentReaders: readonly Permission[] = [
+  'admissions.view',
+  'admissions.review',
+  'enrollments.manage',
+  'students.view',
+  'promotions.manage',
+];
+
+const staffReaders: readonly Permission[] = [
   'academics.view',
   'calendar.view',
   'members.view',
   'access.delegate',
   'settings.view',
   'imports.manage',
+];
+
+const referenceReaders: readonly Permission[] = [
+  ...staffReaders,
+  ...studentReaders,
+  'admissions.configure',
+  'students.import',
 ];
 
 export const academicHandlers = [

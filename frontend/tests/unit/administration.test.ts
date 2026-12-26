@@ -180,7 +180,11 @@ describe('giving access', () => {
     );
     expect((await call('/dashboard/summary', caller)).status).toBe(403);
     const page = await read('/access/assignments?status=paused&kind=delegation', principal);
-    expect(page.items).toHaveLength(1);
+    // Everyone Farhana gave access to: the academic coordinator and the admission officer.
+    expect(page.items.map((item: { person: { en: string } }) => item.person.en).sort()).toEqual([
+      'Kamrul Hasan',
+      'Rubina Haque',
+    ]);
   });
 
   it('keeps school-wide rights school-wide', async () => {

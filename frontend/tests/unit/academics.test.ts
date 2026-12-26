@@ -152,7 +152,7 @@ describe('records in use', () => {
     }
     const uses = await read('/dependencies?resource=class&id=c9', admin);
     expect(new Set(uses.map((item: { resource: string }) => item.resource))).toEqual(
-      new Set(['section', 'subject_mapping', 'academic_session']),
+      new Set(['section', 'subject_mapping', 'academic_session', 'admission_cycle']),
     );
   });
 
