@@ -109,8 +109,11 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
       const named = Object.keys(fields).filter((field) => !/^(application|cycleId)$/.test(field));
       if (named.length > 0)
         open(Math.min(...named.map((field) => steps.indexOf(stepOfField(field)))));
-      // The school may have closed or changed the admission since this page was opened.
-      if (fields.cycleId) void client.invalidateQueries({ queryKey: ['public'] });
+      // The school has closed the admission since this page was opened. Other pages load it
+      // again when they open. This one keeps the explanation and what the family wrote.
+      if (fields.cycleId) {
+        void client.invalidateQueries({ queryKey: ['public'], refetchType: 'none' });
+      }
     },
   });
 

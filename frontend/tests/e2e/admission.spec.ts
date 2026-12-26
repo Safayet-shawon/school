@@ -106,7 +106,10 @@ test('an application becomes a student, and a verified guardian sees the child u
   await expect(page.getByRole('link', { name: 'Enroll' })).toBeVisible();
   await check(page, reference);
   await expect(page.getByRole('heading', { name: 'Accepted', exact: true })).toBeVisible();
-  await expect(page.getByRole('main')).not.toContainText('72');
+  // The score was 72. A reference is random and may hold the same digits.
+  const seen = (await page.getByRole('main').innerText()).replaceAll(reference, '');
+  expect(seen).toContain('Accepted');
+  expect(seen).not.toContain('72');
 
   // 4. The office enrolls the child, once.
   await openReady(page, '/en/admin/admission/applications?status=accepted');
@@ -259,8 +262,14 @@ test('an admission that is paused takes no application, even from a form that is
   await office.close();
 
   await send(page);
-  await expect(page.getByText('The admission closed in the meantime')).toBeVisible();
+  const reason = page.getByText('The admission closed in the meantime');
+  await expect(reason).toBeVisible();
   expect(await totalOf(page, '/admissions/applications')).toBe(before);
+  // The explanation and the answers stay. Nothing may replace them a moment later.
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  await expect(reason).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('Too Late');
   await openReady(page, '/en/admission');
   await expect(page.getByText('Paused for now').first()).toBeVisible();
 });

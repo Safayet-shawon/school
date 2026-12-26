@@ -55,7 +55,8 @@ Run on 26 December 2026, Windows 10, Node 24, Chrome, on production builds.
 | Generated API types match the contract          | Pass                                                            |
 | Type check, lint with zero warnings, formatting | Pass                                                            |
 | Unit and contract tests                         | 372 of 372 pass. Phase 01 had 223                               |
-| Browser tests                                   | 185 of 185 pass. Phase 01 had 109                               |
+| Browser tests                                   | 185 of 185 pass, none flaky. Phase 01 had 109                   |
+| GitHub checks on `f2d220a`                      | All five pass: 372 unit and 185 browser tests, none flaky       |
 | Accessibility (axe, WCAG 2.2 AA)                | No violations on 50 pages, in both languages, at 390 and 1440px |
 | Sideways scrolling                              | None at 360, 390, 768, 1024 or 1440px on those pages            |
 | Production build                                | Pass in mock and live modes                                     |
@@ -106,14 +107,17 @@ The review of commit `74786de` did not approve the phase. It named three problem
 
 **1. A student or guardian account could become an administrator.** The form did not offer it, but the API accepted it. `/access/preview` and `/access/assignments` share one rule now that looks at the kind of account. It covers every staff role and delegations. A refusal is 403 with `account_not_eligible` and changes nothing: the tests compare all saved records before and after. A wrong role that is already in the records gives nothing either.
 
-**2. The application from a phone in Bangla was refused.** The form did not lose a tick. The next step opens a moment after "Continue" is pressed. The test read the list of boxes at once, found none, and pressed "Send" without any consent. The form was right to refuse. With both boxes ticked, by the box or by its text, it was sent every time. Two desktop tests had the same fault. The tests wait for the step now and check every box after pressing it. Looking for the cause showed four real faults in the form, which are fixed:
+**2. The application from a phone in Bangla was refused.** The form did not lose a tick. The next step opens a moment after "Continue" is pressed. The test read the list of boxes at once, found none, and pressed "Send" without any consent. The form was right to refuse. With both boxes ticked, by the box or by its text, it was sent every time. Two desktop tests had the same fault. The tests wait for the step now and check every box after pressing it. Looking for the cause showed five real faults in the form, which are fixed:
 
 - "Continue" could be pressed again while the next step was opening. The same step then stood twice in the history. The button stays busy now until the step is there.
 - The message about the consents stayed after both boxes were ticked. A marked answer is checked again as soon as it changes, on every step.
 - A missing consent was not pointed out. The form goes to the first empty box now, marks it, and screen readers read the reason.
 - The browser's "back" from the second step to the first changed the address but not the page.
+- If the school closed the admission while a family was filling in the form, the explanation showed for a moment. Then a general page replaced it, together with everything the family had written. Both stay now.
 
 **3. The list of applications was too wide on a tablet.** Its table needed 642px and had 622px, on every computer. The margin of the page hid this from the test. Letters are slightly wider on Linux, so there it showed. Between 768 and 1279px the next step stands under the status now, and nothing is left out. All tables have a little more room between 768 and 1023px. The width test looks at every table and its panel as well, not only at the page.
+
+**Repeating the tests.** One green run does not show that a test is reliable. The tests that had failed were therefore repeated several times, and 3 of 30 runs failed. Two of them were the fault with the closed admission above. The third looked for the score "72" on the family's page and found it in a random reference, `APP-HB72-ED5D`; it leaves the reference out now. After both corrections 32 of 32 repeated runs passed.
 
 The new checks were also run against the code of the reviewed commit. The three for the form and the table fail there, and so do 35 of the 55 new tests for roles. The other 20 guard what has to keep working: staff can still receive every staff role, and a teacher who is also a parent keeps both.
 
