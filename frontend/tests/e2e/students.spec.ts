@@ -103,17 +103,18 @@ test('changing the account in a browser leaves nothing of the last person', asyn
   await expect(page.getByRole('heading', { level: 1, name: 'Anika Ahmed' })).toBeVisible();
   await openReady(page, '/en/admin/students');
   await page.getByRole('searchbox').fill('Anika');
+  await expect(page).toHaveURL(/q=Anika/);
   await expect(
     page.getByRole('table').getByRole('link', { name: 'Anika Ahmed' }).first(),
   ).toBeVisible();
 
-  // Someone else signs in, in the same tab and without loading the page again.
+  // Someone else signs in, in the same tab and without loading the page again. The page
+  // notices with its next request, so this asks for something it has not loaded yet.
   await signInAs(context, 'usr_tahmid');
-  await page
-    .getByRole('tablist')
-    .or(page.getByRole('button', { name: 'Clear search' }))
-    .first()
-    .click();
+  const refused = page.waitForResponse(/api\/v1\/students\?.*q=Ahmed/);
+  await page.getByRole('searchbox').fill('Ahmed');
+  expect((await refused).status()).toBe(409);
+  await expect(page).toHaveURL(/unauthorized/);
   await expect(page.getByText('Anika Ahmed')).toHaveCount(0);
   await openReady(page, '/en/student/record');
   await expect(main(page)).toContainText('Tahmid Rahman');

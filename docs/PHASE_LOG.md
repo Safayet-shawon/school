@@ -119,6 +119,8 @@ The review of commit `74786de` did not approve the phase. It named three problem
 
 **Repeating the tests.** One green run does not show that a test is reliable. The tests that had failed were therefore repeated several times, and 3 of 30 runs failed. Two of them were the fault with the closed admission above. The third looked for the score "72" on the family's page and found it in a random reference, `APP-HB72-ED5D`; it leaves the reference out now. After both corrections 32 of 32 repeated runs passed.
 
+GitHub then reported one more flaky test on `8ce779e`, although all its checks were green: after a change of account the last person's list stayed on the screen. The page notices another account with its next request, as designed in Phase 00. The click in this test went back to a list that was already loaded, so there was no request. The test asks for something new now and expects the refusal, 409. After that every test of behavior ran three times in a row: 255 of 255 passed.
+
 The new checks were also run against the code of the reviewed commit. The three for the form and the table fail there, and so do 35 of the 55 new tests for roles. The other 20 guard what has to keep working: staff can still receive every staff role, and a teacher who is also a parent keeps both.
 
 ### Known limitations
@@ -132,6 +134,7 @@ The new checks were also run against the code of the reviewed commit. The three 
 - Requests to the demo API without the demo cookie share one set of records. Browsers always have their own.
 - Imports add records and do not change existing ones. A promotion holds at most 300 students, and an import 500 rows.
 - A guardian who starts to work at the school needs a separate staff account. The kind of an existing account cannot be changed.
+- If someone else signs in from another tab, an open tab keeps showing what it had already loaded until its next request. That request is refused and the page is drawn again.
 - Changes are written to the history. Refused attempts are not; the contract asks the backend for that.
 - A short confirmation message can cover a button at the bottom of a phone for a few seconds.
 - The limits listed for Phases 00 and 01 about browsers, screen readers, hosting and the fixed clock still apply.
