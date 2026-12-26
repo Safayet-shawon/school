@@ -1,9 +1,55 @@
-import { Inbox, LayoutDashboard, Megaphone, type LucideIcon } from 'lucide-react';
+import {
+  Armchair,
+  BookOpen,
+  Building2,
+  CalendarDays,
+  CalendarRange,
+  Clock,
+  DoorOpen,
+  FileUp,
+  GraduationCap,
+  History,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  ListChecks,
+  MapPin,
+  Megaphone,
+  Palette,
+  Scale,
+  ShieldCheck,
+  SlidersHorizontal,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
 import type { AppNotification, Permission, Session } from '@/api/types';
-import { canEverywhere } from '../access/permissions';
+import { can, canEverywhere } from '../access/permissions';
 import type { WorkspaceDefinition, WorkspaceSlug } from './workspaces';
 
-export type NavKey = 'overview' | 'approvals' | 'notices';
+export type NavKey =
+  | 'overview'
+  | 'approvals'
+  | 'notices'
+  | 'profile'
+  | 'branding'
+  | 'preferences'
+  | 'campuses'
+  | 'setup'
+  | 'years'
+  | 'shifts'
+  | 'classes'
+  | 'subjects'
+  | 'rooms'
+  | 'calendar'
+  | 'people'
+  | 'roles'
+  | 'access'
+  | 'policies'
+  | 'imports'
+  | 'activity';
+
+export type NavGroupKey =
+  'main' | 'institution' | 'academics' | 'people' | 'policies' | 'imports' | 'activity';
 
 export interface NavItem {
   key: NavKey;
@@ -11,37 +57,150 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
+export interface NavGroup {
+  key: NavGroupKey;
+  icon: LucideIcon;
+  items: NavItem[];
+}
+
 interface NavRule {
   key: NavKey;
   path: string;
   icon: LucideIcon;
   permission?: Permission;
+  /** Enough to hold the permission for one part of the school. The page then shows that part. */
+  anywhere?: boolean;
   /** Limits a page to workspaces that actually have a route for it. */
   slugs?: readonly WorkspaceSlug[];
 }
 
-const rules: readonly NavRule[] = [
-  { key: 'overview', path: '', icon: LayoutDashboard },
+const admin = { slugs: ['admin'] } as const;
+
+const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly NavRule[] }[] = [
   {
-    key: 'approvals',
-    path: '/approvals',
-    icon: Inbox,
-    permission: 'approvals.view',
-    slugs: ['admin'],
+    key: 'main',
+    icon: LayoutDashboard,
+    rules: [
+      { key: 'overview', path: '', icon: LayoutDashboard },
+      {
+        key: 'approvals',
+        path: '/approvals',
+        icon: Inbox,
+        permission: 'approvals.view',
+        ...admin,
+      },
+      { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
+    ],
   },
-  { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
+  {
+    key: 'institution',
+    icon: Building2,
+    rules: [
+      {
+        key: 'profile',
+        path: '/institution',
+        icon: Building2,
+        permission: 'settings.view',
+        ...admin,
+      },
+      { key: 'branding', path: '/branding', icon: Palette, permission: 'settings.view', ...admin },
+      {
+        key: 'preferences',
+        path: '/preferences',
+        icon: SlidersHorizontal,
+        permission: 'settings.view',
+        ...admin,
+      },
+      { key: 'campuses', path: '/campuses', icon: MapPin, permission: 'settings.view', ...admin },
+    ],
+  },
+  {
+    key: 'academics',
+    icon: GraduationCap,
+    rules: [
+      { key: 'setup', path: '/setup', icon: ListChecks, permission: 'academics.view', ...admin },
+      { key: 'years', path: '/years', icon: CalendarRange, permission: 'academics.view', ...admin },
+      { key: 'shifts', path: '/shifts', icon: Clock, permission: 'academics.view', ...admin },
+      {
+        key: 'classes',
+        path: '/classes',
+        icon: Armchair,
+        permission: 'academics.view',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'subjects',
+        path: '/subjects',
+        icon: BookOpen,
+        permission: 'academics.view',
+        anywhere: true,
+        ...admin,
+      },
+      { key: 'rooms', path: '/rooms', icon: DoorOpen, permission: 'academics.view', ...admin },
+      {
+        key: 'calendar',
+        path: '/calendar',
+        icon: CalendarDays,
+        permission: 'calendar.view',
+        ...admin,
+      },
+    ],
+  },
+  {
+    key: 'people',
+    icon: UsersRound,
+    rules: [
+      { key: 'people', path: '/people', icon: UsersRound, permission: 'members.view', ...admin },
+      { key: 'roles', path: '/roles', icon: ShieldCheck, permission: 'members.view', ...admin },
+      { key: 'access', path: '/access', icon: KeyRound, permission: 'members.view', ...admin },
+    ],
+  },
+  {
+    key: 'policies',
+    icon: Scale,
+    rules: [
+      { key: 'policies', path: '/policies', icon: Scale, permission: 'policies.view', ...admin },
+    ],
+  },
+  {
+    key: 'imports',
+    icon: FileUp,
+    rules: [
+      { key: 'imports', path: '/imports', icon: FileUp, permission: 'imports.manage', ...admin },
+    ],
+  },
+  {
+    key: 'activity',
+    icon: History,
+    rules: [
+      { key: 'activity', path: '/activity', icon: History, permission: 'audit.view', ...admin },
+    ],
+  },
 ];
 
-export function navItemsFor(workspace: WorkspaceDefinition, session: Session): NavItem[] {
-  return (
-    rules
-      // The platform workspace is not part of a school, so school pages never appear in it.
-      .filter((rule) => workspace.slug !== 'platform' || !rule.permission)
-      .filter((rule) => !rule.permission || canEverywhere(session, rule.permission))
-      .filter((rule) => !rule.slugs || rule.slugs.includes(workspace.slug))
-      .map(({ key, path, icon }) => ({ key, icon, href: `/${workspace.slug}${path}` }))
-  );
+/** The menu, limited to pages that exist in this workspace and that this person may open. */
+export function navGroupsFor(workspace: WorkspaceDefinition, session: Session): NavGroup[] {
+  const shows = ({ permission, anywhere, slugs }: NavRule) =>
+    // The platform workspace is not part of a school, so school pages never appear in it.
+    (workspace.slug !== 'platform' || !permission) &&
+    (!permission || (anywhere ? can : canEverywhere)(session, permission)) &&
+    (!slugs || slugs.includes(workspace.slug));
+  return groups
+    .map(({ key, icon, rules }) => ({
+      key,
+      icon,
+      items: rules.filter(shows).map((rule) => ({
+        key: rule.key,
+        icon: rule.icon,
+        href: `/${workspace.slug}${rule.path}`,
+      })),
+    }))
+    .filter(({ items }) => items.length > 0);
 }
+
+export const navItemsFor = (workspace: WorkspaceDefinition, session: Session): NavItem[] =>
+  navGroupsFor(workspace, session).flatMap(({ items }) => items);
 
 /** Finds the page a notification is about, in another of the person's workspaces if need be. */
 export function pathForTarget(

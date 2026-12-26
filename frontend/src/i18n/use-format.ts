@@ -1,6 +1,6 @@
-import { createFormatter, useLocale, type Locale } from 'next-intl';
+import { createFormatter, useLocale, useTimeZone, type Locale } from 'next-intl';
 import { useMemo } from 'react';
-import { formatsFor, regionFor, timeZone } from './formats';
+import { formatsFor, regionFor } from './formats';
 
 /**
  * Numbers, dates and times the way they are written in Bangladesh: day before
@@ -9,6 +9,8 @@ import { formatsFor, regionFor, timeZone } from './formats';
  */
 export function useFormat() {
   const locale = useLocale();
+  // The school chooses its time zone in its preferences.
+  const timeZone = useTimeZone();
   return useMemo(
     () =>
       createFormatter({
@@ -17,7 +19,7 @@ export function useFormat() {
         formats: formatsFor(locale),
         timeZone,
       }),
-    [locale],
+    [locale, timeZone],
   );
 }
 

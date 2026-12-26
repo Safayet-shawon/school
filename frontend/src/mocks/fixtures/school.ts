@@ -1,11 +1,5 @@
-import type {
-  AttendanceReport,
-  DashboardSummary,
-  LocalizedText,
-  SchoolDay,
-  ShiftFilter,
-} from '@/api/types';
-import type { FreeTeacherRecord, LessonRecord } from '../data/types';
+import type { AttendanceReport, DashboardSummary, LocalizedText, SchoolDay } from '@/api/types';
+import type { FreeTeacherRecord } from '../data/types';
 import type { PersonKey } from './people';
 
 /** The demo always runs at 10:42 on one Tuesday, so every review sees the same day. */
@@ -28,19 +22,18 @@ const shiftDays = [
 
 interface ClassRow {
   id: string;
-  name: LocalizedText;
   morning: [enrolled: number, present: number];
   day: [enrolled: number, present: number];
 }
 
 const classRows: readonly ClassRow[] = [
-  { id: 'c6', name: { en: 'Class 6', bn: 'ষষ্ঠ শ্রেণি' }, morning: [412, 394], day: [408, 386] },
-  { id: 'c7', name: { en: 'Class 7', bn: 'সপ্তম শ্রেণি' }, morning: [398, 377], day: [402, 379] },
-  { id: 'c8', name: { en: 'Class 8', bn: 'অষ্টম শ্রেণি' }, morning: [386, 358], day: [391, 366] },
-  { id: 'c9', name: { en: 'Class 9', bn: 'নবম শ্রেণি' }, morning: [374, 351], day: [380, 352] },
-  { id: 'c10', name: { en: 'Class 10', bn: 'দশম শ্রেণি' }, morning: [361, 318], day: [355, 317] },
-  { id: 'c11', name: { en: 'Class 11', bn: 'একাদশ শ্রেণি' }, morning: [352, 335], day: [348, 329] },
-  { id: 'c12', name: { en: 'Class 12', bn: 'দ্বাদশ শ্রেণি' }, morning: [363, 341], day: [354, 334] },
+  { id: 'c6', morning: [412, 394], day: [408, 386] },
+  { id: 'c7', morning: [398, 377], day: [402, 379] },
+  { id: 'c8', morning: [386, 358], day: [391, 366] },
+  { id: 'c9', morning: [374, 351], day: [380, 352] },
+  { id: 'c10', morning: [361, 318], day: [355, 317] },
+  { id: 'c11', morning: [352, 335], day: [348, 329] },
+  { id: 'c12', morning: [363, 341], day: [354, 334] },
 ];
 
 /** The sample schools are smaller, which shows that data is separate per institution. */
@@ -50,23 +43,43 @@ function scaled(value: number, slug: string) {
   return Math.round(value * (scaleBySchool[slug] ?? 1));
 }
 
-export function attendanceReport(slug: string, shift: ShiftFilter): AttendanceReport {
+/** What the report takes from the school's own records, so a renamed class shows its new name. */
+export interface AttendanceSource {
+  target: number;
+  shifts: AttendanceReport['shifts'];
+  classOf: (key: string) => { id: string; name: LocalizedText } | undefined;
+}
+
+const noSource: AttendanceSource = {
+  target: 0.92,
+  shifts: [],
+  classOf: (key) => ({ id: key, name: { en: key, bn: key } }),
+};
+
+/** Figures exist for two shifts. One an administrator adds has no attendance yet. */
+export function attendanceReport(
+  slug: string,
+  shift: string,
+  { target, shifts, classOf }: AttendanceSource = noSource,
+): AttendanceReport {
+  if (shift !== 'all' && shift !== 'morning' && shift !== 'day') {
+    return { target, shifts, classes: [], days: [] };
+  }
   const pick = (row: ClassRow, index: 0 | 1) => {
     if (shift === 'morning') return scaled(row.morning[index], slug);
     if (shift === 'day') return scaled(row.day[index], slug);
     return scaled(row.morning[index], slug) + scaled(row.day[index], slug);
   };
-  const classes = classRows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    enrolled: pick(row, 0),
-    present: pick(row, 1),
-  }));
+  const classes = classRows.flatMap((row) => {
+    const own = classOf(row.id);
+    return own ? [{ ...own, enrolled: pick(row, 0), present: pick(row, 1) }] : [];
+  });
   const enrolled = classes.reduce((sum, row) => sum + row.enrolled, 0);
   const present = classes.reduce((sum, row) => sum + row.present, 0);
   const drift = shift === 'morning' ? 0.004 : shift === 'day' ? -0.004 : 0;
   return {
-    target: 0.92,
+    target,
+    shifts,
     classes,
     days: [
       ...shiftDays.map(([date, rate]) => ({
@@ -154,28 +167,10 @@ const periods: SchoolDay['periods'] = [
 ];
 
 /** Lessons this period whose own teacher is away. */
-export const lessonSeeds: (Omit<LessonRecord, 'teacherId'> & { by: PersonKey })[] = [
-  {
-    id: 'l1',
-    className: { en: 'Class 8, Section C', bn: 'অষ্টম শ্রেণি, শাখা গ' },
-    subject: { en: 'English', bn: 'ইংরেজি' },
-    room: '304',
-    by: 'shamima',
-  },
-  {
-    id: 'l2',
-    className: { en: 'Class 10, Section A', bn: 'দশম শ্রেণি, শাখা ক' },
-    subject: { en: 'Physics', bn: 'পদার্থবিজ্ঞান' },
-    room: '412',
-    by: 'delwar',
-  },
-  {
-    id: 'l3',
-    className: { en: 'Class 6, Section D', bn: 'ষষ্ঠ শ্রেণি, শাখা ঘ' },
-    subject: { en: 'Bangla', bn: 'বাংলা' },
-    room: '108',
-    by: 'kaniz',
-  },
+export const lessonSeeds: { id: string; section: string; subject: string; by: PersonKey }[] = [
+  { id: 'l1', section: 'c8-c', subject: 'english', by: 'shamima' },
+  { id: 'l2', section: 'c10-a', subject: 'physics', by: 'delwar' },
+  { id: 'l3', section: 'c6-d', subject: 'bangla', by: 'kaniz' },
 ];
 
 export const freeTeacherSeeds: (Omit<FreeTeacherRecord, 'teacherId'> & { by: PersonKey })[] = [

@@ -7,8 +7,11 @@ import type {
   Session,
 } from '@/api/types';
 import { can } from '@/platform/access/permissions';
-import { schoolDay } from '../fixtures/school';
+import { schoolDay, type AttendanceSource } from '../fixtures/school';
+import { recordId } from '../fixtures/structure';
 import type { ActivityRecord, ApprovalRecord, Dataset, NoticeRecord } from './types';
+import { sectionName } from './names';
+import { currentPolicy } from './policies';
 
 const nameIn = (data: Dataset, id: string) => data.people[id]!.name;
 
@@ -57,6 +60,7 @@ export function notificationsFor(
   return data.notifications
     .filter(({ to }) => {
       if ('permission' in to) return can(session, to.permission);
+      if ('userId' in to) return to.userId === session.user.id;
       const notice = data.notices.find((item) => item.id === to.noticeId);
       return (
         notice !== undefined &&
@@ -75,7 +79,16 @@ export function schoolDayView(data: Dataset): SchoolDay {
     data.institution,
     data.lessons
       .filter((lesson) => !covered.has(lesson.id))
-      .map(({ teacherId, ...rest }) => ({ ...rest, absentTeacher: nameIn(data, teacherId) })),
+      .map(({ id, teacherId, sectionId, subjectId }) => {
+        const section = data.sections.find((item) => item.id === sectionId)!;
+        return {
+          id,
+          className: sectionName(data, section),
+          subject: data.subjects.find((item) => item.id === subjectId)!.name,
+          room: data.rooms.find((item) => item.id === section.roomId)?.code ?? '',
+          absentTeacher: nameIn(data, teacherId),
+        };
+      }),
     data.freeTeachers
       .filter(({ teacherId }) => !busy.has(teacherId))
       .map(({ teacherId, detail }) => ({
@@ -84,4 +97,22 @@ export function schoolDayView(data: Dataset): SchoolDay {
         detail,
       })),
   );
+}
+
+/** The names, shifts and target an attendance report shows, from the school's own settings. */
+export function attendanceSource(
+  data: Dataset,
+  today: string,
+  mayChoose: (shiftId: string) => boolean,
+): AttendanceSource {
+  return {
+    target: currentPolicy(data, 'attendance', today).attendance!.targetPercent / 100,
+    shifts: data.shifts
+      .filter((shift) => shift.status === 'active' && mayChoose(shift.id))
+      .map(({ id, name }) => ({ id, name })),
+    classOf: (key) => {
+      const own = data.classes.find((item) => item.id === recordId(data.institution, key));
+      return own && { id: own.id, name: own.name };
+    },
+  };
 }

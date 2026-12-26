@@ -46,6 +46,7 @@ describe('attendance', () => {
     const csv = attendanceCsv(
       {
         target: 0.92,
+        shifts: [],
         days: [{ date: '2026-11-17', present: 9, enrolled: 10 }],
         classes: [{ id: 'x', name: { en: '=SUM(A1)', bn: '' }, present: 1, enrolled: 2 }],
       },

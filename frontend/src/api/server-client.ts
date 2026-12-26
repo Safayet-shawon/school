@@ -30,9 +30,9 @@ async function send(path: string): Promise<Response> {
  */
 export async function serverGet<P extends PathsWith<'get'>>(
   path: P,
-  { query }: Pick<Options<Operation<P, 'get'>>, 'query'> = {},
+  { query, path: params }: Pick<Options<Operation<P, 'get'>>, 'query' | 'path'> = {},
 ): Promise<SuccessBody<Operation<P, 'get'>>> {
-  const response = await send(buildPath(path, undefined, query as object));
+  const response = await send(buildPath(path, params as object, query as object));
   if (!response.ok) throw new ApiProblem(await readProblem(response));
   return (await response.json()) as SuccessBody<Operation<P, 'get'>>;
 }

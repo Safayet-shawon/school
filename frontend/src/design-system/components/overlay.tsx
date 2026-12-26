@@ -83,7 +83,9 @@ function OverlayFooter({ children }: { children: ReactNode }) {
   );
 }
 
-interface DrawerProps extends Omit<DialogProps, 'footer'> {
+interface DrawerProps extends DialogProps {
+  /** "wide" is for forms. On phones a wide drawer fills the screen. */
+  size?: 'narrow' | 'wide';
   side?: 'left' | 'right';
   /** Keeps the title for screen readers when the content already shows one. */
   hideHeader?: boolean;
@@ -96,7 +98,9 @@ export function Drawer({
   description,
   closeLabel,
   side = 'right',
+  size = 'narrow',
   hideHeader,
+  footer,
   children,
   className,
 }: DrawerProps) {
@@ -107,7 +111,8 @@ export function Drawer({
         <Primitive.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
-            'fixed inset-y-0 z-50 flex w-[min(23rem,calc(100vw-3rem))] flex-col bg-surface shadow-float outline-none',
+            'fixed inset-y-0 z-50 flex flex-col bg-surface shadow-float outline-none',
+            size === 'wide' ? 'w-[min(36rem,100vw)]' : 'w-[min(23rem,calc(100vw-3rem))]',
             side === 'left'
               ? 'left-0 data-[state=closed]:animate-left-out data-[state=open]:animate-left-in'
               : 'right-0 data-[state=closed]:animate-right-out data-[state=open]:animate-right-in',
@@ -120,6 +125,7 @@ export function Drawer({
             <OverlayHeader title={title} description={description} closeLabel={closeLabel} />
           )}
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+          {footer ? <OverlayFooter>{footer}</OverlayFooter> : null}
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

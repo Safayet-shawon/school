@@ -182,7 +182,28 @@ describe('navigation', () => {
   it('shows a page only to people who may open it', () => {
     const keys = (session: Session) =>
       navItemsFor(workspacesFor(session)[0]!, session).map((item) => item.key);
-    expect(keys(admin)).toEqual(['overview', 'approvals', 'notices']);
+    expect(keys(admin)).toEqual([
+      'overview',
+      'approvals',
+      'notices',
+      'profile',
+      'branding',
+      'preferences',
+      'campuses',
+      'setup',
+      'years',
+      'shifts',
+      'classes',
+      'subjects',
+      'rooms',
+      'calendar',
+      'people',
+      'roles',
+      'access',
+      'policies',
+      'imports',
+      'activity',
+    ]);
     expect(keys(delegated)).toEqual(['overview', 'notices']);
     expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual(['overview', 'notices']);
   });

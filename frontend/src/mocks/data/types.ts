@@ -1,13 +1,35 @@
 import type {
+  AcademicSession,
+  AcademicYear,
   ActivityEntry,
   AppNotification,
   Approval,
+  AssignmentRecord,
+  AuditRecord,
+  CalendarEvent,
+  Campus,
+  ClassGroup,
+  ClassLevel,
+  ImportRun,
+  InstitutionSettings,
   LocalizedText,
+  Member,
   Notice,
   Permission,
+  PolicyKind,
+  PolicyRevision,
+  RoleAssignment,
+  RoleId,
+  Room,
+  Section,
+  Shift,
+  Subject,
+  SubjectMapping,
+  Term,
   UncoveredLesson,
   User,
 } from '@/api/types';
+import type { RoleOverrides } from '../access';
 
 /**
  * How the synthetic records are kept. Records point at each other by ID, and
@@ -27,12 +49,17 @@ export interface ActivityRecord extends Omit<ActivityEntry, 'actor'> {
 }
 
 export interface NotificationRecord extends Omit<AppNotification, 'read'> {
-  /** Everyone holding a permission, or everyone a notice is addressed to. */
-  to: { permission: Permission } | { noticeId: string };
+  /** Everyone holding a permission, everyone a notice is addressed to, or one person. */
+  to: { permission: Permission } | { noticeId: string } | { userId: string };
 }
 
-export interface LessonRecord extends Omit<UncoveredLesson, 'absentTeacher'> {
+export interface LessonRecord extends Omit<
+  UncoveredLesson,
+  'absentTeacher' | 'className' | 'subject' | 'room'
+> {
   teacherId: string;
+  sectionId: string;
+  subjectId: string;
 }
 
 export interface FreeTeacherRecord {
@@ -46,10 +73,55 @@ export interface CoverRecord {
   assignedById: string;
 }
 
-export interface Dataset {
+/** What is saved of a master record. The rest is worked out from the other records. */
+export type Saved<T> = Omit<T, 'dependents' | 'locked'>;
+
+export interface AcademicData {
+  campuses: Saved<Campus>[];
+  years: Saved<AcademicYear>[];
+  sessions: Saved<AcademicSession>[];
+  terms: Saved<Term>[];
+  shifts: Saved<Shift>[];
+  classes: Saved<ClassLevel>[];
+  groups: Saved<ClassGroup>[];
+  sections: Saved<Section>[];
+  subjects: Saved<Subject>[];
+  mappings: Saved<SubjectMapping>[];
+  rooms: Saved<Room>[];
+  events: Saved<CalendarEvent>[];
+}
+
+export type MemberRow = Omit<Member, 'name' | 'roles'>;
+
+export interface AssignmentRow
+  extends
+    RoleAssignment,
+    Pick<
+      AssignmentRecord,
+      'memberId' | 'grantedAt' | 'grantReason' | 'revokedAt' | 'revokeReason'
+    > {
+  /** Null for the assignments the demo starts with. */
+  grantedById: string | null;
+  revokedById?: string;
+}
+
+export type PolicyRow = Omit<PolicyRevision, 'savedBy'> & { savedById: string | null };
+export type AuditRow = Omit<AuditRecord, 'actor' | 'institution'>;
+export type ImportRow = Omit<ImportRun, 'by'> & { byId: string };
+
+export interface Dataset extends AcademicData {
   version: number;
   institution: string;
+  settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;
   people: Record<string, User>;
+  /** Who belongs here and with which roles. Sessions and every permission check start from these. */
+  members: MemberRow[];
+  assignments: AssignmentRow[];
+  roleOverrides: RoleOverrides;
+  roleVersions: Partial<Record<RoleId, number>>;
+  policies: Record<PolicyKind, PolicyRow[]>;
+  audit: AuditRow[];
+  imports: ImportRow[];
   approvals: ApprovalRecord[];
   notices: NoticeRecord[];
   activity: ActivityRecord[];

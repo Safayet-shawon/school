@@ -1,8 +1,5 @@
 import type { Formats } from 'next-intl';
 
-/** Institutions in scope today are all in Bangladesh. Move to tenant config when that changes. */
-export const timeZone = 'Asia/Dhaka';
-
 export const formats = {
   dateTime: {
     fullDate: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },

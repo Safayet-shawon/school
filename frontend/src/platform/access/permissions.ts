@@ -24,7 +24,8 @@ export function canEverywhere(session: Session, permission: Permission): boolean
 export function reachesShift(
   session: Session,
   permission: Permission,
-  shift: 'all' | 'morning' | 'day',
+  /** A shift ID, or "all". */
+  shift: string,
 ): boolean {
   return scopesOf(session, permission).some(
     (scope) => scope.kind === 'institution' || (scope.kind === 'shift' && scope.shift === shift),

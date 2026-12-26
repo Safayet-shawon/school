@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.2.0
+  version: 0.3.0
   description: >
-    Phase 00 contract. The frontend's types are generated from this file, and the
+    Phase 00 and 01 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -20,43 +20,59 @@ paths:
       summary: Branding and configuration of the current institution
       security: []
       responses:
-        '200':
+        "200":
           {
             description: OK,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Institution' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Institution" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /auth/login:
     post:
       operationId: login
       security: []
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/LoginRequest" } },
+          }
       responses:
-        '200':
+        "200":
           {
             description: Signed in. The live API also sets an HttpOnly session cookie.,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Session" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /auth/logout:
     post:
       operationId: logout
       responses:
-        '204': { description: Signed out }
-        default: { $ref: '#/components/responses/Problem' }
+        "204": { description: Signed out }
+        default: { $ref: "#/components/responses/Problem" }
   /session:
     get:
       operationId: getSession
       summary: The signed-in user and the roles they may act in
       responses:
-        '200':
+        "200":
           {
             description: OK,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Session" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /auth/recovery-requests:
     post:
       operationId: requestRecovery
@@ -64,110 +80,167 @@ paths:
       security: []
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/RecoveryRequest' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/RecoveryRequest" } },
+          }
       responses:
-        '202':
+        "202":
           {
             description: Accepted,
             content:
-              { application/json: { schema: { $ref: '#/components/schemas/RecoveryTicket' } } },
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/RecoveryTicket" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /auth/password-resets:
     post:
       operationId: resetPassword
       security: []
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/PasswordReset' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/PasswordReset" } },
+          }
       responses:
-        '204': { description: Password changed }
-        default: { $ref: '#/components/responses/Problem' }
+        "204": { description: Password changed }
+        default: { $ref: "#/components/responses/Problem" }
   /dashboard/summary:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     get:
       operationId: getDashboardSummary
       responses:
-        '200':
+        "200":
           {
             description: OK,
             content:
-              { application/json: { schema: { $ref: '#/components/schemas/DashboardSummary' } } },
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/DashboardSummary" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /dashboard/school-day:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     get:
       operationId: getSchoolDay
       responses:
-        '200':
-          {
-            description: OK,
-            content: { application/json: { schema: { $ref: '#/components/schemas/SchoolDay' } } },
-          }
-        default: { $ref: '#/components/responses/Problem' }
-  /dashboard/attendance:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
-    get:
-      operationId: getAttendance
-      parameters:
-        - { name: shift, in: query, schema: { $ref: '#/components/schemas/ShiftFilter' } }
-      responses:
-        '200':
+        "200":
           {
             description: OK,
             content:
-              { application/json: { schema: { $ref: '#/components/schemas/AttendanceReport' } } },
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SchoolDay" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
+  /dashboard/attendance:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getAttendance
+      parameters:
+        - {
+            name: shift,
+            in: query,
+            schema: { $ref: "#/components/schemas/ShiftFilter" },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AttendanceReport" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
   /cover-assignments:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     post:
       operationId: assignCover
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/CoverRequest' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/CoverRequest" } },
+          }
       responses:
-        '200':
+        "200":
           {
             description: The updated school day,
-            content: { application/json: { schema: { $ref: '#/components/schemas/SchoolDay' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SchoolDay" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /approvals:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     get:
       operationId: listApprovals
       parameters:
-        - { name: status, in: query, schema: { $ref: '#/components/schemas/ApprovalStatus' } }
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: "#/components/schemas/ApprovalStatus" },
+          }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
-        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
       responses:
-        '200':
+        "200":
           {
             description: OK,
             content:
-              { application/json: { schema: { $ref: '#/components/schemas/ApprovalPage' } } },
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ApprovalPage" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /approvals/{approvalId}/decision:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     post:
       operationId: decideApproval
       parameters:
-        - { name: approvalId, in: path, required: true, schema: { type: string } }
+        - {
+            name: approvalId,
+            in: path,
+            required: true,
+            schema: { type: string },
+          }
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalDecision' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/ApprovalDecision" } },
+          }
       responses:
-        '200':
+        "200":
           {
             description: OK,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Approval" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /notices:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     get:
       operationId: listNotices
       description: >
@@ -179,70 +252,2364 @@ paths:
           in: query
           schema: { type: string, enum: [received, managed], default: received }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
-        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
       responses:
-        '200':
+        "200":
           {
             description: OK,
-            content: { application/json: { schema: { $ref: '#/components/schemas/NoticePage' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/NoticePage" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
     post:
       operationId: publishNotice
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/NoticeDraft' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/NoticeDraft" } },
+          }
       responses:
-        '201':
+        "201":
           {
             description: Published,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Notice' } } },
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Notice" } },
+              },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /activity:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     get:
       operationId: listActivity
       responses:
-        '200':
+        "200":
           {
             description: OK,
             content:
               {
                 application/json:
                   {
-                    schema: { type: array, items: { $ref: '#/components/schemas/ActivityEntry' } },
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/ActivityEntry" },
+                      },
                   },
               },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /notifications:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     get:
       operationId: listNotifications
       description: Only the signed-in person's own. Read status belongs to that person alone.
       responses:
-        '200':
+        "200":
           {
             description: OK,
             content:
               {
                 application/json:
-                  { schema: { type: array, items: { $ref: '#/components/schemas/Notification' } } },
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/Notification" },
+                      },
+                  },
               },
           }
-        default: { $ref: '#/components/responses/Problem' }
+        default: { $ref: "#/components/responses/Problem" }
   /notifications/read:
-    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
     post:
       operationId: markNotificationsRead
       description: Answers 404 and changes nothing if any ID is not the person's own.
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/MarkRead' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/MarkRead" } },
+          }
       responses:
-        '204': { description: Updated }
-        default: { $ref: '#/components/responses/Problem' }
+        "204": { description: Updated }
+        default: { $ref: "#/components/responses/Problem" }
+  /campuses:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listCampuses
+      summary: List Campuses
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CampusPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createCampus
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/CampusInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Campus" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /campuses/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getCampus
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Campus" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateCampus
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/CampusUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Campus" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteCampus
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /campuses/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setCampusStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Campus" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/years:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listAcademicYears
+      summary: List AcademicYears
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicYearPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createAcademicYear
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/AcademicYearInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicYear" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/years/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getAcademicYear
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicYear" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateAcademicYear
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/AcademicYearUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicYear" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteAcademicYear
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/years/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setAcademicYearStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicYear" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/sessions:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listAcademicSessions
+      summary: List AcademicSessions
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/AcademicSessionPage" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createAcademicSession
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema: { $ref: "#/components/schemas/AcademicSessionInput" },
+                },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicSession" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/sessions/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getAcademicSession
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicSession" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateAcademicSession
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema:
+                    { $ref: "#/components/schemas/AcademicSessionUpdate" },
+                },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicSession" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteAcademicSession
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/sessions/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setAcademicSessionStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AcademicSession" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/terms:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listTerms
+      summary: List Terms
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/TermPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createTerm
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/TermInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Term" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/terms/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getTerm
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Term" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateTerm
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/TermUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Term" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteTerm
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/terms/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setTermStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Term" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/shifts:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listShifts
+      summary: List Shifts
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ShiftPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createShift
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ShiftInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Shift" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/shifts/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getShift
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Shift" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateShift
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ShiftUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Shift" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteShift
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/shifts/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setShiftStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Shift" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/classes:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listClassLevels
+      summary: List ClassLevels
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassLevelPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createClassLevel
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ClassLevelInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassLevel" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/classes/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getClassLevel
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassLevel" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateClassLevel
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ClassLevelUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassLevel" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteClassLevel
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/classes/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setClassLevelStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassLevel" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/groups:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listClassGroups
+      summary: List ClassGroups
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassGroupPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createClassGroup
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ClassGroupInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassGroup" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/groups/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getClassGroup
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassGroup" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateClassGroup
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ClassGroupUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassGroup" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteClassGroup
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/groups/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setClassGroupStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ClassGroup" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/sections:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listSections
+      summary: List Sections
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: groupId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SectionPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createSection
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/SectionInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Section" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/sections/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getSection
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Section" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateSection
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/SectionUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Section" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteSection
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/sections/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setSectionStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Section" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/subjects:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listSubjects
+      summary: List Subjects
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SubjectPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createSubject
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/SubjectInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Subject" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/subjects/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getSubject
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Subject" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateSubject
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/SubjectUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Subject" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteSubject
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/subjects/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setSubjectStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Subject" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/subject-mappings:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listSubjectMappings
+      summary: List SubjectMappings
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { $ref: "#/components/schemas/SubjectMappingPage" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createSubjectMapping
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema: { $ref: "#/components/schemas/SubjectMappingInput" },
+                },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SubjectMapping" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/subject-mappings/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getSubjectMapping
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SubjectMapping" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateSubjectMapping
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema: { $ref: "#/components/schemas/SubjectMappingUpdate" },
+                },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SubjectMapping" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteSubjectMapping
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/subject-mappings/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setSubjectMappingStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/SubjectMapping" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/rooms:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listRooms
+      summary: List Rooms
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/RoomPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createRoom
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/RoomInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Room" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/rooms/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getRoom
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Room" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateRoom
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/RoomUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Room" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteRoom
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/rooms/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setRoomStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Room" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /calendar/events:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listCalendarEvents
+      summary: List CalendarEvents
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { $ref: "#/components/schemas/CalendarEventPage" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createCalendarEvent
+      summary: Add one
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/CalendarEventInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CalendarEvent" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /calendar/events/{recordId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getCalendarEvent
+      summary: Read one
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CalendarEvent" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateCalendarEvent
+      summary: Change one. The version must be the one that was read, or the answer is 409 stale_record.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema: { $ref: "#/components/schemas/CalendarEventUpdate" },
+                },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CalendarEvent" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteCalendarEvent
+      summary: Remove one that nothing uses. Anything in use answers 409 in_use.
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Done }
+        default: { $ref: "#/components/responses/Problem" }
+  /calendar/events/{recordId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setCalendarEventStatus
+      summary: Move one to another status
+      parameters:
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/StatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CalendarEvent" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/reference:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getAcademicReference
+      summary: Short list of every academic record, for menus and for turning IDs into names
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { $ref: "#/components/schemas/AcademicReference" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /academics/readiness:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getAcademicReadiness
+      summary: What is still missing from the current year
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { $ref: "#/components/schemas/AcademicReadiness" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /dependencies:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listDependencies
+      summary: What uses a record, and would be affected by archiving it
+      parameters:
+        - {
+            name: resource,
+            in: query,
+            required: true,
+            schema: { $ref: "#/components/schemas/AuditResource" },
+          }
+        - { name: id, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/Dependency" },
+                      },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /institution/settings:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getInstitutionSettings
+      summary: Everything an administrator can configure
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/InstitutionSettings" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /institution/profile:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    put:
+      operationId: updateProfile
+      summary: Change the profile
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ProfileUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/InstitutionSettings" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /institution/branding:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    put:
+      operationId: updateBranding
+      summary: Change the branding
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/BrandingUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/InstitutionSettings" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /institution/preferences:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    put:
+      operationId: updatePreferences
+      summary: Change the preferences
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/PreferencesUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/InstitutionSettings" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /institution/modules:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    put:
+      operationId: updateModules
+      summary: Change the modules
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ModulesUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/InstitutionSettings" },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /policies:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listPolicies
+      summary: Every policy with its current, coming and past revisions
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/Policy" },
+                      },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /policies/{policyKind}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    put:
+      operationId: savePolicy
+      summary: Save a new revision. Earlier revisions are kept and never changed.
+      parameters:
+        - {
+            name: policyKind,
+            in: path,
+            required: true,
+            schema: { $ref: "#/components/schemas/PolicyKind" },
+          }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/PolicyUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Policy" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /members:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listMembers
+      summary: People with a membership in this institution
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: "#/components/schemas/MemberStatus" },
+          }
+        - {
+            name: category,
+            in: query,
+            schema: { $ref: "#/components/schemas/UserCategory" },
+          }
+        - {
+            name: role,
+            in: query,
+            schema: { $ref: "#/components/schemas/RoleId" },
+          }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/MemberPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createMember
+      summary: Add a person, or a membership for someone known at another institution the caller also administers. No password is sent or returned.
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/MemberInput" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Added,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/MemberDetail" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /members/linkable:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listLinkablePeople
+      summary: People at other institutions the caller also administers
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/LinkablePerson" },
+                      },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /members/{memberId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: getMember
+      summary: One account with roles, effective access and history
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/MemberDetail" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateMember
+      summary: Change account details
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/MemberUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/MemberDetail" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /members/{memberId}/status:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: setMemberStatus
+      summary: Suspend, reactivate or accept an invitation
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/MemberStatusChange" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/MemberDetail" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /members/{memberId}/credential-resets:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: resetCredentials
+      summary: Start a credential reset. The answer never holds a password or a code.
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ReasonOnly" } },
+            },
+        }
+      responses:
+        "202":
+          {
+            description: Accepted,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CredentialReset" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /access/preview:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: previewAccess
+      summary: What an assignment would grant, and which parts the caller may not give
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/AccessRequest" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AccessPreview" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /access/roles:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listRoles
+      summary: Every role and what it allows here
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/RoleDefinition" },
+                      },
+                  },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /access/roles/{roleId}:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    put:
+      operationId: updateRole
+      summary: Change what a role allows in this institution
+      parameters:
+        - {
+            name: roleId,
+            in: path,
+            required: true,
+            schema: { $ref: "#/components/schemas/RoleId" },
+          }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/RoleUpdate" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/RoleDefinition" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /access/assignments:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listAssignments
+      summary: Role assignments and delegations, past ones included
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - {
+            name: kind,
+            in: query,
+            schema:
+              { type: string, enum: [all, role, delegation], default: all },
+          }
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: "#/components/schemas/AssignmentStatus" },
+          }
+        - {
+            name: role,
+            in: query,
+            schema: { $ref: "#/components/schemas/RoleId" },
+          }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AssignmentPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: grantAccess
+      summary: Give a role or a delegation. Nobody can give more than they hold themselves; the answer is then 403 escalation.
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/AccessRequest" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Granted,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AssignmentRecord" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /access/assignments/{assignmentId}/revoke:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: revokeAccess
+      summary: End a role or a delegation now
+      parameters:
+        - {
+            name: assignmentId,
+            in: path,
+            required: true,
+            schema: { type: string },
+          }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ReasonOnly" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AssignmentRecord" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listImports
+      summary: Earlier imports
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ImportPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: runImport
+      summary: Check every row again, then add the valid ones
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ImportRequest" } },
+            },
+        }
+      responses:
+        "201":
+          {
+            description: Finished,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ImportRun" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports/preview:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    post:
+      operationId: previewImport
+      summary: Check rows without saving anything
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/ImportRequest" } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ImportPreview" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
+  /audit:
+    parameters: [{ $ref: "#/components/parameters/ExpectedContext" }]
+    get:
+      operationId: listAudit
+      summary: Administrative history. There is no way to change or remove a record.
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - {
+            name: action,
+            in: query,
+            schema: { $ref: "#/components/schemas/AuditAction" },
+          }
+        - {
+            name: resource,
+            in: query,
+            schema: { $ref: "#/components/schemas/AuditResource" },
+          }
+        - { name: resourceId, in: query, schema: { type: string } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100 },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/AuditPage" } },
+              },
+          }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     ExpectedContext:
@@ -255,7 +2622,11 @@ components:
   responses:
     Problem:
       description: RFC 9457 problem details
-      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+      content:
+        {
+          application/problem+json:
+            { schema: { $ref: "#/components/schemas/Problem" } },
+        }
   schemas:
     Problem:
       type: object
@@ -276,6 +2647,11 @@ components:
               context_changed,
               server_error,
               network_error,
+              stale_record,
+              duplicate,
+              in_use,
+              record_locked,
+              escalation,
             ]
         title: { type: string }
         fields: { type: object, additionalProperties: { type: string } }
@@ -317,6 +2693,7 @@ components:
           inventory,
           hr,
           campus_services,
+          general_staff,
         ]
     Permission:
       type: string
@@ -337,6 +2714,12 @@ components:
           members.view,
           members.manage,
           access.delegate,
+          calendar.view,
+          calendar.manage,
+          policies.view,
+          policies.manage,
+          imports.manage,
+          audit.view,
         ]
     PlatformPermission:
       type: string
@@ -349,11 +2732,32 @@ components:
           additionalProperties: false
           properties: { kind: { type: string, enum: [institution] } }
         - type: object
+          required: [kind, campusId]
+          additionalProperties: false
+          properties:
+            {
+              kind: { type: string, enum: [campus] },
+              campusId: { type: string },
+            }
+        - type: object
+          required: [kind, yearId]
+          additionalProperties: false
+          properties:
+            { kind: { type: string, enum: [year] }, yearId: { type: string } }
+        - type: object
+          required: [kind, classIds]
+          additionalProperties: false
+          properties:
+            {
+              kind: { type: string, enum: [classes] },
+              classIds: { type: array, minItems: 1, items: { type: string } },
+            }
+        - type: object
           required: [kind, shift]
           additionalProperties: false
           properties:
             kind: { type: string, enum: [shift] }
-            shift: { type: string, enum: [morning, day] }
+            shift: { type: string, description: Shift ID }
         - type: object
           required: [kind, sectionIds]
           additionalProperties: false
@@ -372,32 +2776,47 @@ components:
       required: [id, role, scope]
       properties:
         id: { type: string }
-        role: { $ref: '#/components/schemas/RoleId' }
-        scope: { $ref: '#/components/schemas/Scope' }
+        role: { $ref: "#/components/schemas/RoleId" }
+        scope: { $ref: "#/components/schemas/Scope" }
         delegation:
           type: object
           description: Present on delegated_admin. The person gets only these permissions, until this date.
           required: [grantedBy, permissions, endsOn]
           properties:
             grantedBy: { type: string, description: User ID }
-            permissions: { type: array, items: { $ref: '#/components/schemas/Permission' } }
+            permissions:
+              {
+                type: array,
+                items: { $ref: "#/components/schemas/Permission" },
+              }
             endsOn: { type: string, format: date }
     Grant:
       type: object
       required: [permission, scope]
       properties:
-        permission: { $ref: '#/components/schemas/Permission' }
-        scope: { $ref: '#/components/schemas/Scope' }
+        permission: { $ref: "#/components/schemas/Permission" }
+        scope: { $ref: "#/components/schemas/Scope" }
     Membership:
       type: object
       description: One person's place in one institution. A person can hold one in each of several.
-      required: [id, institutionId, institutionalId, title, status, audiences, assignments, grants]
+      required:
+        [
+          id,
+          institutionId,
+          institutionalId,
+          title,
+          status,
+          audiences,
+          assignments,
+          grants,
+        ]
       properties:
         id: { type: string }
         institutionId: { type: string }
-        institutionalId: { type: string, description: The ID printed on the card }
-        title: { $ref: '#/components/schemas/LocalizedText' }
-        status: { type: string, enum: [active, suspended] }
+        institutionalId:
+          { type: string, description: The ID printed on the card }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        status: { $ref: "#/components/schemas/MemberStatus" }
         audiences:
           type: array
           description: Groups whose notices reach this person
@@ -405,28 +2824,46 @@ components:
         assignments:
           type: array
           description: Roles in force today. The first is the person's main one.
-          items: { $ref: '#/components/schemas/RoleAssignment' }
+          items: { $ref: "#/components/schemas/RoleAssignment" }
         grants:
           type: array
           description: What the roles add up to, worked out by the backend
-          items: { $ref: '#/components/schemas/Grant' }
+          items: { $ref: "#/components/schemas/Grant" }
     PlatformAccess:
       type: object
       description: Access for Zerosoft26 staff. It never includes a school permission.
       required: [staffId, title, permissions]
       properties:
         staffId: { type: string }
-        title: { $ref: '#/components/schemas/LocalizedText' }
-        permissions: { type: array, items: { $ref: '#/components/schemas/PlatformPermission' } }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        permissions:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/PlatformPermission" },
+          }
     Institution:
       type: object
-      required: [id, slug, name, shortName, address, emblem, theme, enabledWorkspaces]
+      required:
+        [
+          id,
+          slug,
+          name,
+          shortName,
+          address,
+          emblem,
+          theme,
+          enabledWorkspaces,
+          defaultLanguage,
+          timeZone,
+          weekStartsOn,
+          weekend,
+        ]
       properties:
         id: { type: string }
         slug: { type: string }
-        name: { $ref: '#/components/schemas/LocalizedText' }
-        shortName: { $ref: '#/components/schemas/LocalizedText' }
-        address: { $ref: '#/components/schemas/LocalizedText' }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        shortName: { $ref: "#/components/schemas/LocalizedText" }
+        address: { $ref: "#/components/schemas/LocalizedText" }
         emblem:
           type: object
           required: [src, width, height, icon]
@@ -439,33 +2876,48 @@ components:
           type: object
           required: [primary, signature, secondary, sun]
           properties:
-            primary: { $ref: '#/components/schemas/HexColor' }
-            signature: { $ref: '#/components/schemas/HexColor' }
-            secondary: { $ref: '#/components/schemas/HexColor' }
-            sun: { $ref: '#/components/schemas/HexColor' }
-        enabledWorkspaces: { type: array, items: { $ref: '#/components/schemas/WorkspaceId' } }
-    HexColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+            primary: { $ref: "#/components/schemas/HexColor" }
+            signature: { $ref: "#/components/schemas/HexColor" }
+            secondary: { $ref: "#/components/schemas/HexColor" }
+            sun: { $ref: "#/components/schemas/HexColor" }
+        enabledWorkspaces:
+          { type: array, items: { $ref: "#/components/schemas/WorkspaceId" } }
+        defaultLanguage: { $ref: "#/components/schemas/Language" }
+        timeZone: { type: string }
+        weekStartsOn: { $ref: "#/components/schemas/Weekday" }
+        weekend:
+          { type: array, items: { $ref: "#/components/schemas/Weekday" } }
+    HexColor: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
     LoginRequest:
       type: object
       required: [institutionalId, password]
-      properties: { institutionalId: { type: string }, password: { type: string } }
+      properties:
+        { institutionalId: { type: string }, password: { type: string } }
     Session:
       type: object
-      required: [institutionId, user, membership, platform]
+      required: [institutionId, user, membership, platform, accessVersion]
       properties:
-        institutionId: { type: string, description: The institution this session was resolved for }
-        user: { $ref: '#/components/schemas/User' }
+        institutionId:
+          {
+            type: string,
+            description: The institution this session was resolved for,
+          }
+        accessVersion:
+          type: string
+          description: Changes when the person's status, roles or grants change. Every answer repeats it in X-Access-Version, so an open screen notices.
+        user: { $ref: "#/components/schemas/User" }
         membership:
           description: The person's place in this institution, or null if they have none
-          oneOf: [{ $ref: '#/components/schemas/Membership' }, { type: 'null' }]
+          oneOf: [{ $ref: "#/components/schemas/Membership" }, { type: "null" }]
         platform:
-          oneOf: [{ $ref: '#/components/schemas/PlatformAccess' }, { type: 'null' }]
+          oneOf:
+            [{ $ref: "#/components/schemas/PlatformAccess" }, { type: "null" }]
     User:
       type: object
       required: [id, name]
       properties:
         id: { type: string }
-        name: { $ref: '#/components/schemas/LocalizedText' }
+        name: { $ref: "#/components/schemas/LocalizedText" }
     RecoveryRequest:
       type: object
       required: [institutionalId]
@@ -473,7 +2925,8 @@ components:
     RecoveryTicket:
       type: object
       required: [reference, expiresInMinutes]
-      properties: { reference: { type: string }, expiresInMinutes: { type: integer } }
+      properties:
+        { reference: { type: string }, expiresInMinutes: { type: integer } }
     PasswordReset:
       type: object
       required: [reference, code, newPassword]
@@ -512,25 +2965,29 @@ components:
             present: { type: integer }
             rate: { type: number, description: Share between 0 and 1 }
             rateChange:
-              { type: number, description: Percentage points against the previous school day }
+              {
+                type: number,
+                description: Percentage points against the previous school day,
+              }
         staff:
           type: object
           required: [teaching, support]
           properties:
-            teaching: { $ref: '#/components/schemas/Headcount' }
-            support: { $ref: '#/components/schemas/Headcount' }
+            teaching: { $ref: "#/components/schemas/Headcount" }
+            support: { $ref: "#/components/schemas/Headcount" }
         approvals:
           type: object
           description: Left out for people without approvals.view
           required: [pending, dueToday]
-          properties: { pending: { type: integer }, dueToday: { type: integer } }
+          properties:
+            { pending: { type: integer }, dueToday: { type: integer } }
     Period:
       type: object
       required: [id, kind, label, startsAt, endsAt]
       properties:
         id: { type: string }
         kind: { type: string, enum: [assembly, lesson, break] }
-        label: { $ref: '#/components/schemas/LocalizedText' }
+        label: { $ref: "#/components/schemas/LocalizedText" }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
     PersonRef:
@@ -538,36 +2995,60 @@ components:
       required: [id, name, detail]
       properties:
         id: { type: string }
-        name: { $ref: '#/components/schemas/LocalizedText' }
-        detail: { $ref: '#/components/schemas/LocalizedText' }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        detail: { $ref: "#/components/schemas/LocalizedText" }
     UncoveredLesson:
       type: object
       required: [id, className, subject, room, absentTeacher]
       properties:
         id: { type: string }
-        className: { $ref: '#/components/schemas/LocalizedText' }
-        subject: { $ref: '#/components/schemas/LocalizedText' }
+        className: { $ref: "#/components/schemas/LocalizedText" }
+        subject: { $ref: "#/components/schemas/LocalizedText" }
         room: { type: string }
-        absentTeacher: { $ref: '#/components/schemas/LocalizedText' }
+        absentTeacher: { $ref: "#/components/schemas/LocalizedText" }
     SchoolDay:
       type: object
-      required: [now, periods, lessonsRunning, lessonsScheduled, uncovered, availableTeachers]
+      required:
+        [
+          now,
+          periods,
+          lessonsRunning,
+          lessonsScheduled,
+          uncovered,
+          availableTeachers,
+        ]
       properties:
         now: { type: string, format: date-time }
-        periods: { type: array, items: { $ref: '#/components/schemas/Period' } }
+        periods: { type: array, items: { $ref: "#/components/schemas/Period" } }
         lessonsRunning: { type: integer }
         lessonsScheduled: { type: integer }
-        uncovered: { type: array, items: { $ref: '#/components/schemas/UncoveredLesson' } }
-        availableTeachers: { type: array, items: { $ref: '#/components/schemas/PersonRef' } }
+        uncovered:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/UncoveredLesson" },
+          }
+        availableTeachers:
+          { type: array, items: { $ref: "#/components/schemas/PersonRef" } }
     CoverRequest:
       type: object
       required: [lessonId, teacherId]
       properties: { lessonId: { type: string }, teacherId: { type: string } }
-    ShiftFilter: { type: string, enum: [all, morning, day] }
+    ShiftFilter: { type: string, description: A shift ID, or "all" }
     AttendanceReport:
       type: object
-      required: [target, days, classes]
+      required: [target, shifts, days, classes]
       properties:
+        shifts:
+          type: array
+          description: The shifts this person may choose
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              {
+                id: { type: string },
+                name: { $ref: "#/components/schemas/LocalizedText" },
+              }
         target: { type: number }
         days:
           type: array
@@ -585,20 +3066,25 @@ components:
             required: [id, name, present, enrolled]
             properties:
               id: { type: string }
-              name: { $ref: '#/components/schemas/LocalizedText' }
+              name: { $ref: "#/components/schemas/LocalizedText" }
               present: { type: integer }
               enrolled: { type: integer }
     ApprovalStatus: { type: string, enum: [pending, approved, declined] }
     Approval:
       type: object
-      required: [id, kind, status, title, detail, requestedBy, requestedAt, dueToday]
+      required:
+        [id, kind, status, title, detail, requestedBy, requestedAt, dueToday]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [leave, admission, purchase, result_correction] }
-        status: { $ref: '#/components/schemas/ApprovalStatus' }
-        title: { $ref: '#/components/schemas/LocalizedText' }
-        detail: { $ref: '#/components/schemas/LocalizedText' }
-        requestedBy: { $ref: '#/components/schemas/LocalizedText' }
+        kind:
+          {
+            type: string,
+            enum: [leave, admission, purchase, result_correction],
+          }
+        status: { $ref: "#/components/schemas/ApprovalStatus" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        detail: { $ref: "#/components/schemas/LocalizedText" }
+        requestedBy: { $ref: "#/components/schemas/LocalizedText" }
         requestedAt: { type: string, format: date-time }
         dueToday: { type: boolean }
         reason: { type: string }
@@ -611,57 +3097,68 @@ components:
     PageInfo:
       type: object
       required: [page, pageSize, total]
-      properties: { page: { type: integer }, pageSize: { type: integer }, total: { type: integer } }
+      properties:
+        {
+          page: { type: integer },
+          pageSize: { type: integer },
+          total: { type: integer },
+        }
     ApprovalPage:
       type: object
       required: [items, pageInfo]
       properties:
-        items: { type: array, items: { $ref: '#/components/schemas/Approval' } }
-        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+        items: { type: array, items: { $ref: "#/components/schemas/Approval" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
     Audience: { type: string, enum: [everyone, students, guardians, staff] }
     Notice:
       type: object
-      required: [id, title, body, audience, publishedOn, state, important, author]
+      required:
+        [id, title, body, audience, publishedOn, state, important, author]
       properties:
         id: { type: string }
-        title: { $ref: '#/components/schemas/LocalizedText' }
-        body: { $ref: '#/components/schemas/LocalizedText' }
-        audience: { $ref: '#/components/schemas/Audience' }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        body: { $ref: "#/components/schemas/LocalizedText" }
+        audience: { $ref: "#/components/schemas/Audience" }
         publishedOn: { type: string, format: date }
         state: { type: string, enum: [published, scheduled] }
         important: { type: boolean }
-        author: { $ref: '#/components/schemas/LocalizedText' }
+        author: { $ref: "#/components/schemas/LocalizedText" }
     NoticeDraft:
       type: object
       required: [title, body, audience, publishOn, important]
       properties:
         title: { type: string, minLength: 1, maxLength: 90 }
         body: { type: string, minLength: 1, maxLength: 4000 }
-        audience: { $ref: '#/components/schemas/Audience' }
+        audience: { $ref: "#/components/schemas/Audience" }
         publishOn: { type: string, format: date }
         important: { type: boolean }
     NoticePage:
       type: object
       required: [items, pageInfo]
       properties:
-        items: { type: array, items: { $ref: '#/components/schemas/Notice' } }
-        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+        items: { type: array, items: { $ref: "#/components/schemas/Notice" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
     ActivityEntry:
       type: object
       required: [id, kind, actor, summary, at]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [attendance, approval, notice, admission, staff] }
-        actor: { $ref: '#/components/schemas/LocalizedText' }
-        summary: { $ref: '#/components/schemas/LocalizedText' }
+        kind:
+          {
+            type: string,
+            enum:
+              [attendance, approval, notice, admission, staff, administration],
+          }
+        actor: { $ref: "#/components/schemas/LocalizedText" }
+        summary: { $ref: "#/components/schemas/LocalizedText" }
         at: { type: string, format: date-time }
     Notification:
       type: object
       required: [id, kind, title, at, read, target]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [approval, notice, attendance] }
-        title: { $ref: '#/components/schemas/LocalizedText' }
+        kind: { type: string, enum: [approval, notice, attendance, access] }
+        title: { $ref: "#/components/schemas/LocalizedText" }
         at: { type: string, format: date-time }
         read: { type: boolean }
         target: { type: string, enum: [approvals, notices, overview] }
@@ -669,3 +3166,1421 @@ components:
       type: object
       required: [ids]
       properties: { ids: { type: array, minItems: 1, items: { type: string } } }
+    Language: { type: string, enum: [en, bn] }
+    Weekday: { type: integer, minimum: 0, maximum: 6, description: 0 is Sunday }
+    RecordStatus: { type: string, enum: [active, archived] }
+    YearStatus:
+      { type: string, enum: [draft, upcoming, active, completed, archived] }
+    EventStatus: { type: string, enum: [scheduled, cancelled, archived] }
+    MemberStatus: { type: string, enum: [active, invited, suspended] }
+    UserCategory:
+      { type: string, enum: [leadership, teacher, staff, student, guardian] }
+    AssignmentStatus: { type: string, enum: [active, expired, revoked, paused] }
+    SubjectCategory:
+      {
+        type: string,
+        enum:
+          [
+            language,
+            mathematics,
+            science,
+            business,
+            humanities,
+            religion,
+            technology,
+            arts,
+            physical,
+            other,
+          ],
+      }
+    RoomCategory:
+      {
+        type: string,
+        enum:
+          [
+            classroom,
+            science_lab,
+            computer_lab,
+            language_lab,
+            hall,
+            activity_room,
+            other,
+          ],
+      }
+    EventCategory:
+      {
+        type: string,
+        enum: [event, holiday, closure, examination, important_date],
+      }
+    PolicyKind:
+      {
+        type: string,
+        enum: [attendance, grading, discipline, approvals, corrections],
+      }
+    ApprovalKind:
+      { type: string, enum: [leave, admission, purchase, result_correction] }
+    AuditAction:
+      {
+        type: string,
+        enum:
+          [
+            created,
+            updated,
+            status_changed,
+            archived,
+            restored,
+            deleted,
+            granted,
+            revoked,
+            suspended,
+            reactivated,
+            invited,
+            credential_reset,
+            imported,
+            decided,
+            published,
+            assigned,
+          ],
+      }
+    AuditResource:
+      {
+        type: string,
+        enum:
+          [
+            institution,
+            campus,
+            academic_year,
+            academic_session,
+            term,
+            shift,
+            class,
+            group,
+            section,
+            subject,
+            subject_mapping,
+            room,
+            calendar_event,
+            policy,
+            member,
+            role,
+            assignment,
+            import,
+            approval,
+            notice,
+            cover,
+          ],
+      }
+    RecordBase:
+      type: object
+      required: [id, version, dependents, locked]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        dependents:
+          { type: integer, description: How many records use this one }
+        locked:
+          {
+            type: boolean,
+            description: Belongs to a completed or archived year and can no longer change,
+          }
+    StatusChange:
+      type: object
+      description: The reason is required when the change is exceptional
+      required: [status, version]
+      properties:
+        status: { type: string }
+        version: { type: integer }
+        reason: { type: string }
+    ReasonOnly:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    AttendanceSession:
+      type: object
+      required: [name, opensAt, closesAt]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        opensAt: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+        closesAt: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+    SubjectTeacher:
+      type: object
+      required: [sectionId, teacherId]
+      properties:
+        sectionId: { type: string }
+        teacherId: { type: string, description: User ID }
+    CampusInput:
+      type: object
+      required: [name, code, address]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        address: { $ref: "#/components/schemas/LocalizedText" }
+    CampusUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/CampusInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    Campus:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/CampusInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    CampusPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Campus" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    AcademicYearInput:
+      type: object
+      required: [name, code, startsOn, endsOn]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+    AcademicYearUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/AcademicYearInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    AcademicYear:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/AcademicYearInput" },
+          {
+            type: object,
+            required: [status],
+            properties: { status: { $ref: "#/components/schemas/YearStatus" } },
+          },
+        ]
+    AcademicYearPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          { type: array, items: { $ref: "#/components/schemas/AcademicYear" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    AcademicSessionInput:
+      type: object
+      required: [yearId, name, code, startsOn, endsOn, classIds]
+      properties:
+        yearId: { type: string }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+        classIds: { type: array, items: { type: string } }
+    AcademicSessionUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/AcademicSessionInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    AcademicSession:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/AcademicSessionInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    AcademicSessionPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/AcademicSession" },
+          }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    TermInput:
+      type: object
+      required: [yearId, sessionId, kind, name, code, startsOn, endsOn]
+      properties:
+        yearId: { type: string }
+        sessionId: { type: [string, "null"] }
+        kind: { type: string, enum: [term, semester] }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+    TermUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/TermInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    Term:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/TermInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    TermPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Term" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    ShiftInput:
+      type: object
+      required: [name, code, startsAt, endsAt, attendanceSessions]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        startsAt: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+        endsAt: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+        attendanceSessions:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/AttendanceSession" },
+          }
+    ShiftUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/ShiftInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    Shift:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/ShiftInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    ShiftPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Shift" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    ClassLevelInput:
+      type: object
+      required: [name, code, level, groupIds]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        level: { type: integer, minimum: 0, maximum: 20 }
+        groupIds: { type: array, items: { type: string } }
+    ClassLevelUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/ClassLevelInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    ClassLevel:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/ClassLevelInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    ClassLevelPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          { type: array, items: { $ref: "#/components/schemas/ClassLevel" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    ClassGroupInput:
+      type: object
+      required: [name, code]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+    ClassGroupUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/ClassGroupInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    ClassGroup:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/ClassGroupInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    ClassGroupPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          { type: array, items: { $ref: "#/components/schemas/ClassGroup" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    SectionInput:
+      type: object
+      required:
+        [
+          yearId,
+          classId,
+          groupId,
+          shiftId,
+          campusId,
+          name,
+          code,
+          capacity,
+          roomId,
+          classTeacherId,
+        ]
+      properties:
+        yearId: { type: string }
+        classId: { type: string }
+        groupId: { type: [string, "null"] }
+        shiftId: { type: string }
+        campusId: { type: string }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        capacity: { type: integer, minimum: 1, maximum: 500 }
+        roomId: { type: [string, "null"] }
+        classTeacherId: { type: [string, "null"] }
+    SectionUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/SectionInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    Section:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/SectionInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    SectionPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Section" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    SubjectInput:
+      type: object
+      required: [name, code, category, format, theoryMarks, practicalMarks]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        category: { $ref: "#/components/schemas/SubjectCategory" }
+        format: { type: string, enum: [theory, practical, both] }
+        theoryMarks: { type: integer }
+        practicalMarks: { type: integer }
+    SubjectUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/SubjectInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    Subject:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/SubjectInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    SubjectPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Subject" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    SubjectMappingInput:
+      type: object
+      required:
+        [
+          yearId,
+          subjectId,
+          classId,
+          requirement,
+          groupIds,
+          sectionIds,
+          teachers,
+        ]
+      properties:
+        yearId: { type: string }
+        subjectId: { type: string }
+        classId: { type: string }
+        requirement: { type: string, enum: [compulsory, optional] }
+        groupIds: { type: array, items: { type: string } }
+        sectionIds: { type: array, items: { type: string } }
+        teachers:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/SubjectTeacher" },
+          }
+    SubjectMappingUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/SubjectMappingInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    SubjectMapping:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/SubjectMappingInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    SubjectMappingPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/SubjectMapping" },
+          }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    RoomInput:
+      type: object
+      required:
+        [
+          name,
+          code,
+          campusId,
+          building,
+          floor,
+          capacity,
+          category,
+          availability,
+        ]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        campusId: { type: string }
+        building: { type: string }
+        floor: { type: string }
+        capacity: { type: integer, minimum: 1, maximum: 5000 }
+        category: { $ref: "#/components/schemas/RoomCategory" }
+        availability: { type: string, enum: [available, reserved, maintenance] }
+    RoomUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RoomInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    Room:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/RoomInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              { status: { $ref: "#/components/schemas/RecordStatus" } },
+          },
+        ]
+    RoomPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Room" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    CalendarEventInput:
+      type: object
+      required: [yearId, title, details, category, startsOn, endsOn]
+      properties:
+        yearId: { type: string }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        details: { type: string }
+        category: { $ref: "#/components/schemas/EventCategory" }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+    CalendarEventUpdate:
+      allOf:
+        [
+          { $ref: "#/components/schemas/CalendarEventInput" },
+          {
+            type: object,
+            required: [version],
+            properties: { version: { type: integer } },
+          },
+        ]
+    CalendarEvent:
+      allOf:
+        [
+          { $ref: "#/components/schemas/RecordBase" },
+          { $ref: "#/components/schemas/CalendarEventInput" },
+          {
+            type: object,
+            required: [status],
+            properties:
+              {
+                status: { $ref: "#/components/schemas/EventStatus" },
+                cancelReason: { type: string },
+              },
+          },
+        ]
+    CalendarEventPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          { type: array, items: { $ref: "#/components/schemas/CalendarEvent" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    ReferenceItem:
+      type: object
+      required: [id, name, code, status]
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        status: { type: string }
+        yearId: { type: string }
+        classId: { type: string }
+        groupId: { type: [string, "null"] }
+        groupIds: { type: array, items: { type: string } }
+        shiftId: { type: string }
+        campusId: { type: string }
+        capacity: { type: integer }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+    AcademicReference:
+      type: object
+      required:
+        [
+          today,
+          activeYearId,
+          campuses,
+          years,
+          sessions,
+          terms,
+          shifts,
+          classes,
+          groups,
+          sections,
+          subjects,
+          rooms,
+          teachers,
+        ]
+      properties:
+        today: { type: string, format: date }
+        activeYearId: { type: [string, "null"] }
+        campuses:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        years:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        sessions:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        terms:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        shifts:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        classes:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        groups:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        sections:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        subjects:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        rooms:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+        teachers:
+          { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
+    AcademicReadiness:
+      type: object
+      required: [yearId, items]
+      properties:
+        yearId: { type: [string, "null"] }
+        items:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [key, total, missing],
+                properties:
+                  {
+                    key:
+                      {
+                        type: string,
+                        enum:
+                          [
+                            year,
+                            terms,
+                            shifts,
+                            classes,
+                            sections,
+                            class_teachers,
+                            section_rooms,
+                            subject_mappings,
+                            subject_teachers,
+                            calendar,
+                            policies,
+                          ],
+                      },
+                    total: { type: integer },
+                    missing: { type: integer },
+                  },
+              },
+          }
+    Dependency:
+      type: object
+      required: [resource, id, name, active]
+      properties:
+        resource: { $ref: "#/components/schemas/AuditResource" }
+        id: { type: string }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        active:
+          { type: boolean, description: An active one also stops archiving }
+    Theme:
+      type: object
+      required: [primary, signature, secondary, sun]
+      properties:
+        primary: { $ref: "#/components/schemas/HexColor" }
+        signature: { $ref: "#/components/schemas/HexColor" }
+        secondary: { $ref: "#/components/schemas/HexColor" }
+        sun: { $ref: "#/components/schemas/HexColor" }
+    InstitutionProfile:
+      type: object
+      required:
+        [name, shortName, code, eiin, kind, address, phone, email, website]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        shortName: { $ref: "#/components/schemas/LocalizedText" }
+        code: { type: string }
+        eiin:
+          { type: string, description: Six digits, or empty until confirmed }
+        kind: { type: string, enum: [school, college, school_college] }
+        address: { $ref: "#/components/schemas/LocalizedText" }
+        phone: { type: string }
+        email: { type: string }
+        website: { type: string }
+    InstitutionPreferences:
+      type: object
+      required:
+        [
+          defaultLanguage,
+          timeZone,
+          weekStartsOn,
+          weekend,
+          defaultSectionCapacity,
+        ]
+      properties:
+        defaultLanguage: { $ref: "#/components/schemas/Language" }
+        timeZone:
+          {
+            type: string,
+            enum: [Asia/Dhaka, Asia/Kolkata, Asia/Karachi, Asia/Dubai, UTC],
+          }
+        weekStartsOn: { $ref: "#/components/schemas/Weekday" }
+        weekend:
+          { type: array, items: { $ref: "#/components/schemas/Weekday" } }
+        defaultSectionCapacity: { type: integer, minimum: 1, maximum: 500 }
+    InstitutionSettings:
+      type: object
+      required:
+        [
+          version,
+          profile,
+          theme,
+          defaultTheme,
+          emblem,
+          preferences,
+          enabledWorkspaces,
+        ]
+      properties:
+        version: { type: integer }
+        profile: { $ref: "#/components/schemas/InstitutionProfile" }
+        theme: { $ref: "#/components/schemas/Theme" }
+        defaultTheme: { $ref: "#/components/schemas/Theme" }
+        emblem:
+          {
+            type: object,
+            required: [src, width, height, icon],
+            properties:
+              {
+                src: { type: string },
+                width: { type: integer },
+                height: { type: integer },
+                icon: { type: string },
+              },
+          }
+        preferences: { $ref: "#/components/schemas/InstitutionPreferences" }
+        enabledWorkspaces:
+          { type: array, items: { $ref: "#/components/schemas/WorkspaceId" } }
+    ProfileUpdate:
+      type: object
+      required: [version, profile]
+      properties:
+        version: { type: integer }
+        profile: { $ref: "#/components/schemas/InstitutionProfile" }
+    BrandingUpdate:
+      type: object
+      required: [version, theme]
+      properties:
+        version: { type: integer }
+        theme: { $ref: "#/components/schemas/Theme" }
+    PreferencesUpdate:
+      type: object
+      required: [version, preferences]
+      properties:
+        version: { type: integer }
+        preferences: { $ref: "#/components/schemas/InstitutionPreferences" }
+    ModulesUpdate:
+      type: object
+      required: [version, enabledWorkspaces]
+      properties:
+        version: { type: integer }
+        enabledWorkspaces:
+          { type: array, items: { $ref: "#/components/schemas/WorkspaceId" } }
+    AttendancePolicy:
+      type: object
+      required:
+        [
+          targetPercent,
+          minimumPercent,
+          lateAfterMinutes,
+          absentAfterMinutes,
+          lateCountsAsPresent,
+          countBy,
+        ]
+      properties:
+        targetPercent: { type: number, minimum: 0, maximum: 100 }
+        minimumPercent: { type: number, minimum: 0, maximum: 100 }
+        lateAfterMinutes: { type: integer }
+        absentAfterMinutes: { type: integer }
+        lateCountsAsPresent: { type: boolean }
+        countBy: { type: string, enum: [day, session] }
+    GradeBand:
+      type: object
+      required: [grade, from, to, point]
+      properties:
+        grade: { type: string }
+        from: { type: number, minimum: 0, maximum: 100 }
+        to: { type: number, minimum: 0, maximum: 100 }
+        point: { type: number, minimum: 0 }
+    GradingTemplate:
+      type: object
+      required:
+        [
+          id,
+          name,
+          maxPoint,
+          passPercent,
+          optionalSubjectBonus,
+          isDefault,
+          bands,
+        ]
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        maxPoint: { type: number, minimum: 1 }
+        passPercent: { type: number, minimum: 0, maximum: 100 }
+        optionalSubjectBonus: { type: boolean }
+        isDefault: { type: boolean }
+        bands:
+          { type: array, items: { $ref: "#/components/schemas/GradeBand" } }
+    GradingPolicy:
+      type: object
+      required: [templates]
+      properties:
+        templates:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/GradingTemplate" },
+          }
+    DisciplinePolicy:
+      type: object
+      required: [countWithinDays, steps]
+      properties:
+        countWithinDays: { type: integer }
+        steps:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [name, afterIncidents, handledBy, informGuardian],
+                properties:
+                  {
+                    name: { $ref: "#/components/schemas/LocalizedText" },
+                    afterIncidents: { type: integer },
+                    handledBy: { $ref: "#/components/schemas/RoleId" },
+                    informGuardian: { type: boolean },
+                  },
+              },
+          }
+    ApprovalPolicy:
+      type: object
+      required: [rules]
+      properties:
+        rules:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [kind, approvers, secondApprover, answerWithinDays],
+                properties:
+                  {
+                    kind: { $ref: "#/components/schemas/ApprovalKind" },
+                    approvers:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/RoleId" },
+                      },
+                    secondApprover:
+                      {
+                        oneOf:
+                          [
+                            { $ref: "#/components/schemas/RoleId" },
+                            { type: "null" },
+                          ],
+                      },
+                    answerWithinDays: { type: integer },
+                  },
+              },
+          }
+    CorrectionPolicy:
+      type: object
+      required:
+        [requestedBy, approvedBy, windowDays, reasonRequired, allowInClosedYear]
+      properties:
+        requestedBy:
+          { type: array, items: { $ref: "#/components/schemas/RoleId" } }
+        approvedBy:
+          { type: array, items: { $ref: "#/components/schemas/RoleId" } }
+        windowDays: { type: integer }
+        reasonRequired: { type: boolean }
+        allowInClosedYear: { type: boolean }
+    PolicyRevision:
+      type: object
+      description: Holds the one property that matches the kind of policy
+      required: [revision, effectiveFrom, demonstration, savedBy, savedAt, note]
+      properties:
+        revision: { type: integer }
+        effectiveFrom: { type: string, format: date }
+        demonstration:
+          {
+            type: boolean,
+            description: True until the school saves its own rule,
+          }
+        savedBy:
+          {
+            oneOf:
+              [
+                { $ref: "#/components/schemas/LocalizedText" },
+                { type: "null" },
+              ],
+          }
+        savedAt: { type: string, format: date-time }
+        note: { type: string }
+        attendance: { $ref: "#/components/schemas/AttendancePolicy" }
+        grading: { $ref: "#/components/schemas/GradingPolicy" }
+        discipline: { $ref: "#/components/schemas/DisciplinePolicy" }
+        approvals: { $ref: "#/components/schemas/ApprovalPolicy" }
+        corrections: { $ref: "#/components/schemas/CorrectionPolicy" }
+    Policy:
+      type: object
+      description: Revisions are newest first
+      required: [kind, currentRevision, revisions]
+      properties:
+        kind: { $ref: "#/components/schemas/PolicyKind" }
+        currentRevision: { type: integer }
+        revisions:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/PolicyRevision" },
+          }
+    PolicyUpdate:
+      type: object
+      required: [expectedRevision, effectiveFrom, note]
+      properties:
+        expectedRevision:
+          { type: integer, description: The newest revision that was read }
+        effectiveFrom: { type: string, format: date }
+        note: { type: string, maxLength: 300 }
+        attendance: { $ref: "#/components/schemas/AttendancePolicy" }
+        grading: { $ref: "#/components/schemas/GradingPolicy" }
+        discipline: { $ref: "#/components/schemas/DisciplinePolicy" }
+        approvals: { $ref: "#/components/schemas/ApprovalPolicy" }
+        corrections: { $ref: "#/components/schemas/CorrectionPolicy" }
+    Member:
+      type: object
+      required:
+        [
+          id,
+          userId,
+          version,
+          name,
+          institutionalId,
+          category,
+          title,
+          department,
+          status,
+          roles,
+        ]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        version: { type: integer }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        institutionalId: { type: string }
+        category: { $ref: "#/components/schemas/UserCategory" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        department: { $ref: "#/components/schemas/LocalizedText" }
+        status: { $ref: "#/components/schemas/MemberStatus" }
+        roles: { type: array, items: { $ref: "#/components/schemas/RoleId" } }
+    MemberPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Member" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    EffectiveGrant:
+      type: object
+      required: [permission, scope, sources]
+      properties:
+        permission: { $ref: "#/components/schemas/Permission" }
+        scope: { $ref: "#/components/schemas/Scope" }
+        sources:
+          { type: array, description: Assignment IDs, items: { type: string } }
+    MemberDetail:
+      type: object
+      required:
+        [
+          id,
+          userId,
+          version,
+          name,
+          institutionalId,
+          category,
+          title,
+          department,
+          status,
+          roles,
+          isSelf,
+          manageable,
+          assignments,
+          effective,
+          classTeacherOf,
+          teaches,
+          otherInstitutions,
+        ]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        version: { type: integer }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        institutionalId: { type: string }
+        category: { $ref: "#/components/schemas/UserCategory" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        department: { $ref: "#/components/schemas/LocalizedText" }
+        status: { $ref: "#/components/schemas/MemberStatus" }
+        roles: { type: array, items: { $ref: "#/components/schemas/RoleId" } }
+        isSelf: { type: boolean }
+        manageable:
+          {
+            type: boolean,
+            description: False when this person holds access the caller does not,
+          }
+        assignments:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/AssignmentRecord" },
+          }
+        effective:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/EffectiveGrant" },
+          }
+        classTeacherOf: { type: array, items: { type: string } }
+        teaches:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [subjectId, sectionId],
+                properties:
+                  { subjectId: { type: string }, sectionId: { type: string } },
+              },
+          }
+        otherInstitutions:
+          {
+            type: array,
+            description: Only those the caller also administers,
+            items: { $ref: "#/components/schemas/LocalizedText" },
+          }
+    MemberInput:
+      type: object
+      required: [name, institutionalId, category, title, department, start]
+      properties:
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        institutionalId: { type: string }
+        category: { $ref: "#/components/schemas/UserCategory" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        department: { $ref: "#/components/schemas/LocalizedText" }
+        start: { type: string, enum: [active, invited] }
+        existingUserId: { type: string }
+    MemberUpdate:
+      type: object
+      required: [version, name, institutionalId, category, title, department]
+      properties:
+        version: { type: integer }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        institutionalId: { type: string }
+        category: { $ref: "#/components/schemas/UserCategory" }
+        title: { $ref: "#/components/schemas/LocalizedText" }
+        department: { $ref: "#/components/schemas/LocalizedText" }
+    MemberStatusChange:
+      type: object
+      required: [status, version]
+      properties:
+        status: { $ref: "#/components/schemas/MemberStatus" }
+        version: { type: integer }
+        reason: { type: string }
+    CredentialReset:
+      type: object
+      required: [reference, simulated]
+      properties:
+        reference: { type: string }
+        simulated: { type: boolean }
+    LinkablePerson:
+      type: object
+      required: [userId, name, institutions]
+      properties:
+        userId: { type: string }
+        name: { $ref: "#/components/schemas/LocalizedText" }
+        institutions:
+          { type: array, items: { $ref: "#/components/schemas/LocalizedText" } }
+    AccessRequest:
+      type: object
+      description: permissions and endsOn belong to delegated_admin only
+      required: [memberId, role, scope]
+      properties:
+        memberId: { type: string }
+        role: { $ref: "#/components/schemas/RoleId" }
+        scope: { $ref: "#/components/schemas/Scope" }
+        permissions:
+          { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        endsOn: { type: string, format: date }
+        reason: { type: string, maxLength: 300 }
+    AccessRefusal:
+      type: object
+      required: [code]
+      properties:
+        code:
+          {
+            type: string,
+            enum:
+              [
+                self,
+                not_held,
+                scope_too_wide,
+                never_delegated,
+                role_not_assignable,
+                unknown_scope,
+                end_date,
+                nothing_chosen,
+                already_held,
+                member_inactive,
+                whole_school_only,
+              ],
+          }
+        permission: { $ref: "#/components/schemas/Permission" }
+    AccessPreview:
+      type: object
+      required: [grants, refusals, workspaceEnabled]
+      properties:
+        grants: { type: array, items: { $ref: "#/components/schemas/Grant" } }
+        refusals:
+          { type: array, items: { $ref: "#/components/schemas/AccessRefusal" } }
+        workspaceEnabled: { type: boolean }
+    AssignmentRecord:
+      type: object
+      description: paused means the person who delegated no longer holds the right, or is suspended
+      required:
+        [id, memberId, person, role, scope, status, grantedBy, grantedAt]
+      properties:
+        id: { type: string }
+        memberId: { type: string }
+        person: { $ref: "#/components/schemas/LocalizedText" }
+        role: { $ref: "#/components/schemas/RoleId" }
+        scope: { $ref: "#/components/schemas/Scope" }
+        status: { $ref: "#/components/schemas/AssignmentStatus" }
+        permissions:
+          { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        endsOn: { type: string, format: date }
+        grantedBy:
+          {
+            oneOf:
+              [
+                { $ref: "#/components/schemas/LocalizedText" },
+                { type: "null" },
+              ],
+          }
+        grantedAt: { type: string, format: date-time }
+        grantReason: { type: string }
+        revokedBy: { $ref: "#/components/schemas/LocalizedText" }
+        revokedAt: { type: string, format: date-time }
+        revokeReason: { type: string }
+    AssignmentPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/AssignmentRecord" },
+          }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    RoleDefinition:
+      type: object
+      required:
+        [
+          id,
+          version,
+          workspace,
+          permissions,
+          defaultPermissions,
+          holders,
+          editable,
+          assignable,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/RoleId" }
+        version: { type: integer }
+        workspace: { $ref: "#/components/schemas/WorkspaceId" }
+        permissions:
+          { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        defaultPermissions:
+          { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        holders: { type: integer }
+        editable: { type: boolean }
+        assignable: { type: boolean }
+    RoleUpdate:
+      type: object
+      required: [version, permissions, reason]
+      properties:
+        version: { type: integer }
+        permissions:
+          { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    ImportKind:
+      { type: string, enum: [classes, sections, subjects, rooms, accounts] }
+    ImportRow:
+      type: object
+      required: [line, values]
+      properties:
+        line: { type: integer }
+        values: { type: object, additionalProperties: { type: string } }
+    ImportRequest:
+      type: object
+      required: [kind, fileName, rows]
+      properties:
+        kind: { $ref: "#/components/schemas/ImportKind" }
+        fileName: { type: string, maxLength: 120 }
+        rows:
+          {
+            type: array,
+            minItems: 1,
+            maxItems: 500,
+            items: { $ref: "#/components/schemas/ImportRow" },
+          }
+    ImportCheck:
+      type: object
+      required: [line, result, problems]
+      properties:
+        line: { type: integer }
+        result: { type: string, enum: [valid, duplicate, invalid] }
+        problems:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [column, code],
+                properties:
+                  { column: { type: string }, code: { type: string } },
+              },
+          }
+    ImportCounts:
+      type: object
+      required: [total, valid, duplicate, invalid]
+      properties:
+        total: { type: integer }
+        valid: { type: integer }
+        duplicate: { type: integer }
+        invalid: { type: integer }
+    ImportPreview:
+      type: object
+      required: [counts, rows]
+      properties:
+        counts: { $ref: "#/components/schemas/ImportCounts" }
+        rows:
+          { type: array, items: { $ref: "#/components/schemas/ImportCheck" } }
+    ImportRun:
+      type: object
+      required: [id, kind, fileName, by, at, added, counts, skipped]
+      properties:
+        id: { type: string }
+        kind: { $ref: "#/components/schemas/ImportKind" }
+        fileName: { type: string }
+        by: { $ref: "#/components/schemas/LocalizedText" }
+        at: { type: string, format: date-time }
+        added: { type: integer }
+        counts: { $ref: "#/components/schemas/ImportCounts" }
+        skipped:
+          { type: array, items: { $ref: "#/components/schemas/ImportCheck" } }
+    ImportPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          { type: array, items: { $ref: "#/components/schemas/ImportRun" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }
+    AuditChange:
+      type: object
+      required: [field, before, after]
+      properties:
+        field: { type: string }
+        before:
+          {
+            oneOf:
+              [
+                { $ref: "#/components/schemas/LocalizedText" },
+                { type: "null" },
+              ],
+          }
+        after:
+          {
+            oneOf:
+              [
+                { $ref: "#/components/schemas/LocalizedText" },
+                { type: "null" },
+              ],
+          }
+    AuditRecord:
+      type: object
+      required:
+        [
+          id,
+          at,
+          actorId,
+          actor,
+          action,
+          resource,
+          resourceId,
+          resourceName,
+          institution,
+          changes,
+        ]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actorId: { type: string }
+        actor: { $ref: "#/components/schemas/LocalizedText" }
+        action: { $ref: "#/components/schemas/AuditAction" }
+        resource: { $ref: "#/components/schemas/AuditResource" }
+        resourceId: { type: string }
+        resourceName: { $ref: "#/components/schemas/LocalizedText" }
+        institution: { $ref: "#/components/schemas/LocalizedText" }
+        changes:
+          { type: array, items: { $ref: "#/components/schemas/AuditChange" } }
+        reason: { type: string }
+    AuditPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items:
+          { type: array, items: { $ref: "#/components/schemas/AuditRecord" } }
+        pageInfo: { $ref: "#/components/schemas/PageInfo" }

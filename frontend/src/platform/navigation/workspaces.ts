@@ -121,6 +121,7 @@ export const workspaceOfRole: Record<RoleId, WorkspaceId> = {
   inventory: 'inventory',
   hr: 'hr',
   campus_services: 'campus',
+  general_staff: 'campus',
 };
 
 /** The workspaces this person can open, their main one first. */

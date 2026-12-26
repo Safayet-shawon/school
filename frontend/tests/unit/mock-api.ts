@@ -38,6 +38,11 @@ export const read = async (path: string, caller?: Caller) => (await call(path, c
 export const send = (path: string, body: unknown, caller?: Caller) =>
   call(path, caller, { method: 'POST', body: JSON.stringify(body) });
 
+export const put = (path: string, body: unknown, caller?: Caller) =>
+  call(path, caller, { method: 'PUT', body: JSON.stringify(body) });
+
+export const remove = (path: string, caller?: Caller) => call(path, caller, { method: 'DELETE' });
+
 /** Starts the fictional API for a file, with fresh records and the usual clock in every test. */
 export function setUpMockApi() {
   beforeAll(() => mockServer.listen({ onUnhandledFrame: 'error' }));
