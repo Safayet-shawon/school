@@ -10,6 +10,7 @@ import { ExitList } from '@/design-system/motion/exit-list';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
 import { DecisionButtons, useDecisions } from '../approvals/decision-buttons';
+import { firstApprovals } from './first-view';
 import { useApprovals } from '../approvals/queries';
 import { QueryView } from '@/shared/shell/query-view';
 
@@ -17,7 +18,7 @@ export function ApprovalsCard({ className }: { className?: string }) {
   const t = useTranslations('Approvals');
   const common = useTranslations('Common');
   const localized = useLocalized();
-  const query = useApprovals({ status: 'pending', page: 1, pageSize: 4 });
+  const query = useApprovals(firstApprovals);
   const { approve, decline, dialog } = useDecisions();
   return (
     <Card aria-labelledby="approvals-title" className={className}>
@@ -45,7 +46,7 @@ export function ApprovalsCard({ className }: { className?: string }) {
               items={page.items}
               getKey={(approval) => approval.id}
               className="mx-4 divide-y divide-line border-t border-line md:mx-6"
-              itemClassName="py-4"
+              itemClassName="py-3 max-md:nth-2:border-b-0 max-md:nth-[n+3]:hidden md:py-4"
               render={(approval) => (
                 <div className="grid gap-3 md:flex md:items-center md:justify-between md:gap-6">
                   <div className="min-w-0">

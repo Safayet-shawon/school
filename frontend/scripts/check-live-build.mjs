@@ -1,0 +1,36 @@
+/**
+ * Fails if a build made with NEXT_PUBLIC_API_MODE=live carries anything from the
+ * demo: fictional records in the browser's files, or a mock address on the server.
+ *
+ *   NEXT_PUBLIC_API_MODE=live NEXT_PUBLIC_DEMO_TOOLS=false pnpm build && pnpm test:live
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const demoOnly = [
+  'demo-pass-2026',
+  'usr_farhana',
+  'Farhana Sultana',
+  'ADM-1001',
+  'apr_001',
+  'api/demo/reset',
+];
+const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(
+  (entry) => entry.isFile() && /\.(js|css|json)$/.test(entry.name),
+);
+const problems = [];
+for (const entry of files) {
+  const text = readFileSync(join(entry.parentPath, entry.name), 'utf8');
+  for (const word of demoOnly) {
+    if (text.includes(word)) problems.push(`"${word}" is in ${entry.name}`);
+  }
+}
+const routes = readFileSync('.next/app-path-routes-manifest.json', 'utf8');
+if (routes.includes('/api/')) problems.push('A mock API route is part of the build');
+if (files.length === 0) problems.push('No browser files were found');
+
+if (problems.length > 0) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.warn(`Checked ${files.length} browser files. No demo data and no mock routes.`);

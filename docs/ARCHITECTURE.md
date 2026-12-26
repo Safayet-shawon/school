@@ -10,11 +10,12 @@ frontend/
     shared/         Sign-in, shell, notices and demo tools, used by every section.
     platform/       Tenancy, session, permissions, navigation.
     design-system/  Tokens and components. Knows nothing about schools.
-    api/            Contract types, HTTP client, services.
-    mocks/          Mock API and fictional records.
+    api/            Contract types, HTTP clients, services, cache keys.
+    mocks/          Mock API, access rules and fictional records.
     i18n/           Languages, formats, localised links.
     config/         Environment, demo cookies, preferences.
   messages/         en.json and bn.json
+  scripts/          Performance measurement and the live-build check
   tests/            unit and e2e
 backend/            Reserved. Same section names, no code yet.
 contracts/          openapi.yaml, the source of all API types
@@ -31,9 +32,25 @@ Three rules are enforced by ESLint:
 
 ## A request
 
-A component calls a query hook. The hook calls a service, and the service calls the typed client in `src/api/client.ts`. In mock mode MSW answers it in the browser. In live mode the same request goes to the backend, and no screen changes.
+A component calls a query hook. The hook calls a service, and the service calls the typed client in `src/api/client.ts`. It is an ordinary HTTP request to `/api/v1` in both modes. In mock mode a route on the Next.js server answers it with MSW handlers. In live mode the backend does, and no screen changes.
 
 Errors arrive as one `Problem` shape with a stable `code`. Screens translate the code and never show server text. A 401 on any request leads to the session-expired page.
+
+## Demo data
+
+Mock mode keeps synthetic records on the Next.js server, so changes survive a reload and a change of account.
+
+| Topic            | How it works                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Where            | `.demo-data/<browser>/<school>.json`, ignored by Git. `DEMO_DATA_DIR` moves it                                            |
+| Who shares it    | Nobody. Each browser gets a random ID in a cookie, and with it a copy of its own                                          |
+| Relationships    | Records point at people and notices by ID. Names are looked up when an answer is built                                    |
+| Schools          | One file each, with its own people. Only Farhana Sultana and Nasrin Jahan work at more than one school                    |
+| Starting again   | Demo → Reset demo data. A changed format, or a damaged file, also starts again. Copies left alone for 30 days are removed |
+| Live mode        | Has none of this. Files named `route.mock.ts` are not routes in a live build, and CI checks the build for demo records    |
+| What not to type | Real names or details. The files are plain text, for development only                                                     |
+
+The code is in `src/mocks/data`: `types` (records), `seed` (starting records), `storage` (files), `store` (read, change, reset) and `views` (records into API answers).
 
 ## Tenancy
 
@@ -44,15 +61,26 @@ The server resolves the institution before rendering, so the first paint already
 
 `themeIssues` checks a palette's contrast. Run it before accepting an institution's colours.
 
+### One person, one school, everywhere
+
+`contextKey` joins the institution and the person. The same value is used in three places:
+
+- **Cache keys** all start with it, and records under any other key are removed when it changes.
+- **Requests** carry it as `X-Expected-Context`. If the backend resolves someone else, because another tab signed in or changed school, it answers 409 `context_changed`, does nothing, and the page reloads. The header never selects a tenant and grants nothing.
+- **Navigation** is built from the session's membership in that institution.
+
 ## Session and access
 
 Today a cookie names a fictional account. Later the backend sets an `HttpOnly`, `Secure`, `SameSite` session cookie, and the browser never sees a token. Nothing about credentials is kept in browser storage.
 
-Frontend permission checks only hide controls. See [Permissions](PERMISSIONS.md).
+A session holds the person, their membership in this institution, and separately any Zerosoft26 platform access. Frontend permission checks only hide controls. See [Permissions](PERMISSIONS.md).
 
 ## Rendering
 
-The language, institution and session are per request, so every page is rendered on the server on demand. Static text and layout arrive as HTML, and dashboard data loads in the browser. Search and the demo tools are separate downloads, and search loads when first opened.
+The language, institution and session are per request, so every page is rendered on the server on demand. The overview arrives in two steps in one response: a skeleton at once, then the finished page as soon as its records are read. The browser needs no script to show it, and its cache starts out filled.
+
+- A section lists its first records in a `reads.ts` file, and the page passes them to `Prefetched`. A read that fails is left out, and that card loads and reports the problem by itself.
+- Dialogs, search and the demo controls are separate downloads. `whenOpened` fetches a dialog's code when it opens, or four seconds after the page loads.
 
 ## Boundaries prepared for the backend
 

@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: frontend
+
+env:
+  # Any port Playwright or Next.js needs is local. No job uses a secret.
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  static:
+    name: Types, lint, format and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_API_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Contract and generated types agree
+        run: pnpm api:types && git diff --exit-code src/api/schema.gen.ts
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - name: Unit and contract tests
+        run: pnpm test
+
+  build-live:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_API_MODE: live
+      NEXT_PUBLIC_DEMO_TOOLS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - name: Holds no demo data
+        run: pnpm test:live
+
+  browser:
+    name: Browser tests (${{ matrix.shard }} of 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      NEXT_PUBLIC_API_MODE: mock
+      NEXT_PUBLIC_API_BASE_URL: /api/v1
+      NEXT_PUBLIC_DEMO_TOOLS: 'true'
+      # Empty means Playwright's own Chromium.
+      PW_CHANNEL: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/3
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-${{ matrix.shard }}
+          path: frontend/test-results
+          retention-days: 7

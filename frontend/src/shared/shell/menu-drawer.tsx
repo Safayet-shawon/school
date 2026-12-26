@@ -10,6 +10,7 @@ import { useLocalized } from '@/i18n/localized';
 import { useWorkspace } from '@/platform/workspace-context';
 import { useLanguageSwitch } from './language-switch';
 import { PlannedAreas } from './planned-areas';
+import { usePersonDetails } from './use-person-details';
 import { WorkspaceSwitcher } from './workspace-switcher';
 
 export function MenuDrawer({
@@ -23,6 +24,7 @@ export function MenuDrawer({
   const common = useTranslations('Common');
   const localized = useLocalized();
   const { session } = useWorkspace();
+  const { title } = usePersonDetails();
   const language = useLanguageSwitch();
   const signOut = useSignOut();
 
@@ -37,7 +39,7 @@ export function MenuDrawer({
         <Avatar name={localized(session.user.name)} size="lg" />
         <div className="min-w-0">
           <p className="truncate font-semibold">{localized(session.user.name)}</p>
-          <p className="text-label text-ink-secondary">{localized(session.user.title)}</p>
+          <p className="text-label text-ink-secondary">{title}</p>
         </div>
       </div>
       <div className="grid gap-4 border-t border-line px-5 py-5">

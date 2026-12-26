@@ -11,7 +11,7 @@ import { SkeletonRows, StateMessage } from '@/design-system/components/states';
 import { Text } from '@/design-system/components/typography';
 import { useCan } from '@/platform/workspace-context';
 import { QueryView } from '../shell/query-view';
-import { NoticeDialog } from './notice-dialog';
+import { NoticeDialog } from './lazy-notice-dialog';
 import { NoticeItem } from './notice-item';
 import { useNotices } from './queries';
 

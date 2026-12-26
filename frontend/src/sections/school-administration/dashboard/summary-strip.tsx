@@ -6,17 +6,19 @@ import type { DashboardSummary } from '@/api/types';
 import { useFormat } from '@/i18n/use-format';
 import { Skeleton } from '@/design-system/components/states';
 import { Link } from '@/i18n/navigation';
+import { useCan } from '@/platform/workspace-context';
 import { QueryView } from '@/shared/shell/query-view';
 import { useSummary } from './queries';
 
 const frame =
-  'grid grid-cols-2 overflow-hidden rounded-card border border-line bg-line gap-px shadow-card xl:grid-cols-4';
-const cell = 'block bg-surface p-4 md:px-6 md:py-5';
+  'grid grid-cols-2 overflow-hidden rounded-card border border-line bg-line gap-px shadow-card xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none';
+const cell = 'block bg-surface px-4 py-3 md:px-6 md:py-5';
 
 export function SummaryStrip() {
   const t = useTranslations('Dashboard.stats');
   const common = useTranslations('Common');
   const query = useSummary();
+  const figures = useCan()('approvals.view') ? 4 : 3;
   if (query.error && !query.data) {
     return (
       <div className="rounded-card border border-line bg-surface">
@@ -31,7 +33,7 @@ export function SummaryStrip() {
       query={query}
       loading={
         <div role="status" aria-label={common('loading')} className={frame}>
-          {[0, 1, 2, 3].map((index) => (
+          {Array.from({ length: figures }, (_, index) => (
             <div key={index} className={cell}>
               <Skeleton className="h-5 w-28 max-w-full" />
               <Skeleton className="mt-2 h-8 w-20" />
@@ -78,19 +80,21 @@ function Figures({ summary }: { summary: DashboardSummary }) {
           absent: count(add((group) => group.absent)),
         })}
       />
-      <Figure
-        label={
-          <Link
-            href="/admin/approvals"
-            className="rounded-xs text-primary underline-offset-4 hover:underline"
-          >
-            {t('approvals')}
-          </Link>
-        }
-        value={count(approvals.pending)}
-        beside={t('approvalsUnit', { count: approvals.pending })}
-        note={t('approvalsNote', { count: approvals.dueToday })}
-      />
+      {approvals ? (
+        <Figure
+          label={
+            <Link
+              href="/admin/approvals"
+              className="rounded-xs text-primary underline-offset-4 hover:underline"
+            >
+              {t('approvals')}
+            </Link>
+          }
+          value={count(approvals.pending)}
+          beside={t('approvalsUnit', { count: approvals.pending })}
+          note={t('approvalsNote', { count: approvals.dueToday })}
+        />
+      ) : null}
     </dl>
   );
 }

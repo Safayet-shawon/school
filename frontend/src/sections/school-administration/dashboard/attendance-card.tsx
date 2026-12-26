@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarX2 } from 'lucide-react';
+import { CalendarX2, Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useFormat } from '@/i18n/use-format';
 import { useState } from 'react';
@@ -11,19 +11,27 @@ import { Card, CardHeader } from '@/design-system/components/card';
 import { DataTable } from '@/design-system/components/data-table';
 import { Skeleton, StateMessage } from '@/design-system/components/states';
 import { Segmented } from '@/design-system/components/tabs';
+import { cn } from '@/design-system/lib/cn';
 import { useLocalized } from '@/i18n/localized';
+import { reachesShift } from '@/platform/access/permissions';
+import { useCan, useWorkspace } from '@/platform/workspace-context';
 import { QueryView } from '@/shared/shell/query-view';
 import { AttendanceChart } from './attendance-chart';
 import { useAttendance } from './queries';
+import { useAttendanceDownload } from './use-attendance-download';
 
 const shifts = ['all', 'morning', 'day'] as const satisfies readonly ShiftFilter[];
 
 export function AttendanceCard({ className }: { className?: string }) {
   const t = useTranslations('Dashboard.attendance');
   const format = useFormat();
-  const [shift, setShift] = useState<ShiftFilter>('all');
+  const { session } = useWorkspace();
+  const mayExport = useCan()('attendance.export');
+  const reachable = shifts.filter((value) => reachesShift(session, 'attendance.view', value));
+  const [shift, setShift] = useState<ShiftFilter>(reachable[0] ?? 'all');
   const [asTable, setAsTable] = useState(false);
   const query = useAttendance(shift);
+  const download = useAttendanceDownload();
 
   return (
     <Card aria-labelledby="attendance-title" className={className}>
@@ -37,7 +45,7 @@ export function AttendanceCard({ className }: { className?: string }) {
             label={t('shift')}
             value={shift}
             onValueChange={setShift}
-            options={shifts.map((value) => ({ value, label: t(`shift_${value}`) }))}
+            options={reachable.map((value) => ({ value, label: t(`shift_${value}`) }))}
           />
         }
       />
@@ -51,10 +59,22 @@ export function AttendanceCard({ className }: { className?: string }) {
               className="transition-opacity duration-(--dur-base) aria-busy:opacity-60"
             >
               {asTable ? <DaysTable report={report} /> : <AttendanceChart report={report} />}
-              <div className="px-2 pt-1 md:px-4">
+              <div className="flex justify-between px-2 pt-1 md:px-4">
                 <Button variant="ghost" size="sm" onClick={() => setAsTable(!asTable)}>
                   {asTable ? t('showChart') : t('showTable')}
                 </Button>
+                {mayExport ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="sm:hidden"
+                    loading={download.isPending}
+                    onClick={() => download.mutate(shift)}
+                  >
+                    {download.isPending ? null : <Download aria-hidden />}
+                    {t('download')}
+                  </Button>
+                ) : null}
               </div>
               <ClassList report={report} />
             </div>
@@ -70,7 +90,7 @@ function ChartSkeleton() {
   return (
     <div role="status" aria-label={common('loading')} className="px-4 pb-6 md:px-6">
       <Skeleton className="h-9 w-24" />
-      <Skeleton className="mt-4 h-60" />
+      <Skeleton className="mt-4 h-48 sm:h-60" />
       <div className="mt-14 space-y-5">
         {Array.from({ length: 7 }, (_, index) => (
           <Skeleton key={index} className="h-5" />
@@ -118,10 +138,14 @@ function DaysTable({ report }: { report: AttendanceReport }) {
   );
 }
 
+/** The classes that need attention come first, so a phone starts with those alone. */
+const shownOnPhones = 3;
+
 function ClassList({ report }: { report: AttendanceReport }) {
   const t = useTranslations('Dashboard.attendance');
   const format = useFormat();
   const localized = useLocalized();
+  const [all, setAll] = useState(false);
   const classes = report.classes
     .map((item) => ({ ...item, rate: item.present / item.enrolled }))
     .sort((a, b) => a.rate - b.rate);
@@ -132,10 +156,13 @@ function ClassList({ report }: { report: AttendanceReport }) {
         <span className="ml-1 text-label font-normal text-ink-muted">{t('byClassNote')}</span>
       </h3>
       <ul className="mt-2">
-        {classes.map((item) => (
+        {classes.map((item, index) => (
           <li
             key={item.id}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_1fr_auto]"
+            className={cn(
+              'grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_1fr_auto]',
+              index >= shownOnPhones && !all && 'max-sm:hidden',
+            )}
           >
             <span className="flex flex-wrap items-center gap-x-2">
               {localized(item.name)}
@@ -156,6 +183,17 @@ function ClassList({ report }: { report: AttendanceReport }) {
           </li>
         ))}
       </ul>
+      {classes.length > shownOnPhones ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="mt-2 w-full sm:hidden"
+        >
+          {all ? t('showFewer') : t('showAll', { count: classes.length })}
+        </Button>
+      ) : null}
     </div>
   );
 }

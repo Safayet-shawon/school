@@ -26,7 +26,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-line bg-surface md:flex">
       <Link
-        href={homePath(session)}
+        href={homePath(session, institution)}
         aria-label={localized(institution.name)}
         className="flex h-18 shrink-0 items-center justify-center gap-3 border-b border-line px-4 focus-visible:-outline-offset-2 lg:group-data-[collapsed=false]/shell:justify-start"
       >

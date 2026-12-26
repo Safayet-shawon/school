@@ -6,12 +6,14 @@ import { useState } from 'react';
 import { toProblem } from '@/api/problem';
 import type { Approval } from '@/api/types';
 import { Button } from '@/design-system/components/button';
-import { Field } from '@/design-system/components/field';
-import { Textarea } from '@/design-system/components/input';
-import { ConfirmDialog } from '@/design-system/components/overlay';
 import { toast } from '@/design-system/components/toast';
+import { whenOpened } from '@/design-system/lib/when-opened';
 import { useLocalized } from '@/i18n/localized';
 import { useDecide } from './queries';
+
+const DeclineDialog = whenOpened(() =>
+  import('./decline-dialog').then((module) => module.DeclineDialog),
+);
 
 /**
  * The parent owns the declined request, because the row that opened the dialog
@@ -41,6 +43,7 @@ export function useDecisions() {
     dialog: declining ? (
       <DeclineDialog
         key={declining.id}
+        open
         approval={declining}
         onCancel={() => setDeclining(null)}
         onConfirm={(reason) => send(declining, 'declined', reason)}
@@ -80,48 +83,5 @@ export function DecisionButtons({ approval, onApprove, onDecline }: DecisionButt
         {t('approve')}
       </Button>
     </div>
-  );
-}
-
-interface DeclineDialogProps {
-  approval: Approval;
-  onCancel: () => void;
-  onConfirm: (reason: string) => void;
-}
-
-function DeclineDialog({ approval, onCancel, onConfirm }: DeclineDialogProps) {
-  const t = useTranslations('Approvals');
-  const common = useTranslations('Common');
-  const localized = useLocalized();
-  const [reason, setReason] = useState('');
-  const [missing, setMissing] = useState(false);
-  const name = localized(approval.requestedBy);
-  return (
-    <ConfirmDialog
-      open
-      onOpenChange={(open) => (open ? undefined : onCancel())}
-      title={t('declineTitle')}
-      description={t('declineBody', { title: localized(approval.title), name })}
-      cancelLabel={common('cancel')}
-      confirmLabel={t('decline')}
-      tone="danger"
-      onConfirm={() => (reason.trim() ? onConfirm(reason.trim()) : setMissing(true))}
-    >
-      <Field
-        label={t('reason')}
-        hint={t('reasonHint')}
-        error={missing ? t('reasonRequired', { name }) : undefined}
-        required
-      >
-        <Textarea
-          rows={3}
-          value={reason}
-          onChange={(event) => {
-            setReason(event.target.value);
-            setMissing(false);
-          }}
-        />
-      </Field>
-    </ConfirmDialog>
   );
 }

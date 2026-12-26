@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openReady, useDemo } from './helpers';
+import { openReady, setDemo } from './helpers';
 
 test('explains empty fields, a wrong password, then signs in', async ({ page }) => {
   await page.goto('/en/login');
@@ -47,7 +47,7 @@ test('sends strangers to sign in and other roles to the no-access page', async (
 }) => {
   await page.goto('/en/admin');
   await expect(page).toHaveURL('/en/login');
-  await useDemo(context, { account: 'usr_student' });
+  await setDemo(context, { account: 'usr_tahmid' });
   await page.goto('/en/admin');
   await expect(page).toHaveURL('/en/unauthorized');
   await page.getByRole('link', { name: 'Go to my workspace' }).click();
@@ -55,16 +55,15 @@ test('sends strangers to sign in and other roles to the no-access page', async (
 });
 
 test('a session that ends mid-use leads to the expired page', async ({ page, context }) => {
-  await useDemo(context, { account: 'usr_admin' });
-  await page.goto('/en/admin');
-  await expect(page.getByText('5,284', { exact: true })).toBeVisible();
+  await setDemo(context, { account: 'usr_farhana' });
+  await openReady(page, '/en/admin');
   await context.clearCookies({ name: 'zs_demo_account' });
   await page.getByRole('button', { name: 'Morning' }).click();
   await expect(page).toHaveURL('/en/session-expired');
 });
 
 test('signs out', async ({ page, context }) => {
-  await useDemo(context, { account: 'usr_admin' });
+  await setDemo(context, { account: 'usr_farhana' });
   await openReady(page, '/en/admin');
   await page.getByRole('button', { name: /Your account/ }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
@@ -87,7 +86,7 @@ test('never puts a password in the address before scripts run', async ({ browser
 for (const tenant of ['rajarbag', 'shapla', 'meghna']) {
   test(`every demo account at ${tenant} can sign in`, async ({ page, context }) => {
     test.setTimeout(120_000);
-    await useDemo(context, { tenant });
+    await setDemo(context, { tenant });
     const picker = page.getByRole('combobox', { name: 'Sign in as' });
     await page.goto('/en/login');
     await picker.click();

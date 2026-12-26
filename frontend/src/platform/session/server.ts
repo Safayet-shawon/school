@@ -1,15 +1,28 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
+import { ApiProblem } from '@/api/problem';
 import { serverGet } from '@/api/server-client';
-import type { Session } from '@/api/types';
-import { demoCookies } from '@/config/demo';
-import { env } from '@/config/env';
+import type { Permission, Session } from '@/api/types';
+import { redirect } from '@/i18n/navigation';
+import { canEverywhere } from '../access/permissions';
 
+/** Resolved once per request and shared by every server component. */
 export const getSession = cache(async (): Promise<Session | null> => {
-  if (env.apiMode === 'mock') {
-    const { findSession } = await import('@/mocks/fixtures/accounts');
-    return findSession((await cookies()).get(demoCookies.account)?.value);
+  try {
+    return await serverGet('/session');
+  } catch (error) {
+    if (error instanceof ApiProblem && error.code === 'session_expired') return null;
+    throw error;
   }
-  return serverGet('/session');
 });
+
+/** Sends people without a session, or without the permission, to the right screen. */
+export async function requireSession(permission?: Permission): Promise<Session> {
+  const [session, locale] = await Promise.all([getSession(), getLocale()]);
+  if (!session) return redirect({ href: '/login', locale });
+  if (permission && !canEverywhere(session, permission)) {
+    return redirect({ href: '/unauthorized', locale });
+  }
+  return session;
+}

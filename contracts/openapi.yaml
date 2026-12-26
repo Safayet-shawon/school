@@ -1,11 +1,14 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Phase 00 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
-    from the session and host; clients never send a tenant identifier.
+    from the host and the person from the session; neither is ever taken from a
+    request. X-Expected-Context only says which institution and person the screen
+    was drawn for. It grants nothing. When it differs from what the backend
+    resolved, the backend answers 409 context_changed and does nothing.
 servers:
   - url: /api/v1
 security:
@@ -81,6 +84,7 @@ paths:
         '204': { description: Password changed }
         default: { $ref: '#/components/responses/Problem' }
   /dashboard/summary:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: getDashboardSummary
       responses:
@@ -92,6 +96,7 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /dashboard/school-day:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: getSchoolDay
       responses:
@@ -102,6 +107,7 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /dashboard/attendance:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: getAttendance
       parameters:
@@ -115,6 +121,7 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /cover-assignments:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     post:
       operationId: assignCover
       requestBody:
@@ -128,6 +135,7 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /approvals:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: listApprovals
       parameters:
@@ -143,6 +151,7 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /approvals/{approvalId}/decision:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     post:
       operationId: decideApproval
       parameters:
@@ -158,9 +167,17 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /notices:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: listNotices
+      description: >
+        "received" returns what the person is addressed by and what has reached
+        its date. "managed" returns every notice, scheduled ones included, and
+        requires notices.publish.
       parameters:
+        - name: view
+          in: query
+          schema: { type: string, enum: [received, managed], default: received }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
         - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
@@ -183,6 +200,7 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /activity:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: listActivity
       responses:
@@ -199,8 +217,10 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /notifications:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: listNotifications
+      description: Only the signed-in person's own. Read status belongs to that person alone.
       responses:
         '200':
           {
@@ -213,8 +233,10 @@ paths:
           }
         default: { $ref: '#/components/responses/Problem' }
   /notifications/read:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     post:
       operationId: markNotificationsRead
+      description: Answers 404 and changes nothing if any ID is not the person's own.
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/MarkRead' } } }
@@ -222,6 +244,12 @@ paths:
         '204': { description: Updated }
         default: { $ref: '#/components/responses/Problem' }
 components:
+  parameters:
+    ExpectedContext:
+      name: X-Expected-Context
+      in: header
+      description: Institution ID and user ID the screen was drawn for, as "inst_x/usr_y"
+      schema: { type: string }
   securitySchemes:
     session: { type: apiKey, in: cookie, name: session }
   responses:
@@ -245,6 +273,7 @@ components:
               not_found,
               validation_failed,
               conflict,
+              context_changed,
               server_error,
               network_error,
             ]
@@ -255,13 +284,32 @@ components:
       required: [en, bn]
       additionalProperties: false
       properties: { en: { type: string }, bn: { type: string } }
-    RoleId:
+    WorkspaceId:
       type: string
       enum:
         [
-          school_admin,
-          principal,
+          admin,
+          leadership,
           teacher,
+          examinations,
+          student,
+          guardian,
+          finance,
+          inventory,
+          hr,
+          campus,
+        ]
+    RoleId:
+      type: string
+      description: A role inside one institution. Zerosoft26 staff hold none; see PlatformAccess.
+      enum:
+        [
+          school_admin,
+          delegated_admin,
+          principal,
+          assistant_head,
+          class_teacher,
+          subject_teacher,
           exam_controller,
           student,
           guardian,
@@ -269,8 +317,107 @@ components:
           inventory,
           hr,
           campus_services,
-          platform_admin,
         ]
+    Permission:
+      type: string
+      enum:
+        [
+          dashboard.view,
+          attendance.view,
+          attendance.export,
+          approvals.view,
+          approvals.decide,
+          cover.assign,
+          notices.view,
+          notices.publish,
+          settings.view,
+          settings.manage,
+          academics.view,
+          academics.manage,
+          members.view,
+          members.manage,
+          access.delegate,
+        ]
+    PlatformPermission:
+      type: string
+      enum: [platform.institutions.view, platform.billing.view]
+    Scope:
+      description: The part of the institution a role or permission reaches
+      oneOf:
+        - type: object
+          required: [kind]
+          additionalProperties: false
+          properties: { kind: { type: string, enum: [institution] } }
+        - type: object
+          required: [kind, shift]
+          additionalProperties: false
+          properties:
+            kind: { type: string, enum: [shift] }
+            shift: { type: string, enum: [morning, day] }
+        - type: object
+          required: [kind, sectionIds]
+          additionalProperties: false
+          properties:
+            kind: { type: string, enum: [sections] }
+            sectionIds: { type: array, minItems: 1, items: { type: string } }
+        - type: object
+          required: [kind, subjectId, sectionIds]
+          additionalProperties: false
+          properties:
+            kind: { type: string, enum: [subject] }
+            subjectId: { type: string }
+            sectionIds: { type: array, minItems: 1, items: { type: string } }
+    RoleAssignment:
+      type: object
+      required: [id, role, scope]
+      properties:
+        id: { type: string }
+        role: { $ref: '#/components/schemas/RoleId' }
+        scope: { $ref: '#/components/schemas/Scope' }
+        delegation:
+          type: object
+          description: Present on delegated_admin. The person gets only these permissions, until this date.
+          required: [grantedBy, permissions, endsOn]
+          properties:
+            grantedBy: { type: string, description: User ID }
+            permissions: { type: array, items: { $ref: '#/components/schemas/Permission' } }
+            endsOn: { type: string, format: date }
+    Grant:
+      type: object
+      required: [permission, scope]
+      properties:
+        permission: { $ref: '#/components/schemas/Permission' }
+        scope: { $ref: '#/components/schemas/Scope' }
+    Membership:
+      type: object
+      description: One person's place in one institution. A person can hold one in each of several.
+      required: [id, institutionId, institutionalId, title, status, audiences, assignments, grants]
+      properties:
+        id: { type: string }
+        institutionId: { type: string }
+        institutionalId: { type: string, description: The ID printed on the card }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        status: { type: string, enum: [active, suspended] }
+        audiences:
+          type: array
+          description: Groups whose notices reach this person
+          items: { type: string, enum: [students, guardians, staff] }
+        assignments:
+          type: array
+          description: Roles in force today. The first is the person's main one.
+          items: { $ref: '#/components/schemas/RoleAssignment' }
+        grants:
+          type: array
+          description: What the roles add up to, worked out by the backend
+          items: { $ref: '#/components/schemas/Grant' }
+    PlatformAccess:
+      type: object
+      description: Access for Zerosoft26 staff. It never includes a school permission.
+      required: [staffId, title, permissions]
+      properties:
+        staffId: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        permissions: { type: array, items: { $ref: '#/components/schemas/PlatformPermission' } }
     Institution:
       type: object
       required: [id, slug, name, shortName, address, emblem, theme, enabledWorkspaces]
@@ -296,7 +443,7 @@ components:
             signature: { $ref: '#/components/schemas/HexColor' }
             secondary: { $ref: '#/components/schemas/HexColor' }
             sun: { $ref: '#/components/schemas/HexColor' }
-        enabledWorkspaces: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        enabledWorkspaces: { type: array, items: { $ref: '#/components/schemas/WorkspaceId' } }
     HexColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
     LoginRequest:
       type: object
@@ -304,18 +451,21 @@ components:
       properties: { institutionalId: { type: string }, password: { type: string } }
     Session:
       type: object
-      required: [user, roles]
+      required: [institutionId, user, membership, platform]
       properties:
+        institutionId: { type: string, description: The institution this session was resolved for }
         user: { $ref: '#/components/schemas/User' }
-        roles: { type: array, minItems: 1, items: { $ref: '#/components/schemas/RoleId' } }
+        membership:
+          description: The person's place in this institution, or null if they have none
+          oneOf: [{ $ref: '#/components/schemas/Membership' }, { type: 'null' }]
+        platform:
+          oneOf: [{ $ref: '#/components/schemas/PlatformAccess' }, { type: 'null' }]
     User:
       type: object
-      required: [id, institutionalId, name, title]
+      required: [id, name]
       properties:
         id: { type: string }
-        institutionalId: { type: string }
         name: { $ref: '#/components/schemas/LocalizedText' }
-        title: { $ref: '#/components/schemas/LocalizedText' }
     RecoveryRequest:
       type: object
       required: [institutionalId]
@@ -344,7 +494,7 @@ components:
         total: { type: integer }
     DashboardSummary:
       type: object
-      required: [asOf, students, attendance, staff, approvals]
+      required: [asOf, students, attendance, staff]
       properties:
         asOf: { type: string, format: date-time }
         students:
@@ -371,6 +521,7 @@ components:
             support: { $ref: '#/components/schemas/Headcount' }
         approvals:
           type: object
+          description: Left out for people without approvals.view
           required: [pending, dueToday]
           properties: { pending: { type: integer }, dueToday: { type: integer } }
     Period:
@@ -470,21 +621,22 @@ components:
     Audience: { type: string, enum: [everyone, students, guardians, staff] }
     Notice:
       type: object
-      required: [id, title, body, audience, publishedOn, important, author]
+      required: [id, title, body, audience, publishedOn, state, important, author]
       properties:
         id: { type: string }
         title: { $ref: '#/components/schemas/LocalizedText' }
         body: { $ref: '#/components/schemas/LocalizedText' }
         audience: { $ref: '#/components/schemas/Audience' }
         publishedOn: { type: string, format: date }
+        state: { type: string, enum: [published, scheduled] }
         important: { type: boolean }
         author: { $ref: '#/components/schemas/LocalizedText' }
     NoticeDraft:
       type: object
       required: [title, body, audience, publishOn, important]
       properties:
-        title: { type: string, minLength: 1 }
-        body: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 90 }
+        body: { type: string, minLength: 1, maxLength: 4000 }
         audience: { $ref: '#/components/schemas/Audience' }
         publishOn: { type: string, format: date }
         important: { type: boolean }
@@ -516,4 +668,4 @@ components:
     MarkRead:
       type: object
       required: [ids]
-      properties: { ids: { type: array, items: { type: string } } }
+      properties: { ids: { type: array, minItems: 1, items: { type: string } } }

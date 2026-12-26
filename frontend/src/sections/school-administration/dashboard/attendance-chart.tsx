@@ -76,7 +76,7 @@ export function AttendanceChart({ report }: { report: AttendanceReport }) {
       </p>
 
       <div className="mt-4 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 pr-2">
-        <div className="relative h-52" aria-hidden>
+        <div className="relative h-40 sm:h-52" aria-hidden>
           {ticks.map((tick) => (
             <span
               key={tick}
@@ -100,7 +100,7 @@ export function AttendanceChart({ report }: { report: AttendanceReport }) {
           onPointerLeave={() => setActive(null)}
           onBlur={() => setActive(null)}
           onKeyDown={onKeyDown}
-          className="relative h-52 touch-pan-y rounded-xs outline-offset-8"
+          className="relative h-40 touch-pan-y rounded-xs outline-offset-8 sm:h-52"
         >
           <svg
             viewBox="0 0 100 100"

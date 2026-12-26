@@ -20,9 +20,9 @@ const SearchDialog = dynamic(() => import('./search-dialog').then((module) => mo
 
 export function TopBar() {
   const t = useTranslations('Shell');
-  const roles = useTranslations('Roles');
+  const names = useTranslations('WorkspaceNames');
   const localized = useLocalized();
-  const { institution, workspace } = useWorkspace();
+  const { institution, session, workspace } = useWorkspace();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoaded, setSearchLoaded] = useState(false);
 
@@ -51,7 +51,7 @@ export function TopBar() {
             {localized(institution.shortName)}
           </span>
           <span className="block truncate text-caption leading-4 text-ink-secondary">
-            {roles(workspace.role)}
+            {names(workspace.slug)}
           </span>
         </span>
       </div>
@@ -78,7 +78,7 @@ export function TopBar() {
 
       {DemoPanel ? <DemoPanel /> : null}
       <LanguageSwitch className="hidden md:inline-flex" />
-      <NotificationCenter />
+      {session.membership ? <NotificationCenter /> : null}
       <div className="hidden md:block">
         <AccountMenu />
       </div>

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { openReady, useDemo } from './helpers';
+import { openReady, setDemo } from './helpers';
 
-test.beforeEach(async ({ context }) => useDemo(context, { account: 'usr_admin' }));
+test.beforeEach(async ({ context }) => setDemo(context, { account: 'usr_farhana' }));
 
 test('moves between pages with the bottom menu', async ({ page }) => {
   await openReady(page, '/bn/admin');
@@ -20,6 +20,38 @@ test('opens the account drawer and switches workspace', async ({ page }) => {
   await drawer.getByRole('button', { name: /Workspace/ }).tap();
   await page.getByRole('menuitemradio', { name: 'HR and staff' }).tap();
   await expect(page).toHaveURL('/en/hr');
+});
+
+test('puts what matters on the first screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openReady(page, '/en/admin');
+  const top = (name: string | RegExp) =>
+    page
+      .getByRole('button', { name })
+      .first()
+      .evaluate((node) => node.getBoundingClientRect().top);
+  // The bottom menu covers the last 64 px of the screen.
+  expect(await top('Publish a notice')).toBeLessThan(200);
+  expect(await top('Send a teacher to Class 8, Section C')).toBeLessThan(780);
+  const heading = (name: string) =>
+    page
+      .getByRole('heading', { name })
+      .evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
+  expect(await heading('Waiting for your decision')).toBeLessThan(1000);
+  expect(await heading('Waiting for your decision')).toBeLessThan(
+    await heading('Student attendance'),
+  );
+});
+
+test('the timeline card grows with a long line of text', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openReady(page, '/bn/admin');
+  const spill = await page
+    .locator('.meridian-field')
+    .first()
+    .evaluate((node) => node.scrollHeight - node.clientHeight);
+  // The red sun hangs 14 px below the line on purpose.
+  expect(spill).toBeLessThanOrEqual(14);
 });
 
 test('main controls are at least 44px tall', async ({ page }) => {

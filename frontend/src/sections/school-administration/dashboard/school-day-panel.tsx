@@ -12,9 +12,11 @@ import { ExitList } from '@/design-system/motion/exit-list';
 import { useLocalized } from '@/i18n/localized';
 import { useCan } from '@/platform/workspace-context';
 import { QueryView } from '@/shared/shell/query-view';
-import { CoverDialog } from './cover-dialog';
 import { dayPosition, minutesIn } from './day-line';
 import { useSchoolDay } from '@/shared/school-day';
+import { whenOpened } from '@/design-system/lib/when-opened';
+
+const CoverDialog = whenOpened(() => import('./cover-dialog').then((module) => module.CoverDialog));
 
 /** The school day as a horizon, with the emblem's red sun standing at the present minute. */
 export function SchoolDayPanel() {
@@ -41,10 +43,10 @@ function PanelSkeleton() {
   const common = useTranslations('Common');
   return (
     <div role="status" aria-label={common('loading')}>
-      <div className="meridian-field h-50 [--sun-x:50%] [--sun-y:100%] md:h-52" />
+      <div className="meridian-field h-32 [--sun-x:50%] [--sun-y:100%] md:h-52" />
       <div className="grid gap-4 p-4 md:grid-cols-3 md:p-6">
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-26" />
+          <Skeleton key={index} className="h-12 md:h-26" />
         ))}
       </div>
     </div>
@@ -73,7 +75,7 @@ function Horizon({ day }: { day: SchoolDay }) {
 
   return (
     <div
-      className="meridian-field relative flex h-50 flex-col justify-between pt-5 text-white md:h-52 md:pt-6"
+      className="meridian-field relative flex min-h-32 flex-col justify-between gap-2 pt-4 text-white md:h-52 md:pt-6"
       style={{ '--sun-x': `${progress * 100}%`, '--sun-y': '100%' } as CSSProperties}
     >
       <div className="px-4 md:px-6">
@@ -81,7 +83,7 @@ function Horizon({ day }: { day: SchoolDay }) {
           {headline}
         </h2>
         {current ? (
-          <p className="mt-1 text-signature-ink">
+          <p className="text-label text-signature-ink md:mt-1 md:text-body">
             {t('minutesLeft', { count: minutesLeft })}
             <span aria-hidden className="mx-2">
               ·
@@ -148,7 +150,7 @@ function UncoveredLessons({ day }: { day: SchoolDay }) {
   const [selected, setSelected] = useState<UncoveredLesson | null>(null);
 
   return (
-    <div className="px-4 pt-6 pb-4 md:px-6 md:pb-5">
+    <div className="px-4 pt-5 pb-2 md:px-6 md:pt-6 md:pb-5">
       {day.uncovered.length === 0 ? (
         <p className="flex items-center gap-2 font-medium">
           <CircleCheck className="size-5 text-success" aria-hidden />
@@ -161,12 +163,12 @@ function UncoveredLessons({ day }: { day: SchoolDay }) {
         items={day.uncovered}
         getKey={(lesson) => lesson.id}
         className="mt-1 divide-y divide-line md:grid md:grid-cols-3 md:gap-6 md:divide-y-0"
-        itemClassName="py-3 md:py-2"
+        itemClassName="py-2"
         render={(lesson) => (
           <div className="flex items-center justify-between gap-3 md:flex-col md:items-start md:gap-3 xl:flex-row xl:items-center">
             <div className="min-w-0">
               <p className="font-medium">{localized(lesson.className)}</p>
-              <p className="text-label text-ink-secondary">
+              <p className="text-caption text-ink-secondary md:text-label">
                 {localized(lesson.subject)}, {t('room', { room: digits(lesson.room) })}
               </p>
               <p className="text-caption text-ink-muted">
@@ -187,6 +189,7 @@ function UncoveredLessons({ day }: { day: SchoolDay }) {
         )}
       />
       <CoverDialog
+        open={selected !== null}
         lesson={selected}
         teachers={day.availableTeachers}
         onClose={() => setSelected(null)}

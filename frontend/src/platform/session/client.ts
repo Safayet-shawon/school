@@ -1,12 +1,12 @@
-import type { Session } from '@/api/types';
+import type { Institution, Session } from '@/api/types';
 import { authService } from '@/api/services/auth';
 import { clearDemoCookie, demoCookies, setDemoCookie } from '@/config/demo';
 import { env } from '@/config/env';
-import { workspaceForRole } from '../navigation/workspaces';
+import { workspacesFor } from '../navigation/workspaces';
 
-/** The first role is the person's main one, so that is where they land. */
-export function homePath(session: Session) {
-  return `/${workspaceForRole(session.roles[0]!).slug}`;
+/** The person's main workspace, or the no-access page if they have none here. */
+export function homePath(session: Session, institution?: Pick<Institution, 'enabledWorkspaces'>) {
+  return `/${workspacesFor(session, institution)[0]?.slug ?? 'unauthorized'}`;
 }
 
 /**

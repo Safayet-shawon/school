@@ -1,7 +1,9 @@
-import type { Institution } from '@/api/types';
+import type { Institution, WorkspaceId } from '@/api/types';
 import { workspaces } from '@/platform/navigation/workspaces';
 
-const everyWorkspace = workspaces.map((workspace) => workspace.role);
+const everyWorkspace = workspaces
+  .map((workspace) => workspace.slug)
+  .filter((slug): slug is WorkspaceId => slug !== 'platform');
 
 /**
  * The first entry is the launch client: its name, emblem and colours are real,
@@ -36,7 +38,7 @@ export const institutions: readonly Institution[] = [
       icon: '/brand/shapla-emblem.svg',
     },
     theme: { primary: '#0B6B4F', signature: '#0E3B34', secondary: '#1E8A6A', sun: '#F0A81C' },
-    enabledWorkspaces: ['school_admin', 'principal', 'teacher', 'student', 'guardian', 'finance'],
+    enabledWorkspaces: ['admin', 'leadership', 'teacher', 'student', 'guardian', 'finance'],
   },
   {
     id: 'inst_meghna',
@@ -51,7 +53,7 @@ export const institutions: readonly Institution[] = [
       icon: '/brand/meghna-emblem.svg',
     },
     theme: { primary: '#9A2A4B', signature: '#4A1430', secondary: '#B8446A', sun: '#F2B134' },
-    enabledWorkspaces: ['school_admin', 'principal', 'teacher', 'exam_controller', 'student', 'hr'],
+    enabledWorkspaces: ['admin', 'leadership', 'teacher', 'examinations', 'student', 'hr'],
   },
 ];
 

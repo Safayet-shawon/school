@@ -11,20 +11,18 @@ import {
   MenuTrigger,
 } from '@/design-system/components/menu';
 import { useRouter } from '@/i18n/navigation';
-import { workspaceBySlug, workspaceForRole } from '@/platform/navigation/workspaces';
+import { workspacesFor } from '@/platform/navigation/workspaces';
 import { useWorkspace } from '@/platform/workspace-context';
 
 /** The workspaces this person holds a role in and this institution has turned on. */
 export function useOwnWorkspaces() {
   const { institution, session } = useWorkspace();
-  return session.roles
-    .filter((role) => institution.enabledWorkspaces.includes(role))
-    .map(workspaceForRole);
+  return workspacesFor(session, institution);
 }
 
 export function WorkspaceSwitcher() {
   const t = useTranslations('Shell');
-  const roles = useTranslations('Roles');
+  const names = useTranslations('WorkspaceNames');
   const router = useRouter();
   const { workspace } = useWorkspace();
   const own = useOwnWorkspaces();
@@ -32,7 +30,7 @@ export function WorkspaceSwitcher() {
   const name = (
     <span className="min-w-0 text-left">
       <span className="block text-caption text-ink-muted">{t('workspace')}</span>
-      <span className="block truncate text-label font-semibold">{roles(workspace.role)}</span>
+      <span className="block truncate text-label font-semibold">{names(workspace.slug)}</span>
     </span>
   );
 
@@ -46,13 +44,10 @@ export function WorkspaceSwitcher() {
       </MenuTrigger>
       <MenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width)">
         <MenuLabel>{t('switchWorkspace')}</MenuLabel>
-        <MenuRadioGroup
-          value={workspace.slug}
-          onValueChange={(slug) => router.push(`/${workspaceBySlug(slug)!.slug}`)}
-        >
+        <MenuRadioGroup value={workspace.slug} onValueChange={(slug) => router.push(`/${slug}`)}>
           {own.map((item) => (
             <MenuRadioItem key={item.slug} value={item.slug}>
-              {roles(item.role)}
+              {names(item.slug)}
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>

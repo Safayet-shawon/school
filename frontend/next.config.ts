@@ -10,7 +10,11 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+/** Files named *.mock.ts are routes only in the demo, so a live build has no fictional API. */
+const mockRoutes = process.env.NEXT_PUBLIC_API_MODE === 'mock' ? ['mock.ts'] : [];
+
 const nextConfig: NextConfig = {
+  pageExtensions: ['tsx', 'ts', ...mockRoutes],
   poweredByHeader: false,
   reactStrictMode: true,
   images: { formats: ['image/avif', 'image/webp'] },

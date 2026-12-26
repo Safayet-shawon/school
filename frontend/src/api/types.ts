@@ -4,7 +4,16 @@ type Schemas = components['schemas'];
 
 export type Problem = Schemas['Problem'];
 export type ProblemCode = Problem['code'];
+export type LocalizedText = Schemas['LocalizedText'];
 export type RoleId = Schemas['RoleId'];
+export type WorkspaceId = Schemas['WorkspaceId'];
+export type Permission = Schemas['Permission'];
+export type PlatformPermission = Schemas['PlatformPermission'];
+export type Scope = Schemas['Scope'];
+export type RoleAssignment = Schemas['RoleAssignment'];
+export type Grant = Schemas['Grant'];
+export type Membership = Schemas['Membership'];
+export type PlatformAccess = Schemas['PlatformAccess'];
 export type Institution = Schemas['Institution'];
 export type Session = Schemas['Session'];
 export type User = Schemas['User'];

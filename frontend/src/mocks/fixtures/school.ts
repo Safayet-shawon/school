@@ -1,6 +1,12 @@
-import type { AttendanceReport, DashboardSummary, SchoolDay, ShiftFilter } from '@/api/types';
-
-type LocalizedText = { en: string; bn: string };
+import type {
+  AttendanceReport,
+  DashboardSummary,
+  LocalizedText,
+  SchoolDay,
+  ShiftFilter,
+} from '@/api/types';
+import type { FreeTeacherRecord, LessonRecord } from '../data/types';
+import type { PersonKey } from './people';
 
 /** The demo always runs at 10:42 on one Tuesday, so every review sees the same day. */
 export const demoDate = '2026-11-17';
@@ -75,7 +81,7 @@ export function attendanceReport(slug: string, shift: ShiftFilter): AttendanceRe
 
 export function dashboardSummary(
   slug: string,
-  approvals: DashboardSummary['approvals'],
+  approvals?: DashboardSummary['approvals'],
 ): DashboardSummary {
   const report = attendanceReport(slug, 'all');
   const today = report.days.at(-1)!;
@@ -105,7 +111,7 @@ export function dashboardSummary(
       rateChange: Math.round((rate - yesterday.present / yesterday.enrolled) * 1000) / 10,
     },
     staff: { teaching: headcount(171, 6, 7, 2), support: headcount(58, 3, 2, 1) },
-    approvals,
+    ...(approvals ? { approvals } : {}),
   };
 }
 
@@ -123,79 +129,86 @@ const lesson = (index: number, from: string, to: string) => ({
   endsAt: at(to),
 });
 
-export function schoolDay(slug: string): SchoolDay {
+const periods: SchoolDay['periods'] = [
+  {
+    id: 'assembly',
+    kind: 'assembly',
+    label: { en: 'Assembly', bn: 'সমাবেশ' },
+    startsAt: at('08:00'),
+    endsAt: at('08:15'),
+  },
+  lesson(1, '08:15', '08:55'),
+  lesson(2, '08:55', '09:35'),
+  lesson(3, '09:35', '10:15'),
+  lesson(4, '10:15', '10:55'),
+  {
+    id: 'break',
+    kind: 'break',
+    label: { en: 'Tiffin break', bn: 'টিফিন বিরতি' },
+    startsAt: at('10:55'),
+    endsAt: at('11:25'),
+  },
+  lesson(5, '11:25', '12:05'),
+  lesson(6, '12:05', '12:45'),
+  lesson(7, '12:45', '13:25'),
+];
+
+/** Lessons this period whose own teacher is away. */
+export const lessonSeeds: (Omit<LessonRecord, 'teacherId'> & { by: PersonKey })[] = [
+  {
+    id: 'l1',
+    className: { en: 'Class 8, Section C', bn: 'অষ্টম শ্রেণি, শাখা গ' },
+    subject: { en: 'English', bn: 'ইংরেজি' },
+    room: '304',
+    by: 'shamima',
+  },
+  {
+    id: 'l2',
+    className: { en: 'Class 10, Section A', bn: 'দশম শ্রেণি, শাখা ক' },
+    subject: { en: 'Physics', bn: 'পদার্থবিজ্ঞান' },
+    room: '412',
+    by: 'delwar',
+  },
+  {
+    id: 'l3',
+    className: { en: 'Class 6, Section D', bn: 'ষষ্ঠ শ্রেণি, শাখা ঘ' },
+    subject: { en: 'Bangla', bn: 'বাংলা' },
+    room: '108',
+    by: 'kaniz',
+  },
+];
+
+export const freeTeacherSeeds: (Omit<FreeTeacherRecord, 'teacherId'> & { by: PersonKey })[] = [
+  {
+    by: 'nasrin',
+    detail: { en: 'Mathematics, free until 11:25', bn: 'গণিত, ১১:২৫ পর্যন্ত ফাঁকা' },
+  },
+  {
+    by: 'golam',
+    detail: { en: 'Physics, free until 12:05', bn: 'পদার্থবিজ্ঞান, ১২:০৫ পর্যন্ত ফাঁকা' },
+  },
+  {
+    by: 'sadia',
+    detail: { en: 'English, free until 11:25', bn: 'ইংরেজি, ১১:২৫ পর্যন্ত ফাঁকা' },
+  },
+  {
+    by: 'habibur',
+    detail: { en: 'Bangla, free all day', bn: 'বাংলা, সারাদিন ফাঁকা' },
+  },
+];
+
+export function schoolDay(
+  slug: string,
+  uncovered: SchoolDay['uncovered'],
+  availableTeachers: SchoolDay['availableTeachers'],
+): SchoolDay {
   const lessonsScheduled = scaled(64, slug);
   return {
     now: demoNow,
-    periods: [
-      {
-        id: 'assembly',
-        kind: 'assembly',
-        label: { en: 'Assembly', bn: 'সমাবেশ' },
-        startsAt: at('08:00'),
-        endsAt: at('08:15'),
-      },
-      lesson(1, '08:15', '08:55'),
-      lesson(2, '08:55', '09:35'),
-      lesson(3, '09:35', '10:15'),
-      lesson(4, '10:15', '10:55'),
-      {
-        id: 'break',
-        kind: 'break',
-        label: { en: 'Tiffin break', bn: 'টিফিন বিরতি' },
-        startsAt: at('10:55'),
-        endsAt: at('11:25'),
-      },
-      lesson(5, '11:25', '12:05'),
-      lesson(6, '12:05', '12:45'),
-      lesson(7, '12:45', '13:25'),
-    ],
+    periods,
     lessonsScheduled,
-    lessonsRunning: lessonsScheduled - 3,
-    uncovered: [
-      {
-        id: 'l1',
-        className: { en: 'Class 8, Section C', bn: 'অষ্টম শ্রেণি, শাখা গ' },
-        subject: { en: 'English', bn: 'ইংরেজি' },
-        room: '304',
-        absentTeacher: { en: 'Shamima Nasrin', bn: 'শামীমা নাসরিন' },
-      },
-      {
-        id: 'l2',
-        className: { en: 'Class 10, Section A', bn: 'দশম শ্রেণি, শাখা ক' },
-        subject: { en: 'Physics', bn: 'পদার্থবিজ্ঞান' },
-        room: '412',
-        absentTeacher: { en: 'Delwar Hossain', bn: 'দেলোয়ার হোসেন' },
-      },
-      {
-        id: 'l3',
-        className: { en: 'Class 6, Section D', bn: 'ষষ্ঠ শ্রেণি, শাখা ঘ' },
-        subject: { en: 'Bangla', bn: 'বাংলা' },
-        room: '108',
-        absentTeacher: { en: 'Kaniz Fatema', bn: 'কানিজ ফাতেমা' },
-      },
-    ],
-    availableTeachers: [
-      {
-        id: 't1',
-        name: { en: 'Nasrin Jahan', bn: 'নাসরিন জাহান' },
-        detail: { en: 'Mathematics, free until 11:25', bn: 'গণিত, ১১:২৫ পর্যন্ত ফাঁকা' },
-      },
-      {
-        id: 't2',
-        name: { en: 'Golam Mostafa', bn: 'গোলাম মোস্তফা' },
-        detail: { en: 'Physics, free until 12:05', bn: 'পদার্থবিজ্ঞান, ১২:০৫ পর্যন্ত ফাঁকা' },
-      },
-      {
-        id: 't3',
-        name: { en: 'Sadia Afrin', bn: 'সাদিয়া আফরিন' },
-        detail: { en: 'English, free until 11:25', bn: 'ইংরেজি, ১১:২৫ পর্যন্ত ফাঁকা' },
-      },
-      {
-        id: 't4',
-        name: { en: 'Habibur Rahman', bn: 'হাবিবুর রহমান' },
-        detail: { en: 'Bangla, free all day', bn: 'বাংলা, সারাদিন ফাঁকা' },
-      },
-    ],
+    lessonsRunning: lessonsScheduled - uncovered.length,
+    uncovered,
+    availableTeachers,
   };
 }

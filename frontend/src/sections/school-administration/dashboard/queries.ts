@@ -1,36 +1,43 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { queryKeys } from '@/api/query-keys';
 import { dashboardService } from '@/api/services/dashboard';
 import type { ShiftFilter } from '@/api/types';
+import { useQueryKeys } from '@/platform/workspace-context';
 
-export const useSummary = () =>
-  useQuery({
-    queryKey: queryKeys.dashboard.summary,
+export const useSummary = () => {
+  const keys = useQueryKeys();
+  return useQuery({
+    queryKey: keys.dashboard.summary,
     queryFn: ({ signal }) => dashboardService.summary(signal),
   });
+};
 
-export const useAttendance = (shift: ShiftFilter) =>
-  useQuery({
-    queryKey: queryKeys.dashboard.attendance(shift),
+export const useAttendance = (shift: ShiftFilter) => {
+  const keys = useQueryKeys();
+  return useQuery({
+    queryKey: keys.dashboard.attendance(shift),
     queryFn: ({ signal }) => dashboardService.attendance(shift, signal),
     placeholderData: keepPreviousData,
   });
+};
 
-export const useActivity = () =>
-  useQuery({
-    queryKey: queryKeys.dashboard.activity,
+export const useActivity = () => {
+  const keys = useQueryKeys();
+  return useQuery({
+    queryKey: keys.dashboard.activity,
     queryFn: ({ signal }) => dashboardService.activity(signal),
   });
+};
 
 export function useAssignCover() {
   const client = useQueryClient();
+  const keys = useQueryKeys();
   return useMutation({
     mutationFn: dashboardService.assignCover,
     onSuccess: (day) => {
-      client.setQueryData(queryKeys.dashboard.schoolDay, day);
-      return client.invalidateQueries({ queryKey: queryKeys.dashboard.activity });
+      client.setQueryData(keys.dashboard.schoolDay, day);
+      return client.invalidateQueries({ queryKey: keys.dashboard.activity });
     },
   });
 }

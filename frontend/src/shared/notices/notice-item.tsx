@@ -21,6 +21,7 @@ export function NoticeItem({
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Heading className="font-semibold">{localized(notice.title)}</Heading>
         {notice.important ? <Badge tone="danger">{t('important')}</Badge> : null}
+        {notice.state === 'scheduled' ? <Badge tone="info">{t('scheduled')}</Badge> : null}
       </div>
       <p className="mt-0.5 text-label whitespace-pre-line text-ink-secondary">
         {localized(notice.body)}

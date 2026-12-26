@@ -6,6 +6,8 @@ export const demoCookies = {
   account: 'zs_demo_account',
   tenant: 'zs_demo_tenant',
   network: 'zs_demo_network',
+  /** Set by the server. Names this browser's own copy of the synthetic records. */
+  data: 'zs_demo_data',
 } as const;
 
 export const networkConditions = ['normal', 'slow', 'failing', 'empty'] as const;

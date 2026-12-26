@@ -17,15 +17,17 @@ import {
 import { useLocalized } from '@/i18n/localized';
 import { useRouter } from '@/i18n/navigation';
 import { useWorkspace } from '@/platform/workspace-context';
+import { usePersonDetails } from './use-person-details';
 import { useOwnWorkspaces } from './workspace-switcher';
 
 export function AccountMenu() {
   const t = useTranslations('Shell');
-  const roles = useTranslations('Roles');
+  const names = useTranslations('WorkspaceNames');
   const localized = useLocalized();
   const router = useRouter();
   const signOut = useSignOut();
   const { session, workspace } = useWorkspace();
+  const person = usePersonDetails();
   const own = useOwnWorkspaces();
   const name = localized(session.user.name);
 
@@ -42,8 +44,8 @@ export function AccountMenu() {
       <MenuContent align="end" className="w-72">
         <div className="px-3 pt-2 pb-3">
           <p className="font-semibold">{name}</p>
-          <p className="text-label text-ink-secondary">{localized(session.user.title)}</p>
-          <p className="text-caption text-ink-muted">{session.user.institutionalId}</p>
+          <p className="text-label text-ink-secondary">{person.title}</p>
+          <p className="text-caption text-ink-muted">{person.id}</p>
         </div>
         {own.length > 1 ? (
           <>
@@ -55,7 +57,7 @@ export function AccountMenu() {
             >
               {own.map((item) => (
                 <MenuRadioItem key={item.slug} value={item.slug}>
-                  {roles(item.role)}
+                  {names(item.slug)}
                 </MenuRadioItem>
               ))}
             </MenuRadioGroup>

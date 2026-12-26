@@ -22,7 +22,15 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(initiallyCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => sessionEvents.onExpired(() => router.replace('/session-expired')), [router]);
+  useEffect(
+    () =>
+      sessionEvents.listen((event) => {
+        if (event === 'expired') router.replace('/session-expired');
+        // Another tab changed the person or the school, so this page is drawn again from the start.
+        else window.location.reload();
+      }),
+    [router],
+  );
 
   const toggle = () => {
     rememberSidebar(!collapsed);

@@ -82,8 +82,8 @@ export function NoticeDialog({
         error={publish.error}
         onSubmit={(draft) =>
           publish.mutate(draft, {
-            onSuccess: () => {
-              toast.success(t('published'));
+            onSuccess: ({ state }) => {
+              toast.success(t(state === 'scheduled' ? 'scheduledToast' : 'published'));
               close();
             },
           })

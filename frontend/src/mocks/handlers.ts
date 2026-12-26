@@ -2,10 +2,13 @@ import { delay, http, HttpResponse } from 'msw';
 import type {
   ApprovalDecision,
   ApprovalStatus,
+  Audience,
   CoverRequest,
+  LocalizedText,
   LoginRequest,
   NoticeDraft,
   PasswordReset,
+  Permission,
   Problem,
   ProblemCode,
   RecoveryRequest,
@@ -13,11 +16,30 @@ import type {
   ShiftFilter,
 } from '@/api/types';
 import { demoCookies, type NetworkCondition } from '@/config/demo';
-import { can, type Permission } from '@/platform/access/permissions';
-import { demoAccounts, demoPassword, demoRecoveryCode, findSession } from './fixtures/accounts';
+import { contextKey } from '@/platform/access/context';
+import { can, canEverywhere, reachesShift } from '@/platform/access/permissions';
+import { clock, today } from './clock';
+import { changeDataset, readDataset } from './data/store';
+import type { ActivityRecord, Dataset } from './data/types';
+import {
+  activityView,
+  approvalView,
+  newestFirst,
+  noticeView,
+  notificationsFor,
+  receives,
+  schoolDayView,
+} from './data/views';
+import {
+  accountsAt,
+  demoPassword,
+  demoRecoveryCode,
+  sessionAt,
+  signInIdOf,
+  suspendedAt,
+} from './fixtures/accounts';
 import { findInstitution } from './fixtures/institutions';
-import { attendanceReport, dashboardSummary, demoDate, demoNow } from './fixtures/school';
-import { storeFor } from './store';
+import { attendanceReport, dashboardSummary } from './fixtures/school';
 
 const url = (path: string) => `*/api/v1${path}`;
 const latency: Record<NetworkCondition, number> = {
@@ -41,22 +63,47 @@ interface Context {
   slug: string;
   session: Session;
   empty: boolean;
+  read: () => Dataset;
+  change: <T>(change: (data: Dataset) => T) => T;
 }
 
-/** Applies the simulated network, then requires a signed-in account, then a permission. */
-async function open(cookies: Cookies, permission?: Permission): Promise<Context | Response> {
+const slugOf = (cookies: Cookies) => findInstitution(cookies[demoCookies.tenant]).slug;
+const sessionOf = (cookies: Cookies) =>
+  sessionAt(slugOf(cookies), cookies[demoCookies.account], today());
+
+/**
+ * Applies the simulated network, then checks in order: signed in, the screen was
+ * drawn for this person and institution, an active member here, and the permission.
+ */
+async function open(
+  { cookies, request }: { cookies: Cookies; request: Request },
+  permission: Permission | null,
+  { everywhere = true } = {},
+): Promise<Context | Response> {
   const condition = (cookies[demoCookies.network] ?? 'normal') as NetworkCondition;
   await delay(process.env.NODE_ENV === 'test' ? 0 : (latency[condition] ?? latency.normal));
   if (condition === 'failing') return problem(503, 'server_error', 'Simulated outage');
-  const session = findSession(cookies[demoCookies.account]);
+  const session = sessionOf(cookies);
   if (!session) return problem(401, 'session_expired', 'Sign in again');
-  if (permission && !session.roles.some((role) => can(role, permission))) {
+  const expected = request.headers.get('X-Expected-Context');
+  if (expected && expected !== contextKey(session)) {
+    return problem(409, 'context_changed', 'The person or institution has changed');
+  }
+  if (session.membership?.status !== 'active') {
+    return problem(403, 'forbidden', 'Not an active member of this institution');
+  }
+  const holds = everywhere ? canEverywhere : can;
+  if (permission && !holds(session, permission)) {
     return problem(403, 'forbidden', `Requires ${permission}`);
   }
+  const slug = slugOf(cookies);
+  const owner = cookies[demoCookies.data];
   return {
-    slug: findInstitution(cookies[demoCookies.tenant]).slug,
+    slug,
     session,
     empty: condition === 'empty',
+    read: () => readDataset(owner, slug),
+    change: (change) => changeDataset(owner, slug, change),
   };
 }
 
@@ -70,12 +117,26 @@ function paginate<T>(items: T[], request: Request) {
   };
 }
 
-/** crypto.randomUUID is missing on plain http, for example a phone on the same Wi-Fi. */
-let created = 0;
-const nextId = (prefix: string) => `${prefix}_new_${(created += 1)}`;
+const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
 
-const failedAttempts = new Map<string, number>();
+function record(
+  data: Dataset,
+  session: Session,
+  kind: ActivityRecord['kind'],
+  summary: LocalizedText,
+) {
+  data.activity.unshift({
+    id: nextId(data, 'act'),
+    kind,
+    actorId: session.user.id,
+    summary,
+    at: clock.now,
+  });
+}
+
+/** A locked ID opens again after a while, or when the demo data is reset. */
 const maxAttempts = 5;
+const lockMs = 5 * 60 * 1000;
 
 const authHandlers = [
   http.get(url('/institution'), ({ cookies }) =>
@@ -83,7 +144,7 @@ const authHandlers = [
   ),
 
   http.get(url('/session'), ({ cookies }) => {
-    const session = findSession(cookies[demoCookies.account]);
+    const session = sessionOf(cookies);
     return session ? HttpResponse.json(session) : problem(401, 'session_expired', 'Sign in again');
   }),
 
@@ -94,15 +155,27 @@ const authHandlers = [
       return problem(503, 'server_error', 'Simulated outage');
     }
     const id = institutionalId.trim().toUpperCase();
-    const attempts = failedAttempts.get(id) ?? 0;
-    if (attempts >= maxAttempts) return problem(423, 'account_locked', 'Too many attempts');
-    const account = demoAccounts.find((item) => item.user.institutionalId === id);
-    if (!account || password !== demoPassword) {
-      failedAttempts.set(id, attempts + 1);
+    const slug = slugOf(cookies);
+    const owner = cookies[demoCookies.data];
+    const failed = readDataset(owner, slug).failedLogins[id];
+    const count = failed && Date.now() - failed.at < lockMs ? failed.count : 0;
+    if (count >= maxAttempts) return problem(423, 'account_locked', 'Too many attempts');
+    const matches = (item: Session) => signInIdOf(item) === id;
+    if (password !== demoPassword || ![...accountsAt(slug), ...suspendedAt(slug)].some(matches)) {
+      changeDataset(owner, slug, (data) => {
+        data.failedLogins[id] = { count: count + 1, at: Date.now() };
+      });
       return problem(401, 'invalid_credentials', 'ID or password is wrong');
     }
-    failedAttempts.delete(id);
-    return HttpResponse.json(account);
+    if (failed) {
+      changeDataset(owner, slug, (data) => {
+        delete data.failedLogins[id];
+      });
+    }
+    const account = accountsAt(slug, today()).find(matches);
+    return account
+      ? HttpResponse.json(account)
+      : problem(403, 'forbidden', 'This membership is suspended');
   }),
 
   http.post(url('/auth/logout'), () => new HttpResponse(null, { status: 204 })),
@@ -124,10 +197,13 @@ const authHandlers = [
 ];
 
 const dashboardHandlers = [
-  http.get(url('/dashboard/summary'), async ({ cookies }) => {
-    const context = await open(cookies, 'dashboard.view');
+  http.get(url('/dashboard/summary'), async (info) => {
+    const context = await open(info, 'dashboard.view');
     if (context instanceof Response) return context;
-    const pending = storeFor(context.slug).approvals.filter((item) => item.status === 'pending');
+    if (!can(context.session, 'approvals.view')) {
+      return HttpResponse.json(dashboardSummary(context.slug));
+    }
+    const pending = context.read().approvals.filter((item) => item.status === 'pending');
     return HttpResponse.json(
       dashboardSummary(context.slug, {
         pending: pending.length,
@@ -136,145 +212,182 @@ const dashboardHandlers = [
     );
   }),
 
-  http.get(url('/dashboard/school-day'), async ({ cookies }) => {
-    const context = await open(cookies, 'dashboard.view');
+  http.get(url('/dashboard/school-day'), async (info) => {
+    const context = await open(info, 'dashboard.view');
     if (context instanceof Response) return context;
-    return HttpResponse.json(storeFor(context.slug).schoolDay);
+    return HttpResponse.json(schoolDayView(context.read()));
   }),
 
-  http.get(url('/dashboard/attendance'), async ({ cookies, request }) => {
-    const context = await open(cookies, 'attendance.view');
+  http.get(url('/dashboard/attendance'), async (info) => {
+    const context = await open(info, 'attendance.view', { everywhere: false });
     if (context instanceof Response) return context;
-    const shift = (new URL(request.url).searchParams.get('shift') ?? 'all') as ShiftFilter;
+    const shift = (new URL(info.request.url).searchParams.get('shift') ?? 'all') as ShiftFilter;
+    if (!reachesShift(context.session, 'attendance.view', shift)) {
+      return problem(403, 'forbidden', `attendance.view does not reach shift "${shift}"`);
+    }
     const report = attendanceReport(context.slug, shift);
     return HttpResponse.json(context.empty ? { ...report, days: [], classes: [] } : report);
   }),
 
-  http.get(url('/activity'), async ({ cookies }) => {
-    const context = await open(cookies, 'dashboard.view');
+  http.get(url('/activity'), async (info) => {
+    const context = await open(info, 'dashboard.view');
     if (context instanceof Response) return context;
-    return HttpResponse.json(context.empty ? [] : storeFor(context.slug).activity.slice(0, 6));
+    const data = context.read();
+    return HttpResponse.json(
+      context.empty ? [] : data.activity.slice(0, 6).map((item) => activityView(data, item)),
+    );
   }),
 
-  http.post(url('/cover-assignments'), async ({ cookies, request }) => {
-    const context = await open(cookies, 'cover.assign');
+  http.post(url('/cover-assignments'), async (info) => {
+    const context = await open(info, 'cover.assign');
     if (context instanceof Response) return context;
-    const { lessonId, teacherId } = (await request.json()) as CoverRequest;
-    const store = storeFor(context.slug);
-    const lesson = store.schoolDay.uncovered.find((item) => item.id === lessonId);
-    const teacher = store.schoolDay.availableTeachers.find((item) => item.id === teacherId);
-    if (!lesson || !teacher) return problem(409, 'conflict', 'Already covered or teacher busy');
-    store.schoolDay = {
-      ...store.schoolDay,
-      lessonsRunning: store.schoolDay.lessonsRunning + 1,
-      uncovered: store.schoolDay.uncovered.filter((item) => item !== lesson),
-      availableTeachers: store.schoolDay.availableTeachers.filter((item) => item !== teacher),
-    };
-    store.activity.unshift({
-      id: nextId('act'),
-      kind: 'staff',
-      actor: context.session.user.name,
-      summary: {
+    const { lessonId, teacherId } = (await info.request.json()) as CoverRequest;
+    return context.change((data) => {
+      const day = schoolDayView(data);
+      const lesson = day.uncovered.find((item) => item.id === lessonId);
+      const teacher = day.availableTeachers.find((item) => item.id === teacherId);
+      if (!lesson || !teacher) return problem(409, 'conflict', 'Already covered or teacher busy');
+      data.covers.push({ lessonId, teacherId, assignedById: context.session.user.id });
+      record(data, context.session, 'staff', {
         en: `sent ${teacher.name.en} to cover ${lesson.className.en}`,
         bn: `${lesson.className.bn}-এ ${teacher.name.bn}-কে বদলি শিক্ষক দিয়েছেন`,
-      },
-      at: demoNow,
+      });
+      return HttpResponse.json(schoolDayView(data));
     });
-    return HttpResponse.json(store.schoolDay);
   }),
 ];
 
+const audiences: readonly Audience[] = ['everyone', 'students', 'guardians', 'staff'];
+
+function noticeProblems(draft: NoticeDraft): Record<string, string> {
+  const fields: Record<string, string> = {};
+  const title = draft.title?.trim() ?? '';
+  const body = draft.body?.trim() ?? '';
+  if (!title || title.length > 90) fields.title = 'length';
+  if (!body || body.length > 4000) fields.body = 'length';
+  if (!audiences.includes(draft.audience)) fields.audience = 'unknown';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.publishOn)) fields.publishOn = 'invalid';
+  else if (draft.publishOn < today()) fields.publishOn = 'past';
+  return fields;
+}
+
 const recordHandlers = [
-  http.get(url('/approvals'), async ({ cookies, request }) => {
-    const context = await open(cookies, 'approvals.view');
+  http.get(url('/approvals'), async (info) => {
+    const context = await open(info, 'approvals.view');
     if (context instanceof Response) return context;
-    const status = new URL(request.url).searchParams.get('status') as ApprovalStatus | null;
+    const status = new URL(info.request.url).searchParams.get('status') as ApprovalStatus | null;
+    const data = context.read();
     const items = context.empty
       ? []
-      : storeFor(context.slug).approvals.filter((item) => !status || item.status === status);
-    return HttpResponse.json(paginate(items, request));
+      : data.approvals.filter((item) => !status || item.status === status);
+    return HttpResponse.json(
+      paginate(
+        items.map((item) => approvalView(data, item)),
+        info.request,
+      ),
+    );
   }),
 
-  http.post(url('/approvals/:approvalId/decision'), async ({ cookies, params, request }) => {
-    const context = await open(cookies, 'approvals.decide');
+  http.post(url('/approvals/:approvalId/decision'), async (info) => {
+    const context = await open(info, 'approvals.decide');
     if (context instanceof Response) return context;
-    const { decision, reason } = (await request.json()) as ApprovalDecision;
+    const { decision, reason } = (await info.request.json()) as ApprovalDecision;
     if (decision === 'declined' && !reason?.trim()) {
       return problem(422, 'validation_failed', 'A reason is required', { reason: 'required' });
     }
-    const approval = storeFor(context.slug).approvals.find((item) => item.id === params.approvalId);
-    if (!approval) return problem(404, 'not_found', 'No such request');
-    if (approval.status !== 'pending') return problem(409, 'conflict', 'Already decided');
-    approval.status = decision;
-    approval.dueToday = false;
-    if (reason) approval.reason = reason;
-    storeFor(context.slug).activity.unshift({
-      id: nextId('act'),
-      kind: 'approval',
-      actor: context.session.user.name,
-      summary: {
+    return context.change((data) => {
+      const approval = data.approvals.find((item) => item.id === info.params.approvalId);
+      if (!approval) return problem(404, 'not_found', 'No such request');
+      if (approval.status !== 'pending') return problem(409, 'conflict', 'Already decided');
+      approval.status = decision;
+      approval.dueToday = false;
+      approval.decidedById = context.session.user.id;
+      if (reason) approval.reason = reason;
+      record(data, context.session, 'approval', {
         en: `${decision} “${approval.title.en}”`,
         bn: `“${approval.title.bn}” ${decision === 'approved' ? 'অনুমোদন করেছেন' : 'প্রত্যাখ্যান করেছেন'}`,
-      },
-      at: demoNow,
+      });
+      return HttpResponse.json(approvalView(data, approval));
     });
-    return HttpResponse.json(approval);
   }),
 
-  http.get(url('/notices'), async ({ cookies, request }) => {
-    const context = await open(cookies, 'notices.view');
+  http.get(url('/notices'), async (info) => {
+    const managed = new URL(info.request.url).searchParams.get('view') === 'managed';
+    const context = await open(info, managed ? 'notices.publish' : 'notices.view');
+    if (context instanceof Response) return context;
+    const data = context.read();
+    const items = data.notices
+      .filter((notice) => managed || receives(context.session, notice, today()))
+      .sort(newestFirst);
+    return HttpResponse.json(
+      paginate(
+        context.empty ? [] : items.map((item) => noticeView(data, item, today())),
+        info.request,
+      ),
+    );
+  }),
+
+  http.post(url('/notices'), async (info) => {
+    const context = await open(info, 'notices.publish');
+    if (context instanceof Response) return context;
+    const draft = (await info.request.json()) as NoticeDraft;
+    const fields = noticeProblems(draft);
+    if (Object.keys(fields).length > 0) {
+      return problem(422, 'validation_failed', 'The notice is not complete', fields);
+    }
+    return context.change((data) => {
+      const [title, body] = [draft.title.trim(), draft.body.trim()];
+      const scheduled = draft.publishOn > today();
+      const notice = {
+        id: nextId(data, 'ntc'),
+        title: { en: title, bn: title },
+        body: { en: body, bn: body },
+        audience: draft.audience,
+        publishedOn: draft.publishOn,
+        important: draft.important,
+        authorId: context.session.user.id,
+      };
+      data.notices.unshift(notice);
+      // It reaches people through the notice, so it stays hidden until the notice's own date.
+      data.notifications.unshift({
+        id: nextId(data, 'ntf'),
+        kind: 'notice',
+        title: { en: `New notice: ${title}`, bn: `নতুন নোটিশ: ${title}` },
+        at: scheduled ? `${draft.publishOn}T08:00:00+06:00` : clock.now,
+        target: 'notices',
+        to: { noticeId: notice.id },
+      });
+      record(data, context.session, 'notice', {
+        en: `${scheduled ? 'scheduled' : 'published'} “${title}”`,
+        bn: `“${title}” ${scheduled ? 'প্রকাশের সময় ঠিক করেছেন' : 'প্রকাশ করেছেন'}`,
+      });
+      return HttpResponse.json(noticeView(data, notice, today()), { status: 201 });
+    });
+  }),
+
+  http.get(url('/notifications'), async (info) => {
+    const context = await open(info, null);
     if (context instanceof Response) return context;
     return HttpResponse.json(
-      paginate(context.empty ? [] : storeFor(context.slug).notices, request),
+      context.empty ? [] : notificationsFor(context.read(), context.session, today()),
     );
   }),
 
-  http.post(url('/notices'), async ({ cookies, request }) => {
-    const context = await open(cookies, 'notices.publish');
+  http.post(url('/notifications/read'), async (info) => {
+    const context = await open(info, null);
     if (context instanceof Response) return context;
-    const draft = (await request.json()) as NoticeDraft;
-    if (draft.publishOn < demoDate) {
-      return problem(422, 'validation_failed', 'Date is in the past', { publishOn: 'past' });
+    const { ids } = (await info.request.json()) as { ids?: unknown };
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return problem(422, 'validation_failed', 'Name at least one notification', { ids: 'empty' });
     }
-    const store = storeFor(context.slug);
-    const notice = {
-      id: nextId('ntc'),
-      title: { en: draft.title, bn: draft.title },
-      body: { en: draft.body, bn: draft.body },
-      audience: draft.audience,
-      publishedOn: draft.publishOn,
-      important: draft.important,
-      author: context.session.user.name,
-    };
-    store.notices.unshift(notice);
-    store.activity.unshift({
-      id: nextId('act'),
-      kind: 'notice',
-      actor: context.session.user.name,
-      summary: { en: `published “${draft.title}”`, bn: `“${draft.title}” প্রকাশ করেছেন` },
-      at: demoNow,
+    return context.change((data) => {
+      const { id: userId } = context.session.user;
+      const own = new Set(notificationsFor(data, context.session, today()).map(({ id }) => id));
+      // One answer for "not yours" and "does not exist", so IDs cannot be probed.
+      if (!ids.every((id) => own.has(id))) return problem(404, 'not_found', 'No such notification');
+      data.reads[userId] = [...new Set([...(data.reads[userId] ?? []), ...ids])];
+      return new HttpResponse(null, { status: 204 });
     });
-    return HttpResponse.json(notice, { status: 201 });
-  }),
-
-  http.get(url('/notifications'), async ({ cookies }) => {
-    const context = await open(cookies);
-    if (context instanceof Response) return context;
-    const mayApprove = context.session.roles.some((role) => can(role, 'approvals.view'));
-    const items = storeFor(context.slug).notifications.filter(
-      (item) => mayApprove || item.target === 'notices',
-    );
-    return HttpResponse.json(context.empty ? [] : items);
-  }),
-
-  http.post(url('/notifications/read'), async ({ cookies, request }) => {
-    const context = await open(cookies);
-    if (context instanceof Response) return context;
-    const { ids } = (await request.json()) as { ids: string[] };
-    for (const item of storeFor(context.slug).notifications) {
-      if (ids.includes(item.id)) item.read = true;
-    }
-    return new HttpResponse(null, { status: 204 });
   }),
 ];
 

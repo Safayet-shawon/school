@@ -15,12 +15,13 @@ import { useDigits } from '@/i18n/use-format';
 import { useAssignCover } from './queries';
 
 interface CoverDialogProps {
+  open: boolean;
   lesson: UncoveredLesson | null;
   teachers: SchoolDay['availableTeachers'];
   onClose: () => void;
 }
 
-export function CoverDialog({ lesson, teachers, onClose }: CoverDialogProps) {
+export function CoverDialog({ open, lesson, teachers, onClose }: CoverDialogProps) {
   const t = useTranslations('Cover');
   const common = useTranslations('Common');
   const problems = useTranslations('Problems');
@@ -58,8 +59,8 @@ export function CoverDialog({ lesson, teachers, onClose }: CoverDialogProps) {
 
   return (
     <Dialog
-      open={lesson !== null}
-      onOpenChange={(open) => (open ? undefined : close())}
+      open={open}
+      onOpenChange={(next) => (next ? undefined : close())}
       title={t('title')}
       description={
         lesson

@@ -1,23 +1,23 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, useDemo } from './helpers';
+import { horizontalOverflow, setDemo } from './helpers';
 
 const pages = [
   ['/login', null],
   ['/forgot-password', null],
   ['/session-expired', null],
-  ['/unauthorized', 'usr_student'],
-  ['/admin', 'usr_admin'],
-  ['/admin/approvals', 'usr_admin'],
-  ['/admin/notices', 'usr_admin'],
-  ['/teacher', 'usr_teacher'],
-  ['/dev/components', 'usr_admin'],
+  ['/unauthorized', 'usr_tahmid'],
+  ['/admin', 'usr_farhana'],
+  ['/admin/approvals', 'usr_farhana'],
+  ['/admin/notices', 'usr_farhana'],
+  ['/teacher', 'usr_nasrin'],
+  ['/dev/components', 'usr_farhana'],
 ] as const;
 
 for (const locale of ['en', 'bn']) {
   for (const [path, account] of pages) {
     test(`${locale}${path} is accessible and fits every width`, async ({ page, context }) => {
-      if (account) await useDemo(context, { account });
+      if (account) await setDemo(context, { account });
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => {

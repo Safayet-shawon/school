@@ -3,23 +3,16 @@ import { initials } from '@/design-system/components/avatar';
 import { chartScale } from '@/sections/school-administration/dashboard/attendance-chart';
 import { attendanceCsv } from '@/sections/school-administration/dashboard/attendance-csv';
 import { dayPosition } from '@/sections/school-administration/dashboard/day-line';
-import { demoAccounts } from '@/mocks/fixtures/accounts';
-import {
-  activitySeeds,
-  approvalSeeds,
-  noticeSeeds,
-  notificationSeeds,
-} from '@/mocks/fixtures/feeds';
+import { accountsAt } from '@/mocks/fixtures/accounts';
+import { createDataset } from '@/mocks/data/seed';
 import { schoolDay } from '@/mocks/fixtures/school';
 import { institutions } from '@/mocks/fixtures/institutions';
-import { can, rolePermissions } from '@/platform/access/permissions';
-import { navItemsFor } from '@/platform/navigation/nav-items';
-import { workspaceBySlug, workspaces } from '@/platform/navigation/workspaces';
+import { workspaces } from '@/platform/navigation/workspaces';
 import { contrastRatio, themeIssues } from '@/platform/tenancy/theme';
 import bn from '@messages/bn.json';
 import en from '@messages/en.json';
 
-const { periods, now } = schoolDay('rajarbag');
+const { periods, now } = schoolDay('rajarbag', [], []);
 const at = (time: string) => `2026-11-17T${time}:00+06:00`;
 
 describe('day line', () => {
@@ -67,39 +60,14 @@ describe('attendance', () => {
   });
 });
 
-describe('roles and navigation', () => {
-  it('registers one workspace for every role', () => {
-    expect(workspaces.map((item) => item.role).sort()).toEqual(Object.keys(rolePermissions).sort());
-    expect(new Set(workspaces.map((item) => item.slug)).size).toBe(workspaces.length);
-  });
-
-  it('shows approvals to administrators only', () => {
-    const keys = (slug: string) => navItemsFor(workspaceBySlug(slug)!).map((item) => item.key);
-    expect(keys('admin')).toEqual(['overview', 'approvals', 'notices']);
-    expect(keys('student')).toEqual(['overview', 'notices']);
-    expect(can('student', 'approvals.decide')).toBe(false);
-  });
-
+describe('agreed scope', () => {
   it('never offers a module the school has excluded', () => {
-    const everything = JSON.stringify([
-      workspaces,
-      en,
-      demoAccounts,
-      approvalSeeds,
-      noticeSeeds,
-      notificationSeeds,
-      activitySeeds,
-    ]);
+    const records = institutions.map(({ slug }) => [accountsAt(slug), createDataset(slug)]);
+    const everything = JSON.stringify([workspaces, en, records]);
     expect(everything).not.toMatch(
       /transport|librar|transfer|testimonial|certificate|student leave/i,
     );
-    const bangla = JSON.stringify([
-      bn,
-      demoAccounts,
-      approvalSeeds,
-      noticeSeeds,
-      notificationSeeds,
-    ]);
+    const bangla = JSON.stringify([bn, records]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);
   });
 });

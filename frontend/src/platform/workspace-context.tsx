@@ -1,14 +1,19 @@
 'use client';
 
-import { createContext, use, type ReactNode } from 'react';
-import type { Institution, Session } from '@/api/types';
-import { can, type Permission } from './access/permissions';
+import { useQueryClient } from '@tanstack/react-query';
+import { createContext, use, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
+import { queryKeys, type QueryKeys } from '@/api/query-keys';
+import { expectContext } from '@/api/request-context';
+import type { Institution, Permission, Session } from '@/api/types';
+import { contextKey } from './access/context';
+import { canEverywhere } from './access/permissions';
 import { workspaceBySlug, type WorkspaceDefinition } from './navigation/workspaces';
 
 interface WorkspaceValue {
   institution: Institution;
   session: Session;
   workspace: WorkspaceDefinition;
+  keys: QueryKeys;
 }
 
 const WorkspaceContext = createContext<WorkspaceValue | null>(null);
@@ -28,8 +33,22 @@ export function WorkspaceProvider({
 }: WorkspaceProviderProps) {
   const workspace = workspaceBySlug(slug);
   if (!workspace) throw new Error(`Unknown workspace "${slug}"`);
+  const client = useQueryClient();
+  const context = contextKey(session);
+  const keys = useMemo(() => queryKeys(context), [context]);
+
+  // A layout effect, so it is in place before any card below sends its first request.
+  useLayoutEffect(() => expectContext(context), [context]);
+
+  // Keys already keep people apart. This also removes the last person's records from memory.
+  useEffect(() => {
+    client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== context });
+  }, [client, context]);
+
   return (
-    <WorkspaceContext value={{ institution, session, workspace }}>{children}</WorkspaceContext>
+    <WorkspaceContext value={{ institution, session, workspace, keys }}>
+      {children}
+    </WorkspaceContext>
   );
 }
 
@@ -39,8 +58,11 @@ export function useWorkspace() {
   return value;
 }
 
+/** Cache keys for the signed-in person at this institution. */
+export const useQueryKeys = () => useWorkspace().keys;
+
 /** Decides what to show. The backend decides what is allowed. */
 export function useCan() {
-  const { workspace } = useWorkspace();
-  return (permission: Permission) => can(workspace.role, permission);
+  const { session } = useWorkspace();
+  return (permission: Permission) => canEverywhere(session, permission);
 }

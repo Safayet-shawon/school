@@ -20,6 +20,14 @@ export class ApiProblem extends Error {
   }
 }
 
+export async function readProblem(response: Response): Promise<Problem> {
+  try {
+    return (await response.json()) as Problem;
+  } catch {
+    return { status: response.status, code: 'server_error', title: response.statusText };
+  }
+}
+
 export function toProblem(error: unknown): ApiProblem {
   if (error instanceof ApiProblem) return error;
   return new ApiProblem({ status: 0, code: 'network_error', title: 'Request failed' });

@@ -6,7 +6,13 @@ import type { LoginRequest } from '@/api/types';
 import { Select } from '@/design-system/components/select';
 import { demoCookies, readDemoCookie } from '@/config/demo';
 import { useLocalized } from '@/i18n/localized';
-import { demoAccounts, demoPassword, demoRecoveryCode } from '@/mocks/fixtures/accounts';
+import {
+  accountsAt,
+  demoPassword,
+  demoRecoveryCode,
+  signInIdOf,
+  titleOf,
+} from '@/mocks/fixtures/accounts';
 import { findInstitution } from '@/mocks/fixtures/institutions';
 
 const box = 'rounded-control border border-dashed border-line-strong p-4';
@@ -16,8 +22,7 @@ export function DemoSignIn({ onPick }: { onPick: (values: LoginRequest) => void 
   const localized = useLocalized();
   // The list opens only in the browser, so the server has no cookie to read here.
   const school = typeof document === 'undefined' ? undefined : readDemoCookie(demoCookies.tenant);
-  const { enabledWorkspaces } = findInstitution(school);
-  const accounts = demoAccounts.filter(({ roles }) => enabledWorkspaces.includes(roles[0]!));
+  const accounts = accountsAt(findInstitution(school).slug);
   return (
     <section aria-label={t('fillTitle')} className={`${box} mt-8`}>
       <p className="flex items-center gap-2 text-label font-semibold">
@@ -28,10 +33,10 @@ export function DemoSignIn({ onPick }: { onPick: (values: LoginRequest) => void 
       <Select
         aria-label={t('account')}
         placeholder={t('account')}
-        options={accounts.map(({ user }) => ({
-          value: user.institutionalId,
-          label: localized(user.title),
-          detail: `${localized(user.name)}, ${user.institutionalId}`,
+        options={accounts.map((account) => ({
+          value: signInIdOf(account),
+          label: localized(titleOf(account)),
+          detail: `${localized(account.user.name)}, ${signInIdOf(account)}`,
         }))}
         onValueChange={(institutionalId) => onPick({ institutionalId, password: demoPassword })}
       />

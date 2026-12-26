@@ -44,7 +44,7 @@ Open <http://localhost:3000>. On the sign-in page, choose an account under **Dem
 | Bangla                             | The language button, or change `/en` to `/bn`    |
 | Every component                    | Demo → Component showcase (`/en/dev/components`) |
 
-Demo changes live in memory. Reloading the page resets them.
+Demo changes are saved for your browser and survive a reload. **Demo → Reset demo data** starts again. Do not type real names or details: the records are plain files in `frontend/.demo-data`.
 
 ## Commands
 
@@ -57,7 +57,11 @@ Run these inside `frontend`.
 | `corepack pnpm start`     | Serves the build                                                              |
 | `corepack pnpm check`     | Types, lint, formatting and unit tests                                        |
 | `corepack pnpm test:e2e`  | Browser tests. Build first. Uses installed Chrome; set `PW_CHANNEL` to change |
+| `corepack pnpm test:live` | Checks that a live build holds no demo data                                   |
+| `corepack pnpm measure`   | Measures loading on a simulated slow phone. Build and start first             |
 | `corepack pnpm api:types` | Regenerates API types after `contracts/openapi.yaml` changes                  |
+
+GitHub Actions runs the same checks on every push to `main` and every pull request: [`ci.yml`](.github/workflows/ci.yml).
 
 ## Documentation
 

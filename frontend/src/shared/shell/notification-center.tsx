@@ -14,7 +14,6 @@ import { useTranslations } from 'next-intl';
 import { useFormat } from '@/i18n/use-format';
 import { useState } from 'react';
 import { toProblem } from '@/api/problem';
-import { queryKeys } from '@/api/query-keys';
 import { notificationsService } from '@/api/services/notifications';
 import type { AppNotification } from '@/api/types';
 import { Button } from '@/design-system/components/button';
@@ -22,7 +21,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/design-system/compone
 import { SkeletonRows, StateMessage } from '@/design-system/components/states';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
-import { useWorkspace } from '@/platform/workspace-context';
+import { pathForTarget } from '@/platform/navigation/nav-items';
+import { useQueryKeys, useWorkspace } from '@/platform/workspace-context';
+import { useOwnWorkspaces } from './workspace-switcher';
 
 const icons: Record<AppNotification['kind'], LucideIcon> = {
   approval: Inbox,
@@ -36,9 +37,10 @@ export function NotificationCenter() {
   const problems = useTranslations('Problems');
   const states = useTranslations('States');
   const client = useQueryClient();
+  const keys = useQueryKeys();
   const [open, setOpen] = useState(false);
   const { data, error, isPending, refetch } = useQuery({
-    queryKey: queryKeys.notifications,
+    queryKey: keys.notifications,
     queryFn: ({ signal }) => notificationsService.list(signal),
   });
   const unread = data?.filter((item) => !item.read) ?? [];
@@ -46,11 +48,11 @@ export function NotificationCenter() {
   const markRead = useMutation({
     mutationFn: notificationsService.markRead,
     onMutate: (ids) => {
-      client.setQueryData<AppNotification[]>(queryKeys.notifications, (current) =>
+      client.setQueryData<AppNotification[]>(keys.notifications, (current) =>
         current?.map((item) => (ids.includes(item.id) ? { ...item, read: true } : item)),
       );
     },
-    onError: () => client.invalidateQueries({ queryKey: queryKeys.notifications }),
+    onError: () => client.invalidateQueries({ queryKey: keys.notifications }),
   });
 
   return (
@@ -130,13 +132,13 @@ function NotificationRow({ item, onOpen }: { item: AppNotification; onOpen: () =
   const t = useTranslations('Shell');
   const format = useFormat();
   const localized = useLocalized();
-  const { workspace } = useWorkspace();
+  const { workspace, session } = useWorkspace();
+  const own = useOwnWorkspaces();
   const Icon = icons[item.kind];
-  const path = item.target === 'overview' ? '' : `/${item.target}`;
   return (
     <li>
       <Link
-        href={`/${workspace.slug}${path}`}
+        href={pathForTarget(item.target, workspace, own, session)}
         onClick={onOpen}
         className="flex gap-3 px-5 py-3.5 transition-colors hover:bg-canvas focus-visible:-outline-offset-2"
       >

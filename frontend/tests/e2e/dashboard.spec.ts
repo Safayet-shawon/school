@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { openReady, useDemo } from './helpers';
+import { openReady, responds, setDemo } from './helpers';
 
-test.beforeEach(async ({ context }) => useDemo(context, { account: 'usr_admin' }));
+test.beforeEach(async ({ context }) => setDemo(context, { account: 'usr_farhana' }));
 
 test('sends a teacher to an uncovered class', async ({ page }) => {
   await openReady(page, '/en/admin');
@@ -117,6 +117,7 @@ test('demo controls change the account and the school', async ({ page }) => {
   await page.getByRole('combobox', { name: 'School' }).click();
   await page.getByRole('option', { name: 'Shapla Model School' }).click();
   await expect(page.getByText('1,269', { exact: true })).toBeVisible();
+  await responds(page);
   const primary = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--brand-primary'),
   );
@@ -124,15 +125,15 @@ test('demo controls change the account and the school', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Demo controls' }).click();
   await page.getByRole('combobox', { name: 'Sign in as' }).click();
-  await page.getByRole('option', { name: /Senior teacher/ }).click();
+  await page.getByRole('option', { name: /Subject teacher, Mathematics/ }).click();
   await expect(page).toHaveURL('/en/teacher');
 });
 
 test('recovers after the server fails', async ({ page, context }) => {
-  await useDemo(context, { network: 'failing' });
+  await setDemo(context, { network: 'failing' });
   await page.goto('/en/admin');
   await expect(page.getByText('School day could not be loaded')).toBeVisible({ timeout: 15_000 });
-  await useDemo(context, { network: 'normal' });
+  await setDemo(context, { network: 'normal' });
   await page
     .getByRole('region', { name: 'School day' })
     .getByRole('button', { name: 'Try again' })

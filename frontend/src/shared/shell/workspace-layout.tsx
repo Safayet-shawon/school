@@ -4,8 +4,8 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { sidebarCookie } from '@/config/preferences';
 import { redirect } from '@/i18n/navigation';
-import { workspaceBySlug } from '@/platform/navigation/workspaces';
-import { getSession } from '@/platform/session/server';
+import { workspaceBySlug, workspacesFor } from '@/platform/navigation/workspaces';
+import { requireSession } from '@/platform/session/server';
 import { getInstitution } from '@/platform/tenancy/server';
 import { WorkspaceProvider } from '@/platform/workspace-context';
 import { AppShell } from './app-shell';
@@ -19,15 +19,12 @@ export async function WorkspaceLayout({ slug, children }: { slug: string; childr
   if (!workspace) notFound();
   const [institution, session, locale, jar] = await Promise.all([
     getInstitution(),
-    getSession(),
+    requireSession(),
     getLocale(),
     cookies(),
   ]);
-  if (!session) return redirect({ href: '/login', locale });
-  const allowed =
-    session.roles.includes(workspace.role) &&
-    institution.enabledWorkspaces.includes(workspace.role);
-  if (!allowed) return redirect({ href: '/unauthorized', locale });
+  if (!workspacesFor(session, institution).includes(workspace))
+    return redirect({ href: '/unauthorized', locale });
 
   return (
     <WorkspaceProvider institution={institution} session={session} slug={slug}>

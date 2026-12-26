@@ -1,19 +1,25 @@
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { useFormat } from '@/i18n/use-format';
 import { Card, CardHeader } from '@/design-system/components/card';
 import { Text } from '@/design-system/components/typography';
 import type { WorkspaceDefinition } from '@/platform/navigation/workspaces';
-import { NoticesCard } from '../notices/notices-card';
 
 /** The start page of a workspace whose phase has not been built yet. */
-export function PlannedWorkspace({ workspace }: { workspace: WorkspaceDefinition }) {
+export function PlannedWorkspace({
+  workspace,
+  children,
+}: {
+  workspace: WorkspaceDefinition;
+  children?: ReactNode;
+}) {
   const t = useTranslations('Workspaces');
-  const roles = useTranslations('Roles');
+  const names = useTranslations('WorkspaceNames');
   const phase = useFormat().number(Number(workspace.phase), { minimumIntegerDigits: 2 });
   return (
     <>
       <Text as="h1" variant="title">
-        {roles(workspace.role)}
+        {names(workspace.slug)}
       </Text>
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <Card>
@@ -26,7 +32,7 @@ export function PlannedWorkspace({ workspace }: { workspace: WorkspaceDefinition
             ))}
           </ul>
         </Card>
-        <NoticesCard />
+        {children}
       </div>
     </>
   );

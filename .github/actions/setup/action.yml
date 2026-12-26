@@ -1,0 +1,20 @@
+name: Set up the frontend
+description: Installs Node.js, the pinned pnpm and the locked dependencies
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - name: Turn on Corepack
+      shell: bash
+      run: corepack enable
+    - uses: actions/cache@v4
+      with:
+        path: ~/.local/share/pnpm/store
+        key: pnpm-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+        restore-keys: pnpm-${{ runner.os }}-
+    - name: Install
+      shell: bash
+      working-directory: frontend
+      run: pnpm install --frozen-lockfile

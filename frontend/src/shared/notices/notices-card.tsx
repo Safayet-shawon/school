@@ -8,6 +8,7 @@ import { SkeletonRows, StateMessage } from '@/design-system/components/states';
 import { Link } from '@/i18n/navigation';
 import { useWorkspace } from '@/platform/workspace-context';
 import { NoticeItem } from './notice-item';
+import { firstNotices } from './first-view';
 import { useNotices } from './queries';
 import { QueryView } from '../shell/query-view';
 
@@ -15,7 +16,7 @@ export function NoticesCard({ className }: { className?: string }) {
   const t = useTranslations('Notices');
   const common = useTranslations('Common');
   const { workspace } = useWorkspace();
-  const query = useNotices({ page: 1, pageSize: 3 });
+  const query = useNotices(firstNotices);
   return (
     <Card aria-labelledby="notices-title" className={className}>
       <CardHeader

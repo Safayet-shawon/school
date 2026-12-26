@@ -19,7 +19,7 @@ export function SearchDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('Shell');
-  const roles = useTranslations('Roles');
+  const names = useTranslations('WorkspaceNames');
   const notices = useTranslations('Notices');
   const router = useRouter();
   const can = useCan();
@@ -90,7 +90,7 @@ export function SearchDialog({
                       icon={ArrowLeftRight}
                       onSelect={run(() => router.push(`/${item.slug}`))}
                     >
-                      {roles(item.role)}
+                      {names(item.slug)}
                     </Item>
                   ))}
                 </Group>

@@ -1,16 +1,17 @@
-type Listener = () => void;
+type SessionEvent = 'expired' | 'changed';
+type Listener = (event: SessionEvent) => void;
 
 const listeners = new Set<Listener>();
 
-/** The API layer reports an ended session here; the shell decides where to go. */
+/** The API layer reports an ended or changed session here; the shell decides what to do. */
 export const sessionEvents = {
-  onExpired(listener: Listener) {
+  listen(listener: Listener) {
     listeners.add(listener);
     return () => {
       listeners.delete(listener);
     };
   },
-  expired() {
-    for (const listener of listeners) listener();
+  emit(event: SessionEvent) {
+    for (const listener of listeners) listener(event);
   },
 };

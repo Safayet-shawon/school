@@ -27,7 +27,8 @@
     "validation_failed": "Some information is missing or not correct.",
     "conflict": "Someone else has already dealt with this. Refresh to see the latest.",
     "server_error": "The school system is not responding. Try again in a moment.",
-    "network_error": "The school system cannot be reached. Check your internet, then reload this page."
+    "network_error": "The school system cannot be reached. Check your internet, then reload this page.",
+    "context_changed": "The person or school changed in another tab. The page is reloading."
   },
   "States": {
     "errorTitle": "This could not be loaded",
@@ -97,20 +98,24 @@
     "fillBody": "Choose a fictional account to fill the form.",
     "recoveryHint": "Demo code: {code}",
     "sessionExpired": "Session expired screen",
-    "unauthorized": "No access screen"
+    "unauthorized": "No access screen",
+    "reset": "Reset demo data",
+    "resetBody": "This removes every change you made in all three schools.",
+    "resetConfirm": "Reset now",
+    "resetNote": "Changes are saved for this browser only. Do not type real names or details."
   },
-  "Roles": {
-    "school_admin": "School administration",
-    "principal": "Principal and leadership",
+  "WorkspaceNames": {
+    "admin": "School administration",
+    "leadership": "Principal and leadership",
     "teacher": "Teacher",
-    "exam_controller": "Examinations",
+    "examinations": "Examinations",
     "student": "Student",
     "guardian": "Guardian",
     "finance": "Finance",
     "inventory": "Inventory and procurement",
     "hr": "HR and staff",
-    "campus_services": "Campus services",
-    "platform_admin": "Zerosoft26 platform"
+    "campus": "Campus services",
+    "platform": "Zerosoft26 platform"
   },
   "Shell": {
     "mainNav": "Main menu",
@@ -229,7 +234,9 @@
       "download": "Download",
       "downloaded": "Attendance file saved",
       "empty": "No attendance yet",
-      "emptyBody": "It appears here after teachers take attendance."
+      "emptyBody": "It appears here after teachers take attendance.",
+      "showAll": "{count, plural, other {Show all # classes}}",
+      "showFewer": "Show fewer classes"
     },
     "staffCard": {
       "title": "Staff today",
@@ -245,7 +252,8 @@
       "title": "Quick actions",
       "notice": "Publish a notice",
       "approvals": "Review requests",
-      "download": "Download attendance"
+      "download": "Download attendance",
+      "noticeShort": "Notice"
     },
     "activity": {
       "title": "Recent activity",
@@ -323,6 +331,8 @@
     "dateRequired": "Choose a date",
     "datePast": "Choose today or a later date",
     "submit": "Publish notice",
-    "published": "Notice published"
+    "published": "Notice published",
+    "scheduled": "Scheduled",
+    "scheduledToast": "Notice scheduled. It appears on the date you chose."
   }
 }

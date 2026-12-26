@@ -1,0 +1,51 @@
+import { createDataset, datasetVersion } from './seed';
+import { fileStorage, memoryStorage, type Storage } from './storage';
+import type { Dataset } from './types';
+
+let storage: Storage =
+  process.env.NODE_ENV === 'test'
+    ? memoryStorage()
+    : fileStorage(process.env.DEMO_DATA_DIR ?? '.demo-data');
+
+export function setStorage(next: Storage) {
+  storage = next;
+}
+
+/** The owner becomes a folder name, so anything but a plain ID is refused. */
+const ownerId = (cookie: string | undefined) =>
+  cookie && /^[a-f0-9]{32}$/.test(cookie) ? cookie : 'shared';
+
+/**
+ * The records of one school as one browser sees them. Each browser has its own
+ * copy, so two reviewers never disturb each other. Nothing is saved until
+ * something changes.
+ */
+export function readDataset(owner: string | undefined, slug: string): Dataset {
+  const saved = storage.read(ownerId(owner), slug);
+  if (saved) {
+    try {
+      const dataset = JSON.parse(saved) as Dataset;
+      if (dataset.version === datasetVersion) return dataset;
+    } catch {
+      // A file someone edited by hand is treated like one from an older version.
+    }
+  }
+  return createDataset(slug);
+}
+
+/** Reads, changes and saves without a pause, so two requests cannot lose each other's work. */
+export function changeDataset<T>(
+  owner: string | undefined,
+  slug: string,
+  change: (dataset: Dataset) => T,
+): T {
+  const dataset = readDataset(owner, slug);
+  const result = change(dataset);
+  storage.write(ownerId(owner), slug, JSON.stringify(dataset));
+  return result;
+}
+
+/** Puts every school back to its starting records for this browser. */
+export function resetDatasets(owner: string | undefined) {
+  storage.clear(ownerId(owner));
+}

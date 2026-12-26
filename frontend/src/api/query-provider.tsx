@@ -5,14 +5,16 @@ import { useState, type ReactNode } from 'react';
 import { toProblem } from './problem';
 import { sessionEvents } from './session-events';
 
-function reportExpiry(error: unknown) {
-  if (toProblem(error).code === 'session_expired') sessionEvents.expired();
+function reportSession(error: unknown) {
+  const { code } = toProblem(error);
+  if (code === 'session_expired') sessionEvents.emit('expired');
+  if (code === 'context_changed') sessionEvents.emit('changed');
 }
 
 function createClient() {
   return new QueryClient({
-    queryCache: new QueryCache({ onError: reportExpiry }),
-    mutationCache: new MutationCache({ onError: reportExpiry }),
+    queryCache: new QueryCache({ onError: reportSession }),
+    mutationCache: new MutationCache({ onError: reportSession }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,

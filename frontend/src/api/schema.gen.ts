@@ -106,7 +106,10 @@ export interface paths {
     "/dashboard/summary": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -122,7 +125,10 @@ export interface paths {
     "/dashboard/school-day": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -138,7 +144,10 @@ export interface paths {
     "/dashboard/attendance": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -154,7 +163,10 @@ export interface paths {
     "/cover-assignments": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -170,7 +182,10 @@ export interface paths {
     "/approvals": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -186,7 +201,10 @@ export interface paths {
     "/approvals/{approvalId}/decision": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -202,10 +220,14 @@ export interface paths {
     "/notices": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
+        /** @description "received" returns what the person is addressed by and what has reached its date. "managed" returns every notice, scheduled ones included, and requires notices.publish. */
         get: operations["listNotices"];
         put?: never;
         post: operations["publishNotice"];
@@ -218,7 +240,10 @@ export interface paths {
     "/activity": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -234,10 +259,14 @@ export interface paths {
     "/notifications": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
+        /** @description Only the signed-in person's own. Read status belongs to that person alone. */
         get: operations["listNotifications"];
         put?: never;
         post?: never;
@@ -250,12 +279,16 @@ export interface paths {
     "/notifications/read": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
+        /** @description Answers 404 and changes nothing if any ID is not the person's own. */
         post: operations["markNotificationsRead"];
         delete?: never;
         options?: never;
@@ -270,7 +303,7 @@ export interface components {
         Problem: {
             status: number;
             /** @enum {string} */
-            code: "invalid_credentials" | "account_locked" | "session_expired" | "forbidden" | "not_found" | "validation_failed" | "conflict" | "server_error" | "network_error";
+            code: "invalid_credentials" | "account_locked" | "session_expired" | "forbidden" | "not_found" | "validation_failed" | "conflict" | "context_changed" | "server_error" | "network_error";
             title: string;
             fields?: {
                 [key: string]: string;
@@ -281,7 +314,74 @@ export interface components {
             bn: string;
         };
         /** @enum {string} */
-        RoleId: "school_admin" | "principal" | "teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "platform_admin";
+        WorkspaceId: "admin" | "leadership" | "teacher" | "examinations" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus";
+        /**
+         * @description A role inside one institution. Zerosoft26 staff hold none; see PlatformAccess.
+         * @enum {string}
+         */
+        RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services";
+        /** @enum {string} */
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate";
+        /** @enum {string} */
+        PlatformPermission: "platform.institutions.view" | "platform.billing.view";
+        /** @description The part of the institution a role or permission reaches */
+        Scope: {
+            /** @enum {string} */
+            kind: "institution";
+        } | {
+            /** @enum {string} */
+            kind: "shift";
+            /** @enum {string} */
+            shift: "morning" | "day";
+        } | {
+            /** @enum {string} */
+            kind: "sections";
+            sectionIds: string[];
+        } | {
+            /** @enum {string} */
+            kind: "subject";
+            subjectId: string;
+            sectionIds: string[];
+        };
+        RoleAssignment: {
+            id: string;
+            role: components["schemas"]["RoleId"];
+            scope: components["schemas"]["Scope"];
+            /** @description Present on delegated_admin. The person gets only these permissions, until this date. */
+            delegation?: {
+                /** @description User ID */
+                grantedBy: string;
+                permissions: components["schemas"]["Permission"][];
+                /** Format: date */
+                endsOn: string;
+            };
+        };
+        Grant: {
+            permission: components["schemas"]["Permission"];
+            scope: components["schemas"]["Scope"];
+        };
+        /** @description One person's place in one institution. A person can hold one in each of several. */
+        Membership: {
+            id: string;
+            institutionId: string;
+            /** @description The ID printed on the card */
+            institutionalId: string;
+            title: components["schemas"]["LocalizedText"];
+            /** @enum {string} */
+            status: "active" | "suspended";
+            /** @description Groups whose notices reach this person */
+            audiences: ("students" | "guardians" | "staff")[];
+            /** @description Roles in force today. The first is the person's main one. */
+            assignments: components["schemas"]["RoleAssignment"][];
+            /** @description What the roles add up to, worked out by the backend */
+            grants: components["schemas"]["Grant"][];
+        };
+        /** @description Access for Zerosoft26 staff. It never includes a school permission. */
+        PlatformAccess: {
+            staffId: string;
+            title: components["schemas"]["LocalizedText"];
+            permissions: components["schemas"]["PlatformPermission"][];
+        };
         Institution: {
             id: string;
             slug: string;
@@ -300,7 +400,7 @@ export interface components {
                 secondary: components["schemas"]["HexColor"];
                 sun: components["schemas"]["HexColor"];
             };
-            enabledWorkspaces: components["schemas"]["RoleId"][];
+            enabledWorkspaces: components["schemas"]["WorkspaceId"][];
         };
         HexColor: string;
         LoginRequest: {
@@ -308,14 +408,16 @@ export interface components {
             password: string;
         };
         Session: {
+            /** @description The institution this session was resolved for */
+            institutionId: string;
             user: components["schemas"]["User"];
-            roles: components["schemas"]["RoleId"][];
+            /** @description The person's place in this institution, or null if they have none */
+            membership: components["schemas"]["Membership"] | null;
+            platform: components["schemas"]["PlatformAccess"] | null;
         };
         User: {
             id: string;
-            institutionalId: string;
             name: components["schemas"]["LocalizedText"];
-            title: components["schemas"]["LocalizedText"];
         };
         RecoveryRequest: {
             institutionalId: string;
@@ -356,7 +458,8 @@ export interface components {
                 teaching: components["schemas"]["Headcount"];
                 support: components["schemas"]["Headcount"];
             };
-            approvals: {
+            /** @description Left out for people without approvals.view */
+            approvals?: {
                 pending: number;
                 dueToday: number;
             };
@@ -451,6 +554,8 @@ export interface components {
             audience: components["schemas"]["Audience"];
             /** Format: date */
             publishedOn: string;
+            /** @enum {string} */
+            state: "published" | "scheduled";
             important: boolean;
             author: components["schemas"]["LocalizedText"];
         };
@@ -501,7 +606,10 @@ export interface components {
             };
         };
     };
-    parameters: never;
+    parameters: {
+        /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+        ExpectedContext: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -645,7 +753,10 @@ export interface operations {
     getDashboardSummary: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -666,7 +777,10 @@ export interface operations {
     getSchoolDay: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -689,7 +803,10 @@ export interface operations {
             query?: {
                 shift?: components["schemas"]["ShiftFilter"];
             };
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -710,7 +827,10 @@ export interface operations {
     assignCover: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -739,7 +859,10 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
             };
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -760,7 +883,10 @@ export interface operations {
     decideApproval: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path: {
                 approvalId: string;
             };
@@ -787,10 +913,14 @@ export interface operations {
     listNotices: {
         parameters: {
             query?: {
+                view?: "received" | "managed";
                 page?: number;
                 pageSize?: number;
             };
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -811,7 +941,10 @@ export interface operations {
     publishNotice: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -836,7 +969,10 @@ export interface operations {
     listActivity: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -857,7 +993,10 @@ export interface operations {
     listNotifications: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -878,7 +1017,10 @@ export interface operations {
     markNotificationsRead: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
             path?: never;
             cookie?: never;
         };

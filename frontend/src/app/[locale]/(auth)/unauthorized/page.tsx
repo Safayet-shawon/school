@@ -6,6 +6,8 @@ import { SessionNotice } from '@/shared/auth/session-notice';
 import { SignOutButton } from '@/shared/auth/sign-out-button';
 import { Link } from '@/i18n/navigation';
 import { homePath } from '@/platform/session/client';
+import { workspacesFor } from '@/platform/navigation/workspaces';
+import { getInstitution } from '@/platform/tenancy/server';
 import { getSession } from '@/platform/session/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,12 +15,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function UnauthorizedPage() {
-  const [t, session] = await Promise.all([getTranslations('Auth'), getSession()]);
+  const [t, session, institution] = await Promise.all([
+    getTranslations('Auth'),
+    getSession(),
+    getInstitution(),
+  ]);
+  const home =
+    session && workspacesFor(session, institution)[0] ? homePath(session, institution) : null;
   return (
     <SessionNotice icon={ShieldX} title={t('unauthorizedTitle')} body={t('unauthorizedBody')}>
-      {session ? (
+      {home ? (
         <Button asChild size="lg">
-          <Link href={homePath(session)}>{t('myWorkspace')}</Link>
+          <Link href={home}>{t('myWorkspace')}</Link>
         </Button>
       ) : null}
       <SignOutButton>{t('switchAccount')}</SignOutButton>

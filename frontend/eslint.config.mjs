@@ -23,8 +23,8 @@ const config = [
     files: ['src/**/*.{ts,tsx}'],
     ignores: [
       'src/mocks/**',
-      'src/api/transport.ts',
-      'src/platform/**/server.ts',
+      'src/api/server-client.ts',
+      'src/app/api/**/*.mock.ts',
       'src/shared/demo-tools/**',
     ],
     rules: { 'no-restricted-imports': ['error', { patterns: [mockBoundary] }] },
@@ -69,6 +69,7 @@ const config = [
       '.next/**',
       'src/api/schema.gen.ts',
       'next-env.d.ts',
+      '.demo-data/**',
       'playwright-report/**',
       'test-results/**',
     ],
