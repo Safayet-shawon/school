@@ -1107,7 +1107,7 @@ export interface paths {
         };
         /**
          * What uses a record, and would be affected by archiving it
-         * @description For a caller limited to part of the school, leaves out subject plans outside it, and leaves out who holds access unless the caller may read every account.
+         * @description Who holds access is left out unless the caller has members.view for the whole institution, whatever their academic scope. Anything else the caller could not open is left out too.
          */
         get: operations["listDependencies"];
         put?: never;

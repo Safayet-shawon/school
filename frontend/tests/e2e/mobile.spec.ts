@@ -54,12 +54,14 @@ test('the timeline card grows with a long line of text', async ({ page }) => {
   expect(spill).toBeLessThanOrEqual(14);
 });
 
+/** Browsers place boxes on fractions of a pixel, so a 44px button can measure 43.99994. */
+const smallestTarget = 44 - 0.01;
+
 for (const path of ['', '/years', '/classes', '/calendar', '/people', '/access', '/imports']) {
   test(`main controls on /admin${path} are at least 44px tall`, async ({ page }) => {
     await openReady(page, `/en/admin${path}`);
-    const small = await page
-      .locator('header button, main button, nav a, nav button')
-      .evaluateAll((nodes) =>
+    const small = await page.locator('header button, main button, nav a, nav button').evaluateAll(
+      (nodes, least) =>
         nodes
           .map((node) => ({
             box: node.getBoundingClientRect(),
@@ -67,9 +69,10 @@ for (const path of ['', '/years', '/classes', '/calendar', '/people', '/access',
             // A choice is tapped through its label, which is the larger target.
             choice: ['radio', 'checkbox'].includes(node.getAttribute('role') ?? ''),
           }))
-          .filter(({ box, choice }) => !choice && box.width > 0 && box.height < 44)
+          .filter(({ box, choice }) => !choice && box.width > 0 && box.height < least)
           .map(({ box, name }) => `${name}: ${box.height}`),
-      );
+      smallestTarget,
+    );
     expect(small).toEqual([]);
   });
 }

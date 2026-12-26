@@ -62,6 +62,8 @@ An administrator hands over chosen permissions until a date.
 
 Reaching a record does not mean reaching everything it names. A subject plan often spans several shifts, so someone limited to one shift sees only that shift's sections and teachers in it, in lists, on its own address and in what a change returns. They cannot save a plan that also covers sections they cannot see.
 
+Each permission is checked on its own. `/dependencies` lists an item only if the caller could open it. `/dependencies` names the people whose access is limited to a record only to someone with `members.view` for the whole school. Reading every academic record is not enough. Such a record still cannot be removed, and the answer is the same 409 `in_use`.
+
 Access that ended, expired or was paused stops counting at the next request, in the API and in pages. Answers carry `X-Access-Version`. When it changes, the open screen drops its cached records and asks for the session again, so nothing from the old access stays visible.
 
 One set of saved records serves both the pages and the API: `frontend/src/mocks/data/sessions.ts` reads the same memberships and assignments the screens edit. **This shows how the rules behave. It does not protect anything.**

@@ -153,18 +153,21 @@ function ownPart(context: Context, data: Dataset, row: Row) {
   };
 }
 
-/** What uses a record. Leaves out other parts of the school, and who holds access. */
+/**
+ * What uses a record, as this caller may know it. Each item needs the permission
+ * and the scope that opening it would need, so holding one permission for the
+ * whole school says nothing about the others. Who holds access needs members.view.
+ */
 function usesOf(context: Context, data: Dataset, resource: AuditResource, id: string) {
   const found = dependenciesOf(data, resource, id);
-  if (canEverywhere(context.session, 'academics.view')) return found;
-  const plans = new Set(
-    visible(context, data, 'mappings', rowsOf(data, 'mappings')).map((row) => row.id),
-  );
+  const open = new Set<string>();
+  for (const kind of new Set(found.map((item) => item.resource))) {
+    const list = resources.find((item) => item.resource === kind);
+    if (!list || !can(context.session, permissionFor(list.key, 'view'))) continue;
+    for (const row of visible(context, data, list.key, rowsOf(data, list.key))) open.add(row.id);
+  }
   const seesAccess = canEverywhere(context.session, 'members.view');
-  return found.filter((item) => {
-    if (item.resource === 'subject_mapping') return plans.has(item.id);
-    return item.resource !== 'assignment' || seesAccess;
-  });
+  return found.filter((item) => (item.resource === 'assignment' ? seesAccess : open.has(item.id)));
 }
 
 /** Whether someone's scopes reach a section, or every section a subject plan is about. */

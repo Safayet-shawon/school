@@ -4,7 +4,7 @@ import type { AccessRequest, Scope } from '@/api/types';
 import { clock } from '@/mocks/clock';
 import { changeDataset, readDataset } from '@/mocks/data/store';
 import { isCalendarDay } from '@/shared/calendar-day';
-import { call, put, read, send, setUpMockApi, type Caller } from './mock-api';
+import { call, put, read, remove, send, setUpMockApi, type Caller } from './mock-api';
 
 /** Regression tests for the independent review of Phase 01. */
 setUpMockApi();
@@ -181,6 +181,138 @@ describe('a subject plan shows only the caller’s part of the school', () => {
       (await read('/academics/sections/c9-c', caller)).dependents;
     expect(await count(deputy)).toBe((await uses(deputy)).length);
     expect(await count(admin)).toBe((await uses(admin)).length);
+  });
+});
+
+describe('who holds access is told only to those who may read every account', () => {
+  const anis = { account: 'usr_anis' };
+  const give = async (scope: Scope, permissions: AccessRequest['permissions']) => {
+    const given = await send(
+      '/access/assignments',
+      {
+        memberId: 'mbr_rajarbag_anis',
+        role: 'delegated_admin',
+        scope,
+        permissions,
+        endsOn: '2026-12-31',
+      },
+      admin,
+    );
+    expect(given.status).toBe(201);
+  };
+  /** One record of each kind that a role can be limited to, each with a role limited to it. */
+  const records = [
+    ['campus', 'campus-main', '/campuses', { kind: 'campus', campusId: 'campus-main' }],
+    ['academic_year', 'year-2026', '/academics/years', { kind: 'year', yearId: 'year-2026' }],
+    ['shift', 'day', '/academics/shifts', { kind: 'shift', shift: 'day' }],
+    ['class', 'c9', '/academics/classes', { kind: 'classes', classIds: ['c9'] }],
+    ['section', 'c9-c', '/academics/sections', { kind: 'sections', sectionIds: ['c9-c'] }],
+    [
+      'subject',
+      'mathematics',
+      '/academics/subjects',
+      { kind: 'subject', subjectId: 'mathematics', sectionIds: ['c9-c'] },
+    ],
+  ] as const;
+  const limitRoles = () =>
+    changeDataset(undefined, 'rajarbag', (data) => {
+      for (const [resource, , , scope] of records) {
+        data.assignments.push({
+          ...data.assignments[0]!,
+          id: `asg_limited_${resource}`,
+          memberId: 'mbr_rajarbag_selina',
+          scope: structuredClone(scope) as Scope,
+        });
+      }
+    });
+  const uses = (resource: string, id: string, caller: Caller) =>
+    call(`/dependencies?resource=${resource}&id=${id}`, caller);
+
+  it.each(records)(
+    'for a %s, not to an academic-only administrator',
+    async (resource, id, path) => {
+      limitRoles();
+      await give({ kind: 'institution' }, [
+        'academics.view',
+        'academics.manage',
+        'settings.view',
+        'calendar.view',
+      ]);
+      const answer = await answerOf(await uses(resource, id, anis));
+      expect(answer.status).toBe(200);
+      expect(answer.body.map((item: { resource: string }) => item.resource)).not.toContain(
+        'assignment',
+      );
+      expect(JSON.stringify(answer.body)).not.toMatch(/asg_|Selina/);
+      // The rest of the list stays whole, and the number beside the record agrees with it.
+      const whole = (await answerOf(await uses(resource, id, admin))).body;
+      expect(whole.map((item: { id: string }) => item.id)).toContain(`asg_limited_${resource}`);
+      expect(answer.body).toEqual(
+        whole.filter((item: { resource: string }) => item.resource !== 'assignment'),
+      );
+      expect((await read(`${path}/${id}`, anis)).dependents).toBe(answer.body.length);
+    },
+  );
+
+  it('nor to someone who may read accounts in only one part of the school', async () => {
+    limitRoles();
+    await give({ kind: 'institution' }, ['academics.view']);
+    changeDataset(undefined, 'rajarbag', (data) => {
+      data.assignments.push({
+        ...data.assignments[0]!,
+        id: 'asg_deputy',
+        memberId: 'mbr_rajarbag_anis',
+        role: 'assistant_head',
+        scope: { kind: 'shift', shift: 'day' },
+      });
+    });
+    expect(JSON.stringify((await answerOf(await uses('shift', 'day', anis))).body)).not.toMatch(
+      /asg_/,
+    );
+  });
+
+  it('but to someone who holds both permissions for the whole school', async () => {
+    limitRoles();
+    await give({ kind: 'institution' }, ['academics.view', 'members.view']);
+    expect(JSON.stringify((await answerOf(await uses('class', 'c9', anis))).body)).toContain(
+      'asg_limited_class',
+    );
+  });
+
+  it.each([
+    ['campus', 'campus-main', 'settings.view', []],
+    ['academic_year', 'year-2026', 'academics.view', ['calendar_event']],
+  ] as const)(
+    'and for a %s every other kind also needs its own permission',
+    async (resource, id, permission, hidden) => {
+      await give({ kind: 'institution' }, [permission]);
+      const kinds = async (caller: Caller) =>
+        new Set(
+          (await answerOf(await uses(resource, id, caller))).body.map(
+            (item: { resource: string }) => item.resource,
+          ),
+        );
+      const [seen, whole] = [await kinds(anis), await kinds(admin)];
+      expect(whole.has(resource === 'campus' ? 'section' : 'calendar_event')).toBe(true);
+      if (resource === 'campus') expect(seen).toEqual(new Set());
+      for (const kind of hidden) expect(seen.has(kind)).toBe(false);
+      if (resource === 'academic_year') expect(seen.has('section')).toBe(true);
+    },
+  );
+
+  it('and a record is still protected by access the caller cannot see', async () => {
+    limitRoles();
+    changeDataset(undefined, 'rajarbag', (data) => {
+      data.classes.push({ ...data.classes[0]!, id: 'c-empty', code: 'C-E', level: 13 });
+      data.assignments.find((row) => row.id === 'asg_limited_class')!.scope = {
+        kind: 'classes',
+        classIds: ['c-empty'],
+      };
+    });
+    await give({ kind: 'institution' }, ['academics.view', 'academics.manage']);
+    expect((await read('/academics/classes/c-empty', anis)).dependents).toBe(0);
+    const answer = await refused(() => remove('/academics/classes/c-empty', anis));
+    expect(answer).toMatchObject({ status: 409, body: { code: 'in_use' } });
   });
 });
 

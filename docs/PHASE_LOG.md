@@ -43,7 +43,7 @@ Run on 26 December 2026, Windows 10, Node 24, Chrome, on production builds.
 | ----------------------------------------------- | --------------------------------------------------------------- |
 | Generated API types match the contract          | Pass                                                            |
 | Type check, lint with zero warnings, formatting | Pass                                                            |
-| Unit and contract tests                         | 212 of 212 pass                                                 |
+| Unit and contract tests                         | 223 of 223 pass                                                 |
 | Browser tests                                   | 109 of 109 pass                                                 |
 | Accessibility (axe, WCAG 2.2 AA)                | No violations on 27 pages, in both languages, at 390 and 1440px |
 | Sideways scrolling                              | None at 360, 390, 768, 1024 or 1440px on those pages            |
@@ -91,6 +91,15 @@ Found while checking the same areas, and fixed as well:
 - A refused request could still save a new record counter. Now it saves nothing.
 - At 768px the table was 23px too wide on the English access page and 4px on the Bangla rooms page. The earlier statement that nothing scrolls sideways was wrong: the test measured before the page had settled. The columns are closer together on tablets now, the test waits, and a separate measurement of 44 administration pages at nine widths found nothing too wide.
 - A sign-in test sometimes counted the demo accounts before the list had opened. It waits now, and passed 18 of 18 repeated runs.
+
+### Correction after the second review
+
+The second review confirmed the four corrections and found one more fault, in commit `61572bd`.
+
+- **Fault:** `/dependencies`, and the number of uses beside a record, included who holds access as soon as the caller could read every academic record. `members.view` was not checked.
+- **Correction:** access is left out unless the caller has `members.view` for the whole school, whatever their academic scope. Tests cover campuses, years, shifts, classes, sections and subjects.
+- **Found beside it:** a campus named its rooms and sections to someone with only `settings.view`, and a year named its calendar dates without `calendar.view`. Every item now needs the permission that opening it would need.
+- **Phone tests:** two tests on GitHub passed only when repeated, because a 44px button measured 43.9999px. They now allow 0.01px. No button changed size.
 
 ### Known limitations
 
