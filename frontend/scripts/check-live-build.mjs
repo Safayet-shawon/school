@@ -18,6 +18,8 @@ const demoOnly = [
   'std_rajarbag',
   'apl_rajarbag',
   'GRD-60412',
+  'routine-c9',
+  'syllabus-mathematics',
   'api/demo/reset',
 ];
 const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(

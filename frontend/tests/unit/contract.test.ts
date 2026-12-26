@@ -1,41 +1,11 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
-import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
 import { accountsAt, demoPassword, suspendedAt } from '@/mocks/fixtures/accounts';
 import { institutions } from '@/mocks/fixtures/institutions';
+import { expectProblem, expectToMatch } from './contract-check';
 import { call, read, send, setUpMockApi } from './mock-api';
 
-const contract = parse(readFileSync('../contracts/openapi.yaml', 'utf8'));
-const ajv = new Ajv2020({ strict: false, formats: { date: true, 'date-time': true } });
-ajv.addSchema(contract, 'contract');
-
 const admin = { account: 'usr_farhana' };
-const pointer = (path: string) => path.replaceAll('/', '~1');
-
-const compiled = new Map<string, ReturnType<typeof ajv.compile>>();
-
-/** Compiling takes far longer than checking, so each schema is compiled once. */
-function validatorOf($ref: string) {
-  const validate = compiled.get($ref) ?? ajv.compile({ $ref });
-  compiled.set($ref, validate);
-  return validate;
-}
-
-function expectToMatch(body: unknown, path: string, method: string, status: number) {
-  const validate = validatorOf(
-    `contract#/paths/${pointer(path)}/${method}/responses/${status}/content/application~1json/schema`,
-  );
-  validate(body);
-  expect(validate.errors ?? []).toEqual([]);
-}
-
-function expectProblem(body: unknown) {
-  const validate = validatorOf('contract#/components/schemas/Problem');
-  validate(body);
-  expect(validate.errors ?? []).toEqual([]);
-}
 
 setUpMockApi();
 
@@ -73,6 +43,30 @@ describe('mock responses follow the OpenAPI contract', () => {
     ['/imports', '/imports'],
     ['/audit', '/audit'],
     ['/members/mbr_rajarbag_delwar', '/members/{memberId}'],
+    ['/academics/overview', '/academics/overview'],
+    ['/period-templates', '/period-templates'],
+    ['/scheduling-settings', '/scheduling-settings'],
+    ['/weekly-needs', '/weekly-needs'],
+    ['/availability', '/availability'],
+    ['/timetables', '/timetables'],
+    ['/timetables/routine-c11-a-1', '/timetables/{timetableId}'],
+    ['/timetables/routine-c9-b-2', '/timetables/{timetableId}'],
+    ['/timetables/routine-c11-a-1/occupancy', '/timetables/{timetableId}/occupancy'],
+    ['/schedule?from=2026-11-15&to=2026-12-20', '/schedule'],
+    ['/cover-assignments', '/cover-assignments'],
+    ['/cover-assignments/day?date=2026-11-19', '/cover-assignments/day'],
+    ['/curriculums', '/curriculums'],
+    ['/curriculums/syllabus-mathematics-c9-2', '/curriculums/{curriculumId}'],
+    [
+      '/curriculums/syllabus-mathematics-c9-2/progress?sectionId=c9-b',
+      '/curriculums/{curriculumId}/progress',
+    ],
+    ['/lesson-plans', '/lesson-plans'],
+    ['/lesson-plans/plan-1', '/lesson-plans/{planId}'],
+    ['/homework', '/homework'],
+    ['/homework/work-1', '/homework/{homeworkId}'],
+    ['/planning/options', '/planning/options'],
+    ['/planning/calendar?from=2026-11-01&to=2026-11-30', '/planning/calendar'],
   ])('GET %s', async (url, path) => {
     const response = await call(url, admin);
     expect(response.status).toBe(200);
