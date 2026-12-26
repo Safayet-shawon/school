@@ -6787,6 +6787,8 @@ export interface operations {
                 status?: components["schemas"]["MemberStatus"];
                 category?: components["schemas"]["UserCategory"];
                 role?: components["schemas"]["RoleId"];
+                /** @description Only people a role can be given to. Leaves out students, guardians and anyone suspended, before the list is cut into pages. */
+                assignable?: boolean;
                 page?: number;
                 pageSize?: number;
             };

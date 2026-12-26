@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { PromotionCounts } from '@/api/types';
 
-/** "38 promoted, 2 repeat". What does not happen is not mentioned. */
+/** "38 go to the next class, 2 repeat". What does not happen is not mentioned. */
 export function useCountWords() {
   const t = useTranslations('Students.promotion');
   return ({ promote, repeat, complete }: PromotionCounts) =>

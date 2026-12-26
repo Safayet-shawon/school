@@ -184,7 +184,7 @@ function Table({ rows }: { rows: readonly StudentSummary[] }) {
       role: 'lead',
       cell: (row) => (
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={localized(row.name)} />
+          <Avatar name={localized(row.name)} className="md:max-lg:hidden" />
           <span className="min-w-0">
             <Link
               href={`/admin/students/${row.id}`}
@@ -192,7 +192,9 @@ function Table({ rows }: { rows: readonly StudentSummary[] }) {
             >
               {localized(row.name)}
             </Link>
-            <span className="block text-label text-ink-muted">{row.institutionalId}</span>
+            <span className="block text-label whitespace-nowrap text-ink-muted">
+              {row.institutionalId}
+            </span>
           </span>
         </div>
       ),
@@ -237,7 +239,7 @@ function Table({ rows }: { rows: readonly StudentSummary[] }) {
       header: t('registration'),
       cell: (row) => (
         <Badge tone={row.registration === 'complete' ? 'success' : 'warning'}>
-          {t(row.registration)}
+          {t(`short_${row.registration}`)}
         </Badge>
       ),
     },
@@ -248,7 +250,7 @@ function Table({ rows }: { rows: readonly StudentSummary[] }) {
             header: t('guardian'),
             cell: (row: StudentSummary) =>
               row.guardian ? (
-                <Badge tone={guardianTones[row.guardian]}>{t(`guardian_${row.guardian}`)}</Badge>
+                <Badge tone={guardianTones[row.guardian]}>{t(`short_${row.guardian}`)}</Badge>
               ) : (
                 '–'
               ),

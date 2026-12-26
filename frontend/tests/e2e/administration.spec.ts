@@ -280,7 +280,14 @@ test('excluded modules stay out of the menu', async ({ page }) => {
   await expect(page.getByRole('navigation').first()).not.toContainText(
     /transport|librar|transfer|certificate|testimonial|student leave/i,
   );
-  for (const path of ['transport', 'library', 'transfers', 'certificates']) {
+  for (const path of [
+    'transport',
+    'library',
+    'transfers',
+    'certificates',
+    'testimonials',
+    'student-leave',
+  ]) {
     expect((await page.request.get(`/en/admin/${path}`)).status()).toBe(404);
   }
 });

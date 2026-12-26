@@ -246,14 +246,15 @@ const categories: readonly UserCategory[] = [
   'guardian',
 ];
 
+const family = (category: UserCategory | undefined) =>
+  category === 'student' || category === 'guardian';
+
 export function memberProblems(
   data: Dataset,
   input: Omit<MemberInput, 'start' | 'existingUserId'>,
   current: MemberRow | null,
 ): Fields {
   const fields: Fields = {};
-  const family = (category: UserCategory | undefined) =>
-    category === 'student' || category === 'guardian';
   checkText(fields, 'name', input.name);
   // What a student or a guardian is called follows from the enrollment and the link.
   if (!family(current?.category)) checkText(fields, 'title', input.title);
@@ -337,6 +338,8 @@ const memberHandlers = [
           (!params.get('status') || member.status === params.get('status')) &&
           (!params.get('category') || member.category === params.get('category')) &&
           (!params.get('role') || member.roles.includes(params.get('role') as RoleId)) &&
+          (params.get('assignable') !== 'true' ||
+            (member.status !== 'suspended' && !family(member.category))) &&
           (!q ||
             [
               member.name.en,

@@ -297,11 +297,11 @@ function Feedback() {
 }
 
 const students = [
-  { roll: 1, name: 'Ayesha Siddiqua', section: 'A', attendance: 96.4 },
-  { roll: 2, name: 'Tahmid Rahman', section: 'B', attendance: 91.2 },
-  { roll: 3, name: 'Priya Das', section: 'A', attendance: 98.1 },
-  { roll: 4, name: 'Sabbir Hossain', section: 'C', attendance: 88.7 },
-  { roll: 5, name: 'Nusrat Jahan', section: 'B', attendance: 94.9 },
+  { roll: 1, name: 'Student one', section: 'A', attendance: 96.4 },
+  { roll: 2, name: 'Student two', section: 'B', attendance: 91.2 },
+  { roll: 3, name: 'Student three', section: 'A', attendance: 98.1 },
+  { roll: 4, name: 'Student four', section: 'C', attendance: 88.7 },
+  { roll: 5, name: 'Student five', section: 'B', attendance: 94.9 },
 ];
 
 function Data() {

@@ -74,6 +74,26 @@ describe('scope containment', () => {
 });
 
 describe('giving access', () => {
+  it('finds staff at once in a school with hundreds of students', async () => {
+    const first = await read('/members?assignable=true&page=1&pageSize=6', admin);
+    expect(first.items.map((item: { id: string }) => item.id)).toContain(member('anis'));
+
+    const suspended = await post(`/members/${member('selina')}/status`, {
+      status: 'suspended',
+      reason: 'x',
+      version: 1,
+    });
+    expect(suspended.status).toBe(200);
+    const all = await read('/members?assignable=true&page=1&pageSize=100', admin);
+    expect(all.pageInfo.total).toBe(all.items.length);
+    for (const item of all.items) {
+      expect(['student', 'guardian']).not.toContain(item.category);
+      expect(item.status).not.toBe('suspended');
+    }
+    const everyone = await read('/members?page=1&pageSize=1', admin);
+    expect(everyone.pageInfo.total).toBeGreaterThan(all.pageInfo.total + 300);
+  });
+
   it('works from the next request on, and stops when it is taken back', async () => {
     const anis = { account: 'usr_anis' };
     expect((await call('/academics/years', anis)).status).toBe(403);

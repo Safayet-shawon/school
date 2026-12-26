@@ -40,3 +40,34 @@ export async function responds(page: Page) {
     );
   });
 }
+
+/** Changes who uses this browser. The school's records stay the same. */
+export async function signInAs(context: BrowserContext, account: string | null) {
+  await context.clearCookies({ name: 'zs_demo_account' });
+  if (account) await setDemo(context, { account });
+}
+
+/** Reads from the API as the person who is signed in. */
+export async function answerOf<T = Record<string, unknown>>(page: Page, path: string) {
+  const response = await page.request.get(`/api/v1${path}`);
+  return { status: response.status(), body: (await response.json().catch(() => null)) as T };
+}
+
+interface Page1 {
+  pageInfo: { total: number };
+}
+
+/** How many records a list has. Compared before and after something that must change nothing. */
+export async function totalOf(page: Page, path: string) {
+  const { status, body } = await answerOf<Page1>(page, path);
+  expect(status).toBe(200);
+  return body.pageInfo.total;
+}
+
+/**
+ * Gives this browser its own copy of the demo records, which starts with the first
+ * page. Without it, a call to the API would use a copy that other tests share.
+ */
+export async function ownRecords(page: Page) {
+  await page.goto('/en/login');
+}

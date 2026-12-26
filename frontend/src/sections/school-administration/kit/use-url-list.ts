@@ -26,7 +26,26 @@ export function useUrlList(keys: readonly AddressKey[]) {
   const params = useSearchParams();
   const asked = params.get('q') ?? '';
   const [search, setSearch] = useState(asked);
-  const settled = useSettled(search.trim());
+  const typed = search.trim();
+  const settled = useSettled(typed);
+  const waiting = typed !== settled;
+
+  // The menu link to this same page starts the list again, so the box is emptied too.
+  const [seen, setSeen] = useState(asked);
+  if (asked !== seen) {
+    setSeen(asked);
+    if (!asked && !waiting) setSearch('');
+  }
+
+  // A click may open a record. Next forgets that page if the address changes while it
+  // loads, so a search that is still waiting is written down before the click is handled.
+  useEffect(() => {
+    if (!waiting) return;
+    const write = () => setAddress({ q: typed, page: undefined });
+    window.addEventListener('click', write, true);
+    return () => window.removeEventListener('click', write, true);
+  }, [typed, waiting]);
+
   useEffect(() => {
     if (settled !== (new URL(window.location.href).searchParams.get('q') ?? '')) {
       setAddress({ q: settled, page: undefined });

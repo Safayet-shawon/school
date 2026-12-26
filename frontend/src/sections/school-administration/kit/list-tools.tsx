@@ -2,7 +2,7 @@
 
 import { ListFilter, SearchX, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState, type ReactNode } from 'react';
+import { useDeferredValue, useId, useState, type ReactNode } from 'react';
 import type { PageInfo } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { DateInput, SearchInput } from '@/design-system/components/input';
@@ -53,6 +53,8 @@ export function ListToolbar({
   const some = filters.some(({ later }) => later);
   // A link that filters by something out of sight opens with it in sight.
   const [open, setOpen] = useState(() => filters.some(({ key, later }) => later && values[key]));
+  // The button answers at once. On a slow phone the filters themselves take a moment longer.
+  const shown = useDeferredValue(open);
   const used = filters.filter(({ key }) => key !== 'sort' && values[key]).length;
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3.5 md:px-6">
@@ -85,10 +87,10 @@ export function ListToolbar({
       <div
         className={cn(
           'grid w-full gap-2.5 sm:flex sm:w-auto sm:flex-wrap',
-          !open && 'max-sm:hidden',
+          !shown && 'max-sm:hidden',
         )}
       >
-        {(open ? filters : filters.filter(({ later }) => !later)).map((filter) =>
+        {(shown ? filters : filters.filter(({ later }) => !later)).map((filter) =>
           filter.kind === 'day' ? (
             <DayFilter
               key={filter.key}

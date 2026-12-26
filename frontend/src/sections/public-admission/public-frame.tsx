@@ -30,7 +30,6 @@ export function PublicFrame({
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-5">
           <Link
             href="/admission"
-            aria-label={`${pickText(institution.name, locale)}, ${t('home')}`}
             className="flex min-w-0 flex-1 items-center gap-3 rounded-control sm:gap-4"
           >
             <span className="grid size-13 shrink-0 place-items-center rounded-full bg-white sm:size-18">
@@ -48,6 +47,7 @@ export function PublicFrame({
               <span className="block text-caption text-signature-ink max-sm:hidden">
                 {pickText(institution.address, locale)}
               </span>
+              <span className="sr-only">{t('home')}</span>
             </span>
           </Link>
           <LanguageSwitch className="shrink-0 px-2.5 text-white hover:bg-white/12 hover:text-white" />

@@ -48,6 +48,7 @@ export interface MemberQuery extends Paging {
   status?: MemberStatus;
   category?: UserCategory;
   role?: RoleId;
+  assignable?: boolean;
 }
 
 export const membersService = {
