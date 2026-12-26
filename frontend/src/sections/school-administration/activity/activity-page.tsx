@@ -143,9 +143,12 @@ function Records({ record }: { record: string | undefined }) {
             ]),
       ]}
       action={
-        <div className="grid gap-2.5 max-sm:w-full min-[380px]:max-sm:grid-cols-2 sm:flex">
+        <div className="grid gap-2.5 max-sm:w-full sm:flex">
           {(['from', 'to'] as const).map((key) => (
-            <label key={key} className="grid min-w-0 gap-x-2 gap-y-1 text-label sm:flex sm:items-center">
+            <label
+              key={key}
+              className="grid min-w-0 grid-cols-[3.5rem_1fr] items-center gap-2 text-label sm:flex"
+            >
               <span className="text-ink-secondary">{t(key)}</span>
               <DateInput
                 className="min-w-0"

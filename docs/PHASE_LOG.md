@@ -1,8 +1,105 @@
 # Phase log
 
+## Phase 01: School Administration
+
+Status: **built, awaiting review.** On branch `phase/01-school-administration`. Nothing is merged or deployed, and Phase 02 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                                                      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 01-A  | Contract for administration, linked records with versions and history, institution settings, colours, campuses, grouped navigation |
+| 01-B  | Years, sessions, terms, shifts, classes, groups, sections, subjects, subject plans with teachers, rooms, and a setup guide         |
+| 01-C  | Calendar, and policies for attendance, grading, discipline, approvals and corrections                                              |
+| 01-D  | Accounts, roles, comparison of permissions, scoped access, delegation, suspension, access history                                  |
+| 01-E  | Imports from CSV, activity history, tests, measurements and documents                                                              |
+
+### Decisions
+
+| Decision                                                        | Reason                                                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| One set of saved records for pages, sessions and the API        | A change of access takes effect everywhere at once. There is no second list to forget             |
+| A scope that cannot be proven narrower is refused               | Refusing too much is a nuisance. Granting too much is a breach                                    |
+| `members.manage` and `access.delegate` can never be delegated   | Otherwise access could spread without the administrator knowing                                   |
+| Records in use are never deleted                                | The history stays complete. They can be archived once nothing active depends on them              |
+| A finished year is read-only, and can be reopened with a reason | Old results must not change by accident                                                           |
+| Policies are versioned, and a new version never reaches back    | Results stay tied to the rules of their time                                                      |
+| Own CSV reader, in the browser                                  | No outside service sees a file, and a password column is dropped before anything else can read it |
+| Administration texts in their own files                         | Other workspaces do not download them                                                             |
+
+### To confirm with the school
+
+- Every policy value. They are samples, and each page says so until the school saves its own.
+- What each role may do, and which roles may be changed
+- The classes, shifts, subjects, rooms and calendar dates, which are invented
+- EIIN, address and contact details, which are placeholders
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+Run on 26 December 2026, Windows 10, Node 24, Chrome, on production builds.
+
+| Check                                           | Result                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| Generated API types match the contract          | Pass                                                            |
+| Type check, lint with zero warnings, formatting | Pass                                                            |
+| Unit and contract tests                         | 180 of 180 pass                                                 |
+| Browser tests                                   | 107 of 107 pass                                                 |
+| Accessibility (axe, WCAG 2.2 AA)                | No violations on 27 pages, in both languages, at 390 and 1440px |
+| Sideways scrolling                              | None at 360, 390, 768, 1024 or 1440px on those pages            |
+| Production build                                | Pass in mock and live modes                                     |
+| Demo data in the live build                     | None in 104 browser files, and no mock address on the server    |
+
+After the full browser run, the two date boxes in the activity history were rearranged for phones. The 10 tests that touch that page or phone controls were run again and passed. The full run was not repeated.
+
+Found by testing and fixed: a next-step button too wide for a phone, date boxes that overlapped, buttons whose spoken name left out the visible text, a template whose example room already existed, and a section form that invited people to type the word "Section" twice.
+
+### Performance
+
+Same script and simulated phone as Phase 00: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer.
+
+| Page              | LCP       | Phase 00 | Buttons respond | Phase 00 | Tap    | Script |
+| ----------------- | --------- | -------- | --------------- | -------- | ------ | ------ |
+| Overview, English | **1.4 s** | 1.6 s    | 3.6 s           | 3.8 s    | 136 ms | 329 KB |
+| Overview, Bangla  | **1.9 s** | 2.3 s    | 4.4 s           | 5.7 s    | 112 ms | 329 KB |
+| Sign in, English  | 1.3 s     | 1.3 s    | 3.3 s           |          | 56 ms  | 336 KB |
+| Sign in, Bangla   | 1.4 s     | 1.7 s    | 3.3 s           |          | 72 ms  | 336 KB |
+| Classes, English  | 1.7 s     | New      | 4.0 s           | New      | 80 ms  | 328 KB |
+| People, Bangla    | 1.7 s     | New      | 4.2 s           | New      | 160 ms | 368 KB |
+
+Every page measured meets the 2.5 s target. The Phase 00 figures were not measured again on the same day, and results move between runs, so small differences mean little. The overview carries 8 KB more script than before, because the menu grew.
+
+**Still slow:** a page can be read two to three seconds before its buttons respond. Most of that script is React, Next.js and the menu components.
+
+### Known limitations
+
+- Access rules are demonstrated by the mock API. **They are not security.** A real backend has to enforce them.
+- Invitations and sign-in resets are simulated. Nothing is sent and no password is made.
+- A logo can be tried in the preview but not saved, because file storage needs the live system.
+- Policies and work areas are recorded. Only work areas, shifts and the attendance target already affect other screens; later phases apply the rest.
+- Refused attempts to widen access are not written to the history. The contract asks the real backend to do it.
+- The activity history cannot be exported yet.
+- Imports only add records. They do not change existing ones.
+- Reasons in the history appear in the language they were typed in.
+- The limits listed for Phase 00 about browsers, screen readers, hosting and the fixed clock still apply.
+
+### Previews
+
+| Desktop, English                                                  |                                                                |
+| ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| ![Colours](previews/phase-01/branding-desktop-en.png)             | ![Years and terms](previews/phase-01/years-desktop-en.png)     |
+| ![Classes and sections](previews/phase-01/classes-desktop-en.png) | ![Calendar](previews/phase-01/calendar-desktop-en.png)         |
+| ![Grading policy](previews/phase-01/grading-desktop-en.png)       | ![People](previews/phase-01/people-desktop-en.png)             |
+| ![Roles compared](previews/phase-01/roles-desktop-en.png)         | ![Delegating](previews/phase-01/delegate-desktop-en.png)       |
+| ![Checking an import](previews/phase-01/import-desktop-en.png)    | ![Activity history](previews/phase-01/activity-desktop-en.png) |
+
+| Mobile, Bangla                                        |                                                 |                                                       |                                                   |                                                               |
+| ----------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| ![Setup guide](previews/phase-01/setup-mobile-bn.png) | ![Years](previews/phase-01/years-mobile-bn.png) | ![Calendar](previews/phase-01/calendar-mobile-bn.png) | ![People](previews/phase-01/people-mobile-bn.png) | ![Activity history](previews/phase-01/activity-mobile-bn.png) |
+
 ## Phase 00: Foundation and Design System
 
-Status: **built and corrected, awaiting final approval.** Nothing has been deployed.
+Status: **approved** at commit `29e2844`. Nothing has been deployed.
 
 ### Completed
 
@@ -123,7 +220,7 @@ The first records come from the demo files on the same computer. A real backend 
 
 ### Remaining
 
-Phases 01 to 15. Phase 01 starts only after approval.
+Phases 02 to 15. Each starts only after the previous one is approved.
 
 ### Previews
 

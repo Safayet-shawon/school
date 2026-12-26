@@ -6,8 +6,8 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 
 | Phase | Scope                                   | Status            |
 | ----- | --------------------------------------- | ----------------- |
-| 00    | Foundation and design system            | Awaiting approval |
-| 01    | School administration                   | Not started       |
+| 00    | Foundation and design system            | Approved          |
+| 01    | School administration                   | Awaiting approval |
 | 02    | Admission and student management        | Not started       |
 | 03    | Academic management                     | Not started       |
 | 04    | Teacher panel                           | Not started       |
@@ -42,6 +42,20 @@ Leave for **staff** stays, because it belongs to HR.
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
 
+## What Phase 01 contains
+
+| Part              | What works                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Institution       | Profile, campuses, colours with a live preview and contrast check, language, time zone, academic preferences and which work areas are on         |
+| Academic setup    | Years, sessions, terms, shifts, classes, optional groups, sections, subjects, subject plans with teachers, rooms, and a guide to what is missing |
+| Calendar          | Month and list views, events, holidays, closures, examination periods and important dates                                                        |
+| Policies          | Attendance, grading, discipline, approvals and record corrections, each with versions. All starting values are marked as samples                 |
+| People and access | Accounts, roles, scoped access, delegation with an end date, suspension and the full record of who gave what                                     |
+| Imports           | Classes, sections, subjects, rooms and staff accounts from CSV, with matching, checking and a history                                            |
+| Activity history  | Who changed what, when, from which value to which, and why                                                                                       |
+
+It stops there on purpose. Timetables, marks, examination schedules, discipline cases, payroll, admissions and student profiles belong to later phases. Policies are recorded here, and the phases that use them will apply them.
+
 ## What Phase 00 contains
 
 - Sign-in, password recovery, session-expired and no-access screens
@@ -51,4 +65,4 @@ Students, guardians, teachers, accountants, office staff, administrators and lea
 - A typed API client, an OpenAPI contract and a mock API
 - Three institution configurations: the launch client's branding, plus two fictional schools
 
-The other ten workspaces have an address and a short page naming the phase that opens them. They have no features.
+The other workspaces have an address and a short page naming the phase that opens them. They have no features.

@@ -1,6 +1,6 @@
 # Zerosoft26 School OS
 
-A multi-tenant, white-label school operating system. It is at **Phase 00: Foundation and Design System**. The frontend runs today on fictional data. The backend has not been started.
+A multi-tenant, white-label school operating system. It is at **Phase 01: School Administration**. The frontend runs today on fictional data. The backend has not been started.
 
 ## What is where
 
@@ -36,13 +36,14 @@ corepack pnpm dev
 
 Open <http://localhost:3000>. On the sign-in page, choose an account under **Demo sign-in** and the form fills itself in. Inside the app, the dashed **Demo** button switches account, school and network condition.
 
-| To see                             | Do this                                          |
-| ---------------------------------- | ------------------------------------------------ |
-| The School Administration overview | Sign in as School administrator                  |
-| Another school's branding          | Demo → School                                    |
-| Loading, failure and empty states  | Demo → Network                                   |
-| Bangla                             | The language button, or change `/en` to `/bn`    |
-| Every component                    | Demo → Component showcase (`/en/dev/components`) |
+| To see                              | Do this                                          |
+| ----------------------------------- | ------------------------------------------------ |
+| The School Administration overview  | Sign in as School administrator                  |
+| Another school's branding           | Demo → School                                    |
+| Loading, failure and empty states   | Demo → Network                                   |
+| What a delegated administrator sees | Demo → account → Kamrul Hasan                    |
+| Bangla                              | The language button, or change `/en` to `/bn`    |
+| Every component                     | Demo → Component showcase (`/en/dev/components`) |
 
 Demo changes are saved for your browser and survive a reload. **Demo → Reset demo data** starts again. Do not type real names or details: the records are plain files in `frontend/.demo-data`.
 
