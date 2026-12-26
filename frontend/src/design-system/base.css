@@ -99,3 +99,15 @@
     }
   }
 }
+
+/* A week is wider than it is long, so routines are printed on their side. */
+@page wide-sheet {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  .wide-sheet {
+    page: wide-sheet;
+    print-color-adjust: exact;
+  }
+}

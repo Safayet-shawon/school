@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
 /** Where a page may keep the words for a problem, the closest first. */
-const places = ['Apply.errors', 'Admin.errors'] as const;
+const places = ['Planning.errors', 'Apply.errors', 'Admin.errors'] as const;
 
 /** Forms and the API name a problem with the same short code. This turns it into words. */
 export function useErrorText() {

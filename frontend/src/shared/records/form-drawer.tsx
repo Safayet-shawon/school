@@ -17,7 +17,7 @@ import { Button } from '@/design-system/components/button';
 import { ConfirmDialog, Drawer } from '@/design-system/components/overlay';
 import { Alert } from '@/design-system/components/states';
 import { useQueryKeys } from '@/platform/workspace-context';
-import type { FormSchema } from './schemas';
+import type { FormSchema } from '@/shared/forms/schemas';
 
 interface FormDrawerProps<T extends FieldValues> {
   open: boolean;

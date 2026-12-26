@@ -6,7 +6,7 @@ import type { AcademicReference } from '@/api/types';
 import { Card } from '@/design-system/components/card';
 import { SkeletonRows } from '@/design-system/components/states';
 import { QueryView } from '@/shared/shell/query-view';
-import { useLookup, useReferenceQuery, type Lookup } from './queries';
+import { useLookup, useReferenceQuery, type Lookup } from './reference';
 
 /** Waits for the names and choices the records of a page point to. */
 export function WithReference({
