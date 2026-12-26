@@ -65,6 +65,8 @@ One browser test follows a routine through everything: a missing teacher, three 
 
 The first complete run was not green: 23 of 251 tests failed. Twenty of them named real faults in width and accessibility on the new pages, which are listed below. One showed two faults in the substitutes, and its own expectation of a text was wrong as well. Two were faults of the tests: one changed the account while the page was still loading, and one of Phase 00 found a text twice while the page was arriving. No test was removed or skipped. The second one looks inside the page only now.
 
+GitHub's first run, on `988417c`, then failed in one of 251 browser tests: letters are slightly wider on Linux, and the syllabus list was 9px too wide for a tablet. It had fitted here with nothing to spare. The list needs less room now. All 23 new pages were measured again with letters set 3% of their size further apart, at every width and in both languages, and nothing is too wide.
+
 **Found by testing and fixed:**
 
 - Moving a lesson in the builder could exchange the internal IDs of two lessons.
