@@ -31,7 +31,10 @@ export function useReferenceQuery() {
   });
 }
 
-type ReferenceList = Exclude<keyof AcademicReference, 'today' | 'activeYearId'>;
+type ReferenceList = Exclude<
+  keyof AcademicReference,
+  'today' | 'activeYearId' | 'defaultSectionCapacity'
+>;
 
 /** Names and choices built from the reference list, in the reader's language. */
 export function useLookup(reference: AcademicReference) {

@@ -103,6 +103,7 @@ export function ListPagination({
 }) {
   const common = useTranslations('Common');
   const format = useFormat();
+  if (pageInfo.total <= pageInfo.pageSize) return null;
   return (
     <Pagination
       {...pageInfo}

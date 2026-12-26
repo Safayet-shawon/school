@@ -3837,6 +3837,7 @@ components:
         [
           today,
           activeYearId,
+          defaultSectionCapacity,
           campuses,
           years,
           sessions,
@@ -3851,6 +3852,9 @@ components:
         ]
       properties:
         today: { type: string, format: date }
+        defaultSectionCapacity:
+          type: integer
+          description: The school's usual section size, offered when a section is added.
         activeYearId: { type: [string, "null"] }
         campuses:
           { type: array, items: { $ref: "#/components/schemas/ReferenceItem" } }
@@ -3897,7 +3901,6 @@ components:
                             terms,
                             shifts,
                             classes,
-                            sections,
                             class_teachers,
                             section_rooms,
                             subject_mappings,

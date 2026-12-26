@@ -5,7 +5,7 @@ import {
   ArchiveRestore,
   EllipsisVertical,
   History,
-  Link2,
+  FileSearch,
   PencilLine,
   Plus,
   Trash2,
@@ -48,6 +48,8 @@ export interface RecordFormProps<K extends RecordKey> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   record: RecordRow<K> | null;
+  /** The filters of the list behind the form, so a new record starts in the same place. */
+  filters: FilterValues;
 }
 
 /** Sections and subject plans can be managed by someone who was given one part of the school. */
@@ -101,7 +103,8 @@ interface RecordsPanelProps<K extends RecordKey> {
   initial?: FilterValues;
   /** Always applied and never shown. */
   fixed?: RecordQuery;
-  mayAdd?: boolean;
+  /** False when the chosen filters leave nowhere to add to, such as a finished year. */
+  mayAdd?: (filters: FilterValues) => boolean;
   Form: ComponentType<RecordFormProps<K>>;
 }
 
@@ -120,7 +123,7 @@ export function RecordsPanel<K extends RecordKey>({
   filters = [],
   initial = {},
   fixed = {},
-  mayAdd = true,
+  mayAdd = () => true,
   Form,
 }: RecordsPanelProps<K>) {
   const t = useTranslations('Admin');
@@ -146,7 +149,7 @@ export function RecordsPanel<K extends RecordKey>({
   };
 
   const add =
-    mayManage && mayAdd ? (
+    mayManage && mayAdd(values) ? (
       <Button onClick={() => form.show(null)} className="max-sm:w-full sm:ml-auto">
         <Plus aria-hidden />
         {addLabel}
@@ -175,6 +178,7 @@ export function RecordsPanel<K extends RecordKey>({
           row={row}
           name={nameOf(row)}
           mayManage={mayManage}
+          details={columns.map((column) => [column.header, column.cell(row)] as const)}
           onEdit={() => form.show(row)}
         />
       ),
@@ -243,10 +247,18 @@ export function RecordsPanel<K extends RecordKey>({
           )
         }
       </QueryView>
-      <Form key={form.key} {...form.props} />
+      <Form key={form.key} {...form.props} filters={{ ...stringsOf(fixed), ...values }} />
     </Card>
   );
 }
+
+const stringsOf = (query: RecordQuery): FilterValues =>
+  Object.fromEntries(
+    Object.entries(query).map(([key, value]) => [
+      key,
+      value === undefined ? undefined : String(value),
+    ]),
+  );
 
 /** Edit is always one press away. Rarer actions wait in a menu. */
 export function RecordActions<K extends RecordKey>({
@@ -255,12 +267,14 @@ export function RecordActions<K extends RecordKey>({
   name,
   mayManage,
   onEdit,
+  details,
 }: {
   resource: K;
   row: RecordRow<K>;
   name: string;
   mayManage: boolean;
   onEdit: () => void;
+  details?: readonly (readonly [string, ReactNode])[];
 }) {
   const t = useTranslations('Admin.common');
   const problems = useTranslations('Problems');
@@ -317,8 +331,8 @@ export function RecordActions<K extends RecordKey>({
           </IconButton>
         </MenuTrigger>
         <MenuContent align="end">
-          <MenuItem icon={Link2} onSelect={() => show('uses')}>
-            {t('uses')}
+          <MenuItem icon={FileSearch} onSelect={() => show('uses')}>
+            {t('details')}
           </MenuItem>
           {maySeeHistory ? (
             <MenuItem asChild>
@@ -347,6 +361,7 @@ export function RecordActions<K extends RecordKey>({
         open={dialog.open}
         onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
         mode={dialog.mode}
+        details={details}
         resource={resource}
         target={{ id: row.id, name, version: row.version, dependents: row.dependents }}
       />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { toProblem } from '@/api/problem';
 import { resourceOf, type RecordKey } from '@/api/services/records';
 import type { Dependency } from '@/api/types';
@@ -27,13 +27,22 @@ interface RecordDialogProps {
   resource: RecordKey;
   target: RecordTarget;
   mode: 'uses' | 'archive' | 'remove';
+  /** Everything the list knows about the record, shown when someone asks for its details. */
+  details?: readonly (readonly [string, ReactNode])[];
 }
 
 /**
  * Archiving, deleting and "where is this used" are one question: what depends on
  * this record? The answer is shown before anything can be confirmed.
  */
-export function RecordDialog({ open, onOpenChange, resource, target, mode }: RecordDialogProps) {
+export function RecordDialog({
+  open,
+  onOpenChange,
+  resource,
+  target,
+  mode,
+  details,
+}: RecordDialogProps) {
   const t = useTranslations('Admin.common');
   const common = useTranslations('Common');
   const problems = useTranslations('Problems');
@@ -53,7 +62,7 @@ export function RecordDialog({ open, onOpenChange, resource, target, mode }: Rec
       <Dialog
         open={open}
         onOpenChange={onOpenChange}
-        title={mode === 'uses' ? t('usesNamed', { name }) : t('inUseTitle', { name })}
+        title={mode === 'uses' ? name : t('inUseTitle', { name })}
         description={
           mode === 'uses' ? undefined : t(mode === 'archive' ? 'inUseArchive' : 'inUseRemove')
         }
@@ -64,6 +73,17 @@ export function RecordDialog({ open, onOpenChange, resource, target, mode }: Rec
           </Button>
         }
       >
+        {mode === 'uses' && details ? (
+          <dl className="mb-6 divide-y divide-line">
+            {details.map(([label, value]) => (
+              <div key={label} className="grid grid-cols-[9rem_1fr] gap-4 py-2">
+                <dt className="text-label text-ink-muted">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {mode === 'uses' ? <h3 className="mb-2 text-lead font-semibold">{t('uses')}</h3> : null}
         {target.dependents === 0 ? (
           <p className="text-ink-secondary">{t('usesNone')}</p>
         ) : (

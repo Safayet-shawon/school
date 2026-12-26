@@ -11,7 +11,7 @@ import { bothLanguages, shortCode } from '../kit/schemas';
 const schema = z.object({ name: bothLanguages(), code: shortCode(), address: bothLanguages() });
 const blank = { name: { en: '', bn: '' }, code: '', address: { en: '', bn: '' } };
 
-export function CampusForm(props: RecordFormProps<'campuses'>) {
+export function CampusForm({ filters: _, ...props }: RecordFormProps<'campuses'>) {
   const t = useTranslations('Admin.campuses');
   const words = useTranslations('Admin.common');
   const localized = useLocalized();

@@ -9,3 +9,12 @@ export const firstRecords = (filters: RecordQuery = {}): RecordQuery => ({
   status: 'active',
   ...filters,
 });
+
+/** A school has few years and terms, so one page of them is all of them. */
+export const yearsView: RecordQuery = { page: 1, pageSize: 50 };
+export const termsView = (yearId: string): RecordQuery => ({
+  page: 1,
+  pageSize: 50,
+  status: 'active',
+  yearId,
+});

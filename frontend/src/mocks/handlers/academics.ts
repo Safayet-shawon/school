@@ -426,6 +426,7 @@ function referenceOf(context: Context, data: Dataset): AcademicReference {
   return {
     today: today(),
     activeYearId: data.years.find((row) => row.status === 'active')?.id ?? null,
+    defaultSectionCapacity: data.settings.preferences.defaultSectionCapacity,
     campuses: all('campuses'),
     years: all('years', range),
     sessions: all('sessions', ['yearId', ...range]),

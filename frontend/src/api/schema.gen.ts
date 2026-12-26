@@ -2138,6 +2138,8 @@ export interface components {
         AcademicReference: {
             /** Format: date */
             today: string;
+            /** @description The school's usual section size, offered when a section is added. */
+            defaultSectionCapacity: number;
             activeYearId: string | null;
             campuses: components["schemas"]["ReferenceItem"][];
             years: components["schemas"]["ReferenceItem"][];
@@ -2155,7 +2157,7 @@ export interface components {
             yearId: string | null;
             items: {
                 /** @enum {string} */
-                key: "year" | "terms" | "shifts" | "classes" | "sections" | "class_teachers" | "section_rooms" | "subject_mappings" | "subject_teachers" | "calendar" | "policies";
+                key: "year" | "terms" | "shifts" | "classes" | "class_teachers" | "section_rooms" | "subject_mappings" | "subject_teachers" | "calendar" | "policies";
                 total: number;
                 missing: number;
             }[];
