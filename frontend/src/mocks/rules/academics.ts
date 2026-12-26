@@ -15,6 +15,7 @@ import type {
   SubjectMappingInput,
   TermInput,
 } from '@/api/types';
+import { isCalendarDay } from '@/shared/calendar-day';
 
 export type Fields = Record<string, string>;
 
@@ -27,22 +28,10 @@ const byId = <T extends { id: string }>(rows: readonly T[], id: string | null) =
   rows.find((row) => row.id === id);
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const isDay = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 const isTime = (value: unknown) =>
   typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const isWhole = (value: unknown, low: number, high: number) =>
   Number.isInteger(value) && (value as number) >= low && (value as number) <= high;
-
-const safeDay = (value: unknown): value is string => {
-  try {
-    return isDay(value);
-  } catch {
-    return false;
-  }
-};
 
 export function checkText(fields: Fields, key: string, value: LocalizedText | undefined) {
   if (!value?.en?.trim() || !value.bn?.trim()) fields[key] = 'required';
@@ -82,17 +71,23 @@ function checkNamed(
   return fields;
 }
 
-function checkRange(fields: Fields, { startsOn, endsOn }: { startsOn: string; endsOn: string }) {
-  if (!safeDay(startsOn)) fields.startsOn = 'required';
-  if (!safeDay(endsOn)) fields.endsOn = 'required';
+function checkRange(fields: Fields, { startsOn, endsOn }: Span) {
+  if (!isCalendarDay(startsOn)) fields.startsOn = 'required';
+  if (!isCalendarDay(endsOn)) fields.endsOn = 'required';
   else if (!fields.startsOn && endsOn < startsOn) fields.endsOn = 'range';
   return !fields.startsOn && !fields.endsOn;
 }
 
-const overlaps = (
-  a: { startsOn: string; endsOn: string },
-  b: { startsOn: string; endsOn: string },
-) => a.startsOn <= b.endsOn && b.startsOn <= a.endsOn;
+const overlaps = (a: Span, b: Span) => a.startsOn <= b.endsOn && b.startsOn <= a.endsOn;
+
+type Span = { startsOn: string; endsOn: string };
+
+const within = (inner: Span, outer: Span) =>
+  inner.startsOn >= outer.startsOn && inner.endsOn <= outer.endsOn;
+
+/** A higher secondary session may end after the year it begins in. */
+const beginsIn = (inner: Span, outer: Span) =>
+  inner.startsOn >= outer.startsOn && inner.startsOn <= outer.endsOn;
 
 /** The year must exist and still be open for changes. */
 function checkYear(data: Dataset, fields: Fields, yearId: string) {
@@ -116,13 +111,12 @@ const year: Check<AcademicYearInput> = (data, input, id) => {
   if (days > 548) fields.endsOn = 'too_long_range';
   const others = data.years.filter((row) => row.id !== id && row.status !== 'archived');
   if (others.some((row) => overlaps(row, input))) fields.startsOn = 'overlap';
-  const inside = [...data.terms, ...data.events].filter((row) => row.yearId === id);
-  if (
-    !fields.endsOn &&
-    inside.some((row) => row.startsOn < input.startsOn || row.endsOn > input.endsOn)
-  ) {
-    fields.endsOn = 'cuts_records';
-  }
+  // A term of a session is held to the dates of its session, which may run past the year.
+  const inside = [...data.terms.filter((row) => !row.sessionId), ...data.events];
+  const cut =
+    inside.some((row) => row.yearId === id && !within(row, input)) ||
+    data.sessions.some((row) => row.yearId === id && !beginsIn(row, input));
+  if (!fields.endsOn && cut) fields.endsOn = 'cuts_records';
   return fields;
 };
 
@@ -132,9 +126,11 @@ const session: Check<AcademicSessionInput> = (data, input, id) => {
   const own = checkYear(data, fields, input.yearId);
   if (input.classIds.length === 0) fields.classIds = 'required';
   else if (!input.classIds.every((item) => byId(data.classes, item))) fields.classIds = 'unknown';
-  // A higher secondary session may end after the year it begins in.
-  if (checkRange(fields, input) && own) {
-    if (input.startsOn < own.startsOn || input.startsOn > own.endsOn) fields.startsOn = 'outside';
+  const terms = data.terms.filter((row) => id !== null && row.sessionId === id);
+  if (!fields.yearId && terms.some((row) => row.yearId !== input.yearId)) fields.yearId = 'in_use';
+  if (checkRange(fields, input)) {
+    if (own && !beginsIn(input, own)) fields.startsOn = 'outside';
+    if (terms.some((row) => !within(row, input))) fields.endsOn = 'cuts_records';
   }
   return fields;
 };
@@ -147,9 +143,11 @@ const term: Check<TermInput> = (data, input, id) => {
   const own = checkYear(data, fields, input.yearId);
   const inside = byId(data.sessions, input.sessionId);
   const parent = input.sessionId ? inside : own;
-  if (input.sessionId && inside?.yearId !== input.yearId) fields.sessionId = 'unknown';
+  if (input.sessionId && (inside?.yearId !== input.yearId || !isActive(inside))) {
+    fields.sessionId = 'unknown';
+  }
   if (checkRange(fields, input)) {
-    if (parent && (input.startsOn < parent.startsOn || input.endsOn > parent.endsOn)) {
+    if (parent && !within(input, parent)) {
       fields.startsOn = 'outside';
     } else if (
       beside.some((row) => row.id !== id && row.status !== 'archived' && overlaps(row, input))
@@ -356,7 +354,7 @@ const event: Check<CalendarEventInput> = (data, input, id) => {
   if ((input.details ?? '').length > 1000) fields.details = 'too_long';
   const own = checkYear(data, fields, input.yearId);
   if (checkRange(fields, input) && own) {
-    if (input.startsOn < own.startsOn || input.endsOn > own.endsOn) fields.startsOn = 'outside';
+    if (!within(input, own)) fields.startsOn = 'outside';
   }
   const twin = data.events.some(
     (row) =>

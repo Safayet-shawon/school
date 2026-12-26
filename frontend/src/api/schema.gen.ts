@@ -873,7 +873,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List SubjectMappings */
+        /**
+         * List SubjectMappings
+         * @description For a caller limited to part of the school, sectionIds and teachers hold only the sections in that part, here and wherever one plan is returned. Changing a plan that reaches further is 403.
+         */
         get: operations["listSubjectMappings"];
         put?: never;
         /** Add one */
@@ -1102,7 +1105,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What uses a record, and would be affected by archiving it */
+        /**
+         * What uses a record, and would be affected by archiving it
+         * @description For a caller limited to part of the school, leaves out subject plans outside it, and leaves out who holds access unless the caller may read every account.
+         */
         get: operations["listDependencies"];
         put?: never;
         post?: never;
@@ -1265,7 +1271,10 @@ export interface paths {
         /** People with a membership in this institution */
         get: operations["listMembers"];
         put?: never;
-        /** Add a person, or a membership for someone known at another institution the caller also administers. No password is sent or returned. */
+        /**
+         * Add a person, or a membership for someone known at another institution the caller also administers. No password is sent or returned.
+         * @description existingUserId must be someone listLinkablePeople would offer. A student, a guardian, someone inactive and an unknown ID all get the same 404.
+         */
         post: operations["createMember"];
         delete?: never;
         options?: never;
@@ -1283,7 +1292,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** People at other institutions the caller also administers */
+        /** Active staff at other institutions the caller also administers */
         get: operations["listLinkablePeople"];
         put?: never;
         post?: never;

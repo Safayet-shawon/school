@@ -2,7 +2,7 @@
 
 ## Phase 01: School Administration
 
-Status: **built, awaiting review.** On branch `phase/01-school-administration`. Nothing is merged or deployed, and Phase 02 has not started.
+Status: **corrected after an independent review, awaiting final approval.** On branch `phase/01-school-administration`. Nothing is merged or deployed, and Phase 02 has not started.
 
 ### Completed
 
@@ -43,14 +43,14 @@ Run on 26 December 2026, Windows 10, Node 24, Chrome, on production builds.
 | ----------------------------------------------- | --------------------------------------------------------------- |
 | Generated API types match the contract          | Pass                                                            |
 | Type check, lint with zero warnings, formatting | Pass                                                            |
-| Unit and contract tests                         | 180 of 180 pass                                                 |
-| Browser tests                                   | 107 of 107 pass                                                 |
+| Unit and contract tests                         | 212 of 212 pass                                                 |
+| Browser tests                                   | 109 of 109 pass                                                 |
 | Accessibility (axe, WCAG 2.2 AA)                | No violations on 27 pages, in both languages, at 390 and 1440px |
 | Sideways scrolling                              | None at 360, 390, 768, 1024 or 1440px on those pages            |
 | Production build                                | Pass in mock and live modes                                     |
 | Demo data in the live build                     | None in 104 browser files, and no mock address on the server    |
 
-After the full browser run, the two date boxes in the activity history were rearranged for phones. The 10 tests that touch that page or phone controls were run again and passed. The full run was not repeated.
+All checks were repeated on the corrected code, including the full browser run. Performance was not measured again.
 
 Found by testing and fixed: a next-step button too wide for a phone, date boxes that overlapped, buttons whose spoken name left out the visible text, a template whose example room already existed, and a section form that invited people to type the word "Section" twice.
 
@@ -70,6 +70,27 @@ Same script and simulated phone as Phase 00: median of three visits, 4× slower 
 Every page measured meets the 2.5 s target. The Phase 00 figures were not measured again on the same day, and results move between runs, so small differences mean little. The overview carries 8 KB more script than before, because the menu grew.
 
 **Still slow:** a page can be read two to three seconds before its buttons respond. Most of that script is React, Next.js and the menu components.
+
+### Corrections after the independent review
+
+The review of commit `0b6702b` found four faults. Each was reproduced by a failing test before it was fixed. The tests are in `frontend/tests/unit/review.test.ts`, and every refusal is checked to leave the saved records of all three schools unchanged.
+
+| Fault found                                                                                           | Correction                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Someone limited to one shift received the sections and teachers of other shifts inside a subject plan | Plans are cut to the caller's part of the school in lists, on their own address and in what a change returns                                                     |
+| `POST /members` linked a guardian from another school                                                 | The list of linkable people and the request use one rule: active staff only. Students, guardians, invited and suspended people get the same 404 as an unknown ID |
+| A session could be shortened so that its terms fell outside                                           | Refused with `cuts_records`. A session with terms cannot move to another year either                                                                             |
+| A delegation could end on 31 November                                                                 | One check for real calendar days, used by delegations, years, sessions, terms, events, notices, policies and forms                                               |
+
+Found while checking the same areas, and fixed as well:
+
+- `/academics/reference` named every section to someone with a whole-school calendar permission but limited academic access.
+- `/dependencies` showed a person limited to one shift who else holds access to a section.
+- Changing a year ignored its sessions, and wrongly counted terms of a session that runs past the year.
+- A term could be added to an archived session, and an archived year could return on top of another.
+- A refused request could still save a new record counter. Now it saves nothing.
+- At 768px the table was 23px too wide on the English access page and 4px on the Bangla rooms page. The earlier statement that nothing scrolls sideways was wrong: the test measured before the page had settled. The columns are closer together on tablets now, the test waits, and a separate measurement of 44 administration pages at nine widths found nothing too wide.
+- A sign-in test sometimes counted the demo accounts before the list had opened. It waits now, and passed 18 of 18 repeated runs.
 
 ### Known limitations
 

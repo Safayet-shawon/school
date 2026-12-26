@@ -284,3 +284,39 @@ test('excluded modules stay out of the menu', async ({ page }) => {
     expect((await page.request.get(`/en/admin/${path}`)).status()).toBe(404);
   }
 });
+
+for (const [locale, words] of Object.entries({
+  en: {
+    edit: 'Edit Higher secondary session 2026–27',
+    last: 'Ends on',
+    refusal: 'Some sessions, terms or calendar dates would fall outside',
+  },
+  bn: {
+    edit: 'উচ্চ মাধ্যমিক সেশন ২০২৬–২৭ সম্পাদনা করুন',
+    last: 'শেষ',
+    refusal: 'কিছু সেশন, পর্ব বা ক্যালেন্ডারের তারিখ বাইরে পড়ে যাবে',
+  },
+})) {
+  test(`a session that would leave a term outside is refused, in ${locale}`, async ({ page }) => {
+    await openReady(page, `/${locale}/admin/years`);
+    const added = await page.request.post('/api/v1/academics/terms', {
+      data: {
+        yearId: 'year-2026',
+        sessionId: 'session-hsc-2026',
+        kind: 'term',
+        name: { en: 'Last session term', bn: 'সেশনের শেষ পর্ব' },
+        code: 'S9',
+        startsOn: '2027-01-01',
+        endsOn: '2027-05-31',
+      },
+    });
+    expect(added.status()).toBe(201);
+    await page.getByRole('button', { name: words.edit }).click();
+    const last = drawer(page).getByLabel(words.last, { exact: true });
+    await last.fill('2027-03-31');
+    await drawer(page).locator('button[type=submit]').click();
+    await expect(drawer(page).getByText(words.refusal)).toBeVisible();
+    const saved = await page.request.get('/api/v1/academics/sessions/session-hsc-2026');
+    expect(await saved.json()).toMatchObject({ endsOn: '2027-06-30', version: 1 });
+  });
+}

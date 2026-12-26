@@ -117,13 +117,54 @@ const labelOf = (data: Dataset, key: ListKey, row: Row): LocalizedText => {
   return (key === 'events' ? row.title : row.name) as LocalizedText;
 };
 
-function viewOf(data: Dataset, { key, resource }: Resource, row: Row) {
-  const yearId = row.yearId as string | undefined;
+const isLocked = (data: Dataset, key: ListKey, row: Row) =>
+  row.yearId ? yearClosed(data, row.yearId as string) : key === 'years' && yearClosed(data, row.id);
+
+/** A record as this caller may see it, on every address that returns one. */
+function viewOf(context: Context, data: Dataset, { key, resource }: Resource, row: Row) {
   return {
     ...row,
-    dependents: dependenciesOf(data, resource, row.id).length,
-    locked: yearId ? yearClosed(data, yearId) : key === 'years' && yearClosed(data, row.id),
+    ...(key === 'mappings' ? ownPart(context, data, row) : {}),
+    dependents: usesOf(context, data, resource, row.id).length,
+    locked: isLocked(data, key, row),
   };
+}
+
+/**
+ * The sections and teachers of a subject plan that lie in the caller's part of
+ * the school. One plan often spans several shifts, so reaching the plan does not
+ * mean reaching everything it names. What someone may change they also see, or
+ * saving the plan again would drop the part that was left out.
+ */
+function ownPart(context: Context, data: Dataset, row: Row) {
+  const { sectionIds, teachers, subjectId } = row as unknown as SubjectMapping;
+  const scopes = (['academics.view', 'academics.manage'] as const).flatMap((permission) =>
+    scopesOf(context.session, permission),
+  );
+  if (scopes.some((scope) => scope.kind === 'institution')) return { sectionIds, teachers };
+  const mine = new Set(
+    data.sections
+      .filter((section) => scopes.some((scope) => reachesSection(scope, section, subjectId)))
+      .map((section) => section.id),
+  );
+  return {
+    sectionIds: sectionIds.filter((id) => mine.has(id)),
+    teachers: teachers.filter((item) => mine.has(item.sectionId)),
+  };
+}
+
+/** What uses a record. Leaves out other parts of the school, and who holds access. */
+function usesOf(context: Context, data: Dataset, resource: AuditResource, id: string) {
+  const found = dependenciesOf(data, resource, id);
+  if (canEverywhere(context.session, 'academics.view')) return found;
+  const plans = new Set(
+    visible(context, data, 'mappings', rowsOf(data, 'mappings')).map((row) => row.id),
+  );
+  const seesAccess = canEverywhere(context.session, 'members.view');
+  return found.filter((item) => {
+    if (item.resource === 'subject_mapping') return plans.has(item.id);
+    return item.resource !== 'assignment' || seesAccess;
+  });
 }
 
 /** Whether someone's scopes reach a section, or every section a subject plan is about. */
@@ -232,7 +273,8 @@ function changeStatus(context: Context, data: Dataset, resource: Resource, row: 
         return problem(422, 'validation_failed', 'Add its terms first', { status: 'no_terms' });
       }
     }
-    if (row.status === 'archived' && key !== 'years') {
+    // Coming back from the archive has to pass the same checks as being added.
+    if (row.status === 'archived') {
       const fields = checkRecord(key, data, cleanInput(key, row), row.id);
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
     }
@@ -253,7 +295,7 @@ function changeStatus(context: Context, data: Dataset, resource: Resource, row: 
       changes: [{ field: 'status', before: plain(before), after: plain(status) }],
       reason,
     });
-    return HttpResponse.json(viewOf(data, resource, row));
+    return HttpResponse.json(viewOf(context, data, resource, row));
   };
 }
 
@@ -296,7 +338,7 @@ function handlersFor(resource: Resource) {
       const page = paginate(context.empty ? [] : sorted(data, key, rows), info.request);
       return HttpResponse.json({
         ...page,
-        items: page.items.map((row) => viewOf(data, resource, row)),
+        items: page.items.map((row) => viewOf(context, data, resource, row)),
       });
     }),
 
@@ -322,7 +364,7 @@ function handlersFor(resource: Resource) {
           resourceName: labelOf(data, key, row),
           changes: changesBetween(data, {}, input),
         });
-        return HttpResponse.json(viewOf(data, resource, row), { status: 201 });
+        return HttpResponse.json(viewOf(context, data, resource, row), { status: 201 });
       });
     }),
 
@@ -333,7 +375,7 @@ function handlersFor(resource: Resource) {
       const row = visible(context, data, key, rowsOf(data, key)).find(
         (item) => item.id === info.params.recordId,
       );
-      return row ? HttpResponse.json(viewOf(data, resource, row)) : missing();
+      return row ? HttpResponse.json(viewOf(context, data, resource, row)) : missing();
     }),
 
     http.put(url(`${path}/:recordId`), async (info) => {
@@ -352,7 +394,7 @@ function handlersFor(resource: Resource) {
           return outOfScope();
         }
         if (row.version !== body.version) return stale();
-        if (viewOf(data, resource, row).locked) return locked();
+        if (isLocked(data, key, row)) return locked();
         if (row.status === 'archived') return problem(409, 'conflict', 'Restore it first');
         const fields = checkRecord(key, data, input, row.id);
         if (Object.keys(fields).length > 0) return fieldsProblem(fields);
@@ -368,7 +410,7 @@ function handlersFor(resource: Resource) {
             changes,
           });
         }
-        return HttpResponse.json(viewOf(data, resource, row));
+        return HttpResponse.json(viewOf(context, data, resource, row));
       });
     }),
 
@@ -381,7 +423,7 @@ function handlersFor(resource: Resource) {
         const row = rows[index];
         if (!row) return missing();
         if (!mayChange(context, data, key, row)) return outOfScope();
-        if (viewOf(data, resource, row).locked) return locked();
+        if (isLocked(data, key, row)) return locked();
         const linked = dependenciesOf(data, resource.resource, row.id).length;
         if (linked > 0) return inUse(linked);
         // A year that has started is part of the school's history even if nothing points at it.
@@ -419,9 +461,9 @@ function referenceOf(context: Context, data: Dataset): AcademicReference {
   const all = (key: ListKey, extra?: readonly string[]) =>
     sorted(data, key, rowsOf(data, key)).map((row) => item(row, extra));
   const range = ['startsOn', 'endsOn'];
-  const everywhere = (
-    ['academics.view', 'members.view', 'access.delegate', 'calendar.view'] as const
-  ).some((permission) => canEverywhere(context.session, permission));
+  const everywhere = (['academics.view', 'members.view', 'access.delegate'] as const).some(
+    (permission) => canEverywhere(context.session, permission),
+  );
   const sections = sorted(data, 'sections', rowsOf(data, 'sections'));
   return {
     today: today(),
@@ -551,7 +593,7 @@ export const academicHandlers = [
     const id = params.get('id') ?? '';
     const row = found && visible(context, data, found.key, rowsOf(data, found.key));
     if (!row?.some((item) => item.id === id)) return missing();
-    return HttpResponse.json(dependenciesOf(data, resource, id));
+    return HttpResponse.json(usesOf(context, data, resource, id));
   }),
 
   ...resources.flatMap(handlersFor),

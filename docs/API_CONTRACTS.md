@@ -56,6 +56,8 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 
 - **Changes carry `version`.** A change made from an old copy returns 409 `stale_record`, and the form offers the latest one.
 - **A record in use** cannot be deleted or archived: 409 `in_use`. `/dependencies` says what uses it.
+- **Dates** must exist in the calendar, so 31 November is refused. A term stays inside its session, or inside its year if it has no session. A session begins inside its year and may end after it. Changing a year or a session is refused with `cuts_records` if something in it would fall outside. An archived record passes the same checks before it comes back.
+- **A refused request saves nothing.**
 - **A finished year** is closed: 409 `record_locked`.
 - **Access wider than one's own** returns 403 `escalation`.
 - **Fields that are wrong** come back in `fields`, as a code for each field.

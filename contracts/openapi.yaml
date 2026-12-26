@@ -1090,6 +1090,9 @@ paths:
     get:
       operationId: listSubjectMappings
       summary: List SubjectMappings
+      description: >-
+        For a caller limited to part of the school, sectionIds and teachers hold only the sections in
+        that part, here and wherever one plan is returned. Changing a plan that reaches further is 403.
       parameters:
         - { name: q, in: query, schema: { type: string } }
         - { name: status, in: query, schema: { type: string } }
@@ -1409,6 +1412,9 @@ paths:
     get:
       operationId: listDependencies
       summary: What uses a record, and would be affected by archiving it
+      description: >-
+        For a caller limited to part of the school, leaves out subject plans outside it, and leaves
+        out who holds access unless the caller may read every account.
       parameters:
         - {
             name: resource,
@@ -1587,6 +1593,9 @@ paths:
     post:
       operationId: createMember
       summary: Add a person, or a membership for someone known at another institution the caller also administers. No password is sent or returned.
+      description: >-
+        existingUserId must be someone listLinkablePeople would offer. A student, a guardian, someone
+        inactive and an unknown ID all get the same 404.
       requestBody:
         {
           required: true,
@@ -1604,7 +1613,7 @@ paths:
     parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
     get:
       operationId: listLinkablePeople
-      summary: People at other institutions the caller also administers
+      summary: Active staff at other institutions the caller also administers
       parameters:
         - { name: q, in: query, schema: { type: string } }
       responses:

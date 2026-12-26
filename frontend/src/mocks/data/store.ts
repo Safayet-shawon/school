@@ -33,7 +33,10 @@ export function readDataset(owner: string | undefined, slug: string): Dataset {
   return createDataset(slug);
 }
 
-/** Reads, changes and saves without a pause, so two requests cannot lose each other's work. */
+/**
+ * Reads, changes and saves without a pause, so two requests cannot lose each
+ * other's work. A request that ends in a refusal saves nothing at all.
+ */
 export function changeDataset<T>(
   owner: string | undefined,
   slug: string,
@@ -41,6 +44,7 @@ export function changeDataset<T>(
 ): T {
   const dataset = readDataset(owner, slug);
   const result = change(dataset);
+  if (result instanceof Response && !result.ok) return result;
   storage.write(ownerId(owner), slug, JSON.stringify(dataset));
   return result;
 }

@@ -5,6 +5,7 @@ import {
   neverDelegated,
   scopeKindsOf,
 } from '@/platform/access/scopes';
+import { isCalendarDay } from '@/shared/calendar-day';
 import { alwaysInstitutionWide, roleTemplates } from '../access';
 import { assignmentsInForce, ownScopes } from '../data/sessions';
 import type { AssignmentRow, Dataset } from '../data/types';
@@ -80,9 +81,9 @@ export function refusalsFor(
 
   const delegated = request.role === 'delegated_admin';
   if (delegated) {
-    const { endsOn = '', permissions = [] } = request;
+    const { endsOn, permissions = [] } = request;
     const limit = `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(endsOn) || endsOn < today || endsOn > limit) {
+    if (!isCalendarDay(endsOn) || endsOn < today || endsOn > limit) {
       refusals.push({ code: 'end_date' });
     }
     if (permissions.length === 0) refusals.push({ code: 'nothing_chosen' });

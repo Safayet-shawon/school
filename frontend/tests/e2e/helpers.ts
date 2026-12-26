@@ -15,8 +15,11 @@ export async function setDemo(context: BrowserContext, { account, tenant, networ
   );
 }
 
-export const horizontalOverflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/** Measured once the page has settled. Some parts are drawn again just after a change of width. */
+export async function horizontalOverflow(page: Page) {
+  await page.waitForTimeout(250);
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+}
 
 /**
  * Opens a page and waits until its data is there and its buttons respond. The

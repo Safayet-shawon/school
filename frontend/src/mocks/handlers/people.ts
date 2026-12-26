@@ -166,6 +166,34 @@ function sharedSchools(context: Context) {
     });
 }
 
+interface Linkable {
+  userId: string;
+  name: LocalizedText;
+  institutions: LocalizedText[];
+}
+
+/**
+ * Who may be given an account here because another of the caller's schools
+ * already knows them: active staff only. The list people choose from and the
+ * request that links someone both use this, so they can never disagree.
+ */
+function linkable(context: Context): Map<string, Linkable> {
+  const found = new Map<string, Linkable>();
+  for (const other of sharedSchools(context)) {
+    for (const { userId, status, category } of other.members) {
+      if (status !== 'active' || category === 'student' || category === 'guardian') continue;
+      const entry = found.get(userId) ?? {
+        userId,
+        name: other.people[userId]!.name,
+        institutions: [],
+      };
+      entry.institutions.push(other.settings.profile.shortName);
+      found.set(userId, entry);
+    }
+  }
+  return found;
+}
+
 function detailView(context: Context, data: Dataset, member: MemberRow): MemberDetail {
   const active = member.status === 'active' ? inForce(data, member) : [];
   const sources = active.map((item) => ({ id: item.id, grants: grantsOf(data, [item]) }));
@@ -313,42 +341,27 @@ const memberHandlers = [
     if (context instanceof Response) return context;
     const here = new Set(context.read().members.map((row) => row.userId));
     const q = queryOf(info.request).get('q')?.trim().toLowerCase();
-    const found = new Map<
-      string,
-      { userId: string; name: LocalizedText; institutions: LocalizedText[] }
-    >();
-    for (const other of sharedSchools(context)) {
-      for (const member of other.members) {
-        if (here.has(member.userId) || member.status !== 'active') continue;
-        if (member.category === 'student' || member.category === 'guardian') continue;
-        const { name } = other.people[member.userId]!;
-        if (q && !`${name.en} ${name.bn}`.toLowerCase().includes(q)) continue;
-        const entry = found.get(member.userId) ?? { userId: member.userId, name, institutions: [] };
-        entry.institutions.push(other.settings.profile.shortName);
-        found.set(member.userId, entry);
-      }
-    }
-    return HttpResponse.json([...found.values()].slice(0, 50));
+    const found = [...linkable(context).values()].filter(
+      ({ userId, name }) =>
+        !here.has(userId) && (!q || `${name.en} ${name.bn}`.toLowerCase().includes(q)),
+    );
+    return HttpResponse.json(found.slice(0, 50));
   }),
 
   http.post(url('/members'), async (info) => {
     const context = await open(info, 'members.manage');
     if (context instanceof Response) return context;
     const input = await bodyOf<MemberInput>(info.request);
-    const known = input.existingUserId
-      ? sharedSchools(context).find((other) =>
-          other.members.some((row) => row.userId === input.existingUserId),
-        )?.people[input.existingUserId]
-      : null;
-    // The same answer for "unknown" and "at a school you do not administer".
+    const known = input.existingUserId ? linkable(context).get(input.existingUserId) : null;
+    // One answer for "unknown", "at a school you do not administer" and "may not be linked".
     if (known === undefined) return missing();
     return context.change((data) => {
       const fields = memberProblems(data, { ...input, name: known?.name ?? input.name }, null);
-      if (known && data.members.some((row) => row.userId === known.id)) {
+      if (known && data.members.some((row) => row.userId === known.userId)) {
         fields.existingUserId = 'duplicate';
       }
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
-      const member = addMember(data, input, known);
+      const member = addMember(data, input, known && { id: known.userId, name: known.name });
       audit(data, context.session, {
         action: member.status === 'invited' ? 'invited' : 'created',
         resource: 'member',

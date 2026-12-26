@@ -1,5 +1,6 @@
 import type { FieldValues } from 'react-hook-form';
 import * as z from 'zod/mini';
+import { isCalendarDay } from '@/shared/calendar-day';
 
 /** Building blocks for forms. Messages are the short codes the API uses as well. */
 const code = 'required';
@@ -21,7 +22,7 @@ export const shortCode = () =>
       'code_format',
     ),
   );
-export const day = () => z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/, code));
+export const day = () => z.string().check(z.refine(isCalendarDay, code));
 export const time = () => z.string().check(z.regex(/^\d{2}:\d{2}$/, code));
 export const whole = (low: number, high: number) =>
   z.int('number').check(z.gte(low, 'number'), z.lte(high, 'number'));

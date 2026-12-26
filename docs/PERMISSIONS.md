@@ -57,6 +57,10 @@ An administrator hands over chosen permissions until a date.
 - Someone who holds access the administrator lacks is locked to that administrator.
 - Full administrator, principal and delegated administrator are fixed. The other staff roles can be changed at each school. Student and guardian follow from admission and cannot be given.
 - Platform permissions are refused at a school.
+- A delegation ends on a real calendar day, from today up to one year ahead.
+- An account from another school can be linked only if the list of linkable people would offer it: active staff, at a school the same person administers. Students, guardians and inactive accounts are refused.
+
+Reaching a record does not mean reaching everything it names. A subject plan often spans several shifts, so someone limited to one shift sees only that shift's sections and teachers in it, in lists, on its own address and in what a change returns. They cannot save a plan that also covers sections they cannot see.
 
 Access that ended, expired or was paused stops counting at the next request, in the API and in pages. Answers carry `X-Access-Version`. When it changes, the open screen drops its cached records and asks for the session again, so nothing from the old access stays visible.
 

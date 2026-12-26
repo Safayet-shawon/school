@@ -12,6 +12,7 @@ import type {
 import { workspaceOfRole } from '@/platform/navigation/workspaces';
 import { policyProblems } from '@/platform/policies/rules';
 import { themeIssues } from '@/platform/tenancy/theme';
+import { isCalendarDay } from '@/shared/calendar-day';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { currentPolicy } from '../data/policies';
@@ -208,7 +209,7 @@ export const institutionHandlers = [
       if (newest.revision !== body.expectedRevision) return stale();
       const fields = policyProblems(kind, body);
       // A rule never reaches back: what was decided under the old one stays decided.
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(body.effectiveFrom)) fields.effectiveFrom = 'required';
+      if (!isCalendarDay(body.effectiveFrom)) fields.effectiveFrom = 'required';
       else if (body.effectiveFrom < today()) fields.effectiveFrom = 'past';
       else if (body.effectiveFrom < newest.effectiveFrom) fields.effectiveFrom = 'before_newest';
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);

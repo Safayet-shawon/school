@@ -12,6 +12,7 @@ import type {
 } from '@/api/types';
 import { demoCookies } from '@/config/demo';
 import { can, reachesShift } from '@/platform/access/permissions';
+import { isCalendarDay } from '@/shared/calendar-day';
 import { clock, today } from './clock';
 import { audit, record } from './data/audit';
 import { plain } from './data/names';
@@ -183,7 +184,7 @@ function noticeProblems(draft: NoticeDraft): Record<string, string> {
   if (!title || title.length > 90) fields.title = 'length';
   if (!body || body.length > 4000) fields.body = 'length';
   if (!audiences.includes(draft.audience)) fields.audience = 'unknown';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.publishOn)) fields.publishOn = 'invalid';
+  if (!isCalendarDay(draft.publishOn)) fields.publishOn = 'invalid';
   else if (draft.publishOn < today()) fields.publishOn = 'past';
   return fields;
 }
