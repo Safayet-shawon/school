@@ -500,7 +500,7 @@ function referenceOf(context: Context, data: Dataset): AcademicReference {
     sections: sections
       .filter((row) => everywhere || mine.has(row.id))
       .map((row) => ({
-        ...item(row, ['yearId', 'classId', 'groupId', 'shiftId', 'campusId']),
+        ...item(row, ['yearId', 'classId', 'groupId', 'shiftId', 'campusId', 'capacity']),
         name: sectionName(data, row as never),
       })),
     subjects: all('subjects'),

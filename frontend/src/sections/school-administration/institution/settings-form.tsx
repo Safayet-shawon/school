@@ -13,6 +13,7 @@ import {
   type Resolver,
 } from 'react-hook-form';
 import { toProblem, type ApiProblem } from '@/api/problem';
+import type { Permission } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Card, CardHeader } from '@/design-system/components/card';
 import { Alert } from '@/design-system/components/states';
@@ -26,6 +27,12 @@ interface SettingsFormProps<T extends FieldValues> {
   values: DefaultValues<T>;
   onSubmit: (values: T) => Promise<unknown>;
   children: ReactNode;
+  /** Who may change it. Whoever may not sees the same page, only for reading. */
+  permission?: Permission;
+  /** Closed for everyone, for example because its year is over. */
+  locked?: boolean;
+  /** For a record that does not exist yet. The button is there from the start. */
+  createLabel?: string;
 }
 
 /** A form that lives on the page. The save bar appears once something has changed. */
@@ -34,9 +41,12 @@ export function SettingsForm<T extends FieldValues>({
   values,
   onSubmit,
   children,
+  permission = 'settings.manage',
+  locked = false,
+  createLabel,
 }: SettingsFormProps<T>) {
   const t = useTranslations('Admin.common');
-  const mayManage = useCan()('settings.manage');
+  const mayManage = useCan()(permission);
   const [problem, setProblem] = useState<ApiProblem | null>(null);
   const client = useQueryClient();
   const keys = useQueryKeys();
@@ -50,6 +60,7 @@ export function SettingsForm<T extends FieldValues>({
     setProblem(null);
     try {
       await onSubmit(input);
+      if (createLabel) return;
       form.reset(input);
       toast.success(t('saved'));
     } catch (error) {
@@ -69,21 +80,22 @@ export function SettingsForm<T extends FieldValues>({
           <div className="mb-4">
             <ProblemAlert
               problem={problem}
-              onReload={() => client.invalidateQueries({ queryKey: keys.admin.settings })}
+              onReload={() => client.invalidateQueries({ queryKey: keys.admin.all })}
             />
           </div>
         ) : null}
-        <fieldset disabled={!mayManage} className="grid min-w-0 gap-4">
+        <fieldset disabled={!mayManage || locked} className="grid min-w-0 gap-4">
           {children}
         </fieldset>
-        {isDirty ? (
+        {isDirty || createLabel ? (
           <div className="sticky bottom-20 z-30 mt-4 flex animate-page-in flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 shadow-float md:bottom-4">
             <p role="status" className="text-label font-medium">
-              {t('unsaved')}
+              {isDirty ? t('unsaved') : ''}
             </p>
             <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
               <Button
                 variant="secondary"
+                disabled={!isDirty}
                 onClick={() => {
                   setProblem(null);
                   form.reset();
@@ -92,7 +104,7 @@ export function SettingsForm<T extends FieldValues>({
                 {t('discard')}
               </Button>
               <Button type="submit" loading={isSubmitting}>
-                {t('saveChanges')}
+                {createLabel ?? t('saveChanges')}
               </Button>
             </div>
           </div>

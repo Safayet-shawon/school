@@ -21,6 +21,7 @@ import type {
 } from '@/api/types';
 import { can } from '@/platform/access/permissions';
 import { isCalendarDay } from '@/shared/calendar-day';
+import { latinDigits } from '@/shared/digits';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import {
@@ -72,7 +73,6 @@ import {
   cleanApplicant,
   cleanGuardian,
   guardianProblems,
-  latinDigits,
   personalProblems,
   uploadProblem,
 } from '../rules/admissions';

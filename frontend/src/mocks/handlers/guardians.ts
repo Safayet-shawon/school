@@ -6,6 +6,7 @@ import type {
   VerificationMethod,
   VersionOnly,
 } from '@/api/types';
+import { latinDigits } from '@/shared/digits';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
 import { createIdentity, endRole, startRole, tellAbout } from '../data/lifecycle';
@@ -28,7 +29,7 @@ import {
   type Context,
 } from '../http';
 import type { Fields } from '../rules/academics';
-import { latinDigits } from '../rules/admissions';
+
 import { cleanId, idProblem } from '../rules/enrollment';
 
 const methods: readonly VerificationMethod[] = ['seen_in_person', 'school_record', 'court_order'];

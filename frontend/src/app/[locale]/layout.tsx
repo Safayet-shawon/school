@@ -50,8 +50,16 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     getTranslations('Common'),
     getMessages(),
   ]);
-  // The administration screens bring their own words. See (manage)/layout.tsx.
-  const everyday = { ...messages, Admin: undefined };
+  // Larger areas bring their own words. See MoreMessages in their layouts.
+  const everyday = {
+    ...messages,
+    Admin: undefined,
+    Records: undefined,
+    Apply: undefined,
+    Admission: undefined,
+    Students: undefined,
+    Own: undefined,
+  };
 
   return (
     <html

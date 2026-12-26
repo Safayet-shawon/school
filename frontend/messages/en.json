@@ -16,7 +16,11 @@
     "viewAll": "View all",
     "skipToContent": "Skip to main content",
     "notificationsRegion": "Messages",
-    "language": "Language"
+    "language": "Language",
+    "choose": "Choose",
+    "inEnglish": "English",
+    "inBangla": "Bangla",
+    "fixThis": "Check this"
   },
   "Problems": {
     "invalid_credentials": "The ID or password is not correct. Check both and try again.",
@@ -85,7 +89,8 @@
     "unauthorizedTitle": "You do not have access to this page",
     "unauthorizedBody": "Your account is not set up for this workspace. If you need it, ask the school administrator.",
     "myWorkspace": "Go to my workspace",
-    "switchAccount": "Sign in with another ID"
+    "switchAccount": "Sign in with another ID",
+    "applyLink": "Apply for admission"
   },
   "Demo": {
     "label": "Demo",

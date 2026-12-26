@@ -13,6 +13,8 @@ import bn from '@messages/bn.json';
 import en from '@messages/en.json';
 import adminBn from '@messages/administration/bn.json';
 import adminEn from '@messages/administration/en.json';
+import recordsBn from '@messages/student-records/bn.json';
+import recordsEn from '@messages/student-records/en.json';
 
 const { periods, now } = schoolDay('rajarbag', [], []);
 const at = (time: string) => `2026-11-17T${time}:00+06:00`;
@@ -66,11 +68,11 @@ describe('attendance', () => {
 describe('agreed scope', () => {
   it('never offers a module the school has excluded', () => {
     const records = institutions.map(({ slug }) => [accountsAt(slug), createDataset(slug)]);
-    const everything = JSON.stringify([workspaces, en, adminEn, records]);
+    const everything = JSON.stringify([workspaces, en, adminEn, recordsEn, records]);
     expect(everything).not.toMatch(
       /transport|librar|transfer|testimonial|certificate|student leave/i,
     );
-    const bangla = JSON.stringify([bn, adminBn, records]);
+    const bangla = JSON.stringify([bn, adminBn, recordsBn, records]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);
   });
 });
@@ -109,6 +111,7 @@ describe('languages', () => {
   describe.each([
     ['shared', en, bn],
     ['school administration', adminEn, adminBn],
+    ['admission and student records', recordsEn, recordsBn],
   ])('%s', (_, english, translated) => {
     const bangla = new Map(flatten(translated));
 

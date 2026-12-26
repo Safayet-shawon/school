@@ -1,8 +1,9 @@
 import type { Gender, ImportKind, Relationship, Session } from '@/api/types';
+import { latinDigits, phoneFormat } from '@/shared/digits';
 import { createStudent, openEnrollment, requestLink } from '../data/lifecycle';
 import type { Dataset } from '../data/types';
 import { checkText, type Fields } from './academics';
-import { birthdayProblem, latinDigits, phoneFormat, relationships } from './admissions';
+import { birthdayProblem, relationships } from './admissions';
 import {
   cleanId,
   idProblem,

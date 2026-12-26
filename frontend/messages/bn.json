@@ -16,7 +16,11 @@
     "viewAll": "সব দেখুন",
     "skipToContent": "মূল অংশে যান",
     "notificationsRegion": "বার্তা",
-    "language": "ভাষা"
+    "language": "ভাষা",
+    "choose": "বাছাই করুন",
+    "inEnglish": "ইংরেজি",
+    "inBangla": "বাংলা",
+    "fixThis": "এটি দেখে ঠিক করুন"
   },
   "Problems": {
     "invalid_credentials": "আইডি বা পাসওয়ার্ড সঠিক নয়। দুটিই দেখে আবার চেষ্টা করুন।",
@@ -85,7 +89,8 @@
     "unauthorizedTitle": "এই পৃষ্ঠা দেখার অনুমতি নেই",
     "unauthorizedBody": "আপনার অ্যাকাউন্টে এই কর্মক্ষেত্র চালু নেই। দরকার হলে স্কুল প্রশাসককে বলুন।",
     "myWorkspace": "আমার কর্মক্ষেত্রে যান",
-    "switchAccount": "অন্য আইডি দিয়ে সাইন ইন করুন"
+    "switchAccount": "অন্য আইডি দিয়ে সাইন ইন করুন",
+    "applyLink": "ভর্তির আবেদন করুন"
   },
   "Demo": {
     "label": "ডেমো",

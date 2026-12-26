@@ -9,6 +9,7 @@ import type {
   PublicAdmission,
   SeatState,
 } from '@/api/types';
+import { latinDigits } from '@/shared/digits';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
 import { tellAbout } from '../data/lifecycle';
@@ -32,7 +33,6 @@ import {
   cleanApplicant,
   cleanGuardian,
   cleanUploads,
-  latinDigits,
   onlyAsked,
   sameApplication,
   seatsOf,

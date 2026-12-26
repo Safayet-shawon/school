@@ -20,6 +20,7 @@ import type {
 } from '@/api/types';
 import { can } from '@/platform/access/permissions';
 import { isCalendarDay } from '@/shared/calendar-day';
+import { latinDigits } from '@/shared/digits';
 import { clock, today } from '../clock';
 import {
   applicationSummary,
@@ -75,7 +76,6 @@ import {
   cleanCycle,
   cycleMoves,
   cycleProblems,
-  latinDigits,
   sameApplication,
   seatsOf,
   sectionsFor,
