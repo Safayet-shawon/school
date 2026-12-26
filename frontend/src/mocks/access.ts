@@ -1,4 +1,5 @@
 import type { Grant, Membership, Permission, RoleAssignment, RoleId, Scope } from '@/api/types';
+import { neverDelegated } from '@/platform/access/scopes';
 
 /**
  * Stands in for the backend's access rules, which own these decisions. Screens
@@ -60,9 +61,6 @@ export type RoleOverrides = Partial<Record<RoleId, Permission[]>>;
 export const institutionPolicies: Record<string, RoleOverrides> = {
   meghna: { exam_controller: ['notices.view', 'attendance.view'] },
 };
-
-/** Handing on the right to delegate would let access spread without anyone noticing. */
-export const neverDelegated: readonly Permission[] = ['access.delegate', 'members.manage'];
 
 /** Who may read a notice depends on its audience, not on a shift or a section. */
 export const alwaysInstitutionWide: readonly Permission[] = ['notices.view'];

@@ -20,8 +20,8 @@ import type {
 } from '@/api/types';
 import { canEverywhere } from '@/platform/access/permissions';
 import { workspaceOfRole } from '@/platform/navigation/workspaces';
-import { coversScope } from '@/platform/access/scopes';
-import { everything, neverDelegated, roleTemplates } from '../access';
+import { coversScope, neverDelegated } from '@/platform/access/scopes';
+import { everything, roleTemplates } from '../access';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { nameOfId, plain } from '../data/names';

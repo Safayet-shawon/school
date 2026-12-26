@@ -17,7 +17,6 @@ import { toProblem } from '@/api/problem';
 import type { RecordKey, RecordQuery, RecordRow } from '@/api/services/records';
 import type { Permission } from '@/api/types';
 import { Button, IconButton } from '@/design-system/components/button';
-import { Card } from '@/design-system/components/card';
 import { DataTable, type Column } from '@/design-system/components/data-table';
 import {
   Menu,
@@ -26,23 +25,15 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@/design-system/components/menu';
-import { SkeletonRows } from '@/design-system/components/states';
 import { toast } from '@/design-system/components/toast';
 import { Link } from '@/i18n/navigation';
 import { useCan, useCanAnywhere } from '@/platform/workspace-context';
-import { QueryView } from '@/shared/shell/query-view';
 import { firstRecords } from './first-view';
 import { RecordDialog } from './lazy-dialogs';
-import {
-  EmptyList,
-  ListPagination,
-  ListToolbar,
-  type FilterValues,
-  type ListFilterDefinition,
-} from './list-tools';
+import { ListPanel, useList } from './list-panel';
+import type { FilterValues, ListFilterDefinition } from './list-tools';
 import { useRecords, useRecordStatus } from './queries';
 import { StatusBadge, type AnyStatus } from './status-badge';
-import { useSettled } from './use-settled';
 
 export interface RecordFormProps<K extends RecordKey> {
   open: boolean;
@@ -133,25 +124,12 @@ export function RecordsPanel<K extends RecordKey>({
   Form,
 }: RecordsPanelProps<K>) {
   const t = useTranslations('Admin');
-  const common = useTranslations('Common');
   const mayManage = useMayManage(resource);
   const start: FilterValues = { status: statuses ? statuses.initial : 'active', ...initial };
-  const [values, setValues] = useState(start);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const q = useSettled(search.trim());
-  const query = useRecords(
-    resource,
-    firstRecords({ ...fixed, ...values, page, ...(q ? { q } : {}) }),
-  );
+  const list = useList(start);
+  const { values } = list;
+  const query = useRecords(resource, firstRecords({ ...fixed, ...list.query }));
   const form = useRecordForm<K>();
-
-  const filtered = q !== '' || Object.keys(values).some((key) => values[key] !== start[key]);
-  const clear = () => {
-    setSearch('');
-    setValues(start);
-    setPage(1);
-  };
 
   const add =
     mayManage && mayAdd(values) ? (
@@ -192,69 +170,34 @@ export function RecordsPanel<K extends RecordKey>({
   ];
 
   return (
-    <Card aria-label={title}>
-      {heading}
-      <ListToolbar
-        search={
-          searchLabel
-            ? {
-                value: search,
-                label: searchLabel,
-                onChange: (value) => {
-                  setSearch(value);
-                  setPage(1);
-                },
-              }
-            : undefined
-        }
-        filters={[
-          ...filters,
-          {
-            key: 'status',
-            label: t('common.status'),
-            all: statuses?.all ?? t('common.allStatuses'),
-            options: (statuses?.options ?? (['active', 'archived'] as const)).map((value) => ({
-              value,
-              label: t(`status.${value}`),
-            })),
-          },
-        ]}
-        values={values}
-        onChange={(key, value) => {
-          setValues((current) => ({ ...current, [key]: value }));
-          setPage(1);
-        }}
-      >
-        {add}
-      </ListToolbar>
-      <QueryView query={query} loading={<SkeletonRows rows={5} label={common('loading')} />}>
-        {(data) =>
-          data.items.length === 0 ? (
-            <EmptyList
-              filtered={filtered}
-              onClear={clear}
-              icon={icon}
-              title={empty}
-              description={emptyBody}
-            />
-          ) : (
-            <div
-              aria-busy={query.isPlaceholderData}
-              className="transition-opacity duration-(--dur-base) aria-busy:opacity-60"
-            >
-              <DataTable
-                caption={title}
-                columns={withStatus}
-                rows={data.items}
-                getKey={(row) => row.id}
-              />
-              <ListPagination pageInfo={data.pageInfo} onPageChange={setPage} />
-            </div>
-          )
-        }
-      </QueryView>
-      <Form key={form.key} {...form.props} filters={{ ...stringsOf(fixed), ...values }} />
-    </Card>
+    <ListPanel
+      title={title}
+      heading={heading}
+      icon={icon}
+      empty={empty}
+      emptyBody={emptyBody}
+      searchLabel={searchLabel}
+      list={list}
+      query={query}
+      action={add}
+      filters={[
+        ...filters,
+        {
+          key: 'status',
+          label: t('common.status'),
+          all: statuses?.all ?? t('common.allStatuses'),
+          options: (statuses?.options ?? (['active', 'archived'] as const)).map((value) => ({
+            value,
+            label: t(`status.${value}`),
+          })),
+        },
+      ]}
+      after={<Form key={form.key} {...form.props} filters={{ ...stringsOf(fixed), ...values }} />}
+    >
+      {(rows) => (
+        <DataTable caption={title} columns={withStatus} rows={rows} getKey={(row) => row.id} />
+      )}
+    </ListPanel>
   );
 }
 

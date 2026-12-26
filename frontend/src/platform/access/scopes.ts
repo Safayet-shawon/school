@@ -87,6 +87,9 @@ export const narrowPermissions: readonly Permission[] = [
   'academics.manage',
 ];
 
+/** Handing on the right to delegate would let access spread without anyone noticing. */
+export const neverDelegated: readonly Permission[] = ['access.delegate', 'members.manage'];
+
 /** The kinds of scope that make sense for each role, the usual one first. */
 export function scopeKindsOf(role: RoleId): readonly Scope['kind'][] {
   switch (role) {

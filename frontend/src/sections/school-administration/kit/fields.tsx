@@ -213,7 +213,13 @@ export function ChecksField({
   options,
   className,
   empty,
-}: Common & { options: readonly { value: string; label: string }[]; empty?: ReactNode }) {
+  quiet,
+}: Common & {
+  options: readonly { value: string; label: string; hint?: string; disabled?: boolean }[];
+  empty?: ReactNode;
+  /** Several groups can share one value. Then only the last one shows the message. */
+  quiet?: boolean;
+}) {
   const { control, error } = useControl(name);
   return (
     <fieldset className={className}>
@@ -233,6 +239,8 @@ export function ChecksField({
                 <Checkbox
                   key={option.value}
                   label={option.label}
+                  hint={option.hint}
+                  disabled={option.disabled}
                   checked={chosen.includes(option.value)}
                   onCheckedChange={(checked) =>
                     field.onChange(
@@ -247,7 +255,7 @@ export function ChecksField({
           );
         }}
       />
-      <FieldError message={error} />
+      {quiet ? null : <FieldError message={error} />}
     </fieldset>
   );
 }

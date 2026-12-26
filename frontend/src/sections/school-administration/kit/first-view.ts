@@ -18,3 +18,10 @@ export const termsView = (yearId: string): RecordQuery => ({
   status: 'active',
   yearId,
 });
+
+/** The first page of any other list, with only the filters that were set. */
+export const firstPage = (filters: Record<string, string | number | undefined> = {}) => ({
+  page: 1,
+  pageSize,
+  ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined)),
+});

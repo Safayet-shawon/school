@@ -1,6 +1,11 @@
 import type { AccessRefusal, AccessRequest, Permission, RoleId, Scope, Session } from '@/api/types';
-import { coversScope, narrowPermissions, scopeKindsOf } from '@/platform/access/scopes';
-import { alwaysInstitutionWide, neverDelegated, roleTemplates } from '../access';
+import {
+  coversScope,
+  narrowPermissions,
+  neverDelegated,
+  scopeKindsOf,
+} from '@/platform/access/scopes';
+import { alwaysInstitutionWide, roleTemplates } from '../access';
 import { assignmentsInForce, ownScopes } from '../data/sessions';
 import type { AssignmentRow, Dataset } from '../data/types';
 
