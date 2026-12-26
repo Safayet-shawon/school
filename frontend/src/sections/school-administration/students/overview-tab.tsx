@@ -12,7 +12,7 @@ import { useRecordWords } from '@/shared/student-records/use-record-words';
 import { Facts } from '../kit/facts';
 import { StatusBadge } from '../kit/status-badge';
 import { usePersonalFacts } from './use-personal-facts';
-import { usePlaceText } from './use-place-text';
+import { usePlaceText } from '@/shared/student-records/use-place-text';
 
 export function OverviewTab({ student }: { student: StudentProfile }) {
   return (

@@ -707,5 +707,32 @@
       "accountId": "Account {id}",
       "allStates": "Any status"
     }
+  },
+  "Own": {
+    "now": "This year",
+    "next": "Next year",
+    "last": "Last class",
+    "none": "Not enrolled in any class now",
+    "earlier": "Earlier years",
+    "status_active": "Active",
+    "status_upcoming": "Starts later",
+    "status_completed": "Finished",
+    "status_ended": "Ended",
+    "left_inactive": "No longer at this school",
+    "left_completed": "Completed school",
+    "left_alumni": "Former student",
+    "achievements": "Achievements",
+    "noAchievements": "Nothing has been added yet",
+    "guardians": "Guardians",
+    "guardiansBody": "These people can see this record.",
+    "noGuardians": "No guardian is linked yet",
+    "wrong": "Something not right?",
+    "wrongBody": "Tell the school office. Only the office can correct a record.",
+    "childrenBody": "The students you are linked to. The school has verified each link.",
+    "noChildren": "No student is linked to you",
+    "noChildrenBody": "The school office links a student after checking who you are.",
+    "yourRelationship": "You are linked as: {relationship}",
+    "allChildren": "My children",
+    "open": "Open the record"
   }
 }

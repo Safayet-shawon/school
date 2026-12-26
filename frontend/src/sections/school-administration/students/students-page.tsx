@@ -18,7 +18,7 @@ import { PageHeader } from '../kit/page-header';
 import { useReferenceQuery } from '../kit/queries';
 import { StatusBadge } from '../kit/status-badge';
 import { useUrlList } from '../kit/use-url-list';
-import { usePlaceText } from './use-place-text';
+import { usePlaceText } from '@/shared/student-records/use-place-text';
 
 export function StudentsPage() {
   const nav = useTranslations('Shell');

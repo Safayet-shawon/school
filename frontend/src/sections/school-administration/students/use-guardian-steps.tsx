@@ -53,7 +53,7 @@ export function useGuardianSteps(): {
     buttons: (item) => (
       <>
         {item.status === 'pending' ? (
-          <Button size="sm" onClick={() => show('verify', item)}>
+          <Button size="sm" variant="secondary" onClick={() => show('verify', item)}>
             {t('check')}
           </Button>
         ) : null}

@@ -38,7 +38,7 @@ import { GuardiansTab } from './guardians-tab';
 import { HistoryTab } from './history-tab';
 import { OverviewTab, PersonalTab } from './overview-tab';
 import { useStudent } from './queries';
-import { usePlaceText } from './use-place-text';
+import { usePlaceText } from '@/shared/student-records/use-place-text';
 
 const CorrectStudent = whenOpened(() =>
   import('./student-forms').then((module) => module.CorrectStudent),
@@ -61,6 +61,7 @@ export function StudentPage({ studentId }: { studentId: string }) {
         {t('back')}
       </Link>
       <QueryView
+        page
         query={query}
         loading={
           <Card>

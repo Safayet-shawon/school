@@ -60,15 +60,13 @@ const families = [
   text('Howlader', 'হাওলাদার'),
   text('Majumder', 'মজুমদার'),
 ];
-const parents = [
+const fathers = [
   text('Abdul', 'আব্দুল'),
-  text('Rahima', 'রহিমা'),
   text('Jamal', 'জামাল'),
-  text('Kohinoor', 'কোহিনূর'),
   text('Mostafa', 'মোস্তফা'),
-  text('Nasima', 'নাসিমা'),
   text('Shafiq', 'শফিক'),
 ];
+const mothers = [text('Rahima', 'রহিমা'), text('Kohinoor', 'কোহিনূর'), text('Nasima', 'নাসিমা')];
 
 const at = <T>(list: readonly T[], index: number) => list[index % list.length]!;
 const join = (first: LocalizedText, last: LocalizedText) =>
@@ -81,7 +79,7 @@ export function inventedChild(index: number) {
   return {
     gender: girl ? ('female' as const) : ('male' as const),
     name: join(at(girl ? girls : boys, Math.floor(index / 2) * 3 + Math.floor(index / 26)), family),
-    guardian: join(at(parents, index), family),
+    guardian: join(at(index % 2 === 0 ? fathers : mothers, Math.floor(index / 2)), family),
     relationship: index % 2 === 0 ? ('father' as const) : ('mother' as const),
     // 01000 is not given to any operator, so none of these numbers can ring.
     phone: `01000-${String(100000 + index * 37).slice(0, 6)}`,

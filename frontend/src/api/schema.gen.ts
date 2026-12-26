@@ -2109,7 +2109,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Links to students inside the caller’s part of the school */
+        /** Links to students inside the caller’s part of the school, those waiting for a decision first */
         get: operations["listGuardianLinks"];
         put?: never;
         post?: never;

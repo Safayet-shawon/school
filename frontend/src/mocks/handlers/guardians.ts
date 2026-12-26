@@ -74,7 +74,11 @@ export const guardianHandlers = [
         );
       })
       .sort(
-        (a, b) => b.requestedAt.localeCompare(a.requestedAt) || a.name.en.localeCompare(b.name.en),
+        // What waits for a decision comes first.
+        (a, b) =>
+          Number(b.status === 'pending') - Number(a.status === 'pending') ||
+          b.requestedAt.localeCompare(a.requestedAt) ||
+          a.name.en.localeCompare(b.name.en),
       );
     const page = paginate(context.empty ? [] : items, info.request);
     return HttpResponse.json({

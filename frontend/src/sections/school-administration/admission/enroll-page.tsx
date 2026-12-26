@@ -44,7 +44,7 @@ export function EnrollPage({ applicationId }: { applicationId: string }) {
   );
   if (done) return <EnrolledView registration={done} />;
   return (
-    <QueryView query={query} loading={loading}>
+    <QueryView page query={query} loading={loading}>
       {(application) => (
         <>
           <Link

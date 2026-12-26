@@ -45,6 +45,7 @@ export function ApplicationPage({ applicationId }: { applicationId: string }) {
         {t('back')}
       </Link>
       <QueryView
+        page
         query={query}
         loading={
           <Card>

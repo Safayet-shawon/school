@@ -17,7 +17,7 @@ import { QueryView } from '@/shared/shell/query-view';
 import { Facts } from '../kit/facts';
 import { StatusBadge } from '../kit/status-badge';
 import { useDates } from '../kit/use-dates';
-import { usePlaceText } from './use-place-text';
+import { usePlaceText } from '@/shared/student-records/use-place-text';
 
 /** What the office sees right after an enrollment: that it worked, and the page to hand over. */
 export function EnrolledView({ registration }: { registration: Registration }) {
@@ -77,6 +77,7 @@ export function RegistrationPage({ studentId }: { studentId: string }) {
         <PrintButton />
       </div>
       <QueryView
+        page
         query={query}
         loading={
           <Card>

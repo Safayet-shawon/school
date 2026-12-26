@@ -46,7 +46,9 @@
     "notFoundBody": "The address may be wrong, or the page may have moved.",
     "goHome": "Go to the start page",
     "crashTitle": "Something went wrong on this page",
-    "crashBody": "Try again. If it keeps happening, tell the school office."
+    "crashBody": "Try again. If it keeps happening, tell the school office.",
+    "goneTitle": "This is not available",
+    "goneBody": "It may have been removed, or you may no longer be allowed to see it."
   },
   "Auth": {
     "signInTitle": "Sign in",

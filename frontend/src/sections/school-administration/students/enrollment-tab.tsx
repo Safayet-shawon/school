@@ -13,7 +13,7 @@ import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
 import { StatusBadge } from '../kit/status-badge';
 import { useDates } from '../kit/use-dates';
-import { usePlaceText } from './use-place-text';
+import { usePlaceText } from '@/shared/student-records/use-place-text';
 
 const NewEnrollment = whenOpened(() =>
   import('./student-forms').then((module) => module.NewEnrollment),

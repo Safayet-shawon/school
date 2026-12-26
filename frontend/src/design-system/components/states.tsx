@@ -36,6 +36,8 @@ interface StateProps {
   description?: ReactNode;
   action?: ReactNode;
   tone?: 'neutral' | 'danger';
+  /** True where this is all a page shows, so that the page still has a heading. */
+  heading?: boolean;
   className?: string;
   role?: 'alert' | 'status';
 }
@@ -47,9 +49,11 @@ export function StateMessage({
   description,
   action,
   tone = 'neutral',
+  heading = false,
   className,
   role,
 }: StateProps) {
+  const Title = heading ? 'h1' : 'p';
   return (
     <div role={role} className={cn('flex flex-col items-center px-6 py-10 text-center', className)}>
       <span
@@ -60,7 +64,7 @@ export function StateMessage({
       >
         <Icon className="size-6" aria-hidden />
       </span>
-      <p className="font-semibold">{title}</p>
+      <Title className="font-semibold">{title}</Title>
       {description ? (
         <p className="mt-1 max-w-sm text-label text-ink-secondary">{description}</p>
       ) : null}
