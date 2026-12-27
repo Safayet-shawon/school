@@ -2,6 +2,7 @@ import type { ImportKind, ImportRow } from '@/api/types';
 import {
   importColumns,
   looksSecret,
+  maxImportFileName,
   maxImportRows,
   optionalColumns,
   type ImportColumn,
@@ -19,13 +20,14 @@ export interface ImportFile {
 /** For each column of the school, which column of the file it comes from. */
 export type Mapping = Partial<Record<ImportColumn, number>>;
 
-export type FileProblem = 'file_type' | 'file_size' | 'file_empty' | 'too_many';
+export type FileProblem = 'file_type' | 'file_name' | 'file_size' | 'file_empty' | 'too_many';
 
 const mostBytes = 1024 * 1024;
 
 /** Reads the file on this device. Nothing is sent anywhere until its rows are checked. */
 export async function readImportFile(file: File): Promise<ImportFile | FileProblem> {
   if (!/\.csv$/i.test(file.name)) return 'file_type';
+  if (file.name.length > maxImportFileName) return 'file_name';
   if (file.size > mostBytes) return 'file_size';
   const [head, ...rows] = parseCsv(await file.text());
   if (!head || rows.length === 0) return 'file_empty';

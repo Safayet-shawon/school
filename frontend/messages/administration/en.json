@@ -121,6 +121,7 @@
     "nothing_chosen": "Choose at least one",
     "end_date": "Choose a day from today up to one year ahead",
     "file_type": "Choose a file that ends in .csv",
+    "file_name": "The name of this file has more than 120 characters. Rename it and choose it again",
     "file_size": "Choose a file smaller than 1 MB",
     "file_empty": "This file has no rows under its headings",
     "required": "This is needed",

@@ -5679,7 +5679,8 @@ components:
         campusId: { type: string }
         student: { $ref: '#/components/schemas/ApplicantDetails' }
         guardians: { type: array, items: { $ref: '#/components/schemas/GuardianDetails' } }
-        documents: { type: array, items: { $ref: '#/components/schemas/DocumentUpload' } }
+        documents:
+          { type: array, maxItems: 12, items: { $ref: '#/components/schemas/DocumentUpload' } }
         declaration: { $ref: '#/components/schemas/Declaration' }
     ApplicationReceipt:
       type: object
@@ -5721,7 +5722,8 @@ components:
         reference: { type: string }
         dateOfBirth: { type: string, format: date }
         note: { type: string, maxLength: 500 }
-        documents: { type: array, items: { $ref: '#/components/schemas/DocumentUpload' } }
+        documents:
+          { type: array, maxItems: 12, items: { $ref: '#/components/schemas/DocumentUpload' } }
     DocumentRecord:
       type: object
       description: 'A private reference. The file is only ever served by an authorised, short-lived address, never by this record.'

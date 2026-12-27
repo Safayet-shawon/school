@@ -9,6 +9,7 @@ import {
   type ImportFile,
 } from '@/sections/school-administration/imports/import-file';
 import { send, setUpMockApi } from './mock-api';
+import { answerOf, data, refused } from './phase-02';
 
 const cells = (text: string) => parseCsv(text).map((row) => row.cells);
 const file = (text: string, name = 'rooms.csv') => new File([text], name, { type: 'text/csv' });
@@ -37,6 +38,12 @@ describe('an import file', () => {
     expect(await readImportFile(file('a,b'))).toBe('file_empty');
     expect(await readImportFile(file(`a\n${'x\n'.repeat(501)}`))).toBe('too_many');
     expect(await readImportFile(file(`a\n${'x'.repeat(1024 * 1024)}`))).toBe('file_size');
+  });
+
+  it('is refused with a name longer than the history keeps', async () => {
+    const named = (length: number) => file('a,b\n1,2', `${'n'.repeat(length - 4)}.csv`);
+    expect(await readImportFile(named(121))).toBe('file_name');
+    expect(await readImportFile(named(120))).toMatchObject({ name: named(120).name });
   });
 
   it('loses a password column before anything else can see it', async () => {
@@ -71,5 +78,35 @@ describe('templates', () => {
       { account: 'usr_farhana' },
     );
     expect((await response.json()).rows).toEqual([{ line: 2, result: 'valid', problems: [] }]);
+  });
+});
+
+describe('the name of an imported file', () => {
+  setUpMockApi();
+
+  const row = Object.fromEntries(
+    importColumns.rooms.map((column, index) => [column, importExamples.rooms[index]!]),
+  );
+  const sent = (path: string, length: number) =>
+    send(
+      path,
+      { kind: 'rooms', fileName: 'n'.repeat(length), rows: [{ line: 2, values: row }] },
+      { account: 'usr_farhana' },
+    );
+
+  it.each(['/imports/preview', '/imports'])(
+    'refuses 121 letters at %s and saves nothing',
+    async (path) => {
+      const { body } = await refused(() => sent(path, 121), 422);
+      expect(body.fields).toEqual({ fileName: 'too_long' });
+    },
+  );
+
+  it('is kept whole at 120 letters, in the history and the record of changes', async () => {
+    const { status, body } = await answerOf(await sent('/imports', 120));
+    expect(status).toBe(201);
+    expect(body).toMatchObject({ fileName: 'n'.repeat(120), added: 1 });
+    expect(data().imports[0]!.fileName).toBe('n'.repeat(120));
+    expect(data().audit[0]!.resourceName.en).toBe('n'.repeat(120));
   });
 });

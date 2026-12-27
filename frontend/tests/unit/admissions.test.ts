@@ -28,6 +28,20 @@ const submit = (body: unknown, tenant = 'rajarbag') =>
   post('/public/admissions/applications', body, { tenant });
 
 describe('the public form', () => {
+  it('keeps all of 12 documents and refuses 13, dropping none', async () => {
+    const photo = submission().documents[1]!;
+    const files = (count: number) => [
+      submission().documents[0]!,
+      ...Array.from({ length: count - 1 }, (_, index) => ({ ...photo, size: 1000 + index })),
+    ];
+    const { body } = await refused(() => submit(submission({ documents: files(13) })), 422);
+    expect(body.fields).toEqual({ documents: 'too_many_documents' });
+
+    const { id } = await applied({ documents: files(12) });
+    const kept = data().documents.filter((item) => item.applicationId === id);
+    expect(kept.map(({ size }) => size)).toEqual(files(12).map(({ size }) => size));
+  });
+
   it('takes a complete application and answers with a reference', async () => {
     const { status, body } = await submit(submission());
     expect(status).toBe(201);
@@ -206,6 +220,9 @@ describe('following an application without an account', () => {
       message: 'Please send a clearer photo.',
       documents: ['birth_registration'],
     });
+    // The twelfth document is still read, the thirteenth refuses the answer. None is dropped.
+    const many = await refused(() => send({ note: '', documents: Array(13).fill(file) }), 422);
+    expect(many.body.fields).toEqual({ documents: 'too_many_documents' });
     const missing = await refused(() => send({ note: 'Here', documents: [] }), 422);
     expect(missing.body.fields).toEqual({ 'documents.birth_registration': 'document_missing' });
     expect((await send({ note: 'Here it is', documents: [file] })).body.status).toBe(

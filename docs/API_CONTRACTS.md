@@ -128,7 +128,8 @@ Promotion    draft → confirmed | cancelled
 - **Checks on a place.** The year must not be finished. Class, group, shift, campus and session must belong to the section, and match the application. The section needs a free seat, and the roll must be free under the school's rule. The student ID must be free at the school.
 - **One open enrollment** for a student in a year. A correction stays inside the same year and class. A finished enrollment never changes.
 - **Promotion** keeps every old enrollment as it was and adds a new one. A draft may hold conflicts, a confirmation may not: all lines or none. The server checks again at that moment. The mock knows no results, so it never says who has passed.
-- **Documents** are described by kind, type and size. Files are not sent or kept yet.
+- **Documents** are described by kind, type and size. Files are not sent or kept yet. One application or answer holds at most 12. More answer 422 with `documents: too_many_documents`, and none is dropped.
+- **The file name of an import** has at most 120 letters. A longer one answers 422 with `fileName: too_long`, in the preview as well, and is never shortened.
 - **Reasons, notes and messages** hold at most 500 letters, counted as they were sent. A longer one answers 422 `validation_failed` with `too_long`, and one that is no text with `malformed`. The field is `reason`, `note` or `message`, or `lines.3.note` for one student of a promotion. Nothing is shortened and nothing of the request is saved. This is said only to someone who may change the record.
 
 ## Academic management: the rules

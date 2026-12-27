@@ -11,7 +11,12 @@ import type {
   Session,
 } from '@/api/types';
 import { canEverywhere } from '@/platform/access/permissions';
-import { importColumns, importNeeds, studentImportKinds } from '@/platform/imports/columns';
+import {
+  importColumns,
+  importNeeds,
+  maxImportFileName,
+  studentImportKinds,
+} from '@/platform/imports/columns';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
 import { actorName, plain } from '../data/names';
@@ -253,7 +258,11 @@ async function openImport(info: Parameters<typeof open>[0]) {
     return problem(422, 'validation_failed', 'At most 500 rows', { rows: 'too_many' });
   }
   const lacking = importNeeds[body.kind].find((permission) => !canEverywhere(session, permission));
-  return lacking ? notAllowed(lacking) : { context, body };
+  if (lacking) return notAllowed(lacking);
+  if (String(body.fileName ?? '').length > maxImportFileName) {
+    return problem(422, 'validation_failed', 'The file name is too long', { fileName: 'too_long' });
+  }
+  return { context, body };
 }
 
 const importHandlers = [
@@ -291,7 +300,7 @@ const importHandlers = [
       // Each student has a history of their own. The overview gets one line for the whole file.
       data.activity = activity;
       const counts = countsOf(rows);
-      const fileName = String(body.fileName ?? '').slice(0, 120);
+      const fileName = String(body.fileName ?? '');
       const run = {
         id: nextId(data, 'imp'),
         kind: body.kind,

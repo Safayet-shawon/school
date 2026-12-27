@@ -198,6 +198,7 @@
       "document_missing": "Add this document",
       "one_primary": "Choose who is called first",
       "too_many_guardians": "At most 4 guardians",
+      "too_many_documents": "At most 12 documents",
       "declaration": "Both boxes are needed to send the application",
       "reference": "Write the whole reference, for example APP-7K2M-9QXB"
     },

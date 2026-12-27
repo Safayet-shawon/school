@@ -45,6 +45,8 @@ export const importColumns = {
 export type ImportColumn = (typeof importColumns)[ImportKind][number];
 export const importKinds = Object.keys(importColumns) as ImportKind[];
 export const maxImportRows = 500;
+/** The letters of a file name the history keeps. A longer name is refused, never shortened. */
+export const maxImportFileName = 120;
 
 /** Imports about students. They need rights of their own, not the general one. */
 export const studentImportKinds: readonly ImportKind[] = ['students', 'enrollments', 'guardians'];

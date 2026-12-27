@@ -42,6 +42,7 @@ import {
   cleanApplicant,
   cleanGuardian,
   cleanUploads,
+  maxUploads,
   onlyAsked,
   sameApplication,
   seatsOf,
@@ -285,6 +286,7 @@ export const publicAdmissionHandlers = [
       const documents = cleanUploads(body.documents);
       const note = reasonOf(body.note);
       const fields: Record<string, string> = {};
+      if (documents.length > maxUploads) fields.documents = 'too_many_documents';
       const asked = row.request.documents;
       for (const item of documents) {
         const wrong = uploadProblem(item) ?? (asked.includes(item.kind) ? null : 'unknown_value');
