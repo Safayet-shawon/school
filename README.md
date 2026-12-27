@@ -1,6 +1,6 @@
 # Zerosoft26 School OS
 
-A multi-tenant, white-label school operating system. It is at **Phase 03: Academic Management, Smart Timetable and Curriculum Planning**. The frontend runs today on fictional data. The backend has not been started.
+A multi-tenant, white-label school operating system. It is at **Phase 04: Teacher Panel, Attendance and Smart Classroom**, in development. The frontend runs today on fictional data. The backend has not been started.
 
 ## What is where
 
@@ -46,6 +46,8 @@ Open <http://localhost:3000>. On the sign-in page, choose an account under **Dem
 | A guardian's linked children        | Demo → account → Shirin Rahman                   |
 | A routine with conflicts to correct | Routine builder → Class 11, Section A            |
 | A substitute teacher                | Substitute teachers → choose a day and a lesson  |
+| A teacher's day and attendance      | Demo → account → Nasrin Jahan                    |
+| Deciding about a correction         | Attendance → Corrections, as Farhana Sultana     |
 | A teacher's own routine             | Demo → account → Nasrin Jahan → Routines         |
 | Another school's branding           | Demo → School                                    |
 | Loading, failure and empty states   | Demo → Network                                   |

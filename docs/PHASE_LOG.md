@@ -1,8 +1,113 @@
 # Phase log
 
+## Phase 04: Teacher Panel, Attendance and Smart Classroom
+
+Status: **implemented, awaiting an independent review. Not approved.** On branch `phase/04-teacher-panel`, started from the merge of Phase 03 at `6e17a02`. Nothing is merged or deployed, and Phase 05 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                          |
+| ----- | ------------------------------------------------------------------------------------------------------ |
+| 04-A  | A teacher's day: next class, timeline, what is still to do, and figures counted from the records       |
+| 04-B  | Classes for class teachers and subject teachers, each with only their part                             |
+| 04-C  | Attendance rules with versions, registers, their states, access, and the mock API                      |
+| 04-D  | Taking attendance by touch and keyboard, drafts, review, submission, and notices to verified guardians |
+| 04-E  | History, corrections with approval, and reports for teachers and the office                            |
+| 04-F  | The classroom page of one lesson, lesson records, and syllabus progress                                |
+| 04-G  | Follow-up of homework and classwork from Phase 03                                                      |
+| 04-H  | One journey through all of it, failures and access tests, previews and documents                       |
+
+The rules and the way attendance is counted are in [API contracts](API_CONTRACTS.md#teaching-and-attendance-the-rules), who may do what in [Permissions](PERMISSIONS.md#teaching-and-attendance), and how the records belong together in [Architecture](ARCHITECTURE.md#teaching-and-attendance).
+
+### Decisions
+
+| Decision                                                               | Reason                                                                                             |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A register has the ID of its lesson                                    | There can never be two registers for one lesson                                                    |
+| Lessons that ask for attendance follow from the routine and the policy | No time of the school is written into the code                                                     |
+| Nobody is ever marked silently                                         | "Mark the other 9 as present" says how many, can be undone, and is checked again before submitting |
+| A submitted register keeps its students                                | Later changes of section must not change the past                                                  |
+| Each day is counted by the rules of that day                           | A new policy must not change old percentages                                                       |
+| Every percentage shows what it was counted from                        | A figure without its base misleads                                                                 |
+| Early exits and missed lessons stand beside the status                 | They say something different from absence                                                          |
+| A correction needs another person                                      | The person who made a mistake should not be alone in correcting it                                 |
+| A guardian hears once for a child and a date                           | Two registers a day, or a repeated submission, must not send two messages                          |
+| Recording a lesson does not change the syllabus                        | The teacher decides about progress. The form only suggests values                                  |
+| Homework follow-up marks done, not done and excused                    | It is a note for teachers. Handing in and grading are not part of this phase                       |
+| The classroom page says that it uses no artificial intelligence        | It puts saved records together by fixed rules. AI belongs to Phase 12                              |
+
+### Assumptions to confirm with the school
+
+- All starting values of the attendance policy, which are samples: late from 10 minutes, absent from 40, official check at the start of the day, a second check after the break, and 7 days to submit
+- Whether late counts as attended, and whether excused is left out of the percentage
+- Who may ask for a correction and who decides, and the 14 days for asking
+- Whether guardians should hear about an absence at once, and also from the check after the break
+- That a class teacher may take any register of the section
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+Run on one Windows computer with Chrome. The pull request has the run on GitHub, which adds Firefox, WebKit and the browser tests not repeated here.
+
+| Check                                                                       | Result                                                                                                                         |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Types, lint without warnings, formatting, generated API types               | Pass                                                                                                                           |
+| Unit and contract tests                                                     | 844 of 844                                                                                                                     |
+| Mock production build                                                       | Pass                                                                                                                           |
+| Live production build without demo data                                     | Pass, 202 files checked                                                                                                        |
+| Browser tests of Phases 00 to 04, without the accessibility and width pages | 137 of 140 in the full run. The three failures are explained below. After the repair, all 42 tests of the affected files pass  |
+| Accessibility (axe) and widths 360 to 1440                                  | 59 of 59 in a third of the pages after the last change. Before it, 45 of 46 on the pages for teaching, attendance and planning |
+
+- **Two older tests found a real fault.** The new words for registers replaced "Already used" in enrollment and student imports. Each form now has its own words first, and a unit test guards it.
+- **One new test had a wrong expectation** about which button of a row is focused after a key. The test was corrected, not the page.
+- **The one failure of the widths** was the table of a day for the office, 19 pixels too wide at 1024. It was repaired and passes.
+- No earlier test was removed, skipped or weakened.
+
+### Performance
+
+`scripts/measure.mjs` on a simulated phone: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use.
+
+| Page                     | LCP   | Buttons respond | Tap    | Layout shift | Script |
+| ------------------------ | ----- | --------------- | ------ | ------------ | ------ |
+| A teacher's day, English | 1.9 s | 4.2 s           | 184 ms | 0.087        | 273 KB |
+| A teacher's day, Bangla  | 1.9 s | 4.6 s           | 168 ms | 0.004        | 273 KB |
+| A register, English      | 2.0 s | 4.2 s           | 200 ms | 0.000        | 296 KB |
+| A register, Bangla       | 2.2 s | 4.5 s           | 224 ms | 0.003        | 296 KB |
+
+The largest text is within the target of 2.5 s and the layout shift within 0.1. As in Phase 03, buttons respond about two seconds after the page can be read, and a tap on a Bangla register is slightly over 200 ms.
+
+### Known limitations
+
+- **It does not protect anything.** The mock API shows how the rules behave. A backend has to enforce them, with transactions and unique keys.
+- **The assistant head** may decide about corrections in the API, but works in the leadership workspace, which opens in Phase 13. Until then the principal and administrators decide on screen.
+- **The attendance on the administrator's overview** still shows the prepared figures of Phase 00 for the whole school. `/admin/attendance` counts registers, and the demo has routines for only six sections, so the two do not show the same number.
+- **The clock of the demo stands still** at 10:42, so a countdown does not reach the next class by itself, and a lesson that has not begun cannot be recorded.
+- **Unsaved marks** stay in the tab. They are gone when it closes, and do not move to another device.
+- **Notices** appear in the app only. No SMS, email or push message is sent.
+- **Offline** work is not supported. A failed submission keeps the marks and can be sent again.
+- WebKit is the engine of Safari, but not Safari itself, and no real phone was used.
+
+### Previews
+
+Synthetic data only. Desktop is 1440px wide and mobile 390px.
+
+| Desktop, English                                                      |                                                                             |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![A teacher’s day](previews/phase-04/today-desktop-en.png)            | ![A class](previews/phase-04/class-desktop-en.png)                          |
+| ![The classroom page](previews/phase-04/classroom-desktop-en.png)     | ![Taking attendance](previews/phase-04/register-desktop-en.png)             |
+| ![Check before submitting](previews/phase-04/review-desktop-en.png)   | ![A submitted register](previews/phase-04/summary-desktop-en.png)           |
+| ![Report of a section](previews/phase-04/report-desktop-en.png)       | ![Deciding about corrections](previews/phase-04/corrections-desktop-en.png) |
+| ![Attendance for the office](previews/phase-04/office-desktop-en.png) | ![Homework follow-up](previews/phase-04/homework-desktop-en.png)            |
+
+| Mobile, Bangla                                                       |                                                                  |                                                                  |                                                                            |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| ![A teacher’s day](previews/phase-04/today-mobile-bn.png)            | ![A class](previews/phase-04/class-mobile-bn.png)                | ![The classroom page](previews/phase-04/classroom-mobile-bn.png) | ![Taking attendance](previews/phase-04/register-mobile-bn.png)             |
+| ![Check before submitting](previews/phase-04/review-mobile-bn.png)   | ![A submitted register](previews/phase-04/summary-mobile-bn.png) | ![Report of a section](previews/phase-04/report-mobile-bn.png)   | ![Deciding about corrections](previews/phase-04/corrections-mobile-bn.png) |
+| ![Attendance for the office](previews/phase-04/office-mobile-bn.png) | ![Homework follow-up](previews/phase-04/homework-mobile-bn.png)  |                                                                  |                                                                            |
+
 ## Phase 03: Academic Management, Smart Timetable and Curriculum Planning
 
-Status: **implemented, awaiting an independent review. Not approved.** On branch `phase/03-academic-management`, started from `main` at `9e5b071`. Nothing is merged or deployed, and Phase 04 has not started.
+Status: **approved and merged** into `main` at `6e17a02`. The branch `phase/03-academic-management` started from `9e5b071`.
 
 ### Completed
 

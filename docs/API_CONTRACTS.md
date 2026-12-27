@@ -80,6 +80,21 @@ All paths are under `/api/v1`.
 | `/lesson-plans`, `/homework`, each with `/{id}` and `/status`       | Plans                                                                 |
 | `GET /planning/options`, `/planning/calendar`                       | What a teacher can plan for, and each day at a glance                 |
 
+### Teaching and attendance
+
+| Path                                                             | Purpose                                                         |
+| ---------------------------------------------------------------- | --------------------------------------------------------------- |
+| `GET /me/teaching-day`, `/me/classes`, `/me/classes/{sectionId}` | A teacher's day, sections, and one section                      |
+| `GET /classroom/{lessonId}`, `PUT /classroom/{lessonId}/record`  | One lesson, and what was taught in it                           |
+| `GET /attendance/sessions`                                       | Registers of at most 62 days, also those nobody has taken       |
+| `/attendance/sessions/{sessionId}`                               | One register with the students of its date. `PUT` keeps a draft |
+| `POST …/{sessionId}/submission`                                  | Makes it official                                               |
+| `POST …/{sessionId}/corrections`                                 | Asks for a change                                               |
+| `GET /attendance/corrections`, `POST /{correctionId}/decision`   | Requests, and approving or refusing one                         |
+| `GET /attendance/daily`                                          | Every section on one date                                       |
+| `GET /attendance/summary`, `/attendance/students/{studentId}`    | One section or one student over a range of dates                |
+| `/homework/{homeworkId}/follow-up`                               | Who has done published work                                     |
+
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
 
 ## Rules
@@ -208,6 +223,39 @@ The backend has to write these itself, in the same transaction as the change. Th
 - Passwords, codes and tokens are never written, only that a reset happened.
 - Refused attempts to widen access should be recorded too. The demo does not do this.
 - How long records are kept, and who may export them, are decisions for the school.
+
+## Teaching and attendance: the rules
+
+**States.** Every other step answers 409.
+
+```
+Register     scheduled → draft → submitted
+Correction   requested → approved | rejected
+Homework     assigned → pending → recorded → reviewed
+```
+
+- **One register for a lesson.** It has the lesson's ID. Which lessons ask for one follows from the published routine and the policy: the first lesson of the day, the first after the break, or every lesson. If the usual lesson is not held, the next one takes its place. A second register for the same check is refused with `duplicate`.
+- **Who is on it** follows from the enrollments on that date. A draft reads them again each time; a submitted register keeps the students it had, whatever happens to them later.
+- **Submitting** needs a status for everybody. Unmarked students come back in `fields`, and nothing is saved. The same `submissionKey` from the same person with the same marks gives the same answer and tells nobody twice. An old `version` answers 409 `stale_record`.
+- **Late** may name the minutes. Fewer than the policy's limit count as on time and are refused, and so are as many as count as absent. Leaving early is kept beside the status and does not change it.
+- **A correction** names students, new values and a reason. Approving changes the register, writes the history with old and new values and tells those concerned, all in one step. Refusing needs a reason. One request may be open for a register.
+- **Messages to guardians** go to verified links, once for a guardian, child and date, from registers that count for the day. They appear in the app only.
+- **Homework follow-up** can be marked reviewed only when no student is pending. `assigned`, `pending`, `recorded` and `reviewed` are worked out from the marks and the due date.
+- **A lesson record** never changes the syllabus. Progress is saved on its own address, and the form only suggests values.
+
+### How attendance is counted
+
+| Basis     | One mark for each      | From                                              |
+| --------- | ---------------------- | ------------------------------------------------- |
+| `day`     | student and school day | The official register of the day                  |
+| `session` | student and check      | The official register and the one after the break |
+| `lesson`  | student and lesson     | Submitted registers of one subject                |
+
+Percentage = attended ÷ counted. The answer always holds both numbers, and `null` instead of a percentage when nothing was counted.
+
+- Present counts as attended. Late counts as attended or not, and excused is left out or counted as absent, as the policy in force **on that date** says.
+- Never counted: holidays and closures, days before a student joined or after they left, students nobody marked, and registers nobody submitted. Missing registers are named beside the figure.
+- Early exits, and lessons missed on a day a student was present, are shown apart.
 
 ## Imports
 

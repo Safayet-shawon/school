@@ -28,6 +28,18 @@ const pages = [
   { path: '/bn/admin/timetables/routine-c11-a-1', signedIn: true },
   { path: '/en/admin/routines', signedIn: true },
   { path: '/bn/admin/routines', signedIn: true },
+  { path: '/en/teacher', signedIn: 'usr_nasrin', control: 'main a' },
+  { path: '/bn/teacher', signedIn: 'usr_nasrin', control: 'main a' },
+  {
+    path: '/en/teacher/attendance/2026-11-17~routine-c9-b-2~c9-b-2-5',
+    signedIn: 'usr_nasrin',
+    control: 'main [data-status]',
+  },
+  {
+    path: '/bn/teacher/attendance/2026-11-17~routine-c9-b-2~c9-b-2-5',
+    signedIn: 'usr_nasrin',
+    control: 'main [data-status]',
+  },
 ];
 const visits = 3;
 
@@ -71,7 +83,13 @@ async function visit({ path, signedIn, control: named }) {
     hasTouch: true,
   });
   if (signedIn) {
-    await context.addCookies([{ name: 'zs_demo_account', value: 'usr_farhana', url: origin }]);
+    await context.addCookies([
+      {
+        name: 'zs_demo_account',
+        value: signedIn === true ? 'usr_farhana' : signedIn,
+        url: origin,
+      },
+    ]);
   }
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
@@ -99,7 +117,7 @@ async function visit({ path, signedIn, control: named }) {
   if (signedIn) {
     await page.waitForFunction(
       () =>
-        document.querySelector('main h2, main h3, main table') &&
+        document.querySelector('main h2, main h3, main table, main [data-register-row]') &&
         !document.querySelector('main [role=status][aria-label]'),
       null,
       { timeout: 60_000 },

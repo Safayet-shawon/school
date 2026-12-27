@@ -4,24 +4,24 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 
 ## Phases
 
-| Phase | Scope                                   | Status            |
-| ----- | --------------------------------------- | ----------------- |
-| 00    | Foundation and design system            | Approved          |
-| 01    | School administration                   | Approved          |
-| 02    | Admission and student management        | Approved          |
-| 03    | Academic management                     | Awaiting approval |
-| 04    | Teacher panel                           | Not started       |
-| 05    | Discipline management                   | Not started       |
-| 06    | Examination management                  | Not started       |
-| 07    | Student and guardian portals            | Not started       |
-| 08    | Finance and accounting                  | Not started       |
-| 09    | Inventory, procurement and POS          | Not started       |
-| 10    | HR and staff management                 | Not started       |
-| 11    | Approved campus services                | Not started       |
-| 12    | AI features                             | Not started       |
-| 13    | Leadership and communication            | Not started       |
-| 14    | Zerosoft26 SaaS administration          | Not started       |
-| 15    | Final integration and quality assurance | Not started       |
+| Phase | Scope                                   | Status         |
+| ----- | --------------------------------------- | -------------- |
+| 00    | Foundation and design system            | Approved       |
+| 01    | School administration                   | Approved       |
+| 02    | Admission and student management        | Approved       |
+| 03    | Academic management                     | Approved       |
+| 04    | Teacher panel                           | In development |
+| 05    | Discipline management                   | Not started    |
+| 06    | Examination management                  | Not started    |
+| 07    | Student and guardian portals            | Not started    |
+| 08    | Finance and accounting                  | Not started    |
+| 09    | Inventory, procurement and POS          | Not started    |
+| 10    | HR and staff management                 | Not started    |
+| 11    | Approved campus services                | Not started    |
+| 12    | AI features                             | Not started    |
+| 13    | Leadership and communication            | Not started    |
+| 14    | Zerosoft26 SaaS administration          | Not started    |
+| 15    | Final integration and quality assurance | Not started    |
 
 Each phase starts only after the previous one is approved. Modules not listed here need confirmation first.
 
@@ -41,6 +41,21 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 04 contains
+
+| Part               | What works                                                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A teacher's day    | The next class with its countdown, today's lessons with breaks, free periods and covers, what is still to do, and a few figures. All of it is counted from the records |
+| Classes            | The sections a teacher leads or teaches, with students, syllabus, last lesson, missing registers and, for a class teacher, students to talk to                         |
+| Attendance         | Present, absent, late and excused, by touch or keyboard, a review before submitting, drafts that survive a reload, and a read-only summary afterwards                  |
+| Corrections        | A teacher asks with a reason, somebody else approves or refuses, and the old values stay in the history                                                                |
+| Reports            | A day by section, a week or month by student and by day, one student, and a file for Excel. Every percentage shows what it was counted from                            |
+| Classroom          | One lesson on one page: last lesson, syllabus, plan, homework, attendance, and what was taught today                                                                   |
+| Homework follow-up | Who has done published work, for teachers only. It is a note and not a grade                                                                                           |
+| Notices of absence | A message in the app to each verified guardian. No SMS or email is sent                                                                                                |
+
+It stops there on purpose. The classroom page puts existing records together by fixed rules; there is no artificial intelligence, which belongs to Phase 12. "Excused" is a mark in a register and not a request for leave. Staff attendance and staff leave belong to Phase 10, discipline to Phase 05, examinations to Phase 06, and what students and guardians see beyond a notice to Phase 07.
 
 ## What Phase 03 contains
 

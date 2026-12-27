@@ -75,7 +75,7 @@ One set of saved records serves both the pages and the API: `frontend/src/mocks/
 | Permission                           | Allows                          | Administrator, principal | Others                                           |
 | ------------------------------------ | ------------------------------- | ------------------------ | ------------------------------------------------ |
 | `dashboard.view`                     | School figures                  | Yes                      | If delegated                                     |
-| `attendance.view`                    | Attendance                      | Yes                      | Assistant head: shift. Class teacher: section    |
+| `attendance.view`                    | Registers and attendance        | Yes                      | Assistant head: shift. Teachers: see below       |
 | `attendance.export`                  | Attendance download             | Yes                      | Assistant head: shift                            |
 | `approvals.view`, `approvals.decide` | See and decide requests         | Yes                      | If delegated                                     |
 | `cover.assign`                       | Send a teacher to a class       | Yes                      | Assistant head: shift. Or if delegated           |
@@ -115,7 +115,7 @@ Each is checked on its own. None includes another.
 - **A decision needs more than the permission.** The admission names the roles that decide, and the person must hold one of them.
 - **Scope.** An application belongs to the class, shift and campus it asks for. A student belongs to the section of the current enrollment. Outside that part, lists, counts, search, single records and changes all behave as if the record did not exist: 404, not 403.
 - **Parts of a record.** Without `guardians.view` or `student_documents.view` those parts arrive as `null`, also inside an application, a profile, its history and a registration. Enrollments in sections the caller cannot see are left out, and the profile says that some are hidden.
-- **Class teachers** get none of these yet. What they need for their own section is a decision for Phase 04.
+- **Class teachers** get none of these. Phase 04 gives them the attendance of their section instead, with the name, roll and student ID of each student and nothing else. Applications, documents, guardians and contact details stay closed.
 
 ### Academic management
 
@@ -142,6 +142,29 @@ Each is checked on its own. All of them can be limited to a part of the school a
 - **Why a teacher is not available** is only shown to those who manage availability. Lists of possible substitutes name only teachers who are free, and never why others are not. Whether someone is free is checked across the whole school, or they could be sent to two classes. The number of lessons, whether they teach the subject, and the order of the list count only sections the caller may see.
 - **Students and guardians** get none of these permissions. `/me/students/{studentId}/routine` and `/homework` answer for the own record or a verified child, and only what is published.
 - Who may review a draft can be limited further by the school: `separateReviewer` refuses the person who changed it last.
+
+### Teaching and attendance
+
+Each is checked on its own. The name of a role never opens anything.
+
+| Permission                       | Allows                                   | Administrator, principal | Others                                                                                          |
+| -------------------------------- | ---------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `attendance.view`                | Read registers                           | Yes                      | Assistant head: shift. Class teacher: section. Subject teacher: their subject in their sections |
+| `attendance.record`              | Mark, and save a draft                   | Yes                      | Class and subject teachers, as above                                                            |
+| `attendance.submit`              | Make a register official                 | Yes                      | Class and subject teachers, as above                                                            |
+| `attendance.report`              | The figures of a day, for the office     | Yes                      | Assistant head: shift                                                                           |
+| `attendance.export`              | Download them                            | Yes                      | Assistant head: shift                                                                           |
+| `attendance_corrections.request` | Ask for a change to a submitted register | Yes                      | Class and subject teachers, as above                                                            |
+| `attendance_corrections.decide`  | Approve or refuse                        | Yes                      | Assistant head: shift                                                                           |
+| `classroom.record`               | Write down what was taught               | Yes                      | Class and subject teachers, as above                                                            |
+
+- **Three ways to a lesson.** The role covers the section or the subject in it. Or the published routine and the current subject plan both name the person. Or the person covers this one lesson, on its date only. When the plan, the cover or the role ends, the next request answers 404.
+- **Class teacher and subject teacher.** A class teacher sees the attendance of the whole school day of the section. A subject teacher sees the lessons of the own subject.
+- **A decision needs more than the permission.** The policy for corrections names the roles that may ask and the roles that may decide. Nobody decides about their own request.
+- **Late submissions.** After the days the policy allows, only someone who may decide corrections can still submit.
+- **Homework follow-up** needs `planning.manage` for the subject and section. Others see the work, not the students.
+- **Guardians** are told about an absence only while their link is verified.
+- **Reading and reporting are apart.** Someone who was only given `attendance.view` can open registers, and gets no page for the office.
 
 ### Students and guardians
 
