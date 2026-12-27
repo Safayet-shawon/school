@@ -13,7 +13,14 @@ import { isCalendarDay } from '@/shared/calendar-day';
 import { addDays, daysBetween, lengthOf } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit, record } from '../data/audit';
-import { coverChoices, coverView, freeTeachers, isFree, looseCovers } from '../data/covers';
+import {
+  coverChoices,
+  coverView,
+  endCover,
+  freeTeachers,
+  isFree,
+  looseCovers,
+} from '../data/covers';
 import { plain } from '../data/names';
 import {
   dayView,
@@ -448,31 +455,7 @@ const covers = [
       }
       const reason = reasonOf(body.reason);
       if (!reason) return reasonNeeded();
-      row.status = 'cancelled';
-      row.version += 1;
-      row.cancelledById = context.session.user.id;
-      row.cancelledAt = clock.now;
-      row.cancelReason = reason;
-      const name = sectionRef(data, row.sectionId).name;
-      audit(data, context.session, {
-        action: 'status_changed',
-        resource: 'cover',
-        resourceId: row.id,
-        resourceName: name,
-        changes: [{ field: 'status', before: plain('assigned'), after: plain('cancelled') }],
-        reason,
-      });
-      data.notifications.unshift({
-        id: nextId(data, 'ntf'),
-        kind: 'timetable',
-        title: {
-          en: `You no longer cover ${name.en} on ${row.date}, ${row.startsAt}`,
-          bn: `${row.date} তারিখ ${row.startsAt}-এ ${name.bn}-এ আপনার বদলি ক্লাস বাতিল হয়েছে`,
-        },
-        at: clock.now,
-        target: 'routines',
-        to: { userId: row.teacherId },
-      });
+      endCover(data, context.session, row, reason);
       return HttpResponse.json(coverView(data, context.session, row));
     });
   }),

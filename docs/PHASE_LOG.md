@@ -101,6 +101,18 @@ The review of `ccb9c8a` did not approve the phase and named three defects. The n
 
 The new tests are in `tests/unit/qa-corrections.test.ts` (46), and two in `tests/e2e/academic.spec.ts`. No earlier test was changed or removed. The results above are those of the reviewed commit. The results for the corrections are in pull request 3.
 
+### Correction after the second independent review
+
+The review of `5674024` confirmed those corrections and named one more defect.
+
+- **Reproduction:** a substitute takes Class 9, Section B from 08:15 to 08:55. A new version makes that lesson last until 09:10. The substitute stayed with the longer lesson but was still booked until 08:55 only, so the same person could also be sent to Class 9, Section A at 08:55.
+- **Reason:** a substitution followed every lesson of the section that overlapped its time.
+- **Now:** it belongs to one lesson, with the same section, subject, regular teacher and exact times. If a publication or a withdrawal changes any of these, it is cancelled with a record and the substitute gets a message. The warning before publishing counts it. Whoever is needed for the new time is assigned again, and is checked for all of it.
+- **Decision:** cancelling was chosen over moving the booking to the new time. The substitute was only found free, and only told, for the old time. Nobody should get a longer or later lesson without someone deciding it.
+- **Corrected as well:** a lesson that only moves to another room keeps its substitute, and the substitution now names the new room. A substitution that has already been taught today is no longer cancelled when a section gets its first routine.
+
+The new tests are in `tests/unit/cover-times.test.ts` (17, of which 12 fail on the reviewed commit). No earlier test was changed or removed. The results are in pull request 3.
+
 ### Performance
 
 Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data.

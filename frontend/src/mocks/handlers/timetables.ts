@@ -14,7 +14,7 @@ import { isCalendarDay } from '@/shared/calendar-day';
 import { addDays, timesOverlap } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit, record } from '../data/audit';
-import { endCovers } from '../data/covers';
+import { settleCovers } from '../data/covers';
 import { yearClosed } from '../data/links';
 import { plain } from '../data/names';
 import { reachesCourse, sectionBy, spanOf, stateOf, templateBy } from '../data/schedule';
@@ -46,7 +46,7 @@ import {
 } from '../http';
 import {
   coursesOf,
-  endedCovers,
+  coversAfter,
   findConflicts,
   lessonsElsewhere,
   suggestLessons,
@@ -528,7 +528,7 @@ const publishing = [
       const reason = reasonOf(body.note);
       const replaced: TimetableRow[] = [];
       for (const row of rows) {
-        endCovers(data, context.session, endedCovers(data, row, from));
+        settleCovers(data, context.session, coversAfter(data, row.sectionId, row, from));
         for (const old of data.timetables) {
           if (old.sectionId !== row.sectionId || old.status !== 'published') continue;
           if (spanOf(data, old).to < from) continue;
@@ -607,18 +607,10 @@ const publishing = [
         before.effectiveTo = until;
         note(context, before, 'continued');
       }
-      endCovers(
+      settleCovers(
         data,
         context.session,
-        before
-          ? endedCovers(data, before, window.from, window.to)
-          : data.covers.filter(
-              (item) =>
-                item.status === 'assigned' &&
-                item.sectionId === row.sectionId &&
-                item.date >= window.from &&
-                item.date <= window.to,
-            ),
+        coversAfter(data, row.sectionId, before, window.from, window.to),
       );
       audit(data, context.session, {
         action: 'revoked',

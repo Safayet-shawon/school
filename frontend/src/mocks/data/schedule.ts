@@ -11,7 +11,7 @@ import type {
 } from '@/api/types';
 import { scopesOf } from '@/platform/access/permissions';
 import { reachesSection } from '@/platform/access/scopes';
-import { daysBetween, timesOverlap, weekdayOf } from '@/shared/school-time';
+import { daysBetween, weekdayOf } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { plain, sectionName } from './names';
 import type { CoverRow, Dataset, PeriodTemplateRow, Saved, TimetableRow } from './types';
@@ -101,14 +101,21 @@ export interface DatedLesson {
 const activeCovers = (data: Dataset, day: string) =>
   data.covers.filter((row) => row.date === day && row.status === 'assigned');
 
-/** A cover belongs to the lesson its section has at that time, with the teacher it replaces. */
+/**
+ * A cover belongs to one lesson: the same section, subject and regular teacher, from the same
+ * minute to the same minute. A lesson that is longer or later is another one. Whoever covers
+ * was only found free for the time that was saved.
+ */
 export const coversLesson = (
-  cover: Pick<CoverRow, 'sectionId' | 'startsAt' | 'endsAt' | 'regularTeacherId'>,
-  lesson: { sectionId: string; teacherId: string | null; startsAt: string; endsAt: string },
+  cover: Pick<CoverRow, 'sectionId' | 'subjectId' | 'startsAt' | 'endsAt' | 'regularTeacherId'>,
+  lesson: Pick<TimetableEntry, 'subjectId' | 'teacherId'> &
+    Pick<TemplatePeriod, 'startsAt' | 'endsAt'> & { sectionId: string },
 ) =>
   cover.sectionId === lesson.sectionId &&
+  cover.subjectId === lesson.subjectId &&
   cover.regularTeacherId === lesson.teacherId &&
-  timesOverlap(cover, lesson);
+  cover.startsAt === lesson.startsAt &&
+  cover.endsAt === lesson.endsAt;
 
 /** Every lesson of a date, from whichever version was in force on it. */
 export function lessonsOn(data: Dataset, day: string): DatedLesson[] {
@@ -124,7 +131,7 @@ export function lessonsOn(data: Dataset, day: string): DatedLesson[] {
       return timetable.entries.flatMap((entry) => {
         const period = entry.weekday === weekday ? periodOf(template, entry) : undefined;
         if (!period || period.kind !== 'lesson') return [];
-        const own = { sectionId: section.id, teacherId: entry.teacherId, ...period };
+        const own = { ...entry, ...period, sectionId: section.id };
         return {
           id: lessonIdOf(day, timetable.id, entry.id),
           date: day,

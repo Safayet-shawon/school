@@ -1,4 +1,4 @@
-import type { CoverAssignment, ScheduledLesson, Session } from '@/api/types';
+import type { CoverAssignment, ScheduledLesson, Session, TimetableEntry } from '@/api/types';
 import { timesOverlap, weekdayOf } from '@/shared/school-time';
 import { clock } from '../clock';
 import { isTeacher } from '../rules/academics';
@@ -18,6 +18,8 @@ import {
   type DatedLesson,
 } from './schedule';
 import type { CoverRow, Dataset } from './types';
+
+const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
 
 export function coverView(data: Dataset, session: Session, row: CoverRow): CoverAssignment {
   return {
@@ -155,21 +157,60 @@ export function coverChoices(data: Dataset, session: Session, lesson: DatedLesso
     );
 }
 
-/** Ends covers whose lesson is gone because the routine changed. They stay in the history. */
-export function endCovers(data: Dataset, session: Session, rows: readonly CoverRow[]) {
-  for (const row of rows) {
-    row.status = 'cancelled';
-    row.version += 1;
-    row.cancelledById = session.user.id;
-    row.cancelledAt = clock.now;
-    row.cancelReason = '';
-    audit(data, session, {
-      action: 'status_changed',
-      resource: 'cover',
-      resourceId: row.id,
-      resourceName: sectionRef(data, row.sectionId).name,
-      changes: [{ field: 'status', before: plain('assigned'), after: plain('cancelled') }],
-    });
+/** Ends a cover and tells whoever would have taken it. It stays in the history. */
+export function endCover(data: Dataset, session: Session, row: CoverRow, reason = '') {
+  const { name } = sectionRef(data, row.sectionId);
+  row.status = 'cancelled';
+  row.version += 1;
+  row.cancelledById = session.user.id;
+  row.cancelledAt = clock.now;
+  row.cancelReason = reason;
+  audit(data, session, {
+    action: 'status_changed',
+    resource: 'cover',
+    resourceId: row.id,
+    resourceName: name,
+    changes: [{ field: 'status', before: plain('assigned'), after: plain('cancelled') }],
+    reason,
+  });
+  data.notifications.unshift({
+    id: nextId(data, 'ntf'),
+    kind: 'timetable',
+    title: {
+      en: `You no longer cover ${name.en} on ${row.date}, ${row.startsAt}`,
+      bn: `${row.date} তারিখ ${row.startsAt}-এ ${name.bn}-এ আপনার বদলি ক্লাস বাতিল হয়েছে`,
+    },
+    at: clock.now,
+    target: 'routines',
+    to: { userId: row.teacherId },
+  });
+}
+
+/**
+ * Brings covers in line with a routine that takes over. One whose lesson is gone, or has other
+ * times, ends: it is assigned again if someone is still needed. The others stay, and only
+ * follow their lesson into another room.
+ */
+export function settleCovers(
+  data: Dataset,
+  session: Session,
+  rows: readonly { cover: CoverRow; entry: TimetableEntry | undefined }[],
+) {
+  for (const { cover, entry } of rows) {
+    if (!entry) {
+      endCover(data, session, cover);
+    } else if (entry.roomId !== cover.roomId) {
+      const before = roomRef(data, cover.roomId)?.name ?? null;
+      cover.roomId = entry.roomId;
+      cover.version += 1;
+      audit(data, session, {
+        action: 'updated',
+        resource: 'cover',
+        resourceId: cover.id,
+        resourceName: sectionRef(data, cover.sectionId).name,
+        changes: [{ field: 'roomId', before, after: roomRef(data, cover.roomId)?.name ?? null }],
+      });
+    }
   }
 }
 

@@ -19,6 +19,7 @@ import { sectionName } from '../data/names';
 import {
   coversLesson,
   dayPlan,
+  lessonOver,
   periodOf,
   sectionBy,
   spanOf,
@@ -516,28 +517,45 @@ export function findConflicts(
   }
 
   if (own.status !== 'published') {
-    const ending = endedCovers(data, own, window.from);
+    const ending = coversAfter(data, own.sectionId, own, window.from).filter((row) => !row.entry);
     if (ending.length > 0) add('covers_end', { severity: 'warning', count: ending.length });
   }
   return found;
 }
 
-/** Covers that no longer have a lesson once this routine takes over, up to a last day if it has one. */
-export function endedCovers(data: Dataset, own: Candidate, from: string, to?: string) {
-  const template = templateBy(data, own.templateId);
-  return data.covers.filter((cover) => {
-    if (cover.status !== 'assigned' || cover.sectionId !== own.sectionId) return false;
-    if (cover.date < from || (to && cover.date > to)) return false;
-    return !own.entries.some((entry) => {
-      const period = periodOf(template, entry);
-      return (
-        period &&
-        entry.weekday === weekdayOf(cover.date) &&
-        entry.subjectId === cover.subjectId &&
-        coversLesson(cover, { sectionId: own.sectionId, teacherId: entry.teacherId, ...period })
-      );
-    });
-  });
+/**
+ * The covers of a section that still have to take place, each with its lesson once a routine
+ * applies from a day on, up to a last day if it has one. Without such a lesson a cover ends.
+ * What has already been taught stays as it was.
+ */
+export function coversAfter(
+  data: Dataset,
+  sectionId: string,
+  own: Pick<Candidate, 'templateId' | 'entries'> | undefined,
+  from: string,
+  to?: string,
+) {
+  const template = own && templateBy(data, own.templateId);
+  return data.covers
+    .filter(
+      (cover) =>
+        cover.status === 'assigned' &&
+        cover.sectionId === sectionId &&
+        cover.date >= from &&
+        (!to || cover.date <= to) &&
+        !lessonOver(cover),
+    )
+    .map((cover) => ({
+      cover,
+      entry: own?.entries.find((entry) => {
+        const period = periodOf(template, entry);
+        return (
+          period?.kind === 'lesson' &&
+          entry.weekday === weekdayOf(cover.date) &&
+          coversLesson(cover, { ...entry, ...period, sectionId })
+        );
+      }),
+    }));
 }
 
 /** The window in which a saved version matters from today on. */
