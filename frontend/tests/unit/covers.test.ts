@@ -203,10 +203,13 @@ describe('the overview and the routine share one cover', () => {
   });
 
   it('shows a cover of a class that has no routine yet', async () => {
+    change((all) => {
+      all.timetables = all.timetables.filter((row) => row.sectionId !== 'c8-b');
+    });
     await assign('l1', 'usr_sadia', '');
     const own = await get('/me/routine?from=2026-11-17&to=2026-11-17', { account: 'usr_sadia' });
     const loose = own.body.days[0].lessons.find((row: ScheduledLesson) => row.timetableId === null);
-    expect(loose).toMatchObject({ section: { id: 'c8-c' }, startsAt: '10:15' });
+    expect(loose).toMatchObject({ section: { id: 'c8-b' }, startsAt: '10:15' });
     expectToMatch(own.body, '/me/routine', 'get', 200);
   });
 

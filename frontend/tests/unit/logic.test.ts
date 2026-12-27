@@ -18,7 +18,7 @@ import recordsEn from '@messages/student-records/en.json';
 import planningBn from '@messages/academic-planning/bn.json';
 import planningEn from '@messages/academic-planning/en.json';
 
-const { periods, now } = schoolDay('rajarbag', [], []);
+const { periods, now } = schoolDay(14, [], []);
 const at = (time: string) => `2026-11-17T${time}:00+06:00`;
 
 describe('day line', () => {

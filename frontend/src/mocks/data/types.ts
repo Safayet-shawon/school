@@ -31,7 +31,6 @@ import type {
   InformationRequest,
   InstitutionSettings,
   LessonPlanInput,
-  LocalizedText,
   Member,
   Notice,
   PeriodTemplateInput,
@@ -99,9 +98,9 @@ export interface LessonRecord extends Omit<
   subjectId: string;
 }
 
+/** Someone who can step in. Whether they are free at the moment comes from the routines. */
 export interface FreeTeacherRecord {
   teacherId: string;
-  detail: LocalizedText;
 }
 
 /**

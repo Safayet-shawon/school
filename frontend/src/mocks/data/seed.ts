@@ -6,14 +6,14 @@ import { activitySeeds, approvalSeeds, noticeSeeds, notificationSeeds } from '..
 import { memberSeeds, type MemberSeed } from '../fixtures/members';
 import { peopleBySchool, personId, type PersonKey } from '../fixtures/people';
 import { scheduleSeeds } from '../fixtures/schedule';
-import { freeTeacherSeeds, lessonSeeds } from '../fixtures/school';
+import { lessonSeeds, standbyTeachers } from '../fixtures/school';
 import { policySeeds, settingsSeed } from '../fixtures/settings';
 import { academicSeeds, recordId } from '../fixtures/structure';
 import { studentSeeds } from '../fixtures/students';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 4;
+export const datasetVersion = 5;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -151,13 +151,18 @@ export function createDataset(slug: string): Dataset {
     activity: activitySeeds(name).map(({ by, ...rest }) => ({ ...rest, actorId: id(by) })),
     notifications: notificationSeeds(name),
     reads: { [id('farhana')]: ['ntf_4'] },
-    lessons: lessonSeeds.map(({ by, section, subject, ...rest }) => ({
-      ...rest,
-      sectionId: record(section),
-      subjectId: record(subject),
-      teacherId: id(by),
+    // Who is away, and who can step in, is only known where there is a routine to miss.
+    lessons: (schedule.timetables.length > 0 ? lessonSeeds : []).map(
+      ({ by, section, subject, ...rest }) => ({
+        ...rest,
+        sectionId: record(section),
+        subjectId: record(subject),
+        teacherId: id(by),
+      }),
+    ),
+    freeTeachers: (schedule.timetables.length > 0 ? standbyTeachers : []).map((key) => ({
+      teacherId: id(key),
     })),
-    freeTeachers: freeTeacherSeeds.map(({ by, ...rest }) => ({ ...rest, teacherId: id(by) })),
     failedLogins: {},
     created: 0,
   });

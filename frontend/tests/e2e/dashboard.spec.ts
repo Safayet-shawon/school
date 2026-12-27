@@ -12,7 +12,7 @@ test('sends a teacher to an uncovered class', async ({ page }) => {
   await dialog.getByRole('radio', { name: /Golam Mostafa/ }).click();
   await dialog.getByRole('button', { name: 'Send teacher' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('62 of 64 classes have a teacher')).toBeVisible();
+  await expect(page.getByText('12 of 14 classes have a teacher')).toBeVisible();
   await expect(page.getByRole('heading', { name: '2 classes have no teacher' })).toBeVisible();
 });
 

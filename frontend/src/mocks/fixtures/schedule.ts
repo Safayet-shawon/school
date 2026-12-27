@@ -82,6 +82,8 @@ const fixed: Record<string, [subject: string, weekday: Weekday, period: number][
   'c9-a': [['physics', 2, 6]],
   'c9-b': [['mathematics', 2, 5]],
   'c8-a': [['english', 2, 5]],
+  'c8-b': [['english', 2, 4]],
+  'c6-b': [['bangla', 2, 4]],
 };
 /** Who the overview page shows as free, and when. */
 const free: Partial<Record<PersonKey, (slot: Slot) => boolean>> = {
