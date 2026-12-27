@@ -81,6 +81,26 @@ GitHub's first run, on `988417c`, then failed in one of 251 browser tests: lette
 - On a phone the academic overview opened with six filters in front of everything else.
 - In Bangla the routine page jumped while its font was loading (layout shift 0.244, now 0.085).
 
+### Corrections after the first independent review
+
+The review of `ccb9c8a` did not approve the phase and named three defects. Each was reproduced with a failing test before anything was changed.
+
+| Defect                                                                        | Reproduction                                                                                                                   | Now                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Critical.** Withdrawing a version in the middle left two routines in force  | Versions from 22 and 25 November, then the first of them withdrawn: the original lost its end date and ran beside the last one | The original goes on until the day before the next version. Teachers, rooms and substitutes are checked in just those days. A clash refuses the withdrawal and changes nothing. Substitutes of the later version stay |
+| **High.** A publication of more than 60 routines was cut short without a word | 60 good drafts and an unknown 61st answered 200                                                                                | The whole request is checked first. Too many or malformed answers 422, and nothing is changed                                                                                                                         |
+| **High.** The choice of a substitute gave away lessons of the other shift     | The assistant head of the day shift read three morning lessons of a teacher                                                    | Lessons, substitutions, "teaches this subject" and the order count only what the caller may see. Whether someone is free is still checked across the whole school                                                     |
+
+**Found while correcting, and corrected as well:**
+
+- With the review switched on, no second version could be planned ahead, because a draft was always checked as if it began tomorrow. It is checked from the first day it could begin now.
+- A short overlap of two versions counted weekdays that do not occur in it. That could refuse a withdrawal without a reason.
+- The warning about a teacher's substitutions gave away how many lie in the other shift, and the taken times in the builder included the rest of that teacher's day.
+
+**Seen and left alone,** because it was not part of the review: a period plan with more than 7 groups of days or 30 periods, and a chapter with more than 40 topics, are still shortened without a message.
+
+The new tests are in `tests/unit/qa-corrections.test.ts` (46), and two in `tests/e2e/academic.spec.ts`. No earlier test was changed or removed. The results above are those of the reviewed commit. The results for the corrections are in pull request 3.
+
 ### Performance
 
 Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data.

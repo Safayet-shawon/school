@@ -2621,7 +2621,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Publish one or several routines from a date, all together or not at all */
+        /**
+         * Publish one or several routines from a date, all together or not at all
+         * @description The whole request is checked before anything is changed. More than 60 items, or one that is not well formed, answers 422. Nothing is cut to size, and a refusal changes no record.
+         */
         post: operations["publishTimetables"];
         delete?: never;
         options?: never;
@@ -2713,7 +2716,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Take back a published routine that has not started yet. The one before it continues. */
+        /**
+         * Take back a published routine that has not started yet. The one before it continues.
+         * @description The one before it continues until the day before the next published version, or without an end when there is none. If its teachers or rooms are taken in that time, the answer is 409 and nothing changes.
+         */
         post: operations["withdrawTimetable"];
         delete?: never;
         options?: never;
@@ -5240,7 +5246,9 @@ export interface components {
             teachers: {
                 id: string;
                 name: components["schemas"]["LocalizedText"];
+                /** @description In a section the caller may see. False says nothing about others. */
                 teachesSubject: boolean;
+                /** @description Lessons and substitutions of that day which the caller may see. */
                 lessonsThatDay: number;
                 prefersNot: boolean;
             }[];

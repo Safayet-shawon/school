@@ -11,7 +11,7 @@ import type {
   TimetableWithdrawal,
 } from '@/api/types';
 import { isCalendarDay } from '@/shared/calendar-day';
-import { addDays } from '@/shared/school-time';
+import { addDays, timesOverlap } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit, record } from '../data/audit';
 import { endCovers } from '../data/covers';
@@ -122,6 +122,30 @@ const badEntries = () =>
     entries: 'unknown',
   });
 
+const mostPublications = 60;
+const longestNote = 500;
+
+/**
+ * A publication as the contract describes it, or an answer that says what is wrong. Nothing is
+ * cut to size: whoever sends more than allowed has to learn that none of it was published.
+ */
+async function publicationFrom(request: Request) {
+  const body = await bodyOf<Partial<TimetablePublication> | null>(request).catch(() => null);
+  const items: unknown = body?.items;
+  if (!Array.isArray(items) || items.length === 0) return fieldsProblem({ items: 'required' });
+  if (items.length > mostPublications) return fieldsProblem({ items: 'too_many_routines' });
+  const wellFormed = (items as (Partial<TimetablePublication['items'][number]> | null)[]).every(
+    (item) => typeof item?.id === 'string' && item.id !== '' && Number.isInteger(item.version),
+  );
+  if (!wellFormed) return fieldsProblem({ items: 'unknown' });
+  const effectiveFrom = body?.effectiveFrom;
+  if (!isCalendarDay(effectiveFrom)) return fieldsProblem({ effectiveFrom: 'required' });
+  const note: unknown = body?.note ?? '';
+  if (typeof note !== 'string') return fieldsProblem({ note: 'unknown' });
+  if (note.length > longestNote) return fieldsProblem({ note: 'too_long' });
+  return { items: items as TimetablePublication['items'], effectiveFrom, note };
+}
+
 /** Tells everyone who teaches in a routine that it changed. */
 function tellTeachers(data: Dataset, rows: readonly TimetableRow[], from: string) {
   const teachers = new Set(
@@ -196,6 +220,7 @@ const reading = [
       data.rooms.filter((room) => room.campusId === section!.campusId).map((room) => room.id),
     );
     const window = windowOf(data, row.sectionId, today());
+    const shift = data.shifts.find((item) => item.id === section!.shiftId);
     const found: Occupancy[] = [];
     for (const lesson of lessonsElsewhere(data, row, window)) {
       if (lesson.draft) continue;
@@ -212,7 +237,8 @@ const reading = [
         found.push({ kind, recordId, weekday, startsAt, endsAt, strength });
       }
     }
-    return HttpResponse.json(found);
+    // Only what can meet a lesson of this shift. The rest of someone's day is not needed here.
+    return HttpResponse.json(found.filter((item) => !shift || timesOverlap(item, shift)));
   }),
 ];
 
@@ -457,11 +483,11 @@ const publishing = [
   http.post(url('/timetables/publications'), async (info) => {
     const context = await open(info, 'timetables.publish', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<TimetablePublication>(info.request);
-    const items = Array.isArray(body.items) ? body.items.slice(0, 60) : [];
+    const body = await publicationFrom(info.request);
+    if (body instanceof Response) return body;
+    const { items, effectiveFrom: from } = body;
     // Everything is checked before anything is changed. One refusal leaves all of it as it was.
     return context.change((data) => {
-      if (items.length === 0) return fieldsProblem({ items: 'required' });
       const rows: TimetableRow[] = [];
       for (const item of items) {
         const row = find(context, data, item.id);
@@ -481,8 +507,6 @@ const publishing = [
         }
         rows.push(row);
       }
-      const from = body.effectiveFrom;
-      if (!isCalendarDay(from)) return fieldsProblem({ effectiveFrom: 'required' });
       if (from < today()) return fieldsProblem({ effectiveFrom: 'past' });
       for (const row of rows) {
         const year = data.years.find((item) => item.id === sectionBy(data, row.sectionId)!.yearId)!;
@@ -555,32 +579,45 @@ const publishing = [
       const reason = reasonOf(body.reason);
       if (!reason) return reasonNeeded();
       const from = row.effectiveFrom!;
-      const before = data.timetables.find(
+      const others = data.timetables.filter(
         (item) =>
-          item.sectionId === row.sectionId &&
-          item.status === 'published' &&
-          item.effectiveTo === addDays(from, -1),
+          item.id !== row.id && item.sectionId === row.sectionId && item.status === 'published',
       );
-      row.status = 'withdrawn';
-      note(context, row, 'withdrawn', reason);
+      const before = others.find((item) => item.effectiveTo === addDays(from, -1));
+      // A version planned after this one keeps its first day. The time up to it is free again.
+      const next = others
+        .map((item) => spanOf(data, item).from)
+        .filter((day) => day > from)
+        .sort()[0];
+      const until = next ? addDays(next, -1) : null;
+      const window = {
+        from,
+        to: until ?? data.years.find((item) => item.id === section.yearId)!.endsOn,
+      };
       if (before) {
         // The time it gave up may have been taken since. Then it cannot simply go on.
-        const window = windowOf(data, before.sectionId, today(), from);
         const taken = findConflicts(data, before, { window }).filter((item) =>
           ['teacher_overlap', 'room_overlap', 'cover_overlap'].includes(item.code),
         );
         if (taken.length > 0) return clashes(taken.length);
-        before.effectiveTo = null;
+      }
+      row.status = 'withdrawn';
+      note(context, row, 'withdrawn', reason);
+      if (before) {
+        before.effectiveTo = until;
         note(context, before, 'continued');
       }
       endCovers(
         data,
         context.session,
         before
-          ? endedCovers(data, before, from)
+          ? endedCovers(data, before, window.from, window.to)
           : data.covers.filter(
               (item) =>
-                item.status === 'assigned' && item.sectionId === row.sectionId && item.date >= from,
+                item.status === 'assigned' &&
+                item.sectionId === row.sectionId &&
+                item.date >= window.from &&
+                item.date <= window.to,
             ),
       );
       audit(data, context.session, {

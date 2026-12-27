@@ -83,33 +83,59 @@ export function isFree(
   );
 }
 
-/** Everyone who could take a lesson, whoever teaches the subject first, then the least busy. */
-export function coverChoices(data: Dataset, lesson: DatedLesson) {
+/** Everyone who could take a lesson. This looks at the whole school, whoever asks. */
+export function freeTeachers(
+  data: Dataset,
+  lesson: DatedLesson,
+  lessons: readonly DatedLesson[] = lessonsOn(data, lesson.date),
+) {
   const { startsAt, endsAt } = lesson.period;
   const time = { date: lesson.date, startsAt, endsAt };
+  return data.members.filter(
+    (row) =>
+      row.category === 'teacher' &&
+      row.userId !== lesson.entry.teacherId &&
+      isFree(data, row.userId, time, lessons),
+  );
+}
+
+/**
+ * The same people as a caller may read about them, whoever teaches the subject first, then the
+ * least busy. What they teach and how much they have that day counts only where the caller may
+ * see lessons, and so does the order, or it would give the rest away.
+ */
+export function coverChoices(data: Dataset, session: Session, lesson: DatedLesson) {
+  const time = lesson.period;
   const lessons = lessonsOn(data, lesson.date);
-  return data.members
-    .filter(
-      (row) =>
-        row.category === 'teacher' &&
-        row.userId !== lesson.entry.teacherId &&
-        isFree(data, row.userId, time, lessons),
-    )
+  const sees = (sectionId: string, subjectId: string) =>
+    (['cover.assign', 'timetables.view'] as const).some((permission) =>
+      reachesCourse(session, permission, sectionBy(data, sectionId), subjectId),
+    );
+  return freeTeachers(data, lesson, lessons)
     .map((row) => ({
       ...personRef(data, row.userId),
       teachesSubject: data.mappings.some(
         (item) =>
           item.status === 'active' &&
           item.subjectId === lesson.entry.subjectId &&
-          item.teachers.some((teacher) => teacher.teacherId === row.userId),
+          item.teachers.some(
+            (teacher) =>
+              teacher.teacherId === row.userId && sees(teacher.sectionId, item.subjectId),
+          ),
       ),
       lessonsThatDay:
-        lessons.filter((item) => item.entry.teacherId === row.userId && !item.paused).length +
+        lessons.filter(
+          (item) =>
+            item.entry.teacherId === row.userId &&
+            !item.paused &&
+            sees(item.section.id, item.entry.subjectId),
+        ).length +
         data.covers.filter(
           (item) =>
             item.status === 'assigned' &&
             item.date === lesson.date &&
-            item.teacherId === row.userId,
+            item.teacherId === row.userId &&
+            sees(item.sectionId, item.subjectId),
         ).length,
       prefersNot: data.availability.some(
         (item) =>

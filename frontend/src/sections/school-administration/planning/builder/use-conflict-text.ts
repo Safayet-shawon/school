@@ -16,7 +16,9 @@ export function useConflictText() {
   const weekdays = useWeekdays();
   return (conflict: ScheduleConflict) => {
     const { code, person, subject, count, limit, other, weekday, startsAt, endsAt } = conflict;
-    const text = t(code, {
+    // Without a number, the other lessons lie outside the part of the school this person sees.
+    const hidden = code === 'cover_overlap' && count === null;
+    const text = t(hidden ? 'cover_overlap_hidden' : code, {
       person: person ? localized(person) : t('someone'),
       subject: subject ? localized(subject) : t('lesson'),
       count: format.number(count ?? 0),

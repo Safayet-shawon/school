@@ -93,6 +93,7 @@
     "section_overlap": "Two lessons of this section meet: {subject}.",
     "room_overlap": "{person} is already used for {other}.",
     "cover_overlap": "{person} already covers {count, plural, one {# lesson} other {# lessons}} at this time.",
+    "cover_overlap_hidden": "{person} already covers another class at this time.",
     "teacher_missing": "{subject} has no teacher yet.",
     "teacher_inactive": "{person} is not an active teacher any more.",
     "teacher_not_assigned": "{person} is not assigned to teach {subject} here.",
@@ -229,6 +230,7 @@
     "note": "Note"
   },
   "errors": {
+    "too_many_routines": "At most 60 routines can be published at once",
     "paused": "There is no lesson on this day.",
     "over": "This lesson is already over.",
     "covered": "This lesson already has a cover.",
@@ -380,6 +382,7 @@
     "free": "Free at this time",
     "sameSubject": "Teaches this subject",
     "thatDay": "{count, plural, =0 {no other lesson that day} one {# other lesson that day} other {# other lessons that day}}",
+    "ownPart": "Lessons and subjects are counted in your part of the school only.",
     "prefersNot": "would rather not at this time",
     "chooseTeacher": "Choose a teacher",
     "nobody": "Nobody is free at this time",

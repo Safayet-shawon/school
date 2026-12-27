@@ -139,7 +139,7 @@ Each is checked on its own. All of them can be limited to a part of the school a
 - **A teacher** always sees the own lessons, also those covered for someone else. Of other sections only those they teach or look after. The own subject does not open another subject of the same section for changes.
 - **Drafts** of routines and syllabuses are only shown to people who can work on them. A colleague's draft of a lesson plan is not shown to other teachers.
 - **A conflict with something the caller may not see** says that the teacher or room is taken, and not by which section, subject or person. Totals, suggestions, filters and the reasons for a refusal follow the same rule. Outside the caller's part the answer is 404.
-- **Why a teacher is not available** is only shown to those who manage availability. Lists of possible substitutes name only teachers who are free, and never why others are not.
+- **Why a teacher is not available** is only shown to those who manage availability. Lists of possible substitutes name only teachers who are free, and never why others are not. Whether someone is free is checked across the whole school, or they could be sent to two classes. The number of lessons, whether they teach the subject, and the order of the list count only sections the caller may see.
 - **Students and guardians** get none of these permissions. `/me/students/{studentId}/routine` and `/homework` answer for the own record or a verified child, and only what is published.
 - Who may review a draft can be limited further by the school: `separateReviewer` refuses the person who changed it last.
 

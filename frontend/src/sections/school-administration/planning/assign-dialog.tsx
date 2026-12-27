@@ -12,6 +12,7 @@ import { Dialog } from '@/design-system/components/overlay';
 import { Alert, SkeletonRows } from '@/design-system/components/states';
 import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
+import { useCan } from '@/platform/workspace-context';
 import { useChange, useCoverOptions } from '@/shared/academic-planning/queries';
 import { useRefusal } from '@/shared/academic-planning/use-refusal';
 import { useErrorText } from '@/shared/forms/use-error-text';
@@ -33,6 +34,8 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
   const dates = useDates();
   const refusal = useRefusal();
   const words = useErrorText();
+  const can = useCan();
+  const everywhere = can('cover.assign') || can('timetables.view');
   const query = useCoverOptions(lesson?.id ?? null);
   const assign = useChange(coversService.assign);
   const [teacherId, setTeacherId] = useState('');
@@ -100,6 +103,9 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
                 <p id="free-teachers" className="text-label font-semibold">
                   {t('free')}
                 </p>
+                {everywhere ? null : (
+                  <p className="text-label text-ink-secondary">{t('ownPart')}</p>
+                )}
                 <RadioCards
                   aria-labelledby="free-teachers"
                   value={teacherId}

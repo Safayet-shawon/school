@@ -339,3 +339,113 @@ test('the routine is printed with the name of the school and its context', async
   await expect(page.getByRole('navigation').first()).toBeHidden();
   await expect(main(page).getByRole('button', { name: 'Print' })).toBeHidden();
 });
+
+/** Changes something over the API as the person who is signed in. */
+async function sent<T = { id: string; version: number }>(page: Page, path: string, data: unknown) {
+  const response = await page.request.post(`/api/v1${path}`, { data });
+  expect(response.ok(), `${path} ${response.status()}`).toBe(true);
+  return (await response.json()) as T;
+}
+interface Routine {
+  id: string;
+  version: number;
+  templateId: string;
+  entries: unknown[];
+}
+async function publishFrom(page: Page, { id, version }: Routine, effectiveFrom: string) {
+  const reviewed = await sent(page, `/timetables/${id}/review`, {
+    version,
+    step: 'approve',
+    reason: '',
+  });
+  const items = [{ id, version: reviewed.version }];
+  await sent(page, '/timetables/publications', { items, effectiveFrom, note: '' });
+  return id;
+}
+
+test('withdrawing the middle of three versions leaves one routine for every day', async ({
+  page,
+}) => {
+  await ownRecords(page);
+  const from = 'routine-c9-b-2';
+  const ids: string[] = [];
+  for (const day of ['2026-11-22', '2026-11-25']) {
+    const copy = { sectionId: 'c9-b', templateId: 'periods-morning-2026', copyFromId: from };
+    ids.push(await publishFrom(page, await sent<Routine>(page, '/timetables', copy), day));
+  }
+  await openReady(page, `/en/admin/timetables/${ids[0]}`);
+  await page.getByRole('button', { name: 'Actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Withdraw' }).click();
+  const ask = page.getByRole('alertdialog');
+  await ask.getByRole('textbox').fill('Too soon');
+  await ask.getByRole('button', { name: 'Withdraw' }).click();
+  await expect(ask).toBeHidden();
+
+  const on = async (day: string) => {
+    const { body } = await answerOf<{ days: { lessons: { timetableId: string }[] }[] }>(
+      page,
+      `/schedule?from=${day}&to=${day}&sectionId=c9-b`,
+    );
+    return [...new Set(body.days[0]!.lessons.map((lesson) => lesson.timetableId))];
+  };
+  expect(await on('2026-11-24')).toEqual([from]);
+  expect(await on('2026-11-25')).toEqual([ids[1]]);
+  const { body } = await answerOf<{ effectiveTo: string }>(page, `/timetables/${from}`);
+  expect(body.effectiveTo).toBe('2026-11-24');
+});
+
+test('somebody who manages one shift reads figures of that shift only when choosing a substitute', async ({
+  page,
+}) => {
+  await ownRecords(page);
+  const draft = await sent<Routine>(page, '/timetables', {
+    sectionId: 'c8-c',
+    templateId: 'periods-day-2026',
+    copyFromId: null,
+  });
+  const { id, version, templateId } = draft;
+  const lessons = await sent<{ remaining: number }[]>(page, '/timetables/suggestions', {
+    timetableId: id,
+    templateId,
+    entries: [],
+  });
+  const entries = lessons.map(({ remaining: _, ...lesson }, index) => ({
+    id: `new-${index}`,
+    ...lesson,
+  }));
+  const saved = await page.request.put(`/api/v1/timetables/${id}`, {
+    data: { version, templateId, entries },
+  });
+  await publishFrom(page, (await saved.json()) as Routine, '2026-11-22');
+
+  await sent(page, '/access/assignments', {
+    memberId: 'mbr_rajarbag_rubina',
+    role: 'delegated_admin',
+    scope: { kind: 'shift', shift: 'day' },
+    permissions: ['cover.assign', 'timetables.view'],
+    endsOn: '2026-12-31',
+  });
+
+  const note = 'Lessons and subjects are counted in your part of the school only.';
+  const open = async () => {
+    await openReady(page, '/en/admin/substitutes');
+    await page.getByLabel('Choose a day').fill('2026-11-23');
+    await page
+      .getByRole('button', { name: /^Assign substitute.*Class 8, Section C/ })
+      .first()
+      .click();
+    await expect(drawer(page).getByRole('radio').first()).toBeVisible();
+  };
+  await open();
+  await expect(drawer(page).getByText(note)).toHaveCount(0);
+  await expect(
+    drawer(page)
+      .getByText(/[2-9] other lessons that day/)
+      .first(),
+  ).toBeVisible();
+  await changePerson(page, 'usr_rubina');
+  await open();
+  await expect(drawer(page).getByText(note)).toBeVisible();
+  await expect(drawer(page).getByText('no other lesson that day').first()).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('own-part.png') });
+});

@@ -7,7 +7,14 @@ import type {
   TimetableEntry,
   Weekday,
 } from '@/api/types';
-import { addDays, isTime, timesOverlap, weekdayOf, weekdaysFrom } from '@/shared/school-time';
+import {
+  addDays,
+  daysBetween,
+  isTime,
+  timesOverlap,
+  weekdayOf,
+  weekdaysFrom,
+} from '@/shared/school-time';
 import { sectionName } from '../data/names';
 import {
   coversLesson,
@@ -169,13 +176,23 @@ export interface Window {
   to: string;
 }
 
-/** From tomorrow, or from the first day of a year that has not begun. */
+/**
+ * From a chosen day. Without one, from the first day a new version could begin: tomorrow, the
+ * first day of a year that has not begun, or the day after the last planned version begins.
+ */
 export function windowOf(data: Dataset, sectionId: string, today: string, from?: string): Window {
   const section = sectionBy(data, sectionId)!;
   const year = data.years.find((row) => row.id === section.yearId)!;
-  const next = addDays(today, 1);
-  return { from: from ?? (next > year.startsOn ? next : year.startsOn), to: year.endsOn };
+  const planned = data.timetables
+    .filter((row) => row.sectionId === sectionId && row.status === 'published')
+    .map((row) => addDays(spanOf(data, row).from, 1));
+  const first = [addDays(today, 1), year.startsOn, ...planned].sort().at(-1)!;
+  return { from: from ?? first, to: year.endsOn };
 }
+
+/** Whether a weekday comes at least once from the first date to the last. */
+const hasWeekday = (from: string, to: string, weekday: Weekday) =>
+  addDays(from, 6) <= to || daysBetween(from, to).some((day) => weekdayOf(day) === weekday);
 
 /**
  * Every lesson of the other sections that could meet this one while both are in force.
@@ -193,11 +210,17 @@ export function lessonsElsewhere(
     const mate = together.find((item) => item.id === saved.id);
     const row = mate ?? saved;
     let draft = false;
+    /** The dates on which both are in force. */
+    let common = window;
     if (!mate && saved.status === 'published') {
       const span = spanOf(data, saved);
       const replaced = together.some((item) => item.sectionId === saved.sectionId);
       const last = replaced ? addDays(window.from, -1) : span.to;
-      if ((last < span.to ? last : span.to) < window.from || span.from > window.to) return [];
+      common = {
+        from: span.from > window.from ? span.from : window.from,
+        to: [last, span.to, window.to].sort()[0]!,
+      };
+      if (common.to < common.from) return [];
     } else if (!mate) {
       if (saved.status === 'withdrawn' || sectionBy(data, saved.sectionId)?.yearId !== yearId) {
         return [];
@@ -210,6 +233,7 @@ export function lessonsElsewhere(
       if (period?.kind !== 'lesson') return [];
       const { startsAt, endsAt } = period;
       const { weekday, subjectId, teacherId, roomId } = entry;
+      if (!draft && !hasWeekday(common.from, common.to, weekday)) return [];
       return {
         timetableId: row.id,
         sectionId: row.sectionId,
@@ -259,8 +283,9 @@ interface Options {
   /** Other versions that would be published in the same step. */
   together?: readonly Candidate[];
   /** Whether a lesson elsewhere may be counted in a figure this caller reads. */
-  counts?: (sectionId: string, subjectId: string) => boolean;
+  counts?: Counts;
 }
+type Counts = (sectionId: string, subjectId: string) => boolean;
 
 /** Checks one entry against everything else. Used for a whole routine and for one suggestion. */
 function entryConflicts(
@@ -271,6 +296,7 @@ function entryConflicts(
   elsewhere: readonly Taken[],
   courses: readonly Course[],
   window: Window,
+  counts: Counts = () => true,
 ): FoundConflict[] {
   const section = sectionBy(data, own.sectionId)!;
   const base = {
@@ -352,7 +378,11 @@ function entryConflicts(
       weekdayOf(row.date) === entry.weekday &&
       timesOverlap(row, period),
   );
-  if (covering.length > 0) add('cover_overlap', { person: teacher, count: covering.length });
+  if (covering.length > 0) {
+    // It blocks whoever asks. How many there are is only said of those the caller may see.
+    const seen = covering.filter((row) => counts(row.sectionId, row.subjectId)).length;
+    add('cover_overlap', { person: teacher, count: seen || null });
+  }
   return found;
 }
 
@@ -413,7 +443,7 @@ export function findConflicts(
     );
     if (twin) add('section_overlap', { ...at, ...times, entryIds: [twin.entry.id, entry.id] });
     placed.push({ entry, period });
-    found.push(...entryConflicts(data, own, entry, period, elsewhere, courses, window));
+    found.push(...entryConflicts(data, own, entry, period, elsewhere, courses, window, counts));
   }
 
   // How often each subject comes in a week.
@@ -492,13 +522,12 @@ export function findConflicts(
   return found;
 }
 
-/** Covers that no longer have a lesson once this routine takes over. */
-export function endedCovers(data: Dataset, own: Candidate, from: string) {
+/** Covers that no longer have a lesson once this routine takes over, up to a last day if it has one. */
+export function endedCovers(data: Dataset, own: Candidate, from: string, to?: string) {
   const template = templateBy(data, own.templateId);
   return data.covers.filter((cover) => {
-    if (cover.status !== 'assigned' || cover.date < from || cover.sectionId !== own.sectionId) {
-      return false;
-    }
+    if (cover.status !== 'assigned' || cover.sectionId !== own.sectionId) return false;
+    if (cover.date < from || (to && cover.date > to)) return false;
     return !own.entries.some((entry) => {
       const period = periodOf(template, entry);
       return (

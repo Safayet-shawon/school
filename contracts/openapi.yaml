@@ -3088,6 +3088,9 @@ paths:
     post:
       operationId: publishTimetables
       summary: Publish one or several routines from a date, all together or not at all
+      description: >-
+        The whole request is checked before anything is changed. More than 60 items, or one that is
+        not well formed, answers 422. Nothing is cut to size, and a refusal changes no record.
       requestBody:
         {
           required: true,
@@ -3189,6 +3192,10 @@ paths:
     post:
       operationId: withdrawTimetable
       summary: Take back a published routine that has not started yet. The one before it continues.
+      description: >-
+        The one before it continues until the day before the next published version, or without an
+        end when there is none. If its teachers or rooms are taken in that time, the answer is 409
+        and nothing changes.
       requestBody:
         {
           required: true,
@@ -6995,8 +7002,12 @@ components:
             properties:
               id: { type: string }
               name: { $ref: '#/components/schemas/LocalizedText' }
-              teachesSubject: { type: boolean }
-              lessonsThatDay: { type: integer }
+              teachesSubject:
+                type: boolean
+                description: In a section the caller may see. False says nothing about others.
+              lessonsThatDay:
+                type: integer
+                description: Lessons and substitutions of that day which the caller may see.
               prefersNot: { type: boolean }
     CoverCancellation:
       type: object

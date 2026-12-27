@@ -13,7 +13,7 @@ import { isCalendarDay } from '@/shared/calendar-day';
 import { addDays, daysBetween, lengthOf } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit, record } from '../data/audit';
-import { coverChoices, coverView, isFree, looseCovers } from '../data/covers';
+import { coverChoices, coverView, freeTeachers, isFree, looseCovers } from '../data/covers';
 import { plain } from '../data/names';
 import {
   dayView,
@@ -362,7 +362,7 @@ const covers = [
       if (lessonOver(time)) return problem(409, 'conflict', 'It is over', { lessonId: 'over' });
       if (lesson.cover) return problem(409, 'conflict', 'Covered', { lessonId: 'covered' });
       if (!entry.teacherId) return missing();
-      if (!coverChoices(data, lesson).some((item) => item.id === teacherId)) {
+      if (!freeTeachers(data, lesson).some((item) => item.userId === teacherId)) {
         return problem(409, 'conflict', 'Not free then', { teacherId: 'not_free' });
       }
       const why = reasonOf(reason);
@@ -402,7 +402,7 @@ const covers = [
     if (!lesson || !reachesLesson(context, lesson)) return missing();
     return HttpResponse.json({
       lesson: lessonView(data, lesson),
-      teachers: context.empty || lesson.paused ? [] : coverChoices(data, lesson),
+      teachers: context.empty || lesson.paused ? [] : coverChoices(data, context.session, lesson),
     });
   }),
 
