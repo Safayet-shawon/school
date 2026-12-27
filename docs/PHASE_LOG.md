@@ -130,9 +130,9 @@ The owner asked for every defect of this phase that the frontend can fix to be f
 
 **2. Defects still open**
 
-- Buttons respond two to three seconds after a page can be read, on the simulated phone. This is the same as in earlier phases.
-- The first tap on the English admission form of Phase 02 sometimes takes slightly more than 200 ms there.
-- The stand-ins for the reasons of Phase 02 (admission, students, promotions) still cut a reason after 500 letters. The shared form stops earlier, so nobody can reach it from a page. Those handlers belong to an approved phase and were left alone.
+- Buttons still respond about two seconds after a page can be read, on the simulated phone. English pages became faster, most Bangla pages hardly. See [the last three points](#the-last-three-points).
+
+The other two points that stood here, the first tap on the admission form and the reasons of Phase 02 that were cut, are treated there as well.
 
 **3. Left to the backend on purpose**
 
@@ -148,7 +148,58 @@ Everything under "Assumptions to confirm" and "Questions for the review" on this
 
 **Changed expectations of earlier tests:** the overview counts 14 classes instead of 64, and the first uncovered class is Class 8, Section B instead of C, because the old values were the wrong data. The test for a class without a routine now takes the routine away first. Two tests were made certain: one waited for no focus before pressing a key, and one of Phase 02 could change the account while a search was still on its way. No test was removed, skipped or weakened.
 
+### The last three points
+
+The owner asked for the three points that were still open. An independent review of this part is still to come.
+
+**1. Buttons that respond late: better in English, hardly in Bangla, not gone**
+
+- Two parts that most pages do not need at first, short messages and the animation of lists, no longer load with every page. That is 44 KB less script on most pages, and 18 KB less on the overview, which uses the animation.
+- English pages loaded the whole Bengali font, 105 KB, for one word on the language button. They now load 2 KB with just those letters. The word looks the same.
+- A browser prepares its rules for a language the first time it needs them, which took about 170 ms in the middle of starting a page. It now happens while the phone waits for scripts.
+- On a phone the hidden side menu is no longer made ready before the page itself. The icon of the browser tab has 17 KB instead of 54.
+- The wait for the remaining scripts, and React making the page ready, are what is left. Loading the later steps of the admission form separately was tried, gained nothing, and was taken out again.
+
+**2. The first tap on the admission form: below 200 ms in the median, not always**
+
+A tap on a class drew the whole form again, together with the next questions, before the mark appeared. Now only the first step is drawn, the mark first and the questions right after. The answer is saved at once, as before. In seven visits the median went from 192 to 184 ms in English and from 216 to 176 ms in Bangla, and the slowest from 296 to 200 and from 328 to 272 ms. An earlier run of seven gave 256 to 152 and 208 to 168 ms.
+
+**3. Reasons of Phase 02: refused, no longer cut**
+
+- **Before:** the stand-ins for the server kept the first 500 letters of a reason, a note or a message and dropped the rest without a word. The field for one student of a promotion cut a pasted note after 300 letters in the page itself.
+- **Now:** all 19 such changes in admissions, students, guardians and promotions, and the lines of a promotion, answer 422 with the field, `too_long` or `malformed`. Nothing is saved. Who may not change the record gets the same answer as before and learns nothing about the length. The contract has the limit, and the forms count letters and say in both languages what is too long. Some of these forms stopped at 300 letters and spoke of 120. All of them now have the 500 of the records.
+- **Tests:** `tests/unit/reasons.test.ts` (77) sends each change at the limit, over it, as something that is no text, and without the right to it, and compares all saved records. With the old behaviour put back, 20 more of them fail. One new browser test pastes 501 letters, and the test of a promotion does so too.
+
+**Left alone:** a file name longer than 120 letters in an import (Phase 01) is still shortened in the history, and of more than 12 documents in one application only 12 are read. Neither is a reason.
+
+**Before and after.** Old and new build in turns on the same computer, same script steps, same simulated phone. Median of three visits, seven for the admission form and nine for the overview in Bangla. Single visits differ by up to half a second, so a difference of 0.2 s says little. The largest text appears when it did before.
+
+| Page                       | Buttons respond, before | Now    | Tap, before | Now    | Script, before and now |
+| -------------------------- | ----------------------- | ------ | ----------- | ------ | ---------------------- |
+| Sign in, English           | 3.87 s                  | 3.22 s | 104 ms      | 120 ms | 340, 296 KB            |
+| Sign in, Bangla            | 3.54 s                  | 3.45 s | 72 ms       | 120 ms | 340, 296 KB            |
+| Overview, English          | 4.21 s                  | 4.05 s | 136 ms      | 120 ms | 330, 312 KB            |
+| Overview, Bangla           | 4.41 s                  | 4.40 s | 104 ms      | 96 ms  | 330, 312 KB            |
+| Classes, English           | 4.24 s                  | 4.00 s | 96 ms       | 104 ms | 332, 287 KB            |
+| People, Bangla             | 4.19 s                  | 3.88 s | 176 ms      | 224 ms | 377, 332 KB            |
+| Admission form, English    | 4.08 s                  | 3.61 s | 192 ms      | 184 ms | 355, 311 KB            |
+| Admission form, Bangla     | 4.14 s                  | 4.12 s | 216 ms      | 176 ms | 355, 311 KB            |
+| Student list, English      | 4.04 s                  | 3.64 s | 120 ms      | 112 ms | 327, 283 KB            |
+| Student list, Bangla       | 4.24 s                  | 4.36 s | 120 ms      | 88 ms  | 327, 283 KB            |
+| Student profile, English   | 4.02 s                  | 3.56 s | 136 ms      | 144 ms | 387, 343 KB            |
+| Student profile, Bangla    | 4.25 s                  | 4.29 s | 136 ms      | 96 ms  | 387, 343 KB            |
+| Academic overview, English | 4.02 s                  | 3.75 s | 176 ms      | 136 ms | 331, 287 KB            |
+| Academic overview, Bangla  | 4.67 s                  | 4.62 s | 136 ms      | 112 ms | 331, 287 KB            |
+| Routine builder, English   | 4.10 s                  | 3.69 s | 64 ms       | 32 ms  | 359, 315 KB            |
+| Routine builder, Bangla    | 4.27 s                  | 4.49 s | 40 ms       | 72 ms  | 359, 315 KB            |
+| Routines, English          | 4.32 s                  | 4.00 s | 192 ms      | 168 ms | 333, 289 KB            |
+| Routines, Bangla           | 4.78 s                  | 4.11 s | 176 ms      | 128 ms | 333, 289 KB            |
+
+**Results.** 752 unit and contract tests and 284 browser tests in Chromium pass, as do types, lint and formatting. No test was removed or weakened. Firefox, WebKit and the live build run on GitHub, see pull request 3. Safari itself and a real phone were not tested.
+
 ### Performance
+
+These are the figures of the final hardening. [The last three points](#the-last-three-points) has newer ones for buttons and taps.
 
 Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data. Neither the script nor the delay built into the demo was changed for the comparison.
 
