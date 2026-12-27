@@ -77,7 +77,8 @@
   --color-data-3: var(--data-3);
   --color-data-4: var(--data-4);
 
-  --font-sans: var(--font-latin), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-latin), 'Latin Stand-in', var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
 
   --radius-*: initial;
   --radius-xs: 6px;
