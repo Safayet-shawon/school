@@ -2,6 +2,8 @@
 
 import {
   Archive,
+  CalendarRange,
+  ClipboardList,
   ArchiveRestore,
   EllipsisVertical,
   History,
@@ -45,6 +47,16 @@ export interface RecordFormProps<K extends RecordKey> {
 
 /** Sections and subject plans can be managed by someone who was given one part of the school. */
 const inParts: readonly RecordKey[] = ['sections', 'mappings'];
+
+/** The published lessons and the syllabus of a record, for whoever may see them. */
+const places: Partial<Record<RecordKey, { routine?: string; syllabus?: string }>> = {
+  campuses: { routine: 'campusId' },
+  shifts: { routine: 'shiftId' },
+  classes: { routine: 'classId', syllabus: 'classId' },
+  sections: { routine: 'sectionId' },
+  rooms: { routine: 'roomId' },
+  subjects: { syllabus: 'subjectId' },
+};
 
 export function useMayManage(resource: RecordKey) {
   const everywhere = useCan();
@@ -230,6 +242,8 @@ export function RecordActions<K extends RecordKey>({
   const t = useTranslations('Admin.common');
   const problems = useTranslations('Problems');
   const maySeeHistory = useCan()('audit.view');
+  const may = useCanAnywhere();
+  const { routine, syllabus } = places[resource] ?? {};
   const [dialog, setDialog] = useState<{ open: boolean; mode: 'uses' | 'archive' | 'remove' }>({
     open: false,
     mode: 'uses',
@@ -285,6 +299,22 @@ export function RecordActions<K extends RecordKey>({
           <MenuItem icon={FileSearch} onSelect={() => show('uses')}>
             {t('details')}
           </MenuItem>
+          {routine && may('timetables.view') ? (
+            <MenuItem asChild>
+              <Link href={`/admin/routines?${routine}=${encodeURIComponent(row.id)}`}>
+                <CalendarRange className="size-4.5 shrink-0 text-ink-muted" aria-hidden />
+                {t('routine')}
+              </Link>
+            </MenuItem>
+          ) : null}
+          {syllabus && may('curriculum.view') ? (
+            <MenuItem asChild>
+              <Link href={`/admin/syllabus?${syllabus}=${encodeURIComponent(row.id)}`}>
+                <ClipboardList className="size-4.5 shrink-0 text-ink-muted" aria-hidden />
+                {t('syllabus')}
+              </Link>
+            </MenuItem>
+          ) : null}
           {maySeeHistory ? (
             <MenuItem asChild>
               <Link href={`/admin/activity?record=${encodeURIComponent(row.id)}`}>

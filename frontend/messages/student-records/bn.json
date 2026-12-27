@@ -198,6 +198,7 @@
       "document_missing": "এই কাগজটি যোগ করুন",
       "one_primary": "কাকে আগে ফোন করা হবে, বেছে নিন",
       "too_many_guardians": "সর্বোচ্চ ৪ জন অভিভাবক",
+      "too_many_documents": "সর্বোচ্চ ১২টি কাগজ",
       "declaration": "আবেদন পাঠাতে দুটি ঘরেই টিক দিন",
       "reference": "পুরো নম্বরটি লিখুন, যেমন APP-7K2M-9QXB"
     },

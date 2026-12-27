@@ -25,7 +25,16 @@ import {
 } from '../data/students';
 import type { ApplicationRow, CycleRow, Dataset } from '../data/types';
 import { referenceLetters } from '../fixtures/admissions';
-import { bodyOf, fieldsProblem, nextId, openPublic, problem, reasonOf, url } from '../http';
+import {
+  bodyOf,
+  fieldsProblem,
+  nextId,
+  openPublic,
+  problem,
+  reasonOf,
+  reasonProblem,
+  url,
+} from '../http';
 import {
   admissionState,
   applicationProblems,
@@ -33,6 +42,7 @@ import {
   cleanApplicant,
   cleanGuardian,
   cleanUploads,
+  maxUploads,
   onlyAsked,
   sameApplication,
   seatsOf,
@@ -268,12 +278,15 @@ export const publicAdmissionHandlers = [
     return context.change((data) => {
       const row = find(data, body);
       if (!row) return nothingFound();
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       if (row.status !== 'needs_information' || !row.request) {
         return problem(409, 'conflict', 'The school is not waiting for an answer');
       }
       const documents = cleanUploads(body.documents);
       const note = reasonOf(body.note);
       const fields: Record<string, string> = {};
+      if (documents.length > maxUploads) fields.documents = 'too_many_documents';
       const asked = row.request.documents;
       for (const item of documents) {
         const wrong = uploadProblem(item) ?? (asked.includes(item.kind) ? null : 'unknown_value');

@@ -5,6 +5,7 @@ import {
   Bell,
   BellOff,
   CalendarCheck,
+  CalendarClock,
   ClipboardList,
   Inbox,
   KeyRound,
@@ -33,6 +34,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   attendance: CalendarCheck,
   access: KeyRound,
   admission: ClipboardList,
+  timetable: CalendarClock,
 };
 
 export function NotificationCenter() {

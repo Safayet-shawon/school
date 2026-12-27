@@ -3,13 +3,16 @@ import {
   Baby,
   Backpack,
   BookOpen,
+  BookOpenCheck,
   Building2,
+  CalendarClock,
   CalendarDays,
   CalendarRange,
   ClipboardList,
   Clock,
   DoorOpen,
   FileUp,
+  Gauge,
   GraduationCap,
   HeartHandshake,
   History,
@@ -20,11 +23,15 @@ import {
   ListChecks,
   MapPin,
   Megaphone,
+  NotebookPen,
   Palette,
   Scale,
   ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
+  Table2,
+  Timer,
+  UserRoundCheck,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -45,6 +52,13 @@ export type NavKey =
   | 'guardian_links'
   | 'student_imports'
   | 'promotions'
+  | 'academics'
+  | 'timetables'
+  | 'routines'
+  | 'substitutes'
+  | 'periods'
+  | 'syllabus'
+  | 'planning'
   | 'profile'
   | 'branding'
   | 'preferences'
@@ -67,6 +81,7 @@ export type NavGroupKey =
   | 'main'
   | 'admission'
   | 'students'
+  | 'teaching'
   | 'institution'
   | 'academics'
   | 'people'
@@ -98,6 +113,7 @@ interface NavRule {
 }
 
 const admin = { slugs: ['admin'] } as const;
+const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
 
 const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly NavRule[] }[] = [
   {
@@ -180,6 +196,64 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         path: '/student-imports',
         icon: FileUp,
         permission: 'students.import',
+        ...admin,
+      },
+    ],
+  },
+  {
+    key: 'teaching',
+    icon: CalendarClock,
+    rules: [
+      {
+        key: 'academics',
+        path: '/academics',
+        icon: Gauge,
+        permission: 'academics.view',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'timetables',
+        path: '/timetables',
+        icon: Table2,
+        permission: 'timetables.manage',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'routines',
+        path: '/routines',
+        icon: CalendarClock,
+        permission: 'timetables.view',
+        ...teaching,
+      },
+      {
+        key: 'substitutes',
+        path: '/substitutes',
+        icon: UserRoundCheck,
+        permission: 'cover.assign',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'syllabus',
+        path: '/syllabus',
+        icon: BookOpenCheck,
+        permission: 'curriculum.view',
+        ...teaching,
+      },
+      {
+        key: 'planning',
+        path: '/planning',
+        icon: NotebookPen,
+        permission: 'planning.view',
+        ...teaching,
+      },
+      {
+        key: 'periods',
+        path: '/periods',
+        icon: Timer,
+        permission: 'timetables.manage',
         ...admin,
       },
     ],

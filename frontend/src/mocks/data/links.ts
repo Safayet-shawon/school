@@ -133,7 +133,66 @@ export function dependenciesOf(data: Dataset, resource: AuditResource, id: strin
       break;
     default:
   }
+  planning(data, resource, id, found);
   return found;
+}
+
+/** Routines, syllabuses and plans that point at a record. */
+function planning(data: Dataset, resource: AuditResource, id: string, found: Dependency[]) {
+  const sectionOf = (key: string) => data.sections.find((row) => row.id === key)!;
+  const add = (kind: AuditResource, rowId: string, name: LocalizedText, active: boolean) =>
+    found.push({ resource: kind, id: rowId, name, active });
+
+  for (const row of data.periodTemplates) {
+    const uses =
+      (resource === 'academic_year' && row.yearId === id) ||
+      (resource === 'shift' && row.shiftId === id) ||
+      (resource === 'campus' && row.campusId === id);
+    if (uses) add('period_template', row.id, row.name, row.status === 'active');
+  }
+  const mapping = data.mappings.find((row) => resource === 'subject_mapping' && row.id === id);
+  for (const row of data.timetables) {
+    const section = sectionOf(row.sectionId);
+    const uses =
+      (resource === 'section' && row.sectionId === id) ||
+      (resource === 'room' && row.entries.some((entry) => entry.roomId === id)) ||
+      (resource === 'subject' && row.entries.some((entry) => entry.subjectId === id)) ||
+      (mapping?.yearId === section.yearId &&
+        mapping.classId === section.classId &&
+        row.entries.some((entry) => entry.subjectId === mapping.subjectId));
+    const past = row.effectiveTo !== null && row.effectiveTo < today();
+    const active = row.status !== 'withdrawn' && !past && !yearClosed(data, section.yearId);
+    if (uses) add('timetable', row.id, sectionName(data, section), active);
+  }
+  for (const row of data.curriculums) {
+    const uses =
+      (resource === 'academic_year' && row.yearId === id) ||
+      (resource === 'class' && row.classId === id) ||
+      (resource === 'subject' && row.subjectId === id) ||
+      (resource === 'term' && row.chapters.some((chapter) => chapter.termId === id)) ||
+      (mapping?.yearId === row.yearId &&
+        mapping.classId === row.classId &&
+        mapping.subjectId === row.subjectId);
+    if (uses) add('curriculum', row.id, mappingName(data, row), row.status !== 'superseded');
+  }
+  for (const [kind, rows] of [
+    ['lesson_plan', data.lessonPlans],
+    ['homework', data.homework],
+  ] as const) {
+    for (const row of rows) {
+      const uses =
+        (resource === 'section' && row.sectionId === id) ||
+        (resource === 'subject' && row.subjectId === id);
+      if (uses) add(kind, row.id, { en: row.title, bn: row.title }, row.status !== 'archived');
+    }
+  }
+  for (const row of data.covers) {
+    const uses =
+      (resource === 'section' && row.sectionId === id) ||
+      (resource === 'subject' && row.subjectId === id);
+    const name = sectionName(data, sectionOf(row.sectionId));
+    if (uses) add('cover', row.id, name, row.status === 'assigned' && row.date >= today());
+  }
 }
 
 const closed = new Set(['completed', 'archived']);

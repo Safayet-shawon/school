@@ -26,25 +26,26 @@ The answers of a form are never part of an address and are not kept in the brows
 
 ## Workspaces
 
-| Path                   | Role                              | Opens in | Now                |
-| ---------------------- | --------------------------------- | -------- | ------------------ |
-| `/admin`               | School or delegated administrator | Phase 01 | Dashboard          |
-| `/admin/approvals`     | School administrator              | Phase 01 | Working page       |
-| `/admin/*`             | Depends on the page, see below    | Phase 01 | Working pages      |
-| `/admin/notices`       | School administrator              | Phase 01 | Working page       |
-| `/leadership`          | Principal, assistant head         | Phase 13 | Introduction       |
-| `/teacher`             | Class or subject teacher          | Phase 04 | Introduction       |
-| `/examinations`        | Examination controller            | Phase 06 | Introduction       |
-| `/student`             | Student                           | Phase 07 | Introduction       |
-| `/student/record`      | Student                           | Phase 07 | Own record         |
-| `/guardian`            | Guardian                          | Phase 07 | Introduction       |
-| `/guardian/children`   | Guardian                          | Phase 07 | Linked children    |
-| `/finance`             | Accounts officer                  | Phase 08 | Introduction       |
-| `/inventory`           | Inventory officer                 | Phase 09 | Introduction       |
-| `/hr`                  | HR officer                        | Phase 10 | Introduction       |
-| `/campus`              | Campus services                   | Phase 11 | Introduction       |
-| `/platform`            | Zerosoft26 administrator          | Phase 14 | Introduction       |
-| `/<workspace>/notices` | Every school workspace            |          | Notices, read only |
+| Path                   | Role                              | Opens in | Now                      |
+| ---------------------- | --------------------------------- | -------- | ------------------------ |
+| `/admin`               | School or delegated administrator | Phase 01 | Dashboard                |
+| `/admin/approvals`     | School administrator              | Phase 01 | Working page             |
+| `/admin/*`             | Depends on the page, see below    | Phase 01 | Working pages            |
+| `/admin/notices`       | School administrator              | Phase 01 | Working page             |
+| `/leadership`          | Principal, assistant head         | Phase 13 | Introduction             |
+| `/teacher`             | Class or subject teacher          | Phase 04 | Introduction             |
+| `/teacher/*`           | Class or subject teacher          | Phase 03 | Routine, syllabus, plans |
+| `/examinations`        | Examination controller            | Phase 06 | Introduction             |
+| `/student`             | Student                           | Phase 07 | Introduction             |
+| `/student/record`      | Student                           | Phase 07 | Own record               |
+| `/guardian`            | Guardian                          | Phase 07 | Introduction             |
+| `/guardian/children`   | Guardian                          | Phase 07 | Linked children          |
+| `/finance`             | Accounts officer                  | Phase 08 | Introduction             |
+| `/inventory`           | Inventory officer                 | Phase 09 | Introduction             |
+| `/hr`                  | HR officer                        | Phase 10 | Introduction             |
+| `/campus`              | Campus services                   | Phase 11 | Introduction             |
+| `/platform`            | Zerosoft26 administrator          | Phase 14 | Introduction             |
+| `/<workspace>/notices` | Every school workspace            |          | Notices, read only       |
 
 One dynamic route serves every introduction page. When a workspace is built it gets its own folder, which takes over automatically, as `/admin` does.
 
@@ -96,6 +97,26 @@ These answer for one part of the school as well, unless it says _whole school_.
 An address of a record outside the caller's part of the school answers as if the record did not exist.
 
 Search, filters, order and page of these lists are in the address, so going back, reloading and sharing keep them. Tabs and the year are kept in the address, for example `/admin/subjects?tab=mappings`. `/admin/people?role=` filters by role and `/admin/activity?record=` shows one record.
+
+## Academic management
+
+All of these answer for one part of the school as well, unless it says _whole school_.
+
+| Path                         | Page                                                    | Permission                                  |
+| ---------------------------- | ------------------------------------------------------- | ------------------------------------------- |
+| `/admin/academics`           | Overview: what is ready, what is missing, the next step | `timetables.view`                           |
+| `/admin/timetables`          | Routine builder: drafts and versions                    | `timetables.manage` or `timetables.publish` |
+| `/admin/timetables/<id>`     | One version: editor, check, review, publication         | the same                                    |
+| `/admin/routines`            | Published routines by day, week or month                | `timetables.view`                           |
+| `/admin/substitutes`         | Lessons of a day, and every assignment                  | `cover.assign`                              |
+| `/admin/syllabus`, `/<id>`   | Syllabuses, and one version with progress               | `curriculum.view`                           |
+| `/admin/planning`            | Lesson plans, homework and calendar                     | `planning.view`                             |
+| `/admin/periods`             | Period plans, weekly lessons, availability, rules       | `timetables.manage`                         |
+| `/teacher/routines`          | A teacher's own routine, and those of their sections    | `timetables.view`                           |
+| `/teacher/syllabus`, `/<id>` | Syllabuses of their classes, and progress               | `curriculum.view`                           |
+| `/teacher/planning`          | Their lesson plans, homework and calendar               | `planning.view`                             |
+
+Filters, view and date of a routine are in the address: `/admin/routines?sectionId=&teacherId=&roomId=&view=day&date=`. The menus of campuses, shifts, classes, sections, rooms and people lead there.
 
 ## Internal
 

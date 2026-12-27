@@ -24,6 +24,7 @@ import {
   queryOf,
   reasonNeeded,
   reasonOf,
+  reasonProblem,
   stale,
   url,
   type Context,
@@ -100,6 +101,8 @@ export const guardianHandlers = [
       const link = reachLink(data, context, info.params.linkId);
       if (link instanceof Response) return link;
       if (link.version !== body.version) return stale();
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       if (link.status !== 'pending') return problem(409, 'conflict', 'Already decided');
       const note = reasonOf(body.note);
       const refused = body.decision === 'rejected';
@@ -184,6 +187,8 @@ export const guardianHandlers = [
       const link = reachLink(data, context, info.params.linkId);
       if (link instanceof Response) return link;
       if (link.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (link.status !== 'verified') return problem(409, 'conflict', 'This link is not in force');
       if (!bases.includes(body.basis)) return fieldsProblem({ basis: 'required' });
       const reason = reasonOf(body.reason);

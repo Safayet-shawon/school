@@ -8,6 +8,7 @@ import type { ApplicantDetails, Application, DocumentKind } from '@/api/types';
 import { toast } from '@/design-system/components/toast';
 import { StudentFields } from '@/shared/student-records/student-fields';
 import { useRecordWords } from '@/shared/student-records/use-record-words';
+import { limits } from '@/shared/academic-planning/limits';
 import { ChecksField, DateField, RadioField, TextAreaField, TextField } from '../kit/fields';
 import { FormDrawer } from '../kit/form-drawer';
 import { useReferenceQuery } from '../kit/queries';
@@ -30,7 +31,7 @@ export function AskForm({ application, ...drawer }: ApplicationFormProps) {
       {...drawer}
       title={t('askTitle')}
       description={t('askBody')}
-      schema={z.object({ message: text(500), documents: ids() })}
+      schema={z.object({ message: text(limits.reason), documents: ids() })}
       values={{ message: '', documents: application.missingDocuments }}
       submitLabel={t('send')}
       onSubmit={async (values) => {
@@ -40,7 +41,13 @@ export function AskForm({ application, ...drawer }: ApplicationFormProps) {
         toast.success(t('done_ask'));
       }}
     >
-      <TextAreaField name="message" label={t('message')} hint={t('messageHint')} required />
+      <TextAreaField
+        name="message"
+        label={t('message')}
+        hint={t('messageHint')}
+        required
+        most={limits.reason}
+      />
       <ChecksField
         name="documents"
         label={t('askFiles')}
@@ -62,7 +69,7 @@ export function ScheduleForm({ application, ...drawer }: ApplicationFormProps) {
       {...drawer}
       title={t('scheduleTitle')}
       description={t('scheduleBody')}
-      schema={z.object({ heldOn: day(), note: optionalText(300) })}
+      schema={z.object({ heldOn: day(), note: optionalText(limits.reason) })}
       values={{ heldOn: '', note: '' }}
       onSubmit={async (values) => {
         await change.mutateAsync((id, version) =>
@@ -72,7 +79,7 @@ export function ScheduleForm({ application, ...drawer }: ApplicationFormProps) {
       }}
     >
       <DateField name="heldOn" label={t('heldOn')} min={today} />
-      <TextAreaField name="note" label={t('note')} />
+      <TextAreaField name="note" label={t('note')} most={limits.reason} />
     </FormDrawer>
   );
 }
@@ -95,7 +102,7 @@ export function ResultForm({ application, ...drawer }: ApplicationFormProps) {
       schema={z.object({
         status: z.enum(['completed', 'absent'], { error: 'required' }),
         score: z.string().check(z.trim(), z.regex(/^(100|\d{1,2})?$/, 'score')),
-        note: optionalText(300),
+        note: optionalText(limits.reason),
       })}
       values={{ status: 'completed', score: '', note: planned?.note ?? '' }}
       onSubmit={async ({ status, score, note }) => {
@@ -141,7 +148,7 @@ function ResultFields() {
           className="sm:max-w-52"
         />
       ) : null}
-      <TextAreaField name="note" label={t('note')} />
+      <TextAreaField name="note" label={t('note')} most={limits.reason} />
     </>
   );
 }
@@ -156,7 +163,7 @@ export function CorrectForm({ application, ...drawer }: ApplicationFormProps) {
       {...drawer}
       title={t('correctTitle')}
       description={t('correctBody')}
-      schema={z.extend(personalSchema, { name: bothLanguages(), reason: text(300) })}
+      schema={z.extend(personalSchema, { name: bothLanguages(), reason: text(limits.reason) })}
       values={{ ...answersOf(application.student), name: application.student.name, reason: '' }}
       onSubmit={async ({ reason, ...student }) => {
         await change.mutateAsync((id, version) =>
@@ -166,7 +173,13 @@ export function CorrectForm({ application, ...drawer }: ApplicationFormProps) {
       }}
     >
       <StudentFields rule={(field) => rules.get(field) ?? 'hidden'} />
-      <TextField name="reason" label={words('reason')} hint={words('reasonHint')} required />
+      <TextField
+        name="reason"
+        label={words('reason')}
+        hint={words('reasonHint')}
+        required
+        most={limits.reason}
+      />
     </FormDrawer>
   );
 }

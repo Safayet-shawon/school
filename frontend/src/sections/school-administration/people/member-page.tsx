@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
+  CalendarRange,
   CirclePause,
   CirclePlay,
   EllipsisVertical,
@@ -77,6 +78,8 @@ function Account({ member }: { member: MemberDetail }) {
   const localized = useLocalized();
   const mayManage = useCan()('members.manage');
   const mayGive = useCanAnywhere()('access.delegate');
+  const maySeeRoutines = useCanAnywhere()('timetables.view');
+  const words = useTranslations('Admin.common');
   const dialogs = useAccessDialogs();
   const name = localized(member.name);
   const open = member.assignments.filter(
@@ -101,6 +104,14 @@ function Account({ member }: { member: MemberDetail }) {
           </h1>
           <p className="text-ink-secondary">{localized(member.title)}</p>
         </div>
+        {member.category === 'teacher' && maySeeRoutines ? (
+          <Button asChild variant="secondary">
+            <Link href={`/admin/routines?teacherId=${encodeURIComponent(member.userId)}`}>
+              <CalendarRange aria-hidden />
+              {words('routine')}
+            </Link>
+          </Button>
+        ) : null}
         {mayManage && member.manageable ? <AccountActions member={member} /> : null}
       </header>
       {mayManage && !member.manageable ? (

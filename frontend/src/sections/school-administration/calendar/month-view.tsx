@@ -12,8 +12,10 @@ import { cn } from '@/design-system/lib/cn';
 import { whenOpened } from '@/design-system/lib/when-opened';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
-import { useWorkspace } from '@/platform/workspace-context';
+import { Link } from '@/i18n/navigation';
+import { useCanAnywhere, useWorkspace } from '@/platform/workspace-context';
 import { QueryView } from '@/shared/shell/query-view';
+import { usePlanningCalendar } from '@/shared/academic-planning/queries';
 import { useRecords } from '../kit/queries';
 import { useMayManage, useRecordForm } from '../kit/records-panel';
 import { useDates } from '../kit/use-dates';
@@ -42,6 +44,11 @@ export function MonthView({ reference }: { reference: AcademicReference }) {
   });
   const form = useRecordForm<'events'>();
   const query = useRecords('events', monthQuery(month, weekStartsOn));
+  // The published routines stand beside the dates that close the school.
+  const days = monthDays(month, weekStartsOn);
+  const maySeeRoutines = useCanAnywhere()('timetables.view');
+  const planned = usePlanningCalendar({ from: days[0]!, to: days.at(-1)! }, maySeeRoutines);
+  const lessons = new Map(planned.data?.map((item) => [item.date, item.lessons]));
   const add = (on?: string) => {
     setDay(on);
     form.show(null);
@@ -96,6 +103,7 @@ export function MonthView({ reference }: { reference: AcademicReference }) {
             <Grid
               month={month}
               today={reference.today}
+              lessons={lessons}
               events={items.filter((item) => category === everything || item.category === category)}
               onOpen={(id) => setOpened({ open: true, id })}
               onAdd={mayManage ? add : undefined}
@@ -125,11 +133,13 @@ interface GridProps {
   month: string;
   today: string;
   events: readonly CalendarEvent[];
+  /** How many published lessons each day has. */
+  lessons: ReadonlyMap<string, number>;
   onOpen: (id: string) => void;
   onAdd?: (day: string) => void;
 }
 
-function Grid({ month, today, events, onOpen, onAdd }: GridProps) {
+function Grid({ month, today, events, lessons, onOpen, onAdd }: GridProps) {
   const t = useTranslations('Admin.calendar');
   const format = useFormat();
   const localized = useLocalized();
@@ -242,6 +252,22 @@ function Grid({ month, today, events, onOpen, onAdd }: GridProps) {
                         </li>
                       ) : null}
                     </ul>
+                    {lessons.get(day) ? (
+                      <Link
+                        href={`/admin/routines?view=day&date=${day}`}
+                        aria-label={t('lessonsOn', {
+                          count: lessons.get(day)!,
+                          day: format.dateTime(date(day), {
+                            day: 'numeric',
+                            month: 'long',
+                            timeZone: 'UTC',
+                          }),
+                        })}
+                        className="mt-1 flex min-h-6 items-center px-1.5 text-caption text-ink-muted hover:text-primary hover:underline max-md:hidden"
+                      >
+                        {t('lessons', { count: lessons.get(day)! })}
+                      </Link>
+                    ) : null}
                     {/* A phone has no room for titles. They follow below the month. */}
                     <span aria-hidden className="mt-0.5 flex justify-center gap-0.5 md:hidden">
                       {own.slice(0, most).map((event) => (

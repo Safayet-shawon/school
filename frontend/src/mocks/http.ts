@@ -3,6 +3,7 @@ import type { Permission, Problem, ProblemCode, Session } from '@/api/types';
 import { demoCookies, type NetworkCondition } from '@/config/demo';
 import { contextKey } from '@/platform/access/context';
 import { can, canEverywhere } from '@/platform/access/permissions';
+import { limits } from '@/shared/academic-planning/limits';
 import { today } from './clock';
 import { sessionFor } from './data/sessions';
 import { changeDataset, readDataset } from './data/store';
@@ -138,10 +139,23 @@ export const outOfScope = () =>
 export const reasonNeeded = () =>
   problem(422, 'validation_failed', 'A reason is required', { reason: 'required' });
 
-/** A reason as it is kept, or nothing when only spaces were sent. */
-export const reasonOf = (value: unknown) =>
-  String(value ?? '')
-    .trim()
-    .slice(0, 500);
+/**
+ * Refuses a reason, a note or a message that is no text or longer than the history keeps.
+ * Asked once the caller may see the record and before anything changes. Whether the words may
+ * be missing is for each rule to say.
+ */
+export function reasonProblem(value: unknown, field = 'reason') {
+  const code = reasonCode(value);
+  return code ? fieldsProblem({ [field]: code }) : null;
+}
+
+export function reasonCode(value: unknown) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') return 'malformed';
+  return value.length > limits.reason ? 'too_long' : null;
+}
+
+/** A reason as it is kept, or nothing when only spaces were sent. It is never cut to size. */
+export const reasonOf = (value: unknown) => String(value ?? '').trim();
 
 export const bodyOf = async <T>(request: Request) => (await request.json()) as T;

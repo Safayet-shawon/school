@@ -16,6 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { useFormat } from '@/i18n/use-format';
 import { useQueryKeys } from '@/platform/workspace-context';
 import { QueryView } from '@/shared/shell/query-view';
+import { limits } from '@/shared/academic-planning/limits';
 import { FormCard, SettingsForm } from '../institution/settings-form';
 import { SelectField, TextField, TwoColumns } from '../kit/fields';
 import { PageHeader } from '../kit/page-header';
@@ -168,7 +169,7 @@ const scopes = ['section', 'class_shift', 'class'] as const satisfies readonly R
 const rulesSchema = z.object({
   rollScope: z.enum(scopes),
   idPrefix: z.string().check(z.trim(), z.toUpperCase(), z.regex(/^[A-Z]{2,5}-$/, 'id_prefix')),
-  reason: text(300),
+  reason: text(limits.reason),
 });
 
 function Rules() {
@@ -202,6 +203,7 @@ function Reason({ rules }: { rules: EnrollmentRules }) {
   return (
     <TextField
       name="reason"
+      most={limits.reason}
       label={t('rulesReason')}
       hint={words('reasonHint')}
       required

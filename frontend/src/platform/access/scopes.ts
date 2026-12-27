@@ -96,6 +96,16 @@ export const narrowPermissions: readonly Permission[] = [
   'guardians.view',
   'guardians.manage',
   'promotions.manage',
+  'cover.assign',
+  'timetables.view',
+  'timetables.manage',
+  'timetables.publish',
+  'curriculum.view',
+  'curriculum.manage',
+  'curriculum.approve',
+  'curriculum.progress',
+  'planning.view',
+  'planning.manage',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

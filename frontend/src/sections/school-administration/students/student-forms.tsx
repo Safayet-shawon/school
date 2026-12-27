@@ -17,6 +17,7 @@ import type {
 import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
 import { StudentFields } from '@/shared/student-records/student-fields';
+import { limits } from '@/shared/academic-planning/limits';
 import {
   BothLanguages,
   DateField,
@@ -49,7 +50,15 @@ interface StudentFormProps {
 
 function Reason() {
   const words = useTranslations('Admin.common');
-  return <TextField name="reason" label={words('reason')} hint={words('reasonHint')} required />;
+  return (
+    <TextField
+      name="reason"
+      label={words('reason')}
+      hint={words('reasonHint')}
+      required
+      most={limits.reason}
+    />
+  );
 }
 
 /** Correcting what is written down. The old values stay in the history with the reason. */
@@ -67,7 +76,7 @@ export function CorrectStudent({ student, ...drawer }: StudentFormProps) {
       schema={z.extend(personalSchema, {
         name: bothLanguages(),
         institutionalId: shortCode(),
-        reason: text(300),
+        reason: text(limits.reason),
       })}
       values={{
         ...answersOf(student.personal),
@@ -138,7 +147,7 @@ export function ChangeEnrollment({
         class: localized(placement.class.name),
         year: localized(placement.year.name),
       })}
-      schema={z.object({ sectionId: choice(), roll: whole(1, 9999), reason: text(300) })}
+      schema={z.object({ sectionId: choice(), roll: whole(1, 9999), reason: text(limits.reason) })}
       values={{ sectionId: placement.section.id, roll: enrollment.roll, reason: '' }}
       onSubmit={async (values) => {
         await change.mutateAsync((id) =>
@@ -188,7 +197,7 @@ export function NewEnrollment({ student, ...drawer }: StudentFormProps) {
         sectionId: choice(),
         sessionId: maybe(),
         roll: whole(1, 9999),
-        reason: text(300),
+        reason: text(limits.reason),
       })}
       values={{
         yearId: reference.activeYearId ?? '',
@@ -289,7 +298,7 @@ export function AddAchievement({ student, ...drawer }: StudentFormProps) {
         title: bothLanguages(),
         kind: z.enum(achievementKinds, { error: 'required' }),
         awardedOn: day(),
-        note: optionalText(300),
+        note: optionalText(limits.reason),
       })}
       values={{ title: { en: '', bn: '' }, kind: 'academic', awardedOn: '', note: '' }}
       onSubmit={async (values) => {
@@ -307,7 +316,7 @@ export function AddAchievement({ student, ...drawer }: StudentFormProps) {
         />
         <DateField name="awardedOn" label={t('awardedOn')} max={today} />
       </TwoColumns>
-      <TextAreaField name="note" label={t('note')} />
+      <TextAreaField name="note" label={t('note')} most={limits.reason} />
     </FormDrawer>
   );
 }

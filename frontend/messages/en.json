@@ -20,7 +20,9 @@
     "choose": "Choose",
     "inEnglish": "English",
     "inBangla": "Bangla",
-    "fixThis": "Check this"
+    "fixThis": "Check this",
+    "letters": "{used} of {most} letters",
+    "tooLong": "Too long. Use at most {most} letters."
   },
   "Problems": {
     "invalid_credentials": "The ID or password is not correct. Check both and try again.",
@@ -37,7 +39,8 @@
     "duplicate": "Something with the same name or code already exists.",
     "in_use": "Other records use this, so it cannot be removed or archived yet.",
     "record_locked": "This belongs to a finished academic year and can no longer change.",
-    "escalation": "You can only give access that you hold yourself."
+    "escalation": "You can only give access that you hold yourself.",
+    "schedule_conflict": "Something in the routine still clashes. Correct it, then try again."
   },
   "States": {
     "errorTitle": "This could not be loaded",
@@ -192,7 +195,15 @@
     "nav_student_imports": "Student import",
     "nav_promotions": "Promotion",
     "nav_record": "My record",
-    "nav_children": "My children"
+    "nav_children": "My children",
+    "group_teaching": "Academic management",
+    "nav_academics": "Academic overview",
+    "nav_timetables": "Routine builder",
+    "nav_routines": "Routines",
+    "nav_substitutes": "Substitute teachers",
+    "nav_syllabus": "Syllabus",
+    "nav_planning": "Lesson planning",
+    "nav_periods": "Periods and rules"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert, TriangleAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { toProblem } from '@/api/problem';
 import { promotionsService } from '@/api/services/students';
 import type {
@@ -24,7 +24,9 @@ import { whenOpened } from '@/design-system/lib/when-opened';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
 import { useQueryKeys } from '@/platform/workspace-context';
+import { Letters } from '@/shared/forms/letters';
 import { usePlaceText } from '@/shared/student-records/use-place-text';
+import { limits } from '@/shared/academic-planning/limits';
 import { ProblemAlert } from '../kit/form-drawer';
 import { useRefreshAdmin } from '../kit/queries';
 import { WithReference } from '../kit/with-reference';
@@ -38,6 +40,8 @@ const ReasonDialog = whenOpened(() =>
 
 const checkId = 'promotion-check';
 const decisions: readonly PromotionDecision[] = ['promote', 'repeat', 'complete'];
+
+const tooLong = (note: string) => note.trim().length > limits.reason;
 
 const inputOf = ({
   studentId,
@@ -100,7 +104,11 @@ function Editor({ promotion, reference }: { promotion: Promotion; reference: Aca
     );
   const save = () =>
     act.mutate({
-      send: () => promotionsService.update(id, { version, lines }),
+      send: () =>
+        promotionsService.update(id, {
+          version,
+          lines: lines.map((line) => ({ ...line, note: line.note.trim() })),
+        }),
       done: t('saved'),
     });
 
@@ -174,7 +182,8 @@ function Editor({ promotion, reference }: { promotion: Promotion; reference: Aca
         </Button>
         <Button
           variant="secondary"
-          disabled={!changed}
+          // What does not fit is never cut. The line says so until it is shorter.
+          disabled={!changed || lines.some(({ note }) => tooLong(note))}
           loading={act.isPending && !asking}
           onClick={save}
         >
@@ -267,6 +276,7 @@ function Line({
   const localized = useLocalized();
   const format = useFormat();
   const place = usePlaceText();
+  const noteCount = useId();
   const name = localized(checked.name);
   const fromClass = checked.from?.class.id;
   const sectionsFor = (decision: PromotionDecision) => {
@@ -372,10 +382,14 @@ function Line({
           <Input
             aria-label={t('whyFor', { name })}
             placeholder={t('why')}
-            maxLength={300}
+            aria-invalid={tooLong(line.note) || undefined}
+            aria-describedby={noteCount}
             value={line.note}
             onChange={(event) => onChange({ note: event.target.value })}
           />
+          <div id={noteCount} className="mt-1">
+            <Letters text={line.note} most={limits.reason} />
+          </div>
         </Labelled>
       ) : null}
       {problems.length + warnings.length > 0 ? (

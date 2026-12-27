@@ -20,6 +20,8 @@ interface FieldProps {
   required?: boolean;
   /** Shown beside the label of a field people may leave empty. */
   optionalText?: string;
+  /** Stands opposite the hint, for example how many letters are used. */
+  count?: ReactNode;
   className?: string;
   children: ReactNode;
 }
@@ -31,6 +33,7 @@ export function Field({
   error,
   required = false,
   optionalText,
+  count,
   className,
   children,
 }: FieldProps) {
@@ -50,10 +53,15 @@ export function Field({
           ) : null}
         </label>
         {children}
-        {hint ? (
-          <p id={hintId} className="text-caption text-ink-muted">
-            {hint}
-          </p>
+        {hint || count ? (
+          <div className="flex items-start justify-between gap-3">
+            {hint ? (
+              <p id={hintId} className="text-caption text-ink-muted">
+                {hint}
+              </p>
+            ) : null}
+            {count ? <p className="ml-auto shrink-0">{count}</p> : null}
+          </div>
         ) : null}
         <FieldError id={errorId} message={error} />
       </div>

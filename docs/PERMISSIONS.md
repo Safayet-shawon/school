@@ -45,7 +45,7 @@ An administrator hands over chosen permissions until a date.
 - They receive only what is named, and only while the person who delegated still holds it.
 - They can never pass it on: `access.delegate` and `members.manage` cannot be delegated.
 - After the last day the access ends by itself. The longest delegation is one year.
-- For part of the school, only `attendance.view`, `academics.view`, `academics.manage` and the permissions for applications, students, documents, guardians, enrollment and promotion can be delegated. The other permissions mean the whole school, among them `admissions.configure` and `students.import`.
+- For part of the school, only `attendance.view`, `academics.view`, `academics.manage`, `cover.assign` and the permissions for routines, syllabuses, planning, applications, students, documents, guardians, enrollment and promotion can be delegated. The other permissions mean the whole school, among them `admissions.configure` and `students.import`.
 
 ## Giving access
 
@@ -78,7 +78,7 @@ One set of saved records serves both the pages and the API: `frontend/src/mocks/
 | `attendance.view`                    | Attendance                      | Yes                      | Assistant head: shift. Class teacher: section    |
 | `attendance.export`                  | Attendance download             | Yes                      | Assistant head: shift                            |
 | `approvals.view`, `approvals.decide` | See and decide requests         | Yes                      | If delegated                                     |
-| `cover.assign`                       | Send a teacher to a class       | Yes                      | If delegated                                     |
+| `cover.assign`                       | Send a teacher to a class       | Yes                      | Assistant head: shift. Or if delegated           |
 | `notices.view`                       | Read notices addressed to them  | Yes                      | Every member                                     |
 | `notices.publish`                    | Publish, and see scheduled ones | Yes                      | If delegated                                     |
 | `settings.view`, `settings.manage`   | Institution, colours, campuses  | Yes                      | If delegated                                     |
@@ -116,6 +116,32 @@ Each is checked on its own. None includes another.
 - **Scope.** An application belongs to the class, shift and campus it asks for. A student belongs to the section of the current enrollment. Outside that part, lists, counts, search, single records and changes all behave as if the record did not exist: 404, not 403.
 - **Parts of a record.** Without `guardians.view` or `student_documents.view` those parts arrive as `null`, also inside an application, a profile, its history and a registration. Enrollments in sections the caller cannot see are left out, and the profile says that some are hidden.
 - **Class teachers** get none of these yet. What they need for their own section is a decision for Phase 04.
+
+### Academic management
+
+Each is checked on its own. All of them can be limited to a part of the school and can be delegated.
+
+| Permission            | Allows                                             | Administrator, principal | Others                                                            |
+| --------------------- | -------------------------------------------------- | ------------------------ | ----------------------------------------------------------------- |
+| `timetables.view`     | Published routines                                 | Yes                      | Assistant head: shift. Class and subject teachers: their sections |
+| `timetables.manage`   | Drafts, period plans, weekly lessons, availability | Yes                      | Assistant head: shift                                             |
+| `timetables.publish`  | Review, return, publish, withdraw                  | Yes                      | If delegated                                                      |
+| `curriculum.view`     | Approved syllabuses and progress                   | Yes                      | Assistant head, class and subject teachers                        |
+| `curriculum.manage`   | Write drafts and new versions                      | Yes                      | If delegated                                                      |
+| `curriculum.approve`  | Approve a draft                                    | Yes                      | If delegated                                                      |
+| `curriculum.progress` | Record what was taught                             | Yes                      | Subject teachers: their subject and sections                      |
+| `planning.view`       | Lesson plans, homework, calendar                   | Yes                      | Assistant head, class and subject teachers                        |
+| `planning.manage`     | Write, publish and change them                     | Yes                      | Subject teachers: their subject and sections                      |
+
+`cover.assign` can be limited to a part of the school now. The panel on the overview still needs it for the whole school.
+
+- **Writing for a shift, a period plan or the rules** needs a scope that covers all of it. A period plan or the school rules reach further than one section.
+- **A teacher** always sees the own lessons, also those covered for someone else. Of other sections only those they teach or look after. The own subject does not open another subject of the same section for changes.
+- **Drafts** of routines and syllabuses are only shown to people who can work on them. A colleague's draft of a lesson plan is not shown to other teachers.
+- **A conflict with something the caller may not see** says that the teacher or room is taken, and not by which section, subject or person. Totals, suggestions, filters and the reasons for a refusal follow the same rule. Outside the caller's part the answer is 404.
+- **Why a teacher is not available** is only shown to those who manage availability. Lists of possible substitutes name only teachers who are free, and never why others are not. Whether someone is free is checked across the whole school, or they could be sent to two classes. The number of lessons, whether they teach the subject, and the order of the list count only sections the caller may see.
+- **Students and guardians** get none of these permissions. `/me/students/{studentId}/routine` and `/homework` answer for the own record or a verified child, and only what is published.
+- Who may review a draft can be limited further by the school: `separateReviewer` refuses the person who changed it last.
 
 ### Students and guardians
 

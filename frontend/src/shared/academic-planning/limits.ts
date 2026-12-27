@@ -1,0 +1,25 @@
+/**
+ * The most that fits in each field of academic planning, and in the reasons and notes of
+ * admissions and students. The forms, the mock API and the contract keep the same numbers,
+ * and a test compares them. Nothing is ever cut to size.
+ */
+export const limits = {
+  name: 120,
+  /** Reasons and notes that stay in the history. */
+  reason: 500,
+  /** Why a teacher, a room or a section is not available. */
+  absence: 300,
+  objectives: 1000,
+  activities: 2000,
+  materials: 1000,
+  planNotes: 1000,
+  instructions: 2000,
+  dayGroups: 7,
+  periods: 30,
+  chapters: 60,
+  topics: 40,
+  lessons: 200,
+  routines: 60,
+  files: 5,
+  fileBytes: 5 * 1024 * 1024,
+} as const;

@@ -22,6 +22,12 @@ const pages = [
   { path: '/bn/admin/students', signedIn: true },
   { path: '/en/admin/students/std_rajarbag_tahmid', signedIn: true },
   { path: '/bn/admin/students/std_rajarbag_tahmid', signedIn: true },
+  { path: '/en/admin/academics', signedIn: true },
+  { path: '/bn/admin/academics', signedIn: true },
+  { path: '/en/admin/timetables/routine-c11-a-1', signedIn: true },
+  { path: '/bn/admin/timetables/routine-c11-a-1', signedIn: true },
+  { path: '/en/admin/routines', signedIn: true },
+  { path: '/bn/admin/routines', signedIn: true },
 ];
 const visits = 3;
 
@@ -87,7 +93,7 @@ async function visit({ path, signedIn, control: named }) {
   await page.addInitScript(observe);
 
   const start = Date.now();
-  const usual = signedIn ? 'main button' : 'form button[type=button]';
+  const usual = signedIn ? 'main button:not(:disabled)' : 'form button[type=button]';
   const control = named ?? (path.endsWith('/admin') ? 'main button[aria-pressed]' : usual);
   await page.goto(origin + path, { waitUntil: 'commit' });
   if (signedIn) {

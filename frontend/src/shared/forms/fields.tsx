@@ -8,6 +8,7 @@ import { Field, FieldError } from '@/design-system/components/field';
 import { DateInput, Input, Textarea } from '@/design-system/components/input';
 import { Select, type SelectOption } from '@/design-system/components/select';
 import { useFormat } from '@/i18n/use-format';
+import { FieldLetters } from './letters';
 import { useErrorText } from './use-error-text';
 
 interface Common {
@@ -18,11 +19,16 @@ interface Common {
   className?: string;
 }
 
-function useControl(name: string) {
+function useControl(name: string, most?: number) {
   const form = useFormContext<FieldValues>();
   const words = useErrorText();
   const found = get(form.formState.errors, name) as { message?: string } | undefined;
-  return { ...form, error: words(found?.message), words };
+  return { ...form, error: words(found?.message, most), words };
+}
+
+interface MostLetters {
+  /** The most letters the records can hold. Shows how many are used. */
+  most?: number;
 }
 
 export function TextField({
@@ -31,10 +37,11 @@ export function TextField({
   hint,
   required,
   className,
+  most,
   ...props
-}: Common & Omit<ComponentProps<'input'>, 'name'>) {
+}: Common & MostLetters & Omit<ComponentProps<'input'>, 'name'>) {
   const common = useTranslations('Common');
-  const { register, error } = useControl(name);
+  const { register, error } = useControl(name, most);
   return (
     <Field
       label={label}
@@ -42,6 +49,7 @@ export function TextField({
       error={error}
       required={required}
       optionalText={required ? undefined : common('optional')}
+      count={most ? <FieldLetters name={name} most={most} /> : undefined}
       className={className}
     >
       <Input autoComplete="off" {...props} {...register(name)} />
@@ -69,9 +77,16 @@ export function NumberField({
   );
 }
 
-export function TextAreaField({ name, label, hint, required, className }: Common) {
+export function TextAreaField({
+  name,
+  label,
+  hint,
+  required,
+  className,
+  most,
+}: Common & MostLetters) {
   const common = useTranslations('Common');
-  const { register, error } = useControl(name);
+  const { register, error } = useControl(name, most);
   return (
     <Field
       label={label}
@@ -79,6 +94,7 @@ export function TextAreaField({ name, label, hint, required, className }: Common
       error={error}
       required={required}
       optionalText={required ? undefined : common('optional')}
+      count={most ? <FieldLetters name={name} most={most} /> : undefined}
       className={className}
     >
       <Textarea rows={3} {...register(name)} />

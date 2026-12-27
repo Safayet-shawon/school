@@ -326,8 +326,11 @@ export function guardianProblems(guardian: GuardianDetails): Fields {
 const inside = (prefix: string, fields: Fields): Fields =>
   Object.fromEntries(Object.entries(fields).map(([key, code]) => [`${prefix}.${key}`, code]));
 
+/** The most documents one application or answer can bring. More are refused, never dropped. */
+export const maxUploads = 12;
+
 export const cleanUploads = (list: unknown): DocumentUpload[] =>
-  (Array.isArray(list) ? (list as Partial<DocumentUpload>[]) : []).slice(0, 12).map((item) => ({
+  (Array.isArray(list) ? (list as Partial<DocumentUpload>[]) : []).map((item) => ({
     kind: item.kind as DocumentKind,
     contentType: item.contentType as DocumentType,
     size: Number(item.size),
@@ -373,6 +376,7 @@ export function applicationProblems(
       if (!item[key]) fields[`guardians.${index}.${key}`] ??= 'required';
     });
   }
+  if (documents.length > maxUploads) fields.documents = 'too_many_documents';
   const asked = new Set(cycle.documents.map((item) => item.kind));
   for (const item of documents) {
     const wrong = uploadProblem(item) ?? (asked.has(item.kind) ? null : 'unknown_value');

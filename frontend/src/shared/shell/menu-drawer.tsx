@@ -10,7 +10,7 @@ import { Drawer } from '@/design-system/components/overlay';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
 import { useWorkspace } from '@/platform/workspace-context';
-import { useLanguageSwitch } from './language-switch';
+import { LanguageName, useLanguageSwitch } from './language-switch';
 import { useNav } from './use-nav';
 import { PlannedAreas } from './planned-areas';
 import { usePersonDetails } from './use-person-details';
@@ -94,7 +94,7 @@ export function MenuDrawer({
           onClick={language.switchLanguage}
         >
           <Languages aria-hidden />
-          <span lang={language.next}>{t('switchLanguage')}</span>
+          <LanguageName lang={language.next} />
         </Button>
         <Button variant="ghost" loading={signOut.isPending} onClick={() => signOut.mutate()}>
           <LogOut aria-hidden />

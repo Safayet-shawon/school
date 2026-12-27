@@ -33,13 +33,14 @@ export function DateInput({ className, ...props }: Omit<ComponentProps<'input'>,
       <Input
         type="date"
         className={cn(
-          'pr-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0',
+          'pr-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [@supports(-moz-appearance:none)]:pr-3.5',
           className,
         )}
         {...props}
       />
       <CalendarDays
-        className="pointer-events-none absolute top-1/2 right-3.5 size-4.5 -translate-y-1/2 text-ink-muted"
+        // Firefox draws a calendar of its own, which a page cannot replace.
+        className="pointer-events-none absolute top-1/2 right-3.5 size-4.5 -translate-y-1/2 text-ink-muted [@supports(-moz-appearance:none)]:hidden"
         aria-hidden
       />
     </span>

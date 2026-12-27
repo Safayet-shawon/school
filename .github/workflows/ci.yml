@@ -78,3 +78,26 @@ jobs:
           name: traces-${{ matrix.shard }}
           path: frontend/test-results
           retention-days: 7
+
+  engines:
+    name: Firefox and WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_API_MODE: mock
+      NEXT_PUBLIC_API_BASE_URL: /api/v1
+      NEXT_PUBLIC_DEMO_TOOLS: 'true'
+      PW_CHANNEL: ''
+      PW_ENGINES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps firefox webkit
+      - run: pnpm test:e2e --project=firefox --project=webkit --project=webkit-phone
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-engines
+          path: frontend/test-results
+          retention-days: 7

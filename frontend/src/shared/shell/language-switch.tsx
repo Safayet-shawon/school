@@ -20,13 +20,26 @@ export function useLanguageSwitch() {
   } as const;
 }
 
+/** The other language by its own name, in the small font that holds just that word. */
+export function LanguageName({ lang }: { lang: string }) {
+  const t = useTranslations('Shell');
+  return (
+    <span
+      lang={lang}
+      className="[font-family:var(--font-latin),var(--font-bangla-word),var(--font-bengali),sans-serif]"
+    >
+      {t('switchLanguage')}
+    </span>
+  );
+}
+
 export function LanguageSwitch({ className }: { className?: string }) {
   const t = useTranslations('Shell');
   const { next, pending, switchLanguage } = useLanguageSwitch();
   return (
     <Button variant="ghost" className={className} disabled={pending} onClick={switchLanguage}>
       <Languages aria-hidden />
-      <span lang={next}>{t('switchLanguage')}</span>
+      <LanguageName lang={next} />
       <span className="sr-only">{t('switchLanguageLabel')}</span>
     </Button>
   );

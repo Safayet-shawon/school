@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import type { NamedRef, PublicAdmission } from '@/api/types';
 import { Badge } from '@/design-system/components/badge';
 import { Alert } from '@/design-system/components/states';
@@ -15,8 +15,12 @@ export function ChoiceStep({ admission }: { admission: PublicAdmission }) {
   const t = useTranslations('Apply');
   const records = useTranslations('Records');
   const localized = useLocalized();
-  const { watch, setValue, clearErrors } = useFormContext<ApplyValues>();
-  const choice = watch('choice');
+  const { control, getFieldState, getValues, setValue, clearErrors } =
+    useFormContext<ApplyValues>();
+  // Watched here and not on the form, so an answer draws this step again and not the whole page.
+  // The questions that follow from an answer appear together with its mark. Drawn later, a quick
+  // second tap would miss them.
+  const choice = useWatch({ control, name: 'choice' });
   const offer = admission.offers.find((item) => item.class.id === choice.classId);
   const choices = offer?.choices ?? [];
   const options = optionsFor(choices, choice);
@@ -28,10 +32,10 @@ export function ChoiceStep({ admission }: { admission: PublicAdmission }) {
   );
 
   const answer = (change: Partial<Choice>) => {
-    const next = { ...choice, ...change };
+    const next = { ...getValues('choice'), ...change };
     const own = admission.offers.find((item) => item.class.id === next.classId);
     setValue('choice', settle(own?.choices ?? [], next), { shouldDirty: true });
-    clearErrors('choice');
+    if (getFieldState('choice').error) clearErrors('choice');
   };
   const cards = (items: readonly NamedRef[]) =>
     items.map(({ id, name }) => ({ value: id, label: localized(name) }));

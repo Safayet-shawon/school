@@ -12,7 +12,7 @@ test('sends a teacher to an uncovered class', async ({ page }) => {
   await dialog.getByRole('radio', { name: /Golam Mostafa/ }).click();
   await dialog.getByRole('button', { name: 'Send teacher' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('62 of 64 classes have a teacher')).toBeVisible();
+  await expect(page.getByText('12 of 14 classes have a teacher')).toBeVisible();
   await expect(page.getByRole('heading', { name: '2 classes have no teacher' })).toBeVisible();
 });
 
@@ -116,7 +116,9 @@ test('demo controls change the account and the school', async ({ page }) => {
   await page.getByRole('button', { name: 'Demo controls' }).click();
   await page.getByRole('combobox', { name: 'School' }).click();
   await page.getByRole('option', { name: 'Shapla Model School' }).click();
-  await expect(page.getByText('1,269', { exact: true })).toBeVisible();
+  // Only inside the page: a page that is still arriving holds its text a second time, hidden.
+  const students = page.getByRole('main').getByText('1,269', { exact: true });
+  await expect(students).toBeVisible();
   await responds(page);
   const primary = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--brand-primary'),

@@ -1,8 +1,285 @@
 # Phase log
 
+## Phase 03: Academic Management, Smart Timetable and Curriculum Planning
+
+Status: **implemented, awaiting an independent review. Not approved.** On branch `phase/03-academic-management`, started from `main` at `9e5b071`. Nothing is merged or deployed, and Phase 04 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------ |
+| 03-A  | Contract, saved records, permissions, and an academic overview that counts what is there and what is missing |
+| 03-B  | Period plans for each shift, weekly lessons, availability, and the school's rules                            |
+| 03-C  | The routine builder: click, drag, keyboard, day view for phones, undo, suggestions, comparison, versions     |
+| 03-D  | Conflicts with explanations, review and return, publication of one or several sections, history              |
+| 03-E  | Routines by day, week and month, a teacher's own routine, and substitutes for one date                       |
+| 03-F  | Syllabus versions, chapters, topics, and progress for each section                                           |
+| 03-G  | Lesson plans, homework and classwork, amendments, and a planning calendar                                    |
+| 03-H  | One journey through all of it, isolation and regression tests, previews and documents                        |
+
+The states and rules are in [API contracts](API_CONTRACTS.md#academic-management-the-rules), who may do what in [Permissions](PERMISSIONS.md#academic-management), and how the records belong together in [Architecture](ARCHITECTURE.md#academic-management).
+
+### Decisions
+
+| Decision                                                           | Reason                                                                                              |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| A routine is a week, and dates are worked out from it              | Holidays, substitutes and new versions never need a change in the routine itself                    |
+| Conflicts compare real times, not period numbers                   | The morning and the day shift overlap for almost an hour                                            |
+| A draft may be saved with conflicts, but not reviewed or published | Building a routine passes through states that do not work yet                                       |
+| A published version never changes                                  | Families and teachers must be able to look up what was valid. A change is a new version from a date |
+| Several sections are published together or not at all              | Two halves of an exchange between sections do not work alone                                        |
+| Substitutes extend the cover assignments of Phase 00               | Two lists of the same thing would disagree sooner or later                                          |
+| A conflict with a hidden section says "taken", not by whom         | A refusal must not reveal records outside someone's part                                            |
+| Suggestions follow fixed rules and are never applied by themselves | A person can check why they are offered. No artificial intelligence is involved                     |
+| Progress is counted from recorded lessons                          | An estimate would look like a fact                                                                  |
+| Dragging is one way of three                                       | It does not work with a keyboard or on a phone                                                      |
+| Class teachers read, subject teachers write                        | The subject plan says who is responsible. A class teacher usually has a subject as well             |
+| No feature opens for students and guardians yet                    | Their portals are Phase 07. The contract is ready, limited to verified children                     |
+
+### Assumptions to confirm with the school
+
+- Period times, breaks, required lessons and all limits, which are samples
+- Whether somebody else has to review a routine, and whether lessons take place on examination days
+- Whether the assistant head may prepare routines and send substitutes for the own shift
+- Who approves a syllabus, and whether subject teachers record progress themselves
+- How long a teacher may change a published homework
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+Run on 27 December 2026, Windows 10, Node 24, Chrome, on production builds.
+
+| Check                                                         | Result                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Generated API types match the contract                        | Pass                                                            |
+| Type check, lint with zero warnings, formatting               | Pass                                                            |
+| Unit and contract tests                                       | 498 of 498 pass. Phase 02 had 372                               |
+| Browser tests                                                 | 251 of 251 pass, none flaky. Phase 02 had 185                   |
+| New browser tests for routines and planning, three times each | 60 of 60 runs pass                                              |
+| Accessibility (axe, WCAG 2.2 AA)                              | No violations on 73 pages, in both languages, at 390 and 1440px |
+| Sideways scrolling, of the page and of every table            | None at 360, 390, 768, 1024 or 1440px on those pages            |
+| Production build                                              | Pass in mock and live modes                                     |
+| Demo data in the live build                                   | None in 173 browser files, and no mock address on the server    |
+
+One browser test follows a routine through everything: a missing teacher, three conflicts, their correction, review, publication, a substitute for one lesson, and the view of both teachers. Others follow a chapter to its lesson plan and homework, a new version beside the old one, and a whole edit with the keyboard alone. Refused requests are compared with the saved records before and after.
+
+The first complete run was not green: 23 of 251 tests failed. Twenty of them named real faults in width and accessibility on the new pages, which are listed below. One showed two faults in the substitutes, and its own expectation of a text was wrong as well. Two were faults of the tests: one changed the account while the page was still loading, and one of Phase 00 found a text twice while the page was arriving. No test was removed or skipped. The second one looks inside the page only now.
+
+GitHub's first run, on `988417c`, then failed in one of 251 browser tests: letters are slightly wider on Linux, and the syllabus list was 9px too wide for a tablet. It had fitted here with nothing to spare. The list needs less room now. All 23 new pages were measured again with letters set 3% of their size further apart, at every width and in both languages, and nothing is too wide.
+
+**Found by testing and fixed:**
+
+- Moving a lesson in the builder could exchange the internal IDs of two lessons.
+- The form for a substitute called the reason optional, and the API refused to save without one. It is marked as needed now.
+- While another day was loading, the buttons of the day before could still be pressed, so a substitute could be planned for the wrong date. They do not respond until the new day is there.
+- "Assign substitute" was offered for lessons that were already over. The API tells the page now.
+- After adding a lesson with the keyboard, the focus could get lost on a slow computer.
+- The week was 50px too wide for a tablet, and the day of all sections 402px. The week fits now, and many sections become a list where the table has no room.
+- The period plans were 42px too wide on a phone in Bangla, and the syllabus list 4 to 5px on tablets.
+- The days of the month and the choice of a section on the syllabus page had no proper spoken names.
+- In a long list of possible substitutes the choices were squeezed together.
+- On a phone the academic overview opened with six filters in front of everything else.
+- In Bangla the routine page jumped while its font was loading (layout shift 0.244, now 0.085).
+
+### Corrections after the first independent review
+
+The review of `ccb9c8a` did not approve the phase and named three defects. The new tests were also run against the handlers of that commit: 23 of 46 fail there, and all three defects show exactly as the review described them.
+
+| Defect                                                                        | Reproduction                                                                                                                   | Now                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Critical.** Withdrawing a version in the middle left two routines in force  | Versions from 22 and 25 November, then the first of them withdrawn: the original lost its end date and ran beside the last one | The original goes on until the day before the next version. Teachers, rooms and substitutes are checked in just those days. A clash refuses the withdrawal and changes nothing. Substitutes of the later version stay |
+| **High.** A publication of more than 60 routines was cut short without a word | 60 good drafts and an unknown 61st answered 200                                                                                | The whole request is checked first. Too many or malformed answers 422, and nothing is changed                                                                                                                         |
+| **High.** The choice of a substitute gave away lessons of the other shift     | The assistant head of the day shift read three morning lessons of a teacher                                                    | Lessons, substitutions, "teaches this subject" and the order count only what the caller may see. Whether someone is free is still checked across the whole school                                                     |
+
+**Found while correcting, and corrected as well:**
+
+- With the review switched on, no second version could be planned ahead, because a draft was always checked as if it began tomorrow. It is checked from the first day it could begin now.
+- A short overlap of two versions counted weekdays that do not occur in it. That could refuse a withdrawal without a reason.
+- The warning about a teacher's substitutions gave away how many lie in the other shift, and the taken times in the builder included the rest of that teacher's day.
+
+**Seen and left alone at that time,** and corrected in the final hardening below: a period plan with more than 7 groups of days or 30 periods, and a chapter with more than 40 topics, were shortened without a message.
+
+The new tests are in `tests/unit/qa-corrections.test.ts` (46), and two in `tests/e2e/academic.spec.ts`. No earlier test was changed or removed. The results above are those of the reviewed commit. The results for the corrections are in pull request 3.
+
+### Correction after the second independent review
+
+The review of `5674024` confirmed those corrections and named one more defect.
+
+- **Reproduction:** a substitute takes Class 9, Section B from 08:15 to 08:55. A new version makes that lesson last until 09:10. The substitute stayed with the longer lesson but was still booked until 08:55 only, so the same person could also be sent to Class 9, Section A at 08:55.
+- **Reason:** a substitution followed every lesson of the section that overlapped its time.
+- **Now:** it belongs to one lesson, with the same section, subject, regular teacher and exact times. If a publication or a withdrawal changes any of these, it is cancelled with a record and the substitute gets a message. The warning before publishing counts it. Whoever is needed for the new time is assigned again, and is checked for all of it.
+- **Decision:** cancelling was chosen over moving the booking to the new time. The substitute was only found free, and only told, for the old time. Nobody should get a longer or later lesson without someone deciding it.
+- **Corrected as well:** a lesson that only moves to another room keeps its substitute, and the substitution now names the new room. A substitution that has already been taught today is no longer cancelled when a section gets its first routine.
+
+The new tests are in `tests/unit/cover-times.test.ts` (17, of which 12 fail on the reviewed commit). No earlier test was changed or removed. The results are in pull request 3.
+
+### Final hardening
+
+The owner asked for every defect of this phase that the frontend can fix to be fixed before a merge. The independent review of this part is still to come.
+
+**1. Fixed and checked**
+
+- **Input is no longer cut without a word.** 31 periods, 41 topics or 1001 letters were saved as 30, 40 and 1000. Every change in this phase now checks its whole input first and answers 422 with the field. Nothing is shortened, converted or saved in part. The tests read the contract and send each kind of request with every field missing, of a wrong type, at its limit and one over it, and compare all saved records before and after. The forms count letters and say in both languages what is too long. See [the limits](API_CONTRACTS.md#academic-management-the-rules).
+- **Unsaved work in the routine builder survives a reload.** It belongs to one person, one school and one routine, never covers a newer version, and is gone after saving, discarding, signing out or a change of account. See [Architecture](ARCHITECTURE.md#unsaved-routines).
+- **Two people editing one routine.** A newer version from the server used to replace unsaved work on the screen. Now the page says there is one, and the person decides. Changes made while a save is running also stay marked as unsaved.
+- **One school day on every screen.** The overview showed lessons at 10:15 for two classes of the day shift. The three lessons without a teacher are now lessons of published routines in the morning shift. When a teacher is free comes from the routines and substitutions instead of a fixed text. The count of classes is that of the shift at school, 14, instead of an invented 64. The two sample schools have no routine, so their overview no longer names absent teachers. New tests compare shifts, campuses, rooms, subjects, teachers, dates, substitutes and plans across all screens.
+- **Bangla academic overview.** The largest text appears after 2.0 to 2.3 s instead of 2.7 to 2.9 s. The target is 2.5 s. See [Performance](#performance).
+- **Firefox and WebKit** run in every build on GitHub: dragging, clicking and keyboard in the builder, touch in an emulated iPhone, dialogs, choices, date and time fields, unsaved work, Bangla letters, and five widths. Firefox showed two calendar signs in date fields, one of its own and one of ours. Ours is hidden there now.
+- **Dialogs are checked open.** Nine forms and questions, in both languages and at two widths, have a name, keep the focus inside, close with Escape, fit a phone and pass axe. Every control of the builder shows where the keyboard is.
+- **Words.** The English pages said "cover" in one place and "substitute" in another for the same thing. A button in Bangla named the wrong page. Some sentences about conflicts were stiff.
+
+**2. Defects still open**
+
+- Buttons still respond about two seconds after a page can be read, on the simulated phone. English pages became faster, most Bangla pages hardly. See [the last three points](#the-last-three-points).
+
+The other two points that stood here, the first tap on the admission form and the reasons of Phase 02 that were cut, are treated there as well.
+
+**3. Left to the backend on purpose**
+
+Real sign-in, transactions of a database, storage of files, messages outside the app, and handing in homework. The screens show what is missing, and nothing of the demo is ready for real use. [What the backend has to prove](API_CONTRACTS.md#what-the-backend-has-to-prove) lists when each part is done.
+
+**4. Decisions for the school**
+
+Everything under "Assumptions to confirm" and "Questions for the review" on this page is still open. New: whether the limits above suit the school, for example 40 topics in a chapter.
+
+**Results.** 675 unit and contract tests, 283 browser tests in Chromium (Phases 00 to 03) and 13 in Firefox and WebKit pass, as do types, lint, formatting, the generated API types and both production builds. Axe finds nothing on the tested pages and in the nine open dialogs above. Pull request 3 has the commit and the run on GitHub.
+
+**What was not tested:** Safari itself, a real phone or tablet, and a screen reader. WebKit is the engine of Safari, but not Safari.
+
+**Changed expectations of earlier tests:** the overview counts 14 classes instead of 64, and the first uncovered class is Class 8, Section B instead of C, because the old values were the wrong data. The test for a class without a routine now takes the routine away first. Two tests were made certain: one waited for no focus before pressing a key, and one of Phase 02 could change the account while a search was still on its way. No test was removed, skipped or weakened.
+
+### The last three points
+
+The owner asked for the three points that were still open. An independent review of this part is still to come.
+
+**1. Buttons that respond late: better in English, hardly in Bangla, not gone**
+
+- Two parts that most pages do not need at first, short messages and the animation of lists, no longer load with every page. That is 44 KB less script on most pages, and 18 KB less on the overview, which uses the animation.
+- English pages loaded the whole Bengali font, 105 KB, for one word on the language button. They now load 2 KB with just those letters. The word looks the same.
+- A browser prepares its rules for a language the first time it needs them, which took about 170 ms in the middle of starting a page. It now happens while the phone waits for scripts.
+- On a phone the hidden side menu is no longer made ready before the page itself. The icon of the browser tab has 17 KB instead of 54.
+- The wait for the remaining scripts, and React making the page ready, are what is left. Loading the later steps of the admission form separately was tried, gained nothing, and was taken out again.
+
+**2. The first tap on the admission form: still open, not reliably below 200 ms**
+
+A tap on a class no longer draws the whole form again, only the first step. For a time the questions that follow were also drawn a moment after the mark. That was quicker (176 to 184 ms in the median), but GitHub's two phone tests of the form failed on both tries: a quick second tap missed the question that was not there yet. The tests were right, so this part was taken out again. Without it, seven visits gave a median of 256 before and 200 ms now in English, and 200 before and 240 ms now in Bangla, with single taps between 112 and 304 ms. That is no dependable gain. Buttons on this page do respond earlier, by 0.38 s in English and 0.24 s in Bangla.
+
+**3. Reasons of Phase 02: refused, no longer cut**
+
+- **Before:** the stand-ins for the server kept the first 500 letters of a reason, a note or a message and dropped the rest without a word. The field for one student of a promotion cut a pasted note after 300 letters in the page itself.
+- **Now:** all 19 such changes in admissions, students, guardians and promotions, and the lines of a promotion, answer 422 with the field, `too_long` or `malformed`. Nothing is saved. Who may not change the record gets the same answer as before and learns nothing about the length. The contract has the limit, and the forms count letters and say in both languages what is too long. Some of these forms stopped at 300 letters and spoke of 120. All of them now have the 500 of the records.
+- **Tests:** `tests/unit/reasons.test.ts` (77) sends each change at the limit, over it, as something that is no text, and without the right to it, and compares all saved records. With the old behaviour put back, 20 more of them fail. One new browser test pastes 501 letters, and the test of a promotion does so too.
+
+**Two more silent cuts, corrected afterwards:** of more than 12 documents in one application or answer only 12 were read, and the name of an import file was shortened to 120 letters. Both now answer 422 (`documents: too_many_documents`, `fileName: too_long`) and save nothing. The import page says so before anything is sent. The family's form offers one file for each of six kinds, so it cannot reach 12.
+
+**Before and after.** Old and new build in turns on the same computer, same script steps, same simulated phone. Median of three visits, seven for the admission form and nine for the overview in Bangla. Single visits differ by up to half a second, so a difference of 0.2 s says little. The largest text appears when it did before.
+
+| Page                       | Buttons respond, before | Now    | Tap, before | Now    | Script, before and now |
+| -------------------------- | ----------------------- | ------ | ----------- | ------ | ---------------------- |
+| Sign in, English           | 3.87 s                  | 3.22 s | 104 ms      | 120 ms | 340, 296 KB            |
+| Sign in, Bangla            | 3.54 s                  | 3.45 s | 72 ms       | 120 ms | 340, 296 KB            |
+| Overview, English          | 4.21 s                  | 4.05 s | 136 ms      | 120 ms | 330, 312 KB            |
+| Overview, Bangla           | 4.41 s                  | 4.40 s | 104 ms      | 96 ms  | 330, 312 KB            |
+| Classes, English           | 4.24 s                  | 4.00 s | 96 ms       | 104 ms | 332, 287 KB            |
+| People, Bangla             | 4.19 s                  | 3.88 s | 176 ms      | 224 ms | 377, 332 KB            |
+| Admission form, English    | 3.88 s                  | 3.50 s | 256 ms      | 200 ms | 355, 311 KB            |
+| Admission form, Bangla     | 3.99 s                  | 3.74 s | 200 ms      | 240 ms | 355, 311 KB            |
+| Student list, English      | 4.04 s                  | 3.64 s | 120 ms      | 112 ms | 327, 283 KB            |
+| Student list, Bangla       | 4.24 s                  | 4.36 s | 120 ms      | 88 ms  | 327, 283 KB            |
+| Student profile, English   | 4.02 s                  | 3.56 s | 136 ms      | 144 ms | 387, 343 KB            |
+| Student profile, Bangla    | 4.25 s                  | 4.29 s | 136 ms      | 96 ms  | 387, 343 KB            |
+| Academic overview, English | 4.02 s                  | 3.75 s | 176 ms      | 136 ms | 331, 287 KB            |
+| Academic overview, Bangla  | 4.67 s                  | 4.62 s | 136 ms      | 112 ms | 331, 287 KB            |
+| Routine builder, English   | 4.10 s                  | 3.69 s | 64 ms       | 32 ms  | 359, 315 KB            |
+| Routine builder, Bangla    | 4.27 s                  | 4.49 s | 40 ms       | 72 ms  | 359, 315 KB            |
+| Routines, English          | 4.32 s                  | 4.00 s | 192 ms      | 168 ms | 333, 289 KB            |
+| Routines, Bangla           | 4.78 s                  | 4.11 s | 176 ms      | 128 ms | 333, 289 KB            |
+
+**Results.** 757 unit and contract tests pass, as do types, lint and formatting. No test was removed or weakened. The browser tests in Chromium, Firefox and WebKit and the live build run on GitHub, see pull request 3. Safari itself and a real phone were not tested.
+
+### Performance
+
+These are the figures of the final hardening. [The last three points](#the-last-three-points) has newer ones for buttons and taps.
+
+Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data. Neither the script nor the delay built into the demo was changed for the comparison.
+
+| Page                       | LCP before   | LCP now   | Buttons respond | Tap    | Layout shift | Script |
+| -------------------------- | ------------ | --------- | --------------- | ------ | ------------ | ------ |
+| Academic overview, English | 2.2 to 2.3 s | **1.7 s** | 4.3 s           | 112 ms | 0.000        | 331 KB |
+| Academic overview, Bangla  | 2.7 to 2.9 s | **2.0 s** | 4.7 s           | 152 ms | 0.003        | 331 KB |
+| Routine builder, English   | 1.7 s        | **1.8 s** | 4.2 s           | 72 ms  | 0.001        | 359 KB |
+| Routine builder, Bangla    | 2.2 s        | **1.9 s** | 5.0 s           | 64 ms  | 0.085        | 359 KB |
+| Routines, English          | 2.0 s        | **1.9 s** | 4.9 s           | 168 ms | 0.000        | 333 KB |
+| Routines, Bangla           | 2.2 to 2.3 s | **1.8 s** | 3.7 s           | 128 ms | 0.035        | 333 KB |
+
+Every page meets the 2.5 s target. In four measurements of the final code the overview in Bangla took 2.0 to 2.3 s.
+
+What made the difference on the overview:
+
+- The list of years and classes was requested twice, one after the other, on every page that needs it. The overview is now asked for at the same time as that list. The first byte comes after 0.44 s instead of 0.74 s.
+- Bangla pages loaded a second Latin font of 26 KB, and looked for fonts on the device before drawing.
+- The demo put its records together again for each request, which took 45 ms each time. It does this once now. A real backend does not have this cost, so this part of the gain belongs to the demo only.
+
+Pages of earlier phases, measured in the same run:
+
+| Page                                | LCP documented | LCP now    | Tap        |
+| ----------------------------------- | -------------- | ---------- | ---------- |
+| Sign in, English and Bangla         | 1.3, 1.4 s     | 1.2, 1.4 s | 88, 64 ms  |
+| Overview, English and Bangla        | 1.4, 1.9 s     | 1.7, 1.8 s | 96, 112 ms |
+| Classes, English                    | 1.7 s          | 2.0 s      | 88 ms      |
+| People, Bangla                      | 1.7 s          | 1.7 s      | 136 ms     |
+| Admission form, English and Bangla  | 1.4, 1.6 s     | 1.3, 1.4 s | 224, 88 ms |
+| Student list, English and Bangla    | 1.8, 2.1 s     | 1.6, 1.9 s | 96, 104 ms |
+| Student profile, English and Bangla | 1.5, 1.9 s     | 1.5, 1.6 s | 88, 80 ms  |
+
+Two pages, the school's overview and the classes in English, were 0.3 s slower than documented on another day. The overview took 1.4 s in an earlier run of this same day, so this lies within the usual variation. The first tap on the English admission form varied between 120 and 224 ms in five measurements, so it is not safely below 200 ms. Phase 02 noted 208 ms.
+
+### Known limitations
+
+- The mock API shows how the rules behave. **It protects nothing.** The backend has to enforce every one of them, with a lock where two people publish at the same time.
+- Suggestions fill places one after another. They do not search for the best routine of a whole school, and a full week usually needs a few manual exchanges.
+- Dragging works in the tested versions of Chromium, Firefox and WebKit. Clicking and the keyboard do the same everywhere.
+- Two weeks in turn, lessons of divided groups and one teacher for two sections at the same time are not supported. A double lesson is two lessons in a row.
+- A routine belongs to one section. A collision with a draft of someone else is a recommendation until one of the two is published.
+- Files of homework are only described. Nothing is uploaded, and nobody can hand in anything.
+- Nobody gets a message about a new routine or a substitute outside the app.
+- Unsaved work of a draft is kept in its browser tab only. It is gone when the tab is closed.
+- Who is away today is sample data until attendance is real.
+- The limits listed for earlier phases about browsers, screen readers, hosting and the fixed clock still apply.
+
+### Questions for the review
+
+- Should a class teacher be able to record progress for the whole section?
+- Should a published routine be changeable on the same day, for example after a teacher leaves? Today a new version starts on the next day if one is already running.
+- Should a substitute need the approval of a second person?
+
+### Previews
+
+Desktop is 1440px wide, tablet 768px and mobile 390px.
+
+| Desktop, English                                                     |                                                                      |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Academic overview](previews/phase-03/overview-desktop-en.png)      | ![Routine builder](previews/phase-03/builder-desktop-en.png)         |
+| ![A conflict explained](previews/phase-03/conflicts-desktop-en.png)  | ![Publishing a routine](previews/phase-03/publish-desktop-en.png)    |
+| ![A published routine](previews/phase-03/routines-desktop-en.png)    | ![A teacher's own routine](previews/phase-03/teacher-desktop-en.png) |
+| ![Substitute teachers](previews/phase-03/substitutes-desktop-en.png) | ![Syllabus and progress](previews/phase-03/syllabus-desktop-en.png)  |
+| ![Lesson plans](previews/phase-03/planning-desktop-en.png)           | ![Planning calendar](previews/phase-03/calendar-desktop-en.png)      |
+| ![Periods and rules](previews/phase-03/periods-desktop-en.png)       | ![Homework and classwork](previews/phase-03/homework-desktop-en.png) |
+
+| Tablet, English                                                     |                                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Academic overview](previews/phase-03/overview-tablet-en.png)      | ![Routine builder](previews/phase-03/builder-tablet-en.png)        |
+| ![Substitute teachers](previews/phase-03/substitutes-tablet-en.png) | ![Syllabus and progress](previews/phase-03/syllabus-tablet-en.png) |
+
+| Mobile, Bangla                                                   |                                                                     |                                                                     |                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Academic overview](previews/phase-03/overview-mobile-bn.png)   | ![Routine builder](previews/phase-03/builder-mobile-bn.png)         | ![A conflict explained](previews/phase-03/conflicts-mobile-bn.png)  | ![Publishing a routine](previews/phase-03/publish-mobile-bn.png)    |
+| ![A published routine](previews/phase-03/routines-mobile-bn.png) | ![A teacher's own routine](previews/phase-03/teacher-mobile-bn.png) | ![Substitute teachers](previews/phase-03/substitutes-mobile-bn.png) | ![Syllabus and progress](previews/phase-03/syllabus-mobile-bn.png)  |
+| ![Lesson plans](previews/phase-03/planning-mobile-bn.png)        | ![Planning calendar](previews/phase-03/calendar-mobile-bn.png)      | ![Periods and rules](previews/phase-03/periods-mobile-bn.png)       | ![Homework and classwork](previews/phase-03/homework-mobile-bn.png) |
+
 ## Phase 02: Admission and Student Management
 
-Status: **corrected after an independent review, awaiting a second one. Not approved.** On branch `phase/02-admission-student-management`, started from `main` at `045002b`. Nothing is merged or deployed, and Phase 03 has not started.
+Status: **approved** and merged into `main` at `9e5b071` ([pull request 2](https://github.com/Safayet-shawon/school/pull/2)). Nothing has been deployed.
 
 ### Completed
 

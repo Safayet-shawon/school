@@ -6,12 +6,12 @@ import type { ReactNode } from 'react';
 import { QueryProvider } from '@/api/query-provider';
 import { Toaster } from '@/design-system/components/toast';
 import { TooltipProvider } from '@/design-system/components/menu';
-import { MotionProvider } from '@/design-system/motion/motion-provider';
 import { pickText } from '@/i18n/localized';
 import { routing } from '@/i18n/routing';
+import { WarmUp } from '@/i18n/warm-up';
 import { getInstitution } from '@/platform/tenancy/server';
 import { themeStyle } from '@/platform/tenancy/theme';
-import { bengali, latin } from '../fonts';
+import { banglaWord, bengali, latin } from '../fonts';
 import '../globals.css';
 
 interface LayoutProps {
@@ -59,20 +59,20 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     Admission: undefined,
     Students: undefined,
     Own: undefined,
+    Planning: undefined,
   };
 
   return (
     <html
       lang={locale}
-      className={`${latin.variable} ${bengali.variable}`}
+      className={`${latin.variable} ${bengali.variable} ${banglaWord.variable}`}
       style={themeStyle(institution.theme)}
     >
       <body>
+        <WarmUp locale={locale} />
         <NextIntlClientProvider messages={everyday}>
           <QueryProvider>
-            <MotionProvider>
-              <TooltipProvider delayDuration={400}>{children}</TooltipProvider>
-            </MotionProvider>
+            <TooltipProvider delayDuration={400}>{children}</TooltipProvider>
           </QueryProvider>
           <Toaster label={t('notificationsRegion')} closeLabel={t('close')} />
         </NextIntlClientProvider>

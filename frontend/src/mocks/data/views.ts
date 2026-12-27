@@ -2,17 +2,27 @@ import type {
   ActivityEntry,
   AppNotification,
   Approval,
+  LocalizedText,
   Notice,
   SchoolDay,
   Session,
 } from '@/api/types';
 import { can, scopesOf } from '@/platform/access/permissions';
 import { reachesSection } from '@/platform/access/scopes';
-import { schoolDay, type AttendanceSource } from '../fixtures/school';
+import { timesOverlap } from '@/shared/school-time';
+import {
+  currentPeriod,
+  demoDate,
+  demoNow,
+  schoolDay,
+  type AttendanceSource,
+} from '../fixtures/school';
 import { recordId } from '../fixtures/structure';
-import type { ActivityRecord, ApprovalRecord, Dataset, NoticeRecord } from './types';
-import { actorName, sectionName } from './names';
+import type { ActivityRecord, ApprovalRecord, Dataset, LessonRecord, NoticeRecord } from './types';
+import { isFree } from './covers';
+import { actorName, plain } from './names';
 import { currentPolicy } from './policies';
+import { lessonsOn, sectionBy, sectionRef, subjectRef } from './schedule';
 
 const nameIn = (data: Dataset, id: string) => data.people[id]!.name;
 
@@ -77,29 +87,94 @@ export function notificationsFor(
     .map(({ to: _, ...rest }) => ({ ...rest, read: read.has(rest.id) }));
 }
 
+/**
+ * The lesson an absent teacher leaves behind, as the routine in force has it. Without
+ * one, someone away is still missed in the period that runs now.
+ */
+export function absenceOn(data: Dataset, { sectionId, subjectId, teacherId }: LessonRecord) {
+  const lesson = lessonsOn(data, demoDate).find(
+    (item) =>
+      item.section.id === sectionId &&
+      item.entry.subjectId === subjectId &&
+      item.entry.teacherId === teacherId &&
+      timesOverlap(item.period, currentPeriod),
+  );
+  const { startsAt, endsAt } = lesson?.period ?? currentPeriod;
+  const roomId = lesson ? lesson.entry.roomId : sectionBy(data, sectionId)!.roomId;
+  return { date: demoDate, startsAt, endsAt, sectionId, subjectId, teacherId, roomId };
+}
+
+/** What someone teaches, and until when today's routines and covers leave them free. */
+function freeUntil(data: Dataset, teacherId: string): LocalizedText {
+  const subject = data.mappings.find(
+    (row) =>
+      row.status === 'active' && row.teachers.some((teacher) => teacher.teacherId === teacherId),
+  );
+  const name = subject ? subjectRef(data, subject.subjectId).name : plain('');
+  const starts = [
+    ...lessonsOn(data, demoDate)
+      .filter((item) => !item.paused && item.entry.teacherId === teacherId)
+      .map((item) => item.period.startsAt),
+    ...data.covers
+      .filter(
+        (row) => row.status === 'assigned' && row.date === demoDate && row.teacherId === teacherId,
+      )
+      .map((row) => row.startsAt),
+  ].sort();
+  const next = starts.find((time) => time >= currentPeriod.endsAt);
+  const digits = (time: string) => time.replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]!);
+  if (next) {
+    return {
+      en: `${name.en}, free until ${next}`,
+      bn: `${name.bn}, ${digits(next)} পর্যন্ত ফাঁকা`,
+    };
+  }
+  return starts.length > 0
+    ? { en: `${name.en}, free from now on`, bn: `${name.bn}, এখন থেকে ফাঁকা` }
+    : { en: `${name.en}, free all day`, bn: `${name.bn}, সারাদিন ফাঁকা` };
+}
+
 export function schoolDayView(data: Dataset): SchoolDay {
-  const covered = new Set(data.covers.map((cover) => cover.lessonId));
-  const busy = new Set(data.covers.map((cover) => cover.teacherId));
+  // The same covers as in the routines, so sending someone from either page counts on both.
+  const covers = data.covers.filter((cover) => cover.status === 'assigned');
+  const uncovered = data.lessons.filter((record) => {
+    const lesson = absenceOn(data, record);
+    return !covers.some(
+      (cover) =>
+        cover.date === lesson.date &&
+        cover.sectionId === lesson.sectionId &&
+        timesOverlap(cover, lesson),
+    );
+  });
+  // Every class of a shift that is at school now has a lesson, with or without a routine here.
+  const time = demoNow.slice(11, 16);
+  const shifts = new Set(
+    data.shifts
+      .filter((row) => row.status === 'active' && row.startsAt <= time && time < row.endsAt)
+      .map((row) => row.id),
+  );
+  const years = new Set(data.years.filter((row) => row.status === 'active').map((row) => row.id));
+  const classes = data.sections.filter(
+    (row) => row.status === 'active' && years.has(row.yearId) && shifts.has(row.shiftId),
+  );
   return schoolDay(
-    data.institution,
-    data.lessons
-      .filter((lesson) => !covered.has(lesson.id))
-      .map(({ id, teacherId, sectionId, subjectId }) => {
-        const section = data.sections.find((item) => item.id === sectionId)!;
-        return {
-          id,
-          className: sectionName(data, section),
-          subject: data.subjects.find((item) => item.id === subjectId)!.name,
-          room: data.rooms.find((item) => item.id === section.roomId)?.code ?? '',
-          absentTeacher: nameIn(data, teacherId),
-        };
-      }),
+    classes.length,
+    uncovered.map((record) => {
+      const lesson = absenceOn(data, record);
+      return {
+        id: record.id,
+        className: sectionRef(data, lesson.sectionId).name,
+        subject: subjectRef(data, lesson.subjectId).name,
+        room: data.rooms.find((item) => item.id === lesson.roomId)?.code ?? '',
+        absentTeacher: nameIn(data, lesson.teacherId),
+      };
+    }),
     data.freeTeachers
-      .filter(({ teacherId }) => !busy.has(teacherId))
-      .map(({ teacherId, detail }) => ({
+      .filter(({ teacherId }) => isFree(data, teacherId, { date: demoDate, ...currentPeriod }))
+      .map(({ teacherId }) => ({
         id: teacherId,
         name: nameIn(data, teacherId),
-        detail,
+        detail: freeUntil(data, teacherId),
       })),
   );
 }

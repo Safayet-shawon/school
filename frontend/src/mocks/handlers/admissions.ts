@@ -64,6 +64,7 @@ import {
   queryOf,
   reasonNeeded,
   reasonOf,
+  reasonProblem,
   stale,
   url,
   type Context,
@@ -290,6 +291,8 @@ const cycleHandlers = [
       const cycle = data.cycles.find((row) => row.id === info.params.cycleId);
       if (!cycle) return missing();
       if (cycle.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (!cycleMoves[cycle.status].includes(status)) {
         return problem(409, 'conflict', `Cannot go from ${cycle.status} to ${status}`);
       }
@@ -431,6 +434,8 @@ const applicationHandlers = [
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (['submitted', 'rejected', 'enrolled'].includes(row.status)) return wrongStep();
       const cycle = cycleOf(data, row);
       const student = cleanApplicant(body.student);
@@ -466,6 +471,8 @@ const applicationHandlers = [
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.message, 'message');
+      if (unfit) return unfit;
       const steps = {
         start: ['submitted', 'under_review'],
         ask: ['under_review', 'needs_information'],
@@ -513,6 +520,8 @@ const applicationHandlers = [
       );
       if (!file) return missing();
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       if (!checkable.includes(row.status)) return wrongStep();
       if (body.status !== 'verified' && body.status !== 'rejected') {
         return fieldsProblem({ status: 'unknown_value' });
@@ -549,6 +558,8 @@ const applicationHandlers = [
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       if (row.status !== 'under_review' || !cycleOf(data, row).assessment) return wrongStep();
       if (!isCalendarDay(body.heldOn)) return fieldsProblem({ heldOn: 'required' });
       if (body.heldOn < today()) return fieldsProblem({ heldOn: 'past' });
@@ -587,6 +598,8 @@ const applicationHandlers = [
         const assessment = row.assessments.find((item) => item.id === info.params.assessmentId);
         if (!assessment) return missing();
         if (row.version !== body.version) return stale();
+        const unfit = reasonProblem(body.note, 'note');
+        if (unfit) return unfit;
         if (row.status !== 'assessment_pending' || assessment.status !== 'scheduled') {
           return wrongStep();
         }
@@ -630,6 +643,8 @@ const applicationHandlers = [
         return problem(403, 'forbidden', 'This admission names other roles for the decision');
       }
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       const { decision } = body;
       const to: ApplicationStatus = decision === 'reopened' ? 'under_review' : decision;
       const fits =
@@ -793,6 +808,8 @@ const enrollmentHandlers = [
     return context.change((data) => {
       const rules = data.enrollmentRules;
       if (rules.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       const next = { rollScope: body.rollScope, idPrefix: cleanId(body.idPrefix) };
       const fields: Fields = {};
       if (!rollScopes.includes(next.rollScope)) fields.rollScope = 'required';

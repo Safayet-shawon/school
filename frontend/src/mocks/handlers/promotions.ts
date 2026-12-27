@@ -36,7 +36,9 @@ import {
   problem,
   queryOf,
   reasonNeeded,
+  reasonCode,
   reasonOf,
+  reasonProblem,
   stale,
   url,
   type Context,
@@ -65,6 +67,17 @@ const cleanLines = (lines: unknown): PromotionLineRow[] =>
       note: reasonOf(line.note),
     };
   });
+
+/** Said of the lines as they were sent, before they are tidied. */
+const noteProblems = (lines: unknown): Fields =>
+  Object.fromEntries(
+    (Array.isArray(lines) ? (lines as Partial<PromotionLineInput>[]) : []).flatMap(
+      (line, index) => {
+        const code = reasonCode(line.note);
+        return code ? [[`lines.${index}.note`, code]] : [];
+      },
+    ),
+  );
 
 /** A draft may hold lines with problems. It may never hold students out of the caller's reach. */
 function lineProblems(data: Dataset, session: Session, lines: readonly PromotionLineRow[]): Fields {
@@ -219,6 +232,7 @@ export const promotionHandlers = [
       const fields = {
         ...yearProblems(data, body.fromYearId, body.toYearId),
         ...lineProblems(data, session, lines),
+        ...noteProblems(body.lines),
       };
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
       const row: PromotionRow = {
@@ -264,7 +278,7 @@ export const promotionHandlers = [
       if (row.version !== body.version) return stale();
       if (row.status !== 'draft') return problem(409, 'record_locked', 'Already finished');
       const lines = cleanLines(body.lines);
-      const fields = lineProblems(data, session, lines);
+      const fields = { ...lineProblems(data, session, lines), ...noteProblems(body.lines) };
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
       if (JSON.stringify(lines) !== JSON.stringify(row.lines)) {
         const before = row.lines.length;
@@ -364,6 +378,8 @@ export const promotionHandlers = [
       const row = reach(data, context, info.params.promotionId);
       if (row instanceof Response) return row;
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (row.status !== 'draft') return problem(409, 'conflict', 'Already finished');
       const reason = reasonOf(body.reason);
       if (!reason) return reasonNeeded();

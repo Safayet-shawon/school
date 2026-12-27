@@ -193,6 +193,13 @@ describe('navigation', () => {
       'guardian_links',
       'promotions',
       'student_imports',
+      'academics',
+      'timetables',
+      'routines',
+      'substitutes',
+      'syllabus',
+      'planning',
+      'periods',
       'profile',
       'branding',
       'preferences',
@@ -211,7 +218,9 @@ describe('navigation', () => {
       'imports',
       'activity',
     ]);
-    expect(keys(delegated)).toEqual(['overview', 'notices']);
+    // Assigning a substitute was delegated, and Phase 03 gave that its page.
+    expect(keys(delegated)).toEqual(['overview', 'notices', 'substitutes']);
+    expect(keys(teacher)).toEqual(['overview', 'notices', 'routines', 'syllabus', 'planning']);
     // Their own record, and nothing that belongs to staff.
     expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual(['overview', 'record', 'notices']);
     expect(keys(at('rajarbag', 'usr_shirin'))).toEqual(['overview', 'children', 'notices']);

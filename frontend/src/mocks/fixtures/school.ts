@@ -1,5 +1,4 @@
 import type { AttendanceReport, DashboardSummary, LocalizedText, SchoolDay } from '@/api/types';
-import type { FreeTeacherRecord } from '../data/types';
 import type { PersonKey } from './people';
 
 /** The demo always runs at 10:42 on one Tuesday, so every review sees the same day. */
@@ -166,43 +165,32 @@ const periods: SchoolDay['periods'] = [
   lesson(7, '12:45', '13:25'),
 ];
 
-/** Lessons this period whose own teacher is away. */
+/** The period in which the demo's own moment lies. */
+export const currentPeriod = { startsAt: '10:15', endsAt: '10:55' };
+
+/**
+ * Teachers who are away this morning, and the lesson each of them leaves behind. Each is
+ * a lesson of a published routine, which a test checks.
+ */
 export const lessonSeeds: { id: string; section: string; subject: string; by: PersonKey }[] = [
-  { id: 'l1', section: 'c8-c', subject: 'english', by: 'shamima' },
+  { id: 'l1', section: 'c8-b', subject: 'english', by: 'shamima' },
   { id: 'l2', section: 'c10-a', subject: 'physics', by: 'delwar' },
-  { id: 'l3', section: 'c6-d', subject: 'bangla', by: 'kaniz' },
+  { id: 'l3', section: 'c6-b', subject: 'bangla', by: 'kaniz' },
 ];
 
-export const freeTeacherSeeds: (Omit<FreeTeacherRecord, 'teacherId'> & { by: PersonKey })[] = [
-  {
-    by: 'nasrin',
-    detail: { en: 'Mathematics, free until 11:25', bn: 'গণিত, ১১:২৫ পর্যন্ত ফাঁকা' },
-  },
-  {
-    by: 'golam',
-    detail: { en: 'Physics, free until 12:05', bn: 'পদার্থবিজ্ঞান, ১২:০৫ পর্যন্ত ফাঁকা' },
-  },
-  {
-    by: 'sadia',
-    detail: { en: 'English, free until 11:25', bn: 'ইংরেজি, ১১:২৫ পর্যন্ত ফাঁকা' },
-  },
-  {
-    by: 'habibur',
-    detail: { en: 'Bangla, free all day', bn: 'বাংলা, সারাদিন ফাঁকা' },
-  },
-];
+/** Teachers who can step in when they have no lesson. When that is comes from the routines. */
+export const standbyTeachers: readonly PersonKey[] = ['nasrin', 'golam', 'sadia', 'habibur'];
 
 export function schoolDay(
-  slug: string,
+  classesNow: number,
   uncovered: SchoolDay['uncovered'],
   availableTeachers: SchoolDay['availableTeachers'],
 ): SchoolDay {
-  const lessonsScheduled = scaled(64, slug);
   return {
     now: demoNow,
     periods,
-    lessonsScheduled,
-    lessonsRunning: lessonsScheduled - uncovered.length,
+    lessonsScheduled: classesNow,
+    lessonsRunning: classesNow - uncovered.length,
     uncovered,
     availableTeachers,
   };

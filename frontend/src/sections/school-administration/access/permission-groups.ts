@@ -22,6 +22,17 @@ export const permissionGroups = {
     'admissions.configure',
     'enrollments.manage',
   ],
+  teaching: [
+    'timetables.view',
+    'timetables.manage',
+    'timetables.publish',
+    'curriculum.view',
+    'curriculum.manage',
+    'curriculum.approve',
+    'curriculum.progress',
+    'planning.view',
+    'planning.manage',
+  ],
   students: [
     'students.view',
     'students.manage',
