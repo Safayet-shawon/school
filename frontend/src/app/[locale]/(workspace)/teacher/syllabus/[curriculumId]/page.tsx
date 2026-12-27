@@ -10,14 +10,25 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('Shell'))('nav_syllabus') };
 }
 
-export default async function Page({ params }: { params: Promise<{ curriculumId: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ curriculumId: string }>;
+  searchParams: Promise<{ sectionId?: string }>;
+}) {
   const session = await requireSession('curriculum.view', { anywhere: true });
-  const { curriculumId } = await params;
+  const [{ curriculumId }, { sectionId }] = await Promise.all([params, searchParams]);
   return (
     <Prefetched
       reads={[adminReads(session).reference, planningReads(session).syllabus(curriculumId)]}
     >
-      <SyllabusPage key={curriculumId} curriculumId={curriculumId} base="/teacher/syllabus" />
+      <SyllabusPage
+        key={curriculumId}
+        curriculumId={curriculumId}
+        base="/teacher/syllabus"
+        sectionId={sectionId}
+      />
     </Prefetched>
   );
 }
