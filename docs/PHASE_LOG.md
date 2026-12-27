@@ -83,7 +83,7 @@ GitHub's first run, on `988417c`, then failed in one of 251 browser tests: lette
 
 ### Corrections after the first independent review
 
-The review of `ccb9c8a` did not approve the phase and named three defects. Each was reproduced with a failing test before anything was changed.
+The review of `ccb9c8a` did not approve the phase and named three defects. The new tests were also run against the handlers of that commit: 23 of 46 fail there, and all three defects show exactly as the review described them.
 
 | Defect                                                                        | Reproduction                                                                                                                   | Now                                                                                                                                                                                                                   |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
