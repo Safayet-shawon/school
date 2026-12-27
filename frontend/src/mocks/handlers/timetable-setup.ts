@@ -7,13 +7,13 @@ import type {
   SchedulingSettingsInput,
   SchedulingSettingsUpdate,
   Session,
-  StatusChange,
+  PeriodTemplateStatusChange,
   WeeklyNeed,
   WeeklyNeedUpdate,
 } from '@/api/types';
 import { canEverywhere, scopesOf } from '@/platform/access/permissions';
 import { coversScope, reachesSection } from '@/platform/access/scopes';
-import { isTime, timesOverlap } from '@/shared/school-time';
+import { timesOverlap } from '@/shared/school-time';
 import { audit, changesBetween } from '../data/audit';
 import { yearClosed } from '../data/links';
 import { mappingName, plain } from '../data/names';
@@ -22,7 +22,6 @@ import { classRef } from '../data/students';
 import { templateView } from '../data/timetables';
 import type { AvailabilityRow, Dataset, PeriodTemplateRow } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -36,27 +35,26 @@ import {
 } from '../http';
 import { isTeacher, sectionsOf } from '../rules/academics';
 import { checkTemplate, coursesOf } from '../rules/scheduling';
+import { shapes } from '../rules/planning-shapes';
+import { bodyAs } from '../rules/shape';
 
 const locked = () => problem(409, 'record_locked', 'It is part of the history now');
 const inUse = (count: number) => problem(409, 'in_use', 'Used elsewhere', { count: String(count) });
 
-const name = (value: PeriodTemplateInput['name'] | undefined) => ({
-  en: String(value?.en ?? '').trim(),
-  bn: String(value?.bn ?? '').trim(),
-});
+const name = ({ en, bn }: PeriodTemplateInput['name']) => ({ en: en.trim(), bn: bn.trim() });
 
-/** Takes only what belongs in a template, whatever else was sent. */
+/** Takes only what belongs in a template. Its shape has been checked, so nothing gets lost. */
 const cleanTemplate = (input: PeriodTemplateInput): PeriodTemplateInput => ({
   name: name(input.name),
   yearId: input.yearId,
   shiftId: input.shiftId,
-  campusId: input.campusId ?? null,
-  days: (input.days ?? []).slice(0, 7).map((day) => ({
-    weekdays: [...new Set(day.weekdays ?? [])].sort(),
-    periods: (day.periods ?? []).slice(0, 30).map((period) => ({
-      id: String(period.id ?? ''),
+  campusId: input.campusId,
+  days: input.days.map((day) => ({
+    weekdays: day.weekdays.toSorted((a, b) => a - b),
+    periods: day.periods.map((period) => ({
+      id: period.id,
       kind: period.kind,
-      number: period.kind === 'lesson' ? period.number : null,
+      number: period.number,
       name: name(period.name),
       startsAt: period.startsAt,
       endsAt: period.endsAt,
@@ -86,7 +84,9 @@ const templates = [
   http.post(url('/period-templates'), async (info) => {
     const context = await open(info, 'timetables.manage');
     if (context instanceof Response) return context;
-    const input = cleanTemplate(await bodyOf<PeriodTemplateInput>(info.request));
+    const body = await bodyAs<PeriodTemplateInput>(info.request, shapes.template);
+    if (body instanceof Response) return body;
+    const input = cleanTemplate(body);
     return context.change((data) => {
       const fields = checkTemplate(data, input, null);
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
@@ -111,7 +111,8 @@ const templates = [
   http.put(url('/period-templates/:templateId'), async (info) => {
     const context = await open(info, 'timetables.manage');
     if (context instanceof Response) return context;
-    const body = await bodyOf<PeriodTemplateUpdate>(info.request);
+    const body = await bodyAs<PeriodTemplateUpdate>(info.request, shapes.templateUpdate);
+    if (body instanceof Response) return body;
     const input = cleanTemplate(body);
     return context.change((data) => {
       const row = data.periodTemplates.find((item) => item.id === info.params.templateId);
@@ -146,13 +147,15 @@ const templates = [
   http.post(url('/period-templates/:templateId/status'), async (info) => {
     const context = await open(info, 'timetables.manage');
     if (context instanceof Response) return context;
-    const { status, version } = await bodyOf<StatusChange>(info.request);
+    const body = await bodyAs<PeriodTemplateStatusChange>(info.request, shapes.templateStatus);
+    if (body instanceof Response) return body;
+    const { status, version, reason } = body;
     return context.change((data) => {
       const row = data.periodTemplates.find((item) => item.id === info.params.templateId);
       if (!row) return missing();
       if (row.version !== version) return stale();
       if (yearClosed(data, row.yearId)) return locked();
-      if ((status !== 'active' && status !== 'archived') || row.status === status) {
+      if (row.status === status) {
         return problem(409, 'conflict', `Cannot go from ${row.status} to ${status}`);
       }
       const using = data.timetables.filter(
@@ -173,17 +176,12 @@ const templates = [
         resourceId: row.id,
         resourceName: row.name,
         changes: [{ field: 'status', before: plain(before), after: plain(status) }],
+        reason: reasonOf(reason),
       });
       return HttpResponse.json(templateView(data, context.session, row));
     });
   }),
 ];
-
-const limits = {
-  maxLessonsPerDay: 12,
-  maxLessonsInRow: 12,
-  maxLessonsPerWeek: 60,
-} as const;
 
 const settings = [
   http.get(url('/scheduling-settings'), async (info) => {
@@ -195,7 +193,8 @@ const settings = [
   http.put(url('/scheduling-settings'), async (info) => {
     const context = await open(info, 'timetables.manage');
     if (context instanceof Response) return context;
-    const body = await bodyOf<SchedulingSettingsUpdate>(info.request);
+    const body = await bodyAs<SchedulingSettingsUpdate>(info.request, shapes.settings);
+    if (body instanceof Response) return body;
     // Deciding that nobody has to review a routine is up to whoever may publish one.
     if (!canEverywhere(context.session, 'timetables.publish')) {
       const now = context.read().scheduling;
@@ -207,19 +206,13 @@ const settings = [
       }
     }
     const input: SchedulingSettingsInput = {
-      requireReview: body.requireReview === true,
-      separateReviewer: body.separateReviewer === true,
+      requireReview: body.requireReview,
+      separateReviewer: body.separateReviewer,
       maxLessonsPerDay: body.maxLessonsPerDay,
       maxLessonsInRow: body.maxLessonsInRow,
       maxLessonsPerWeek: body.maxLessonsPerWeek,
-      examinationsPauseLessons: body.examinationsPauseLessons === true,
+      examinationsPauseLessons: body.examinationsPauseLessons,
     };
-    const fields: Record<string, string> = {};
-    for (const [key, most] of Object.entries(limits)) {
-      const value = input[key as keyof typeof limits];
-      if (!Number.isInteger(value) || value < 1 || value > most) fields[key] = 'number';
-    }
-    if (Object.keys(fields).length > 0) return fieldsProblem(fields);
     return context.change((data) => {
       if (data.scheduling.version !== body.version) return stale();
       const changes = changesBetween(data, data.scheduling, input);
@@ -295,7 +288,8 @@ const needs = [
   http.put(url('/weekly-needs/:mappingId'), async (info) => {
     const context = await open(info, 'timetables.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<WeeklyNeedUpdate>(info.request);
+    const body = await bodyAs<WeeklyNeedUpdate>(info.request, shapes.weeklyNeed);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = data.mappings.find((item) => item.id === info.params.mappingId);
       if (!row || !seesNeed(data, context.session, row)) return missing();
@@ -303,16 +297,9 @@ const needs = [
       if (yearClosed(data, row.yearId)) return locked();
       const saved = data.weeklyNeeds.find((item) => item.mappingId === row.id);
       if ((saved?.version ?? 0) !== body.version) return stale();
-      const whole = (value: number) => Number.isInteger(value) && value >= 0 && value <= 30;
-      const fields: Record<string, string> = {};
-      if (!whole(body.requiredPeriods)) fields.requiredPeriods = 'number';
-      if (body.recommendedPeriods !== null) {
-        if (!whole(body.recommendedPeriods)) fields.recommendedPeriods = 'number';
-        else if (body.recommendedPeriods < body.requiredPeriods) {
-          fields.recommendedPeriods = 'below_required';
-        }
+      if (body.recommendedPeriods !== null && body.recommendedPeriods < body.requiredPeriods) {
+        return fieldsProblem({ recommendedPeriods: 'below_required' });
       }
-      if (Object.keys(fields).length > 0) return fieldsProblem(fields);
       const next = {
         mappingId: row.id,
         version: body.version + 1,
@@ -380,7 +367,8 @@ const availability = [
   http.post(url('/availability'), async (info) => {
     const context = await open(info, 'timetables.manage');
     if (context instanceof Response) return context;
-    const body = await bodyOf<AvailabilityInput>(info.request);
+    const body = await bodyAs<AvailabilityInput>(info.request, shapes.availability);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const fields: Record<string, string> = {};
       const known =
@@ -391,13 +379,7 @@ const availability = [
             : body.kind === 'section' &&
               data.sections.some((row) => row.id === body.recordId && row.status === 'active');
       if (!known) fields.recordId = 'required';
-      if (!Number.isInteger(body.weekday) || body.weekday < 0 || body.weekday > 6) {
-        fields.weekday = 'required';
-      }
-      if (!isTime(body.startsAt)) fields.startsAt = 'required';
-      if (!isTime(body.endsAt)) fields.endsAt = 'required';
-      else if (!fields.startsAt && body.endsAt <= body.startsAt) fields.endsAt = 'time_range';
-      if (body.strength !== 'blocked' && body.strength !== 'avoid') fields.strength = 'required';
+      if (body.endsAt <= body.startsAt) fields.endsAt = 'time_range';
       const twice = data.availability.some(
         (row) =>
           row.kind === body.kind &&
@@ -416,7 +398,7 @@ const availability = [
         startsAt,
         endsAt,
         strength,
-        reason: reasonOf(body.reason).slice(0, 300),
+        reason: body.reason.trim(),
       };
       data.availability.push(row);
       audit(data, context.session, {

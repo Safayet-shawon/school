@@ -19,16 +19,20 @@ import {
   TwoColumns,
 } from '@/shared/forms/fields';
 import { bothLanguages, choice, day, optionalText, whole } from '@/shared/forms/schemas';
+import { useErrorText } from '@/shared/forms/use-error-text';
 import { useDates } from '@/shared/forms/use-dates';
 import { FormDrawer } from '@/shared/records/form-drawer';
 import type { Lookup } from '@/shared/records/reference';
+import { limits } from '../limits';
 import { useChange } from '../queries';
 
 const shape = z.object({
   title: bothLanguages(),
   termId: choice(),
-  objectives: optionalText(1000),
-  topics: z.array(z.object({ id: z.string(), title: bothLanguages() })),
+  objectives: optionalText(limits.objectives),
+  topics: z
+    .array(z.object({ id: z.string(), title: bothLanguages() }))
+    .check(z.maxLength(limits.topics, 'too_many_topics')),
   plannedLessons: whole(1, 100),
   targetDate: day(),
 });
@@ -134,7 +138,12 @@ export function ChapterForm({
         />
         <TargetDate reference={reference} />
       </TwoColumns>
-      <TextAreaField name="objectives" label={t('objectives')} hint={t('objectivesHint')} />
+      <TextAreaField
+        name="objectives"
+        label={t('objectives')}
+        hint={t('objectivesHint')}
+        most={limits.objectives}
+      />
       <Topics />
     </FormDrawer>
   );
@@ -159,6 +168,7 @@ function TargetDate({ reference }: { reference: AcademicReference }) {
 function Topics() {
   const t = useTranslations('Planning.syllabus');
   const format = useFormat();
+  const words = useErrorText();
   const { control } = useFormContext<Values>();
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -207,12 +217,17 @@ function Topics() {
         variant="secondary"
         size="sm"
         className="mt-3"
-        disabled={fields.length >= 40}
+        disabled={fields.length >= limits.topics}
         onClick={() => append({ id: '', title: { en: '', bn: '' } })}
       >
         <Plus aria-hidden />
         {t('addTopic')}
       </Button>
+      {fields.length >= limits.topics ? (
+        <p role="status" className="mt-2 text-caption text-ink-muted">
+          {words('too_many_topics')}
+        </p>
+      ) : null}
     </fieldset>
   );
 }

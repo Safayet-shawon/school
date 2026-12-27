@@ -13,8 +13,10 @@ import { Alert, SkeletonRows } from '@/design-system/components/states';
 import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
 import { useCan } from '@/platform/workspace-context';
+import { limits } from '@/shared/academic-planning/limits';
 import { useChange, useCoverOptions } from '@/shared/academic-planning/queries';
 import { useRefusal } from '@/shared/academic-planning/use-refusal';
+import { Letters } from '@/shared/forms/letters';
 import { useErrorText } from '@/shared/forms/use-error-text';
 import { useDates } from '@/shared/forms/use-dates';
 import { QueryView } from '@/shared/shell/query-view';
@@ -41,10 +43,12 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
   const [teacherId, setTeacherId] = useState('');
   const [reason, setReason] = useState('');
   const [missing, setMissing] = useState(false);
+  const tooLong = reason.trim().length > limits.reason;
   const teachers = query.data?.teachers ?? [];
   const submit = () => {
     const teacher = teachers.find((item) => item.id === teacherId);
     if (!lesson || !teacher || !reason.trim()) return setMissing(true);
+    if (tooLong) return;
     assign.mutate(
       { lessonId: lesson.id, teacherId, reason: reason.trim() },
       {
@@ -134,7 +138,14 @@ export function AssignDialog({ open, lesson, onClose }: AssignDialogProps) {
           label={admin('reason')}
           hint={admin('reasonHint')}
           required
-          error={missing && !reason.trim() ? words('required') : undefined}
+          error={
+            missing && !reason.trim()
+              ? words('required')
+              : tooLong
+                ? words('too_long', limits.reason)
+                : undefined
+          }
+          count={<Letters text={reason} most={limits.reason} />}
         >
           <Textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
         </Field>

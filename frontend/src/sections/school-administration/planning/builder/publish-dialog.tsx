@@ -15,9 +15,11 @@ import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
 import { useQueryKeys } from '@/platform/workspace-context';
+import { limits } from '@/shared/academic-planning/limits';
 import { useChange } from '@/shared/academic-planning/queries';
 import { useRefusal } from '@/shared/academic-planning/use-refusal';
 import { isCalendarDay } from '@/shared/calendar-day';
+import { Letters } from '@/shared/forms/letters';
 import { useDates } from '@/shared/forms/use-dates';
 import { useErrorText } from '@/shared/forms/use-error-text';
 import { addDays } from '@/shared/school-time';
@@ -55,6 +57,7 @@ export function PublishDialog({
   const [note, setNote] = useState('');
   const only = items.length === 1 ? items[0] : undefined;
   const valid = isCalendarDay(from);
+  const tooLong = note.trim().length > limits.reason;
 
   const check = useQuery({
     queryKey: keys.admin.planning.check(only?.id ?? '', `publish ${only?.version} ${from}`),
@@ -103,7 +106,7 @@ export function PublishDialog({
           </Button>
           <Button
             loading={publish.isPending}
-            disabled={!valid || blocking > 0}
+            disabled={!valid || blocking > 0 || tooLong}
             onClick={() =>
               publish.mutate(undefined, {
                 onSuccess: () => {
@@ -155,7 +158,13 @@ export function PublishDialog({
             <ConflictList conflicts={check.data.conflicts} />
           </div>
         ) : null}
-        <Field label={t('note')} hint={admin('reasonHint')} optionalText={common('optional')}>
+        <Field
+          label={t('note')}
+          hint={admin('reasonHint')}
+          optionalText={common('optional')}
+          error={tooLong ? words('too_long', limits.reason) : undefined}
+          count={<Letters text={note} most={limits.reason} />}
+        >
           <Textarea rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
         </Field>
       </div>

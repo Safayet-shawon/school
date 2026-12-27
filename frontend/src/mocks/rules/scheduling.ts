@@ -88,7 +88,7 @@ export function checkTemplate(
           fields[`${field}.number`] = 'number';
         } else if (numbers.has(number)) fields[`${field}.number`] = 'duplicate';
         else numbers.add(number);
-      }
+      } else if (period.number !== null) fields[`${field}.number`] = 'only_lessons';
       if (!isTime(period.startsAt)) fields[`${field}.startsAt`] = 'required';
       if (!isTime(period.endsAt)) fields[`${field}.endsAt`] = 'required';
       if (fields[`${field}.startsAt`] || fields[`${field}.endsAt`]) return;

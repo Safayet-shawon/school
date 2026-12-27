@@ -23,6 +23,7 @@ import {
   TimeField,
   TwoColumns,
 } from '@/shared/forms/fields';
+import { limits } from '@/shared/academic-planning/limits';
 import { choice, optionalText, time } from '@/shared/forms/schemas';
 import { useDates } from '@/shared/forms/use-dates';
 import { FormDrawer } from '@/shared/records/form-drawer';
@@ -44,7 +45,7 @@ const schema = z
     startsAt: time(),
     endsAt: time(),
     strength: z.enum(['blocked', 'avoid']),
-    reason: optionalText(300),
+    reason: optionalText(limits.absence),
   })
   .check(
     z.refine((value) => !value.startsAt || !value.endsAt || value.endsAt > value.startsAt, {
@@ -216,7 +217,12 @@ function Fields({ lookup }: { lookup: Lookup }) {
           { value: 'avoid', label: t('avoid'), hint: t('avoidHint') },
         ]}
       />
-      <TextAreaField name="reason" label={words('reason')} hint={t('reasonHint')} />
+      <TextAreaField
+        name="reason"
+        label={words('reason')}
+        hint={t('reasonHint')}
+        most={limits.absence}
+      />
     </>
   );
 }

@@ -23,17 +23,16 @@ import {
 import { choice, day, maybe, optionalText, text } from '@/shared/forms/schemas';
 import { useErrorText } from '@/shared/forms/use-error-text';
 import { FormDrawer } from '@/shared/records/form-drawer';
+import { limits } from '../limits';
 import { useChange, useLessonPlans } from '../queries';
 import { CourseFields, courseIds, courseKey, findCourse, usualTeacher } from './course-fields';
 
 const fileTypes = ['application/pdf', 'image/jpeg', 'image/png'] as const;
-const mostFiles = 5;
-const mostBytes = 5 * 1024 * 1024;
 
 const shape = z.object({
   kind: z.enum(['homework', 'classwork']),
   title: text(120),
-  instructions: text(2000),
+  instructions: text(limits.instructions),
   course: choice(),
   teacherId: choice(),
   chapterId: maybe(),
@@ -41,7 +40,7 @@ const shape = z.object({
   assignedOn: day(),
   dueOn: day(),
   files: z.array(z.custom<HomeworkFile>()),
-  reason: optionalText(300),
+  reason: optionalText(limits.reason),
 });
 type Values = z.infer<typeof shape>;
 
@@ -132,7 +131,13 @@ export function HomeworkForm({
     >
       <Fields options={options} homework={homework} plan={plan} userId={userId} />
       {published ? (
-        <TextAreaField name="reason" label={t('amendReason')} hint={t('amendHint')} required />
+        <TextAreaField
+          name="reason"
+          label={t('amendReason')}
+          hint={t('amendHint')}
+          required
+          most={limits.reason}
+        />
       ) : null}
     </FormDrawer>
   );
@@ -181,7 +186,12 @@ function Fields({
         options={choices}
       />
       <TextField name="title" label={t('homeworkTitle')} required />
-      <TextAreaField name="instructions" label={t('instructions')} required />
+      <TextAreaField
+        name="instructions"
+        label={t('instructions')}
+        required
+        most={limits.instructions}
+      />
       <TwoColumns>
         <DateField name="assignedOn" label={t('assignedOn')} />
         <DateField name="dueOn" label={t('dueOn')} />
@@ -197,18 +207,24 @@ function Files() {
   const words = useErrorText();
   const format = useFormat();
   const input = useRef<HTMLInputElement>(null);
-  const [refused, setRefused] = useState(false);
+  const [refused, setRefused] = useState<readonly string[]>([]);
   const { watch, setValue, formState } = useFormContext<Values>();
   const files = watch('files');
   const add = (chosen: FileList | null) => {
-    const good = [...(chosen ?? [])].flatMap((file): HomeworkFile[] => {
-      const contentType = fileTypes.find((type) => type === file.type);
-      return contentType && file.size > 0 && file.size <= mostBytes && file.name.length <= 120
-        ? [{ name: file.name, contentType, size: file.size }]
-        : [];
-    });
-    const next = [...files, ...good].slice(0, mostFiles);
-    setRefused(next.length < files.length + (chosen?.length ?? 0));
+    const next = [...files];
+    const left: string[] = [];
+    for (const { name, type, size } of chosen ?? []) {
+      const contentType = fileTypes.find((item) => item === type);
+      const fits =
+        size > 0 &&
+        size <= limits.fileBytes &&
+        name.length <= limits.name &&
+        next.length < limits.files;
+      if (contentType && fits) next.push({ name, contentType, size });
+      else left.push(name);
+    }
+    // Whatever was not added is named, so nobody believes it is there.
+    setRefused(left);
     setValue('files', next, { shouldDirty: true });
     if (input.current) input.current.value = '';
   };
@@ -255,14 +271,18 @@ function Files() {
         variant="secondary"
         size="sm"
         className="mt-2"
-        disabled={files.length >= mostFiles}
+        disabled={files.length >= limits.files}
         onClick={() => input.current?.click()}
       >
         <Paperclip aria-hidden />
         {t('addFile')}
       </Button>
       <FieldError
-        message={refused ? t('fileRefused') : words(formState.errors.files?.message as string)}
+        message={
+          refused.length > 0
+            ? t('filesRefused', { names: refused.join(', ') })
+            : words(formState.errors.files?.message as string)
+        }
       />
     </fieldset>
   );

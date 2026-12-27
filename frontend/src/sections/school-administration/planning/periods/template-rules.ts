@@ -1,5 +1,6 @@
 import * as z from 'zod/mini';
 import type { PeriodKind, TemplatePeriod, Weekday } from '@/api/types';
+import { limits } from '@/shared/academic-planning/limits';
 import { bothLanguages, choice, maybe, time } from '@/shared/forms/schemas';
 import { lengthOf, minutesOf, timesOverlap } from '@/shared/school-time';
 
@@ -17,7 +18,7 @@ const period = z.object({
 const day = z
   .object({
     weekdays: z.array(z.custom<Weekday>()).check(z.minLength(1, 'required')),
-    periods: z.array(period),
+    periods: z.array(period).check(z.maxLength(limits.periods, 'too_many_periods')),
   })
   .check((context) => {
     const { periods } = context.value;
@@ -47,7 +48,9 @@ export const templateSchema = z
     yearId: choice(),
     shiftId: choice(),
     campusId: maybe(),
-    days: z.array(day).check(z.minLength(1, 'required')),
+    days: z
+      .array(day)
+      .check(z.minLength(1, 'required'), z.maxLength(limits.dayGroups, 'too_many_day_groups')),
   })
   .check((context) => {
     const taken = new Set<Weekday>();

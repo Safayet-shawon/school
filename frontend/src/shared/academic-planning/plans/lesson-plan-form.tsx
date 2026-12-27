@@ -22,6 +22,7 @@ import { choice, day, ids, maybe, optionalText, text, whole } from '@/shared/for
 import { useDates } from '@/shared/forms/use-dates';
 import { FormDrawer } from '@/shared/records/form-drawer';
 import { lengthOf } from '@/shared/school-time';
+import { limits } from '../limits';
 import { useChange, useSchedule } from '../queries';
 import { CourseFields, courseIds, courseKey, findCourse, usualTeacher } from './course-fields';
 
@@ -34,10 +35,10 @@ const schema = z.object({
   date: day(),
   lessonId: maybe(),
   durationMinutes: whole(5, 240),
-  objectives: text(1000),
-  activities: optionalText(2000),
-  materials: optionalText(1000),
-  notes: optionalText(1000),
+  objectives: text(limits.objectives),
+  activities: optionalText(limits.activities),
+  materials: optionalText(limits.materials),
+  notes: optionalText(limits.planNotes),
 });
 type Values = z.infer<typeof schema>;
 
@@ -179,10 +180,10 @@ function Fields({
         />
       </TwoColumns>
       <NumberField name="durationMinutes" label={t('duration')} min={5} max={240} />
-      <TextAreaField name="objectives" label={t('objectives')} required />
-      <TextAreaField name="activities" label={t('activities')} />
-      <TextAreaField name="materials" label={t('materials')} />
-      <TextAreaField name="notes" label={t('notes')} />
+      <TextAreaField name="objectives" label={t('objectives')} required most={limits.objectives} />
+      <TextAreaField name="activities" label={t('activities')} most={limits.activities} />
+      <TextAreaField name="materials" label={t('materials')} most={limits.materials} />
+      <TextAreaField name="notes" label={t('notes')} most={limits.planNotes} />
     </>
   );
 }

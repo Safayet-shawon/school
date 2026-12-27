@@ -3150,6 +3150,11 @@ export interface components {
             en: string;
             bn: string;
         };
+        /** @description A name a person entered. Both languages are needed, and neither is ever cut to size. */
+        LocalizedName: {
+            en: string;
+            bn: string;
+        };
         /** @enum {string} */
         WorkspaceId: "admin" | "leadership" | "teacher" | "examinations" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus";
         /**
@@ -4852,7 +4857,7 @@ export interface components {
             kind: components["schemas"]["PeriodKind"];
             /** @description Only for lessons */
             number: number | null;
-            name: components["schemas"]["LocalizedText"];
+            name: components["schemas"]["LocalizedName"];
             /** @description 08:15 */
             startsAt: string;
             endsAt: string;
@@ -4863,12 +4868,17 @@ export interface components {
             periods: components["schemas"]["TemplatePeriod"][];
         };
         PeriodTemplateInput: {
-            name: components["schemas"]["LocalizedText"];
+            name: components["schemas"]["LocalizedName"];
             yearId: string;
             shiftId: string;
             /** @description Null when every campus uses it */
             campusId: string | null;
             days: components["schemas"]["TemplateDay"][];
+        };
+        PeriodTemplateStatusChange: {
+            status: components["schemas"]["RecordStatus"];
+            version: number;
+            reason?: string;
         };
         PeriodTemplateUpdate: components["schemas"]["PeriodTemplateInput"] & {
             version: number;
@@ -5261,13 +5271,13 @@ export interface components {
         CurriculumStatus: "draft" | "approved" | "superseded";
         SyllabusTopic: {
             id: string;
-            title: components["schemas"]["LocalizedText"];
+            title: components["schemas"]["LocalizedName"];
         };
         SyllabusChapter: {
-            /** @description Stays the same in every later version, so progress stays connected */
+            /** @description Stays the same in every later version, so progress stays connected. A chapter or topic with an ID the syllabus does not hold is new and gets its own. The same ID twice is refused. */
             id: string;
             termId: string;
-            title: components["schemas"]["LocalizedText"];
+            title: components["schemas"]["LocalizedName"];
             objectives: string;
             topics: components["schemas"]["SyllabusTopic"][];
             plannedLessons: number;
@@ -5381,6 +5391,11 @@ export interface components {
         };
         /** @enum {string} */
         PlanStatus: "draft" | "published" | "archived";
+        PlanStatusChange: {
+            status: components["schemas"]["PlanStatus"];
+            version: number;
+            reason?: string;
+        };
         ChapterRef: {
             curriculumId: string;
             id: string;
@@ -10382,7 +10397,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusChange"];
+                "application/json": components["schemas"]["PeriodTemplateStatusChange"];
             };
         };
         responses: {
@@ -11448,7 +11463,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusChange"];
+                "application/json": components["schemas"]["PlanStatusChange"];
             };
         };
         responses: {
@@ -11597,7 +11612,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusChange"];
+                "application/json": components["schemas"]["PlanStatusChange"];
             };
         };
         responses: {

@@ -10,6 +10,7 @@ import type {
   TimetableUpdate,
   TimetableWithdrawal,
 } from '@/api/types';
+import { limits } from '@/shared/academic-planning/limits';
 import { isCalendarDay } from '@/shared/calendar-day';
 import { addDays, timesOverlap } from '@/shared/school-time';
 import { clock, today } from '../clock';
@@ -54,6 +55,8 @@ import {
   timetableName,
   windowOf,
 } from '../rules/scheduling';
+import { shapes } from '../rules/planning-shapes';
+import { bodyAs } from '../rules/shape';
 
 const locked = () => problem(409, 'record_locked', 'This academic year is closed');
 const clashes = (count: number) =>
@@ -90,23 +93,18 @@ function note(
 }
 
 /** Entries that name records which do not exist are refused. Anything else may stay in a draft. */
-function entriesFrom(data: Dataset, sent: unknown, before: readonly TimetableEntry[]) {
-  if (!Array.isArray(sent) || sent.length > 200) return undefined;
+function entriesFrom(data: Dataset, sent: readonly TimetableEntry[]) {
   const seen = new Set<string>();
   const entries: TimetableEntry[] = [];
-  for (const { id, weekday, periodId, subjectId, teacherId, roomId } of sent as TimetableEntry[]) {
+  for (const { id, weekday, periodId, subjectId, teacherId, roomId } of sent) {
     const known =
-      Number.isInteger(weekday) &&
-      weekday >= 0 &&
-      weekday <= 6 &&
-      typeof periodId === 'string' &&
       data.subjects.some((row) => row.id === subjectId) &&
       (teacherId === null || data.members.some((row) => row.userId === teacherId)) &&
       (roomId === null || data.rooms.some((row) => row.id === roomId));
     if (!known || seen.has(id)) return undefined;
     seen.add(id);
     entries.push({
-      id: before.some((row) => row.id === id) ? id : String(id),
+      id,
       weekday,
       periodId,
       subjectId,
@@ -122,9 +120,6 @@ const badEntries = () =>
     entries: 'unknown',
   });
 
-const mostPublications = 60;
-const longestNote = 500;
-
 /**
  * A publication as the contract describes it, or an answer that says what is wrong. Nothing is
  * cut to size: whoever sends more than allowed has to learn that none of it was published.
@@ -133,7 +128,7 @@ async function publicationFrom(request: Request) {
   const body = await bodyOf<Partial<TimetablePublication> | null>(request).catch(() => null);
   const items: unknown = body?.items;
   if (!Array.isArray(items) || items.length === 0) return fieldsProblem({ items: 'required' });
-  if (items.length > mostPublications) return fieldsProblem({ items: 'too_many_routines' });
+  if (items.length > limits.routines) return fieldsProblem({ items: 'too_many_routines' });
   const wellFormed = (items as (Partial<TimetablePublication['items'][number]> | null)[]).every(
     (item) => typeof item?.id === 'string' && item.id !== '' && Number.isInteger(item.version),
   );
@@ -142,7 +137,7 @@ async function publicationFrom(request: Request) {
   if (!isCalendarDay(effectiveFrom)) return fieldsProblem({ effectiveFrom: 'required' });
   const note: unknown = body?.note ?? '';
   if (typeof note !== 'string') return fieldsProblem({ note: 'unknown' });
-  if (note.length > longestNote) return fieldsProblem({ note: 'too_long' });
+  if (note.length > limits.reason) return fieldsProblem({ note: 'too_long' });
   return { items: items as TimetablePublication['items'], effectiveFrom, note };
 }
 
@@ -246,7 +241,8 @@ const drafting = [
   http.post(url('/timetables'), async (info) => {
     const context = await open(info, 'timetables.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<TimetableCreate>(info.request);
+    const body = await bodyAs<TimetableCreate>(info.request, shapes.timetable);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const section = sectionBy(data, body.sectionId);
       if (!section || !reachesCourse(context.session, 'timetables.manage', section)) {
@@ -300,7 +296,8 @@ const drafting = [
   http.put(url('/timetables/:timetableId'), async (info) => {
     const context = await open(info, 'timetables.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<TimetableUpdate>(info.request);
+    const body = await bodyAs<TimetableUpdate>(info.request, shapes.timetableUpdate);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = find(context, data, info.params.timetableId);
       if (!row) return missing();
@@ -313,7 +310,7 @@ const drafting = [
       }
       const template = templateBy(data, body.templateId);
       if (!templateFits(template, section)) return fieldsProblem({ templateId: 'required' });
-      const entries = entriesFrom(data, body.entries, row.entries);
+      const entries = entriesFrom(data, body.entries);
       if (!entries) return badEntries();
       const known = new Set(row.entries.map((entry) => entry.id));
       const next = entries.map((entry) =>
@@ -365,12 +362,12 @@ const drafting = [
   http.post(url('/timetables/check'), async (info) => {
     const context = await open(info, 'timetables.view', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<TimetableCheckRequest>(info.request);
+    const body = await bodyAs<TimetableCheckRequest>(info.request, shapes.timetableCheck);
+    if (body instanceof Response) return body;
     const data = context.read();
     const candidate = candidateFrom(context, data, body);
     if (candidate instanceof Response) return candidate;
-    const from = isCalendarDay(body.effectiveFrom) ? body.effectiveFrom : undefined;
-    const window = windowOf(data, candidate.sectionId, today(), from);
+    const window = windowOf(data, candidate.sectionId, today(), body.effectiveFrom);
     const conflicts = checkFor(data, context.session, candidate, window);
     return HttpResponse.json({
       conflicts,
@@ -382,7 +379,8 @@ const drafting = [
   http.post(url('/timetables/suggestions'), async (info) => {
     const context = await open(info, 'timetables.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<SuggestionRequest>(info.request);
+    const body = await bodyAs<SuggestionRequest>(info.request, shapes.suggestions);
+    if (body instanceof Response) return body;
     const data = context.read();
     const candidate = candidateFrom(context, data, body);
     if (candidate instanceof Response) return candidate;
@@ -409,7 +407,7 @@ function candidateFrom(
   if (!templateFits(templateBy(data, body.templateId), sectionBy(data, row.sectionId)!)) {
     return fieldsProblem({ templateId: 'required' });
   }
-  const entries = entriesFrom(data, body.entries, row.entries);
+  const entries = entriesFrom(data, body.entries);
   if (!entries) return badEntries();
   return { ...row, templateId: body.templateId, entries };
 }
@@ -418,7 +416,8 @@ const publishing = [
   http.post(url('/timetables/:timetableId/review'), async (info) => {
     const context = await open(info, 'timetables.publish', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<TimetableReview>(info.request);
+    const body = await bodyAs<TimetableReview>(info.request, shapes.review);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = find(context, data, info.params.timetableId);
       if (!row) return missing();
@@ -456,7 +455,6 @@ const publishing = [
         });
         return HttpResponse.json(timetableView(data, context.session, row));
       }
-      if (body.step !== 'approve') return fieldsProblem({ step: 'unknown' });
       if (row.status !== 'draft') return problem(409, 'conflict', 'It is not a draft any more');
       if (data.scheduling.separateReviewer && row.changedById === context.session.user.id) {
         return problem(409, 'conflict', 'Someone else has to review it', {
@@ -565,7 +563,8 @@ const publishing = [
   http.post(url('/timetables/:timetableId/withdrawal'), async (info) => {
     const context = await open(info, 'timetables.publish', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<TimetableWithdrawal>(info.request);
+    const body = await bodyAs<TimetableWithdrawal>(info.request, shapes.withdrawal);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = find(context, data, info.params.timetableId);
       if (!row) return missing();

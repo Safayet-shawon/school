@@ -41,10 +41,8 @@ import {
 } from '../data/schedule';
 import { mainEnrollment, sectionOf, studentOfMember } from '../data/students';
 import type { CoverRow, Dataset } from '../data/types';
-import { schoolDayView } from '../data/views';
-import { demoDate, uncoveredTime } from '../fixtures/school';
+import { absenceOn, schoolDayView } from '../data/views';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -59,6 +57,8 @@ import {
   type Context,
 } from '../http';
 import { isTeacher } from '../rules/academics';
+import { shapes } from '../rules/planning-shapes';
+import { bodyAs } from '../rules/shape';
 
 const scoped = { everywhere: false };
 const mostDays = 42;
@@ -329,7 +329,9 @@ const covers = [
   http.post(url('/cover-assignments'), async (info) => {
     const context = await open(info, 'cover.assign', scoped);
     if (context instanceof Response) return context;
-    const { lessonId, teacherId, reason } = await bodyOf<CoverRequest>(info.request);
+    const body = await bodyAs<CoverRequest>(info.request, shapes.cover);
+    if (body instanceof Response) return body;
+    const { lessonId, teacherId, reason } = body;
 
     if (!String(lessonId).includes('~')) {
       // The overview's school day answers with the whole school, so it needs the whole school.
@@ -342,17 +344,15 @@ const covers = [
           day.uncovered.some((item) => item.id === lessonId) &&
           data.lessons.find((item) => item.id === lessonId);
         const offered = day.availableTeachers.some((item) => item.id === teacherId);
-        const time = { date: demoDate, ...uncoveredTime };
-        if (!lesson || !offered || !isFree(data, teacherId, time)) {
-          return problem(409, 'conflict', 'Already covered or teacher busy');
+        const taken = () => problem(409, 'conflict', 'Already covered or teacher busy');
+        if (!lesson || !offered) return taken();
+        const { teacherId: away, ...facts } = absenceOn(data, lesson);
+        if (!isFree(data, teacherId, facts)) {
+          return taken();
         }
-        const { sectionId, subjectId } = lesson;
         assign(context, data, {
-          ...time,
-          sectionId,
-          subjectId,
-          roomId: sectionBy(data, sectionId)!.roomId,
-          regularTeacherId: lesson.teacherId,
+          ...facts,
+          regularTeacherId: away,
           teacherId,
           reason: reasonOf(reason),
         });
@@ -442,7 +442,8 @@ const covers = [
   http.post(url('/cover-assignments/:coverId/cancellation'), async (info) => {
     const context = await open(info, 'cover.assign', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<CoverCancellation>(info.request);
+    const body = await bodyAs<CoverCancellation>(info.request, shapes.coverCancellation);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = data.covers.find((item) => item.id === info.params.coverId);
       const section = row && sectionBy(data, row.sectionId);

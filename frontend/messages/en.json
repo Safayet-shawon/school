@@ -20,7 +20,9 @@
     "choose": "Choose",
     "inEnglish": "English",
     "inBangla": "Bangla",
-    "fixThis": "Check this"
+    "fixThis": "Check this",
+    "letters": "{used} of {most} letters",
+    "tooLong": "Too long. Use at most {most} letters."
   },
   "Problems": {
     "invalid_credentials": "The ID or password is not correct. Check both and try again.",

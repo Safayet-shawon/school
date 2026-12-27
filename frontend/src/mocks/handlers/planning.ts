@@ -9,10 +9,9 @@ import type {
   PlanningOptions,
   PlanStatus,
   Session,
-  StatusChange,
+  PlanStatusChange,
 } from '@/api/types';
 import { can } from '@/platform/access/permissions';
-import { isCalendarDay } from '@/shared/calendar-day';
 import { daysBetween } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
@@ -31,7 +30,6 @@ import {
 import { yearRef } from '../data/students';
 import type { Dataset, HomeworkRow, LessonPlanRow } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -49,6 +47,8 @@ import {
 import type { Fields } from '../rules/academics';
 import { coursesOf } from '../rules/scheduling';
 import { lessonsSeen, rangeOf } from './schedules';
+import { shapes } from '../rules/planning-shapes';
+import { bodyAs } from '../rules/shape';
 
 const scoped = { everywhere: false };
 const locked = () => problem(409, 'record_locked', 'This academic year is closed');
@@ -132,13 +132,6 @@ function homeworkView(data: Dataset, session: Session, row: HomeworkRow): Homewo
   };
 }
 
-const trimmed = (value: unknown, most: number, fields: Fields, key: string, needed = false) => {
-  const text = String(value ?? '').trim();
-  if (needed && !text) fields[key] = 'required';
-  else if (text.length > most) fields[key] = 'too_long';
-  return text;
-};
-
 /** The section, subject and teacher have to be one course of the subject plans. */
 function checkCourse(
   data: Dataset,
@@ -175,29 +168,24 @@ function cleanPlan(data: Dataset, body: LessonPlanInput, before?: LessonPlanRow)
   const fields: Fields = {};
   const { curriculumId, chapter } = checkCourse(data, fields, body, before);
   const input: LessonPlanInput = {
-    title: trimmed(body.title, 120, fields, 'title', true),
+    title: body.title.trim(),
     sectionId: body.sectionId,
     subjectId: body.subjectId,
     teacherId: body.teacherId,
     date: body.date,
-    lessonId: body.lessonId || null,
-    chapterId: body.chapterId || null,
-    topicIds: [...new Set(Array.isArray(body.topicIds) ? body.topicIds : [])],
-    objectives: trimmed(body.objectives, 1000, fields, 'objectives', true),
-    activities: trimmed(body.activities, 2000, fields, 'activities'),
-    materials: trimmed(body.materials, 1000, fields, 'materials'),
+    lessonId: body.lessonId,
+    chapterId: body.chapterId,
+    topicIds: body.topicIds,
+    objectives: body.objectives.trim(),
+    activities: body.activities.trim(),
+    materials: body.materials.trim(),
     durationMinutes: body.durationMinutes,
-    notes: trimmed(body.notes, 1000, fields, 'notes'),
+    notes: body.notes.trim(),
   };
-  if (!isCalendarDay(input.date)) fields.date = 'required';
-  else if (!insideYear(data, input.sectionId, input.date)) fields.date = 'outside';
+  if (!insideYear(data, input.sectionId, input.date)) fields.date = 'outside';
   else if (!calendarOn(data, input.date).open) fields.date = 'closed_day';
   if (input.topicIds.some((id) => !chapter?.topics.some((topic) => topic.id === id))) {
     fields.topicIds = 'unknown';
-  }
-  const { durationMinutes } = input;
-  if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 240) {
-    fields.durationMinutes = 'number';
   }
   if (input.lessonId && input.lessonId !== before?.lessonId) {
     const lesson = findLesson(data, input.lessonId);
@@ -212,47 +200,29 @@ function cleanPlan(data: Dataset, body: LessonPlanInput, before?: LessonPlanRow)
   return { input: { ...input, curriculumId }, fields };
 }
 
-const fileTypes = ['application/pdf', 'image/jpeg', 'image/png'];
-
 function cleanHomework(data: Dataset, session: Session, body: HomeworkInput, before?: HomeworkRow) {
   const fields: Fields = {};
   const { curriculumId } = checkCourse(data, fields, body, before);
-  const files = Array.isArray(body.files) ? body.files : [];
   const input: HomeworkInput = {
     kind: body.kind,
-    title: trimmed(body.title, 120, fields, 'title', true),
-    instructions: trimmed(body.instructions, 2000, fields, 'instructions', true),
+    title: body.title.trim(),
+    instructions: body.instructions.trim(),
     sectionId: body.sectionId,
     subjectId: body.subjectId,
     teacherId: body.teacherId,
-    lessonPlanId: body.lessonPlanId || null,
-    chapterId: body.chapterId || null,
+    lessonPlanId: body.lessonPlanId,
+    chapterId: body.chapterId,
     assignedOn: body.assignedOn,
     dueOn: body.dueOn,
-    files: files.map(({ name, contentType, size }) => ({
-      name: String(name ?? '').trim(),
+    files: body.files.map(({ name, contentType, size }) => ({
+      name: name.trim(),
       contentType,
       size,
     })),
   };
-  if (input.kind !== 'homework' && input.kind !== 'classwork') fields.kind = 'required';
-  if (!isCalendarDay(input.assignedOn)) fields.assignedOn = 'required';
-  else if (!insideYear(data, input.sectionId, input.assignedOn)) fields.assignedOn = 'outside';
-  if (!isCalendarDay(input.dueOn)) fields.dueOn = 'required';
-  else if (!insideYear(data, input.sectionId, input.dueOn)) fields.dueOn = 'outside';
+  if (!insideYear(data, input.sectionId, input.assignedOn)) fields.assignedOn = 'outside';
+  if (!insideYear(data, input.sectionId, input.dueOn)) fields.dueOn = 'outside';
   else if (!fields.assignedOn && input.dueOn < input.assignedOn) fields.dueOn = 'range';
-  const goodFiles =
-    files.length <= 5 &&
-    input.files.every(
-      ({ name, contentType, size }) =>
-        name.length > 0 &&
-        name.length <= 120 &&
-        fileTypes.includes(contentType) &&
-        Number.isInteger(size) &&
-        size > 0 &&
-        size <= 5_242_880,
-    );
-  if (!goodFiles) fields.files = 'file';
   if (input.lessonPlanId) {
     const plan = data.lessonPlans.find((row) => row.id === input.lessonPlanId);
     const fits =
@@ -303,17 +273,17 @@ function changeStatus(
   data: Dataset,
   resource: Kind,
   row: Row,
-  { status, version }: StatusChange,
+  { status, version, reason }: PlanStatusChange,
 ) {
   if (row.version !== version) return stale();
-  if (!moves[row.status].includes(status as PlanStatus)) {
+  if (!moves[row.status].includes(status)) {
     return problem(409, 'conflict', `Cannot go from ${row.status} to ${status}`);
   }
   if (status === 'published' && 'dueOn' in row && row.dueOn < today()) {
     return fieldsProblem({ dueOn: 'past' });
   }
   const before = row.status;
-  row.status = status as PlanStatus;
+  row.status = status;
   row.version += 1;
   audit(data, context.session, {
     action: status === 'archived' ? 'archived' : before === 'archived' ? 'restored' : 'published',
@@ -321,6 +291,7 @@ function changeStatus(
     resourceId: row.id,
     resourceName: nameOf(data, row),
     changes: [{ field: 'status', before: plain(before), after: plain(status) }],
+    reason: reasonOf(reason),
   });
   return undefined;
 }
@@ -364,7 +335,8 @@ const lessonPlans = [
   http.post(url('/lesson-plans'), async (info) => {
     const context = await open(info, 'planning.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<LessonPlanInput>(info.request);
+    const body = await bodyAs<LessonPlanInput>(info.request, shapes.lessonPlan);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const refusal = placeProblem(context, data, body);
       if (refusal) return refusal;
@@ -394,7 +366,8 @@ const lessonPlans = [
   http.put(url('/lesson-plans/:planId'), async (info) => {
     const context = await open(info, 'planning.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<LessonPlanUpdate>(info.request);
+    const body = await bodyAs<LessonPlanUpdate>(info.request, shapes.lessonPlanUpdate);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = changing(context, data, data.lessonPlans, info.params.planId);
       if (row instanceof Response) return row;
@@ -423,7 +396,8 @@ const lessonPlans = [
   http.post(url('/lesson-plans/:planId/status'), async (info) => {
     const context = await open(info, 'planning.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<StatusChange>(info.request);
+    const body = await bodyAs<PlanStatusChange>(info.request, shapes.planStatus);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = changing(context, data, data.lessonPlans, info.params.planId);
       if (row instanceof Response) return row;
@@ -461,7 +435,8 @@ const homework = [
   http.post(url('/homework'), async (info) => {
     const context = await open(info, 'planning.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<HomeworkInput>(info.request);
+    const body = await bodyAs<HomeworkInput>(info.request, shapes.homework);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const refusal = placeProblem(context, data, body);
       if (refusal) return refusal;
@@ -497,7 +472,8 @@ const homework = [
   http.put(url('/homework/:homeworkId'), async (info) => {
     const context = await open(info, 'planning.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<HomeworkUpdate>(info.request);
+    const body = await bodyAs<HomeworkUpdate>(info.request, shapes.homeworkUpdate);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = changing(context, data, data.homework, info.params.homeworkId);
       if (row instanceof Response) return row;
@@ -545,7 +521,8 @@ const homework = [
   http.post(url('/homework/:homeworkId/status'), async (info) => {
     const context = await open(info, 'planning.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<StatusChange>(info.request);
+    const body = await bodyAs<PlanStatusChange>(info.request, shapes.planStatus);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = changing(context, data, data.homework, info.params.homeworkId);
       if (row instanceof Response) return row;

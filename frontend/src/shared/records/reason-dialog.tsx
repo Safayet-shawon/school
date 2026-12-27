@@ -6,6 +6,9 @@ import { Field } from '@/design-system/components/field';
 import { Textarea } from '@/design-system/components/input';
 import { ConfirmDialog } from '@/design-system/components/overlay';
 import { Alert } from '@/design-system/components/states';
+import { limits } from '@/shared/academic-planning/limits';
+import { Letters } from '@/shared/forms/letters';
+import { useErrorText } from '@/shared/forms/use-error-text';
 
 interface ReasonDialogProps {
   open: boolean;
@@ -25,6 +28,7 @@ interface ReasonDialogProps {
 export function ReasonDialog({ reason: rule, problem, onConfirm, ...dialog }: ReasonDialogProps) {
   const t = useTranslations('Admin');
   const common = useTranslations('Common');
+  const words = useErrorText();
   const [reason, setReason] = useState('');
   const [missing, setMissing] = useState(false);
   return (
@@ -34,6 +38,7 @@ export function ReasonDialog({ reason: rule, problem, onConfirm, ...dialog }: Re
       onConfirm={() => {
         const text = reason.trim();
         setMissing(rule === 'required' && !text);
+        if (text.length > limits.reason) return;
         if (rule !== 'required' || text) onConfirm(text);
       }}
     >
@@ -42,7 +47,14 @@ export function ReasonDialog({ reason: rule, problem, onConfirm, ...dialog }: Re
         <Field
           label={t('common.reason')}
           hint={t('common.reasonHint')}
-          error={missing ? t('errors.required') : undefined}
+          error={
+            missing && !reason.trim()
+              ? t('errors.required')
+              : reason.trim().length > limits.reason
+                ? words('too_long', limits.reason)
+                : undefined
+          }
+          count={<Letters text={reason} most={limits.reason} />}
           required={rule === 'required'}
           optionalText={rule === 'required' ? undefined : common('optional')}
         >

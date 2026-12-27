@@ -12,6 +12,7 @@ import { FieldError } from '@/design-system/components/field';
 import { toast } from '@/design-system/components/toast';
 import { useFormat } from '@/i18n/use-format';
 import { useWorkspace } from '@/platform/workspace-context';
+import { limits } from '@/shared/academic-planning/limits';
 import { useChange } from '@/shared/academic-planning/queries';
 import {
   BothLanguages,
@@ -134,6 +135,7 @@ function Days({ days }: { days: readonly Weekday[] }) {
       ))}
       <Button
         variant="secondary"
+        disabled={fields.length >= limits.dayGroups}
         onClick={() =>
           append({
             weekdays: days.filter((day) => !used.includes(day)),
@@ -173,6 +175,7 @@ function Day({
         periods?: { message?: string; root?: { message?: string } };
       }
     | undefined;
+  const full = fields.length >= limits.periods;
   const add = (kind: 'lesson' | 'break') =>
     append(nextPeriod(getValues(`days.${index}.periods`), kind));
   return (
@@ -228,15 +231,20 @@ function Day({
       </ol>
       <FieldError message={words(errors?.periods?.message ?? errors?.periods?.root?.message)} />
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" onClick={() => add('lesson')}>
+        <Button variant="secondary" size="sm" disabled={full} onClick={() => add('lesson')}>
           <Plus aria-hidden />
           {t('addPeriod')}
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => add('break')}>
+        <Button variant="secondary" size="sm" disabled={full} onClick={() => add('break')}>
           <Plus aria-hidden />
           {t('addBreak')}
         </Button>
       </div>
+      {full ? (
+        <p role="status" className="mt-2 text-caption text-ink-muted">
+          {words('too_many_periods')}
+        </p>
+      ) : null}
     </section>
   );
 }

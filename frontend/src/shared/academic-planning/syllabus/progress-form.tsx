@@ -10,6 +10,7 @@ import { useLocalized } from '@/i18n/localized';
 import { ChecksField, NumberField, RadioField, TextAreaField } from '@/shared/forms/fields';
 import { ids, optionalText, whole } from '@/shared/forms/schemas';
 import { FormDrawer } from '@/shared/records/form-drawer';
+import { limits } from '../limits';
 import { useChange } from '../queries';
 
 export const progressStatuses = [
@@ -23,7 +24,7 @@ const schema = z.object({
   status: z.enum(progressStatuses),
   topicIds: ids(),
   lessonsTaught: whole(0, 200),
-  note: optionalText(500),
+  note: optionalText(limits.reason),
 });
 type Values = z.infer<typeof schema>;
 
@@ -120,7 +121,7 @@ function Fields({ chapter }: { chapter: SyllabusChapter }) {
           }))}
         />
       ) : null}
-      <TextAreaField name="note" label={t('note')} />
+      <TextAreaField name="note" label={t('note')} most={limits.reason} />
     </>
   );
 }

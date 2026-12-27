@@ -17,7 +17,8 @@ import type {
   PlanStatus,
   ProgressInput,
   SchedulingSettingsUpdate,
-  StatusChange,
+  PeriodTemplateStatusChange,
+  PlanStatusChange,
   SuggestionRequest,
   TimetableCheckRequest,
   TimetableCreate,
@@ -99,7 +100,7 @@ export const periodsService = {
   createTemplate: (body: PeriodTemplateInput) => api.post('/period-templates', { body }),
   updateTemplate: (templateId: string, body: PeriodTemplateUpdate) =>
     api.put('/period-templates/{templateId}', { path: { templateId }, body }),
-  setTemplateStatus: (templateId: string, body: StatusChange) =>
+  setTemplateStatus: (templateId: string, body: PeriodTemplateStatusChange) =>
     api.post('/period-templates/{templateId}/status', { path: { templateId }, body }),
   settings: (signal?: AbortSignal) => api.get('/scheduling-settings', { signal }),
   saveSettings: (body: SchedulingSettingsUpdate) => api.put('/scheduling-settings', { body }),
@@ -186,12 +187,12 @@ export const planningService = {
   createPlan: (body: LessonPlanInput) => api.post('/lesson-plans', { body }),
   savePlan: (planId: string, body: LessonPlanUpdate) =>
     api.put('/lesson-plans/{planId}', { path: { planId }, body }),
-  setPlanStatus: (planId: string, body: StatusChange) =>
+  setPlanStatus: (planId: string, body: PlanStatusChange) =>
     api.post('/lesson-plans/{planId}/status', { path: { planId }, body }),
   homework: (query: HomeworkQuery, signal?: AbortSignal) => api.get('/homework', { query, signal }),
   createHomework: (body: HomeworkInput) => api.post('/homework', { body }),
   saveHomework: (homeworkId: string, body: HomeworkUpdate) =>
     api.put('/homework/{homeworkId}', { path: { homeworkId }, body }),
-  setHomeworkStatus: (homeworkId: string, body: StatusChange) =>
+  setHomeworkStatus: (homeworkId: string, body: PlanStatusChange) =>
     api.post('/homework/{homeworkId}/status', { path: { homeworkId }, body }),
 };

@@ -5,10 +5,8 @@ import type {
   CurriculumPlan,
   CurriculumUpdate,
   ProgressInput,
-  ProgressStatus,
   SyllabusChapter,
 } from '@/api/types';
-import { isCalendarDay } from '@/shared/calendar-day';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
 import {
@@ -32,7 +30,6 @@ import { reachesCourse, sectionRef, subjectRef } from '../data/schedule';
 import { classRef } from '../data/students';
 import type { CurriculumRow, Dataset } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -45,7 +42,9 @@ import {
   url,
   type Context,
 } from '../http';
-import { checkText, type Fields } from '../rules/academics';
+import type { Fields } from '../rules/academics';
+import { shapes } from '../rules/planning-shapes';
+import { bodyAs } from '../rules/shape';
 
 const scoped = { everywhere: false };
 const locked = () => problem(409, 'record_locked', 'This academic year is closed');
@@ -56,11 +55,8 @@ function find(context: Context, data: Dataset, id: unknown) {
 }
 
 /** Checks the chapters, and keeps the IDs that earlier versions already use. */
-function chaptersFrom(data: Dataset, row: CurriculumRow, sent: unknown) {
+function chaptersFrom(data: Dataset, row: CurriculumRow, sent: readonly SyllabusChapter[]) {
   const fields: Fields = {};
-  if (!Array.isArray(sent) || sent.length > 60) {
-    return { chapters: [], fields: { chapters: 'required' } as Fields };
-  }
   const terms = data.terms.filter((term) => term.yearId === row.yearId);
   const known = new Set(
     versionsOf(data, row).flatMap((item) =>
@@ -68,44 +64,32 @@ function chaptersFrom(data: Dataset, row: CurriculumRow, sent: unknown) {
     ),
   );
   const used = new Set<string>();
-  const idFor = (id: unknown, prefix: string) => {
-    const kept = typeof id === 'string' && known.has(id) && !used.has(id);
-    const own = kept ? id : nextId(data, prefix);
-    used.add(own);
+  // Progress hangs on these IDs, so one ID can only stand for one chapter or topic.
+  const idFor = (id: string, prefix: string, at: string) => {
+    if (id && used.has(id)) fields[`${at}.id`] = 'twice';
+    if (id) used.add(id);
+    const own = known.has(id) ? id : nextId(data, prefix);
     return own;
   };
-  const words = (value: SyllabusChapter['title'] | undefined) => ({
-    en: String(value?.en ?? '').trim(),
-    bn: String(value?.bn ?? '').trim(),
-  });
-  const chapters = (sent as SyllabusChapter[]).map((chapter, index): SyllabusChapter => {
+  const words = ({ en, bn }: SyllabusChapter['title']) => ({ en: en.trim(), bn: bn.trim() });
+  const chapters = sent.map((chapter, index): SyllabusChapter => {
     const at = `chapters.${index}`;
     const title = words(chapter.title);
-    checkText(fields, `${at}.title`, title);
     const term = terms.find((item) => item.id === chapter.termId);
     if (!term) fields[`${at}.termId`] = 'required';
-    if (!isCalendarDay(chapter.targetDate)) fields[`${at}.targetDate`] = 'required';
-    else if (term && (chapter.targetDate < term.startsOn || chapter.targetDate > term.endsOn)) {
+    if (term && (chapter.targetDate < term.startsOn || chapter.targetDate > term.endsOn)) {
       fields[`${at}.targetDate`] = 'outside_term';
     }
-    const { plannedLessons } = chapter;
-    if (!Number.isInteger(plannedLessons) || plannedLessons < 1 || plannedLessons > 100) {
-      fields[`${at}.plannedLessons`] = 'number';
-    }
-    const topics = (Array.isArray(chapter.topics) ? chapter.topics : []).slice(0, 40);
     return {
-      id: idFor(chapter.id, 'chp'),
+      id: idFor(chapter.id, 'chp', at),
       termId: chapter.termId,
       title,
-      objectives: String(chapter.objectives ?? '')
-        .trim()
-        .slice(0, 1000),
-      topics: topics.map((topic, number) => {
-        const name = words(topic.title);
-        checkText(fields, `${at}.topics.${number}.title`, name);
-        return { id: idFor(topic.id, 'top'), title: name };
-      }),
-      plannedLessons,
+      objectives: chapter.objectives.trim(),
+      topics: chapter.topics.map((topic, number) => ({
+        id: idFor(topic.id, 'top', `${at}.topics.${number}`),
+        title: words(topic.title),
+      })),
+      plannedLessons: chapter.plannedLessons,
       targetDate: chapter.targetDate,
     };
   });
@@ -170,7 +154,9 @@ const versions = [
   http.post(url('/curriculums'), async (info) => {
     const context = await open(info, 'curriculum.manage', scoped);
     if (context instanceof Response) return context;
-    const { yearId, classId, subjectId } = await bodyOf<CurriculumCreate>(info.request);
+    const body = await bodyAs<CurriculumCreate>(info.request, shapes.curriculum);
+    if (body instanceof Response) return body;
+    const { yearId, classId, subjectId } = body;
     const course = { yearId, classId, subjectId };
     return context.change((data) => {
       if (!mayWrite(data, context.session, course)) return outOfScope();
@@ -219,7 +205,8 @@ const versions = [
   http.put(url('/curriculums/:curriculumId'), async (info) => {
     const context = await open(info, 'curriculum.manage', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<CurriculumUpdate>(info.request);
+    const body = await bodyAs<CurriculumUpdate>(info.request, shapes.curriculumUpdate);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = find(context, data, info.params.curriculumId);
       if (!row) return missing();
@@ -276,7 +263,8 @@ const versions = [
   http.post(url('/curriculums/:curriculumId/approval'), async (info) => {
     const context = await open(info, 'curriculum.approve', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<CurriculumApproval>(info.request);
+    const body = await bodyAs<CurriculumApproval>(info.request, shapes.approval);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const row = find(context, data, info.params.curriculumId);
       if (!row) return missing();
@@ -317,13 +305,6 @@ const versions = [
   }),
 ];
 
-const statuses: readonly ProgressStatus[] = [
-  'not_started',
-  'in_progress',
-  'completed',
-  'needs_revision',
-];
-
 /** The syllabus and the section together, when the caller may see both. */
 function findProgress(
   context: Context,
@@ -352,7 +333,8 @@ const progress = [
   http.post(url('/curriculums/:curriculumId/progress'), async (info) => {
     const context = await open(info, 'curriculum.progress', scoped);
     if (context instanceof Response) return context;
-    const body = await bodyOf<ProgressInput>(info.request);
+    const body = await bodyAs<ProgressInput>(info.request, shapes.progress);
+    if (body instanceof Response) return body;
     return context.change((data) => {
       const found = findProgress(context, data, info.params.curriculumId, body.sectionId);
       if (!found) return missing();
@@ -371,15 +353,11 @@ const progress = [
       if (linesOf(data, section.id, chapter.id).length !== body.version) return stale();
 
       const fields: Fields = {};
-      const topicIds = [...new Set(Array.isArray(body.topicIds) ? body.topicIds : [])];
-      const { status, lessonsTaught } = body;
-      if (!statuses.includes(status)) fields.status = 'required';
+      const { status, topicIds, lessonsTaught } = body;
       if (topicIds.some((id) => chapter.topics.every((topic) => topic.id !== id))) {
         fields.topicIds = 'unknown';
       }
-      if (!Number.isInteger(lessonsTaught) || lessonsTaught < 0 || lessonsTaught > 200) {
-        fields.lessonsTaught = 'number';
-      } else if (status === 'not_started' && lessonsTaught > 0) {
+      if (status === 'not_started' && lessonsTaught > 0) {
         fields.lessonsTaught = 'not_started';
       } else if (status === 'completed' && lessonsTaught === 0) {
         fields.lessonsTaught = 'number';

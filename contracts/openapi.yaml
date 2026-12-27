@@ -2872,7 +2872,11 @@ paths:
       requestBody:
         {
           required: true,
-          content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } },
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/PeriodTemplateStatusChange' } },
+            },
         }
       responses:
         '200':
@@ -3532,7 +3536,8 @@ paths:
       requestBody:
         {
           required: true,
-          content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } },
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PlanStatusChange' } } },
         }
       responses:
         '200':
@@ -3617,7 +3622,8 @@ paths:
       requestBody:
         {
           required: true,
-          content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } },
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PlanStatusChange' } } },
         }
       responses:
         '200':
@@ -3705,6 +3711,13 @@ components:
       required: [en, bn]
       additionalProperties: false
       properties: { en: { type: string }, bn: { type: string } }
+    LocalizedName:
+      type: object
+      description: A name a person entered. Both languages are needed, and neither is ever cut to size.
+      required: [en, bn]
+      properties:
+        en: { type: string, minLength: 1, maxLength: 120 }
+        bn: { type: string, minLength: 1, maxLength: 120 }
     WorkspaceId:
       type: string
       enum:
@@ -6384,25 +6397,39 @@ components:
         id: { type: string, description: Stays the same when the times change }
         kind: { $ref: '#/components/schemas/PeriodKind' }
         number: { type: [integer, 'null'], minimum: 1, maximum: 20, description: Only for lessons }
-        name: { $ref: '#/components/schemas/LocalizedText' }
-        startsAt: { type: string, description: 08:15 }
-        endsAt: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedName' }
+        startsAt: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', description: 08:15 }
+        endsAt: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
     TemplateDay:
       type: object
       description: The periods of one or several days of the week. A day in no list has no lessons.
       required: [weekdays, periods]
       properties:
-        weekdays: { type: array, items: { $ref: '#/components/schemas/Weekday' } }
-        periods: { type: array, items: { $ref: '#/components/schemas/TemplatePeriod' } }
+        weekdays:
+          {
+            type: array,
+            maxItems: 7,
+            uniqueItems: true,
+            items: { $ref: '#/components/schemas/Weekday' },
+          }
+        periods:
+          { type: array, maxItems: 30, items: { $ref: '#/components/schemas/TemplatePeriod' } }
     PeriodTemplateInput:
       type: object
       required: [name, yearId, shiftId, campusId, days]
       properties:
-        name: { $ref: '#/components/schemas/LocalizedText' }
+        name: { $ref: '#/components/schemas/LocalizedName' }
         yearId: { type: string }
         shiftId: { type: string }
         campusId: { type: [string, 'null'], description: Null when every campus uses it }
-        days: { type: array, items: { $ref: '#/components/schemas/TemplateDay' } }
+        days: { type: array, maxItems: 7, items: { $ref: '#/components/schemas/TemplateDay' } }
+    PeriodTemplateStatusChange:
+      type: object
+      required: [status, version]
+      properties:
+        status: { $ref: '#/components/schemas/RecordStatus' }
+        version: { type: integer }
+        reason: { type: string, maxLength: 500 }
     PeriodTemplateUpdate:
       allOf:
         - { $ref: '#/components/schemas/PeriodTemplateInput' }
@@ -6503,8 +6530,8 @@ components:
             description: 'The user ID of a teacher, or the ID of a room or a section',
           }
         weekday: { $ref: '#/components/schemas/Weekday' }
-        startsAt: { type: string }
-        endsAt: { type: string }
+        startsAt: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        endsAt: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
         strength: { type: string, enum: [blocked, avoid], description: '"avoid" only warns' }
         reason: { type: string, maxLength: 300 }
     Availability:
@@ -7020,7 +7047,7 @@ components:
       required: [id, title]
       properties:
         id: { type: string }
-        title: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedName' }
     SyllabusChapter:
       type: object
       required: [id, termId, title, objectives, topics, plannedLessons, targetDate]
@@ -7028,10 +7055,10 @@ components:
         id:
           {
             type: string,
-            description: 'Stays the same in every later version, so progress stays connected',
+            description: 'Stays the same in every later version, so progress stays connected. A chapter or topic with an ID the syllabus does not hold is new and gets its own. The same ID twice is refused.',
           }
         termId: { type: string }
-        title: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedName' }
         objectives: { type: string, maxLength: 1000 }
         topics: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/SyllabusTopic' } }
         plannedLessons: { type: integer, minimum: 1, maximum: 100 }
@@ -7191,10 +7218,17 @@ components:
         chapterId: { type: string }
         version: { type: integer }
         status: { $ref: '#/components/schemas/ProgressStatus' }
-        topicIds: { type: array, items: { type: string } }
+        topicIds: { type: array, maxItems: 40, uniqueItems: true, items: { type: string } }
         lessonsTaught: { type: integer, minimum: 0, maximum: 200 }
         note: { type: string, maxLength: 500 }
     PlanStatus: { type: string, enum: [draft, published, archived] }
+    PlanStatusChange:
+      type: object
+      required: [status, version]
+      properties:
+        status: { $ref: '#/components/schemas/PlanStatus' }
+        version: { type: integer }
+        reason: { type: string, maxLength: 500 }
     ChapterRef:
       type: object
       required: [curriculumId, id, title]
@@ -7228,7 +7262,7 @@ components:
         date: { type: string, format: date }
         lessonId: { type: [string, 'null'], description: The lesson of the routine it is for }
         chapterId: { type: [string, 'null'] }
-        topicIds: { type: array, items: { type: string } }
+        topicIds: { type: array, maxItems: 40, uniqueItems: true, items: { type: string } }
         objectives: { type: string, minLength: 1, maxLength: 1000 }
         activities: { type: string, maxLength: 2000 }
         materials: { type: string, maxLength: 1000 }

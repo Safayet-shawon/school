@@ -35,12 +35,14 @@ import { useLocalized } from '@/i18n/localized';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useFormat } from '@/i18n/use-format';
 import { useDates } from '@/shared/forms/use-dates';
+import { useErrorText } from '@/shared/forms/use-error-text';
 import { ReasonDialog } from '@/shared/records/reason-dialog';
 import type { Lookup } from '@/shared/records/reference';
 import { StatusBadge } from '@/shared/records/status-badge';
 import { useMoment } from '@/shared/records/use-moment';
 import { WithReference } from '@/shared/records/with-reference';
 import { QueryView } from '@/shared/shell/query-view';
+import { limits } from '../limits';
 import { useChange, useSyllabus, useSyllabusProgress } from '../queries';
 import { useRefusal } from '../use-refusal';
 import { ProgressBar } from './progress-bar';
@@ -374,6 +376,7 @@ interface ChaptersProps {
 
 function Chapters({ syllabus, reference, lookup, progress, sectionId }: ChaptersProps) {
   const t = useTranslations('Planning.syllabus');
+  const errors = useErrorText();
   const words = useTranslations('Admin.common');
   const localized = useLocalized();
   const format = useFormat();
@@ -485,14 +488,20 @@ function Chapters({ syllabus, reference, lookup, progress, sectionId }: Chapters
         })
       )}
       {edits && chapters.length > 0 ? (
-        <Button
-          variant="secondary"
-          onClick={() => show(chapters.length)}
-          className="justify-self-start max-sm:w-full"
-        >
-          <Plus aria-hidden />
-          {t('newChapter')}
-        </Button>
+        <div className="grid justify-items-start gap-2">
+          <Button
+            variant="secondary"
+            disabled={chapters.length >= limits.chapters}
+            onClick={() => show(chapters.length)}
+            className="max-sm:w-full"
+          >
+            <Plus aria-hidden />
+            {t('newChapter')}
+          </Button>
+          {chapters.length >= limits.chapters ? (
+            <p className="text-label text-ink-secondary">{errors('too_many_chapters')}</p>
+          ) : null}
+        </div>
       ) : null}
       <ChapterForm
         key={`chapter ${form.key}`}
