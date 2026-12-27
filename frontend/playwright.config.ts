@@ -7,6 +7,30 @@ const chrome = channel ? { channel } : {};
 /** Set PW_PORT when something else already uses port 3000. */
 const port = process.env.PW_PORT ?? '3000';
 
+/**
+ * Firefox and WebKit run the tests of what browsers do differently. They have to be
+ * installed first, so they join only when asked: PW_ENGINES=1 playwright install firefox webkit
+ */
+const engines = process.env.PW_ENGINES
+  ? [
+      {
+        name: 'firefox',
+        use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } },
+        testMatch: /browsers\.spec/,
+      },
+      {
+        name: 'webkit',
+        use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } },
+        testMatch: /browsers\.spec/,
+      },
+      {
+        name: 'webkit-phone',
+        use: devices['iPhone 14'],
+        testMatch: /browsers-mobile\.spec/,
+      },
+    ]
+  : [];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -24,7 +48,6 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     // Recording every run makes the browsers slow enough to fail on their own.
     trace: 'on-first-retry',
-    ...chrome,
   },
   projects: [
     {
@@ -33,6 +56,7 @@ export default defineConfig({
       testIgnore: /mobile/,
     },
     { name: 'mobile', use: { ...devices['Pixel 7'], ...chrome }, testMatch: /mobile/ },
+    ...engines,
   ],
   webServer: {
     command: `corepack pnpm start -p ${port}`,
