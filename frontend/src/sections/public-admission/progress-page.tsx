@@ -24,6 +24,7 @@ import { uploadOf } from '@/shared/student-records/document-file';
 import { DemoFilesNotice, DocumentPicker } from '@/shared/student-records/document-picker';
 import { stageOf, stages, Stages } from '@/shared/student-records/stages';
 import { useRecordWords } from '@/shared/student-records/use-record-words';
+import { limits } from '@/shared/academic-planning/limits';
 
 const lookupSchema = z.object({
   reference: z.string().check(
@@ -205,7 +206,9 @@ function Answer({
   const [files, setFiles] = useState<Partial<Record<DocumentKind, File>>>({});
   const [missing, setMissing] = useState<Record<string, string>>({});
   const form = useForm({
-    resolver: zodResolver(z.object({ note: needsNote ? text(500) : optionalText(500) })),
+    resolver: zodResolver(
+      z.object({ note: needsNote ? text(limits.reason) : optionalText(limits.reason) }),
+    ),
     defaultValues: { note: '' },
   });
   const send = useMutation({
@@ -261,7 +264,7 @@ function Answer({
             </Card>
           </>
         ) : null}
-        <TextAreaField name="note" label={t('answer')} required={needsNote} />
+        <TextAreaField name="note" label={t('answer')} required={needsNote} most={limits.reason} />
         {send.error && Object.keys(missing).length === 0 ? <ConnectionProblem /> : null}
         <Button type="submit" size="lg" className="sm:justify-self-start" loading={send.isPending}>
           {t('sendAnswer')}

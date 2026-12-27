@@ -1,6 +1,7 @@
 /**
- * The most that fits in each field of academic planning. The forms, the mock API and the
- * contract keep the same numbers, and a test compares them. Nothing is ever cut to size.
+ * The most that fits in each field of academic planning, and in the reasons and notes of
+ * admissions and students. The forms, the mock API and the contract keep the same numbers,
+ * and a test compares them. Nothing is ever cut to size.
  */
 export const limits = {
   name: 120,

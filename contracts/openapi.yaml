@@ -2092,7 +2092,13 @@ paths:
         - { name: cycleId, in: path, required: true, schema: { type: string } }
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } }
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/StatusChange'
+                - type: object
+                  properties: { reason: { type: string, maxLength: 500 } }
       responses:
         '200':
           {
@@ -2375,7 +2381,13 @@ paths:
         - { name: studentId, in: path, required: true, schema: { type: string } }
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/StatusChange' } } }
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/StatusChange'
+                - type: object
+                  properties: { reason: { type: string, maxLength: 500 } }
       responses:
         '200':
           {
@@ -5381,7 +5393,7 @@ components:
       required: [version, reason]
       properties:
         version: { type: integer }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
     CycleStatus: { type: string, enum: [draft, published, paused, closed] }
     AdmissionState:
       {
@@ -5687,7 +5699,7 @@ components:
       type: object
       required: [message, documents]
       properties:
-        message: { type: string }
+        message: { type: string, maxLength: 500 }
         documents: { type: array, items: { $ref: '#/components/schemas/DocumentKind' } }
     ApplicationProgress:
       type: object
@@ -5708,7 +5720,7 @@ components:
       properties:
         reference: { type: string }
         dateOfBirth: { type: string, format: date }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
         documents: { type: array, items: { $ref: '#/components/schemas/DocumentUpload' } }
     DocumentRecord:
       type: object
@@ -5721,7 +5733,7 @@ components:
         size: { type: integer }
         status: { $ref: '#/components/schemas/DocumentStatus' }
         receivedAt: { type: string, format: date-time }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
         checkedBy: { $ref: '#/components/schemas/LocalizedText' }
         checkedAt: { type: string, format: date-time }
     DocumentCheck:
@@ -5730,7 +5742,7 @@ components:
       properties:
         version: { type: integer }
         status: { $ref: '#/components/schemas/DocumentStatus' }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
     DocumentCount:
       type: object
       required: [required, verified]
@@ -5784,7 +5796,7 @@ components:
         actor: { $ref: '#/components/schemas/LocalizedText' }
         from: { oneOf: [{ $ref: '#/components/schemas/ApplicationStatus' }, { type: 'null' }] }
         to: { $ref: '#/components/schemas/ApplicationStatus' }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
         exceptional: { type: boolean }
     Assessment:
       type: object
@@ -5794,7 +5806,7 @@ components:
         heldOn: { type: string, format: date }
         status: { $ref: '#/components/schemas/AssessmentStatus' }
         score: { type: [integer, 'null'] }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
         recordedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
     AssessmentStatus: { type: string, enum: [scheduled, completed, absent] }
     AssessmentInput:
@@ -5803,7 +5815,7 @@ components:
       properties:
         version: { type: integer }
         heldOn: { type: string, format: date }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
     AssessmentResult:
       type: object
       required: [version, status, score, note]
@@ -5811,7 +5823,7 @@ components:
         version: { type: integer }
         status: { $ref: '#/components/schemas/AssessmentStatus' }
         score: { type: [integer, 'null'] }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
     SimulatedMessage:
       type: object
       description: 'A message the family would get. Nothing is sent in the demo.'
@@ -5893,7 +5905,7 @@ components:
       required: [version, reason, student]
       properties:
         version: { type: integer }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
         student: { $ref: '#/components/schemas/ApplicantDetails' }
     ApplicationReview:
       type: object
@@ -5901,7 +5913,7 @@ components:
       properties:
         version: { type: integer }
         step: { $ref: '#/components/schemas/ReviewStep' }
-        message: { type: string }
+        message: { type: string, maxLength: 500 }
         documents: { type: array, items: { $ref: '#/components/schemas/DocumentKind' } }
     ReviewStep: { type: string, enum: [start, ask, resume] }
     ApplicationDecision:
@@ -5911,7 +5923,7 @@ components:
       properties:
         version: { type: integer }
         decision: { $ref: '#/components/schemas/DecisionKind' }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
         exceptional: { type: boolean }
     DecisionKind: { type: string, enum: [accepted, waitlisted, rejected, reopened] }
     AdmissionClassCount:
@@ -6003,7 +6015,7 @@ components:
         version: { type: integer }
         rollScope: { $ref: '#/components/schemas/RollScope' }
         idPrefix: { type: string }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
     Enrollment:
       type: object
       required: [id, version, status, placement, roll, startsOn, endsOn, source]
@@ -6024,7 +6036,7 @@ components:
         sectionId: { type: string }
         sessionId: { type: [string, 'null'] }
         roll: { type: integer }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
     EnrollmentCorrection:
       type: object
       required: [version, sectionId, roll, reason]
@@ -6032,7 +6044,7 @@ components:
         version: { type: integer }
         sectionId: { type: string }
         roll: { type: integer }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
     Registration:
       type: object
       required:
@@ -6093,8 +6105,8 @@ components:
         title: { $ref: '#/components/schemas/LocalizedText' }
         kind: { $ref: '#/components/schemas/AchievementKind' }
         awardedOn: { type: string, format: date }
-        note: { type: string }
-        withdrawnReason: { type: string }
+        note: { type: string, maxLength: 500 }
+        withdrawnReason: { type: string, maxLength: 500 }
     AchievementInput:
       type: object
       required: [title, kind, awardedOn, note]
@@ -6102,7 +6114,7 @@ components:
         title: { $ref: '#/components/schemas/LocalizedText' }
         kind: { $ref: '#/components/schemas/AchievementKind' }
         awardedOn: { type: string, format: date }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
     StudentAction:
       {
         type: string,
@@ -6153,7 +6165,7 @@ components:
       required: [version, reason, name, institutionalId, personal]
       properties:
         version: { type: integer }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
         name: { $ref: '#/components/schemas/LocalizedText' }
         institutionalId: { type: string }
         personal: { $ref: '#/components/schemas/StudentPersonal' }
@@ -6176,7 +6188,7 @@ components:
         resource: { $ref: '#/components/schemas/AuditResource' }
         resourceName: { $ref: '#/components/schemas/LocalizedText' }
         changes: { type: array, items: { $ref: '#/components/schemas/AuditChange' } }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
     StudentHistoryPage:
       type: object
       required: [items, pageInfo]
@@ -6215,10 +6227,10 @@ components:
         method: { $ref: '#/components/schemas/VerificationMethod' }
         decidedBy: { $ref: '#/components/schemas/LocalizedText' }
         decidedAt: { type: string, format: date-time }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
         endedBy: { $ref: '#/components/schemas/LocalizedText' }
         endedAt: { type: string, format: date-time }
-        endReason: { type: string }
+        endReason: { type: string, maxLength: 500 }
         basis: { $ref: '#/components/schemas/RevocationBasis' }
         simulated: { type: boolean }
     GuardianLinkPage:
@@ -6247,7 +6259,7 @@ components:
         institutionalId: { type: string }
         existing: { type: boolean }
         start: { $ref: '#/components/schemas/AccountStart' }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
     VerificationDecision: { type: string, enum: [verified, rejected] }
     GuardianRevocation:
       type: object
@@ -6255,7 +6267,7 @@ components:
       properties:
         version: { type: integer }
         basis: { $ref: '#/components/schemas/RevocationBasis' }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
     PromotionLineInput:
       type: object
       required: [studentId, decision, sectionId, roll, note]
@@ -6264,7 +6276,7 @@ components:
         decision: { $ref: '#/components/schemas/PromotionDecision' }
         sectionId: { type: [string, 'null'] }
         roll: { type: [integer, 'null'] }
-        note: { type: string }
+        note: { type: string, maxLength: 500 }
     PromotionInput:
       type: object
       required: [fromYearId, toYearId, lines]
@@ -6330,7 +6342,7 @@ components:
         createdAt: { type: string, format: date-time }
         closedBy: { $ref: '#/components/schemas/LocalizedText' }
         closedAt: { type: string, format: date-time }
-        reason: { type: string }
+        reason: { type: string, maxLength: 500 }
         counts: { $ref: '#/components/schemas/PromotionCounts' }
     PromotionPage:
       type: object

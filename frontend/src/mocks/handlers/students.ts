@@ -64,6 +64,7 @@ import {
   queryOf,
   reasonNeeded,
   reasonOf,
+  reasonProblem,
   stale,
   url,
   type Context,
@@ -298,6 +299,8 @@ const recordHandlers = [
       const student = reachStudent(data, context, info.params.studentId, 'students.manage');
       if (student instanceof Response) return student;
       if (student.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       const member = memberOf(data, student);
       const person = data.people[member.userId]!;
       const name = cleanApplicant({ name: body.name }).name;
@@ -362,6 +365,8 @@ const recordHandlers = [
       const student = reachStudent(data, context, info.params.studentId, 'students.manage');
       if (student instanceof Response) return student;
       if (student.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (!studentMoves[student.status].includes(status)) {
         return problem(409, 'conflict', `Cannot go from ${student.status} to ${status}`);
       }
@@ -411,6 +416,8 @@ const recordHandlers = [
       const student = reachStudent(data, context, info.params.studentId, 'enrollments.manage');
       if (student instanceof Response) return student;
       if (student.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (student.status !== 'active') {
         return problem(409, 'conflict', 'Only an active student can be enrolled', {
           status: 'inactive',
@@ -454,6 +461,8 @@ const recordHandlers = [
       );
       if (!reaches) return outOfScope();
       if (row.version !== body.version) return stale();
+      const unfit = reasonProblem(body.reason);
+      if (unfit) return unfit;
       if (!isOpen(data, row)) {
         return problem(409, 'record_locked', 'A finished enrollment is history');
       }
@@ -547,6 +556,8 @@ const fileHandlers = [
       );
       if (!file) return missing();
       if (student.version !== body.version) return stale();
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       if (body.status !== 'verified' && body.status !== 'rejected') {
         return fieldsProblem({ status: 'unknown_value' });
       }
@@ -581,6 +592,8 @@ const fileHandlers = [
     return context.change((data) => {
       const student = reachStudent(data, context, info.params.studentId, 'students.manage');
       if (student instanceof Response) return student;
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       const title = cleanApplicant({ name: body.title }).name;
       const fields: Fields = {};
       checkText(fields, 'title', title);
@@ -627,6 +640,8 @@ const fileHandlers = [
         const row = student.achievements.find((item) => item.id === info.params.achievementId);
         if (!row) return missing();
         if (row.version !== body.version) return stale();
+        const unfit = reasonProblem(body.reason);
+        if (unfit) return unfit;
         if (row.withdrawnReason) return problem(409, 'conflict', 'Already withdrawn');
         const reason = reasonOf(body.reason);
         if (!reason) return reasonNeeded();

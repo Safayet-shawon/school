@@ -233,6 +233,38 @@ test('a student file is checked first, then only its good rows are added, once',
   expect(await totalOf(page, '/students')).toBe(before[0]! + 3);
 });
 
+test('a pasted reason that is too long is kept, counted and refused, never cut', async ({
+  page,
+}) => {
+  await openReady(page, `/en/admin/students/${tahmid}`);
+  await page.getByRole('button', { name: 'Correct details' }).click();
+  const form = drawer(page);
+  await form.locator('input[name=previousInstitution]').fill('Shanti Nagar School');
+  const reason = form.locator('input[name=reason]');
+  await reason.focus();
+  // The way a paste arrives. A field with a limit of its own would swallow the end of it.
+  await page.keyboard.insertText('r'.repeat(501));
+  await expect(reason).toHaveValue('r'.repeat(501));
+  await expect(form.getByText('501 of 500 letters')).toBeVisible();
+  let sent = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'PUT') sent += 1;
+  });
+  await form.locator('button[type=submit]').click();
+  await expect(reason).toHaveAccessibleDescription(/Too long\. Use at most 500 letters\./);
+  await expect(form).toBeVisible();
+  expect(sent).toBe(0);
+
+  await reason.fill('r'.repeat(500));
+  await form.locator('button[type=submit]').click();
+  await expect(form).toBeHidden();
+  const { body } = await answerOf<{ items: { reason: string }[] }>(
+    page,
+    `/students/${tahmid}/history`,
+  );
+  expect(body.items[0]!.reason).toBe('r'.repeat(500));
+});
+
 test('a promotion shows its conflicts, moves everyone or no one, and keeps the old year', async ({
   page,
 }) => {
@@ -285,6 +317,14 @@ test('a promotion shows its conflicts, moves everyone or no one, and keeps the o
     .first()
     .click();
   await page.getByRole('option', { name: 'Class 6, Section A' }).click();
+  // A note for one student is not cut either. The draft waits until it fits.
+  const why = page.getByRole('textbox', { name: /^Reason for/ });
+  await why.focus();
+  await page.keyboard.insertText('w'.repeat(501));
+  await expect(why).toHaveValue('w'.repeat(501));
+  await expect(why).toHaveAccessibleDescription(/501 of 500 letters/);
+  await expect(page.getByRole('button', { name: 'Save and check' })).toBeDisabled();
+  await why.fill('Asked by the family');
   await page.getByRole('button', { name: 'Save and check' }).click();
   await expect(page.getByText('Every line can go through')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm promotion' }).click();

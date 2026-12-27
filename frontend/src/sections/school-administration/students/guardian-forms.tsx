@@ -17,6 +17,7 @@ import { Alert } from '@/design-system/components/states';
 import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
 import { relationships, useRecordWords } from '@/shared/student-records/use-record-words';
+import { limits } from '@/shared/academic-planning/limits';
 import {
   BothLanguages,
   CheckField,
@@ -120,7 +121,7 @@ export function VerifyGuardian({ link, ...drawer }: Drawer & { link: GuardianLin
           existing: z.enum(['yes', 'no']),
           institutionalId: optionalText(20),
           start: z.enum(['active', 'invited']),
-          note: optionalText(300),
+          note: optionalText(limits.reason),
         })
         .check(
           z.refine((value) => value.decision === 'rejected' || value.method !== '', {
@@ -224,7 +225,9 @@ function VerifyFields() {
           ) : null}
         </>
       ) : null}
-      {decision ? <TextAreaField name="note" label={t('note')} hint={t('noteHint')} /> : null}
+      {decision ? (
+        <TextAreaField name="note" label={t('note')} hint={t('noteHint')} most={limits.reason} />
+      ) : null}
     </>
   );
 }
@@ -249,7 +252,10 @@ export function RevokeGuardian({ link, ...drawer }: Drawer & { link: GuardianLin
       title={t('revokeTitle', { name })}
       description={t('revokeBody', { name, student: localized(link.student.name) })}
       submitLabel={t('revoke')}
-      schema={z.object({ basis: z.enum(bases, { error: 'required' }), reason: text(300) })}
+      schema={z.object({
+        basis: z.enum(bases, { error: 'required' }),
+        reason: text(limits.reason),
+      })}
       values={{ basis: '' as RevocationBasis, reason: '' }}
       onSubmit={async (values) => {
         await guardiansService.revoke(link.id, { ...values, version: link.version });
@@ -263,7 +269,7 @@ export function RevokeGuardian({ link, ...drawer }: Drawer & { link: GuardianLin
         required
         options={bases.map((value) => ({ value, label: t(`basis_${value}`) }))}
       />
-      <TextAreaField name="reason" label={t('explain')} required />
+      <TextAreaField name="reason" label={t('explain')} required most={limits.reason} />
     </FormDrawer>
   );
 }

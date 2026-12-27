@@ -25,7 +25,16 @@ import {
 } from '../data/students';
 import type { ApplicationRow, CycleRow, Dataset } from '../data/types';
 import { referenceLetters } from '../fixtures/admissions';
-import { bodyOf, fieldsProblem, nextId, openPublic, problem, reasonOf, url } from '../http';
+import {
+  bodyOf,
+  fieldsProblem,
+  nextId,
+  openPublic,
+  problem,
+  reasonOf,
+  reasonProblem,
+  url,
+} from '../http';
 import {
   admissionState,
   applicationProblems,
@@ -268,6 +277,8 @@ export const publicAdmissionHandlers = [
     return context.change((data) => {
       const row = find(data, body);
       if (!row) return nothingFound();
+      const unfit = reasonProblem(body.note, 'note');
+      if (unfit) return unfit;
       if (row.status !== 'needs_information' || !row.request) {
         return problem(409, 'conflict', 'The school is not waiting for an answer');
       }

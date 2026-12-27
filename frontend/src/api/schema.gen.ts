@@ -9115,7 +9115,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusChange"];
+                "application/json": components["schemas"]["StatusChange"] & {
+                    reason?: string;
+                };
             };
         };
         responses: {
@@ -9591,7 +9593,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusChange"];
+                "application/json": components["schemas"]["StatusChange"] & {
+                    reason?: string;
+                };
             };
         };
         responses: {

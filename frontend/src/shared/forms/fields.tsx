@@ -26,16 +26,22 @@ function useControl(name: string, most?: number) {
   return { ...form, error: words(found?.message, most), words };
 }
 
+interface MostLetters {
+  /** The most letters the records can hold. Shows how many are used. */
+  most?: number;
+}
+
 export function TextField({
   name,
   label,
   hint,
   required,
   className,
+  most,
   ...props
-}: Common & Omit<ComponentProps<'input'>, 'name'>) {
+}: Common & MostLetters & Omit<ComponentProps<'input'>, 'name'>) {
   const common = useTranslations('Common');
-  const { register, error } = useControl(name);
+  const { register, error } = useControl(name, most);
   return (
     <Field
       label={label}
@@ -43,6 +49,7 @@ export function TextField({
       error={error}
       required={required}
       optionalText={required ? undefined : common('optional')}
+      count={most ? <FieldLetters name={name} most={most} /> : undefined}
       className={className}
     >
       <Input autoComplete="off" {...props} {...register(name)} />
@@ -77,10 +84,7 @@ export function TextAreaField({
   required,
   className,
   most,
-}: Common & {
-  /** The most letters the records can hold. Shows how many are used. */
-  most?: number;
-}) {
+}: Common & MostLetters) {
   const common = useTranslations('Common');
   const { register, error } = useControl(name, most);
   return (

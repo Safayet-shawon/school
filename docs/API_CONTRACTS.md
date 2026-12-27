@@ -129,6 +129,7 @@ Promotion    draft → confirmed | cancelled
 - **One open enrollment** for a student in a year. A correction stays inside the same year and class. A finished enrollment never changes.
 - **Promotion** keeps every old enrollment as it was and adds a new one. A draft may hold conflicts, a confirmation may not: all lines or none. The server checks again at that moment. The mock knows no results, so it never says who has passed.
 - **Documents** are described by kind, type and size. Files are not sent or kept yet.
+- **Reasons, notes and messages** hold at most 500 letters, counted as they were sent. A longer one answers 422 `validation_failed` with `too_long`, and one that is no text with `malformed`. The field is `reason`, `note` or `message`, or `lines.3.note` for one student of a promotion. Nothing is shortened and nothing of the request is saved. This is said only to someone who may change the record.
 
 ## Academic management: the rules
 
