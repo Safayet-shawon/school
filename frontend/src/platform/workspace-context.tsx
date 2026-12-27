@@ -7,6 +7,7 @@ import { expectContext } from '@/api/request-context';
 import type { Institution, Permission, Session } from '@/api/types';
 import { cacheContext, contextKey } from './access/context';
 import { can, canEverywhere } from './access/permissions';
+import { dropDrafts } from './session/drafts';
 import { workspaceBySlug, type WorkspaceDefinition } from './navigation/workspaces';
 
 interface WorkspaceValue {
@@ -48,6 +49,8 @@ export function WorkspaceProvider({
   useEffect(() => {
     client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== cache });
   }, [client, cache]);
+  // Somebody else signed in without the last person signing out.
+  useEffect(() => void dropDrafts(session.user.id), [session.user.id]);
 
   return (
     <WorkspaceContext value={{ institution, session, workspace, keys }}>

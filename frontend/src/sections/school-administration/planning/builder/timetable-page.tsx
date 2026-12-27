@@ -3,6 +3,8 @@
 import {
   ArrowLeft,
   CalendarCheck,
+  CircleCheck,
+  CircleDot,
   CopyPlus,
   History as HistoryIcon,
   ListChecks,
@@ -51,14 +53,22 @@ import { useMoment } from '@/shared/records/use-moment';
 import { useWeekdays } from '@/shared/records/use-weekdays';
 import { WithReference } from '@/shared/records/with-reference';
 import { QueryView } from '@/shared/shell/query-view';
-import { isAt, periodAt, placeLesson, slotKey, type NewLesson, type Slot } from './board';
+import {
+  isAt,
+  periodAt,
+  placeLesson,
+  slotKey,
+  type Board,
+  type NewLesson,
+  type Slot,
+} from './board';
 import { ConflictList } from './conflict-panel';
 import { DayEditor } from './day-editor';
 import { LeaveGuard } from './leave-guard';
 import { LessonDrawer } from './lesson-drawer';
 import { PublishDialog } from './publish-dialog';
 import { SubjectStrip } from './subject-strip';
-import { useEditor, useFocusCell } from './use-editor';
+import { useEditor, useFocusCell, type Editor } from './use-editor';
 import { WeekGrid } from './week-grid';
 
 export function TimetablePage({ timetableId }: { timetableId: string }) {
@@ -111,8 +121,13 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
   const keys = useQueryKeys();
   const refusal = useRefusal();
   const editor = useEditor(timetable, templates);
+  // An answer may arrive after more was changed, so it needs the editor as it is then.
+  const latest = useRef(editor);
+  useEffect(() => {
+    latest.current = editor;
+  });
   const focusCell = useFocusCell();
-  const { board, dirty, editable, conflicts, template } = editor;
+  const { board, dirty, newer, editable, conflicts, template } = editor;
   const [held, setHeld] = useState<string | null>(null);
   const [day, setDay] = useState<Weekday | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
@@ -133,11 +148,11 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
 
   const store = (next: Timetable) =>
     client.setQueryData(keys.admin.planning.timetable(next.id), next);
-  const save = useChange(() =>
+  const save = useChange((sent: Board) =>
     timetablesService.save(timetable.id, {
-      version: timetable.version,
-      templateId: board.templateId,
-      entries: [...board.entries],
+      version: editor.version,
+      templateId: sent.templateId,
+      entries: [...sent.entries],
     }),
   );
   const fill = useChange(() =>
@@ -165,9 +180,9 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
   );
 
   const doSave = () =>
-    save.mutate(undefined, {
-      onSuccess: (next) => {
-        editor.forget();
+    save.mutate(board, {
+      onSuccess: (next, sent) => {
+        latest.current.saved(next, sent);
         store(next);
         toast.success(t('saved'));
       },
@@ -178,7 +193,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
     shortcuts.current = {
       undo: editor.undo,
       redo: editor.redo,
-      save: () => (dirty && !save.isPending ? doSave() : undefined),
+      save: () => (dirty && !newer && !save.isPending ? doSave() : undefined),
     };
   });
   useEffect(() => {
@@ -249,7 +264,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
 
   return (
     <div className="wide-sheet">
-      <LeaveGuard active={dirty} />
+      <LeaveGuard active={dirty} onLeave={editor.forget} />
       <p className="sr-only" role="status">
         {said}
       </p>
@@ -287,7 +302,12 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
           </div>
           <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
             {editable && dirty ? (
-              <Button onClick={doSave} loading={save.isPending} className="max-sm:w-full">
+              <Button
+                onClick={doSave}
+                loading={save.isPending}
+                disabled={newer}
+                className="max-sm:w-full"
+              >
                 <Save aria-hidden />
                 {t('save')}
               </Button>
@@ -366,7 +386,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
                 problem={toProblem(failed)}
                 onReload={() => {
                   save.reset();
-                  editor.forget();
+                  editor.takeNewer();
                   void client.invalidateQueries({
                     queryKey: keys.admin.planning.timetable(timetable.id),
                   });
@@ -377,6 +397,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
             )}
           </div>
         ) : null}
+        <DraftNotice editor={editor} />
         {timetable.status === 'draft' && timetable.events.at(-1)?.action === 'returned' ? (
           <Alert tone="warning" title={t('returned')} className="mb-4">
             {timetable.events.at(-1)?.reason}
@@ -446,12 +467,7 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
                     className="sm:w-auto sm:min-w-48"
                   />
                 ) : null}
-                <p
-                  aria-live="polite"
-                  className="ml-auto text-label text-ink-secondary max-sm:w-full"
-                >
-                  {editor.checking ? t('checking') : dirty ? t('unsaved') : t('savedAll')}
-                </p>
+                <SaveState editor={editor} />
               </div>
               <SubjectStrip
                 subjects={timetable.subjects}
@@ -596,6 +612,68 @@ function Workbench({ timetable, templates, reference, lookup }: WorkbenchProps) 
       ) : null}
       <p className="sr-only">{words('lessons', { count: board.entries.length })}</p>
     </div>
+  );
+}
+
+/** Says in words and with a sign whether anything would be lost. */
+function SaveState({ editor }: { editor: Editor }) {
+  const t = useTranslations('Planning.builder');
+  const { dirty, isKept, checking } = editor;
+  return (
+    <p
+      aria-live="polite"
+      className="ml-auto flex items-center gap-1.5 text-label text-ink-secondary max-sm:w-full"
+    >
+      {dirty ? (
+        <CircleDot className="size-4 shrink-0 text-warning" aria-hidden />
+      ) : (
+        <CircleCheck className="size-4 shrink-0 text-success" aria-hidden />
+      )}
+      <span>
+        <span className="font-semibold">{t(dirty ? 'unsaved' : 'savedAll')}</span>
+        {checking ? <span> · {t('checking')}</span> : null}
+        {dirty && isKept && !checking ? <span> · {t('unsavedKept')}</span> : null}
+      </span>
+    </p>
+  );
+}
+
+/** Unsaved work that came back, or that no longer fits because someone else saved. */
+function DraftNotice({ editor }: { editor: Editor }) {
+  const t = useTranslations('Planning.builder');
+  const moment = useMoment();
+  const { found, newer } = editor;
+  if (newer) {
+    return (
+      <Alert live tone="warning" title={t('newerTitle')} className="mb-4">
+        <p>{t('newerBody')}</p>
+        <Button variant="secondary" size="sm" className="mt-2" onClick={editor.takeNewer}>
+          {t('takeNewer')}
+        </Button>
+      </Alert>
+    );
+  }
+  if (!found) return null;
+  const time = moment(new Date(found.at).toISOString());
+  return found.kind === 'restored' ? (
+    <Alert live tone="info" title={t('restoredTitle')} className="mb-4">
+      <p>{t('restoredBody', { time })}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" onClick={editor.dismissFound}>
+          {t('keepRestored')}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={editor.discard}>
+          {t('discardRestored')}
+        </Button>
+      </div>
+    </Alert>
+  ) : (
+    <Alert live tone="warning" title={t('outdatedTitle')} className="mb-4">
+      <p>{t('outdatedBody', { time })}</p>
+      <Button variant="secondary" size="sm" className="mt-2" onClick={editor.dismissFound}>
+        {t('understood')}
+      </Button>
+    </Alert>
   );
 }
 

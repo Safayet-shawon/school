@@ -7,7 +7,7 @@ import { useRouter } from '@/i18n/navigation';
 import { usePathname, useParams } from 'next/navigation';
 
 /** Asks before unsaved work is left behind, by a link or by closing the page. */
-export function LeaveGuard({ active }: { active: boolean }) {
+export function LeaveGuard({ active, onLeave }: { active: boolean; onLeave: () => void }) {
   const t = useTranslations('Admin.common');
   const router = useRouter();
   const path = usePathname();
@@ -48,6 +48,7 @@ export function LeaveGuard({ active }: { active: boolean }) {
       onConfirm={() => {
         const next = target;
         setTarget(null);
+        onLeave();
         // The router adds the language itself.
         if (next) router.push(next.replace(new RegExp(`^/${locale}(?=/|$)`), '') || '/');
       }}

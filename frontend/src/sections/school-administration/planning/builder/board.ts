@@ -34,6 +34,27 @@ export const startOf = (board: Board): History => ({ past: [], present: board, f
 export const sameBoard = (a: Board, b: Board) =>
   a.templateId === b.templateId && facts(a.entries) === facts(b.entries);
 
+const isText = (value: unknown): value is string => typeof value === 'string';
+const isTextOrNull = (value: unknown) => value === null || isText(value);
+
+/** Whether something read back from the browser is still a board. */
+export function isBoard(value: unknown): value is Board {
+  const { templateId, entries } = (value ?? {}) as Partial<Board>;
+  return (
+    isText(templateId) &&
+    Array.isArray(entries) &&
+    (entries as (Partial<TimetableEntry> | null)[]).every(
+      (entry) =>
+        isText(entry?.id) &&
+        [0, 1, 2, 3, 4, 5, 6].includes(entry.weekday as number) &&
+        isText(entry.periodId) &&
+        isText(entry.subjectId) &&
+        isTextOrNull(entry.teacherId) &&
+        isTextOrNull(entry.roomId),
+    )
+  );
+}
+
 /** The lessons without their IDs and order, because neither says anything about the week. */
 const facts = (entries: readonly TimetableEntry[]) =>
   entries
