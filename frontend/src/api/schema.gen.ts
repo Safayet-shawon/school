@@ -2364,7 +2364,7 @@ export interface paths {
         };
         /**
          * Where routines, teachers and syllabuses stand, for the part of the school the caller may see
-         * @description Every figure is counted from the saved records on each request. Records outside the caller's scope are neither listed nor counted.
+         * @description Every figure is counted from the saved records on each request. Records outside the caller's scope are neither listed nor counted. Without `yearId` it is the active year, and `yearId` in the answer says which one that is.
          */
         get: operations["getAcademicOverview"];
         put?: never;

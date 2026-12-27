@@ -71,6 +71,10 @@ for (const locale of ['en', 'bn']) {
         await expect
           .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
           .toBe(true);
+        // A drawer begins outside the screen, for one frame even with reduced motion.
+        await dialog.evaluate((node) =>
+          Promise.all(node.getAnimations().map((animation) => animation.finished)),
+        );
         const box = (await dialog.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);

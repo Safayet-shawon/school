@@ -20,8 +20,16 @@ export function planningReads(session: Session) {
   });
   return {
     options: read(keys.options, () => serverGet('/planning/options')),
-    overview: (query: OverviewQuery) =>
-      read(keys.overview(query), () => serverGet('/academics/overview', { query })),
+    /**
+     * Asks at once, while the active year is still being looked up. Without a year the API
+     * takes the active one. The browser asks for it by name, so the answer is filed that way.
+     */
+    overviewAhead: (query: OverviewQuery) => {
+      const answer = serverGet('/academics/overview', { query });
+      // A failure is dealt with where the answer is used, which may be a moment later.
+      answer.catch(() => undefined);
+      return (named: OverviewQuery) => read(keys.overview(named), () => answer);
+    },
     templates: (yearId: string | undefined) =>
       read(keys.templates(yearId), () => serverGet('/period-templates', { query: { yearId } })),
     timetables: (query: TimetableQuery) =>

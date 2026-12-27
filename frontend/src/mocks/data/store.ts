@@ -15,6 +15,18 @@ export function setStorage(next: Storage) {
 const ownerId = (cookie: string | undefined) =>
   cookie && /^[a-f0-9]{32}$/.test(cookie) ? cookie : 'shared';
 
+const starting = new Map<string, Dataset>();
+
+/**
+ * The starting records of a school. They are always the same, so they are put together once.
+ * Everyone gets a copy, because a handler may change what it reads.
+ */
+function startingRecords(slug: string): Dataset {
+  let dataset = starting.get(slug);
+  if (!dataset) starting.set(slug, (dataset = createDataset(slug)));
+  return structuredClone(dataset);
+}
+
 /**
  * The records of one school as one browser sees them. Each browser has its own
  * copy, so two reviewers never disturb each other. Nothing is saved until
@@ -30,7 +42,7 @@ export function readDataset(owner: string | undefined, slug: string): Dataset {
       // A file someone edited by hand is treated like one from an older version.
     }
   }
-  return createDataset(slug);
+  return startingRecords(slug);
 }
 
 /**

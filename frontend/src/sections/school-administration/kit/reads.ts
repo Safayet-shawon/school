@@ -19,7 +19,9 @@ export const readReference = (): Promise<AcademicReference | null> => reference(
 export function adminReads(session: Session) {
   const keys = queryKeys(cacheContext(session)).admin;
   return {
-    reference: { queryKey: keys.reference, queryFn: reference },
+    // Called without the argument of the query client. With it, the answer would not be found
+    // again, and every page would ask a second time and wait for it.
+    reference: { queryKey: keys.reference, queryFn: () => reference() },
     readiness: { queryKey: keys.readiness, queryFn: () => serverGet('/academics/readiness') },
     settings: { queryKey: keys.settings, queryFn: () => serverGet('/institution/settings') },
     policies: { queryKey: keys.policies, queryFn: () => serverGet('/policies') },

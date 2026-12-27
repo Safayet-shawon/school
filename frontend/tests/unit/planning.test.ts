@@ -282,6 +282,13 @@ describe('homework', () => {
 });
 
 describe('the overview of the year', () => {
+  it('takes the active year when none is named, so a page need not look it up first', async () => {
+    const { body: reference } = await get('/academics/reference');
+    const { body } = await get('/academics/overview');
+    expect(body.yearId).toBe(reference.activeYearId);
+    expect(body).toEqual((await get(`/academics/overview?yearId=${reference.activeYearId}`)).body);
+  });
+
   it('adds up from the records it lists', async () => {
     const { body } = await get('/academics/overview');
     const { counts, sections } = body;

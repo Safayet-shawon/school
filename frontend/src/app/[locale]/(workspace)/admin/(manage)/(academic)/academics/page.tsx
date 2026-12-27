@@ -17,13 +17,14 @@ export default async function Page({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const session = await requireSession('academics.view', { anywhere: true });
-  const [params, reference] = await Promise.all([searchParams, readReference()]);
-  const read = planningReads(session);
+  const params = await searchParams;
+  const overview = planningReads(session).overviewAhead(overviewView(params, null));
+  const reference = await readReference();
   return (
     <Prefetched
       reads={[
         adminReads(session).reference,
-        ...(reference ? [read.overview(overviewView(params, reference.activeYearId))] : []),
+        ...(reference ? [overview(overviewView(params, reference.activeYearId))] : []),
       ]}
     >
       <AcademicsPage />
