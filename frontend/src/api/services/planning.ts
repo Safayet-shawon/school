@@ -7,6 +7,7 @@ import type {
   CurriculumApproval,
   CurriculumCreate,
   CurriculumUpdate,
+  HomeworkState,
   HomeworkInput,
   HomeworkKind,
   HomeworkUpdate,
@@ -85,6 +86,8 @@ export interface PlanQuery extends Paging {
 
 export interface HomeworkQuery extends PlanQuery {
   kind?: HomeworkKind;
+  /** How far the teacher is with looking at it. */
+  followUp?: HomeworkState;
   lessonPlanId?: string;
 }
 

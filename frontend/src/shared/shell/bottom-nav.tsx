@@ -3,6 +3,8 @@
 import { Menu as MenuIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { isEveryday } from '@/platform/navigation/nav-items';
+import { useWorkspace } from '@/platform/workspace-context';
 import { useNav } from './use-nav';
 
 const itemStyles =
@@ -11,18 +13,31 @@ const itemStyles =
 export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: boolean }) {
   const t = useTranslations('Shell');
   // Three pages fit next to "More", which lists the rest.
-  const nav = useNav();
-  const items = nav.find((group) => group.key === 'main')?.items ?? [];
-  const elsewhere = nav.some((group) => group.current && group.key !== 'main');
+  const { workspace } = useWorkspace();
+  const all = useNav().flatMap((group) =>
+    group.items.map((item) => {
+      const near = isEveryday(workspace, group.key, item.key);
+      // A page next to this one is open, for example the history of attendance.
+      return { ...item, near, beside: near && group.key !== 'main' && group.current };
+    }),
+  );
+  const items = all.filter((item) => item.near);
+  const elsewhere =
+    all.some((item) => item.current && !item.near) && !items.some((item) => item.beside);
   return (
     <nav
       aria-label={t('mainNav')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       <ul className="grid auto-cols-fr grid-flow-col">
-        {items.map(({ key, href, icon: Icon, current }) => (
+        {items.map(({ key, href, icon: Icon, current, beside }) => (
           <li key={key}>
-            <Link href={href} aria-current={current ? 'page' : undefined} className={itemStyles}>
+            <Link
+              href={href}
+              aria-current={current ? 'page' : undefined}
+              data-active={beside || undefined}
+              className={itemStyles}
+            >
               <Icon className="size-5.5" strokeWidth={1.75} aria-hidden />
               {t(`nav_${key}`)}
             </Link>

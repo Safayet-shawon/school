@@ -203,7 +203,12 @@
     "nav_substitutes": "Substitute teachers",
     "nav_syllabus": "Syllabus",
     "nav_planning": "Lesson planning",
-    "nav_periods": "Periods and rules"
+    "nav_periods": "Periods and rules",
+    "group_attendance": "Attendance",
+    "nav_own_classes": "My classes",
+    "nav_registers": "Attendance",
+    "nav_register_history": "Attendance history",
+    "nav_corrections": "Corrections"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

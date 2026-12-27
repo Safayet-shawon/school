@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CalendarDays,
   CalendarRange,
+  ClipboardCheck,
   ClipboardList,
   Clock,
   DoorOpen,
@@ -21,6 +22,7 @@ import {
   KeyRound,
   LayoutDashboard,
   ListChecks,
+  ListRestart,
   MapPin,
   Megaphone,
   NotebookPen,
@@ -45,6 +47,10 @@ export type NavKey =
   | 'notices'
   | 'record'
   | 'children'
+  | 'own_classes'
+  | 'registers'
+  | 'register_history'
+  | 'corrections'
   | 'admission'
   | 'applications'
   | 'admission_settings'
@@ -81,6 +87,7 @@ export type NavGroupKey =
   | 'main'
   | 'admission'
   | 'students'
+  | 'attendance'
   | 'teaching'
   | 'institution'
   | 'academics'
@@ -113,6 +120,7 @@ interface NavRule {
 }
 
 const admin = { slugs: ['admin'] } as const;
+const teacher = { slugs: ['teacher'], anywhere: true } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
 
 const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly NavRule[] }[] = [
@@ -131,6 +139,8 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       // Reached through being that student or a verified guardian, never through a permission.
       { key: 'record', path: '/record', icon: IdCard, slugs: ['student'] },
       { key: 'children', path: '/children', icon: Baby, slugs: ['guardian'] },
+      // Shows only the sections of somebody's own work, so there is nothing to ask for.
+      { key: 'own_classes', path: '/classes', icon: UsersRound, slugs: ['teacher'] },
       { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
     ],
   },
@@ -196,6 +206,49 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         path: '/student-imports',
         icon: FileUp,
         permission: 'students.import',
+        ...admin,
+      },
+    ],
+  },
+  {
+    key: 'attendance',
+    icon: ClipboardCheck,
+    rules: [
+      {
+        key: 'registers',
+        path: '/attendance',
+        icon: ClipboardCheck,
+        permission: 'attendance.view',
+        ...teacher,
+      },
+      {
+        key: 'registers',
+        path: '/attendance',
+        icon: ClipboardCheck,
+        permission: 'attendance.report',
+        anywhere: true,
+        ...admin,
+      },
+      {
+        key: 'register_history',
+        path: '/attendance/history',
+        icon: History,
+        permission: 'attendance.view',
+        ...teacher,
+      },
+      {
+        key: 'corrections',
+        path: '/attendance/corrections',
+        icon: ListRestart,
+        permission: 'attendance.view',
+        ...teacher,
+      },
+      {
+        key: 'corrections',
+        path: '/attendance/corrections',
+        icon: ListRestart,
+        permission: 'attendance.report',
+        anywhere: true,
         ...admin,
       },
     ],
@@ -344,6 +397,14 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     ],
   },
 ];
+
+/** What people reach for on a phone many times a day. Elsewhere it is the first group. */
+const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
+  teacher: ['overview', 'registers', 'own_classes'],
+};
+
+export const isEveryday = (workspace: WorkspaceDefinition, group: NavGroupKey, key: NavKey) =>
+  everyday[workspace.slug]?.includes(key) ?? group === 'main';
 
 /** The menu, limited to pages that exist in this workspace and that this person may open. */
 export function navGroupsFor(workspace: WorkspaceDefinition, session: Session): NavGroup[] {

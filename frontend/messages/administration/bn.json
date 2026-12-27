@@ -114,7 +114,8 @@
     "assigned": "দেওয়া হয়েছে",
     "not_started": "শুরু হয়নি",
     "in_progress": "চলছে",
-    "needs_revision": "আবার পড়াতে হবে"
+    "needs_revision": "আবার পড়াতে হবে",
+    "requested": "অপেক্ষায়"
   },
   "errors": {
     "not_held": "এই অনুমতি আপনার নিজের নেই",

@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, NotebookPen, Pencil, Send } from 'lucide-react';
+import { FileText, ListChecks, NotebookPen, Pencil, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { planningService } from '@/api/services/planning';
@@ -15,6 +15,7 @@ import { useDates } from '@/shared/forms/use-dates';
 import { ReasonDialog } from '@/shared/records/reason-dialog';
 import { StatusBadge } from '@/shared/records/status-badge';
 import { useMoment } from '@/shared/records/use-moment';
+import { FollowUpBadge } from '@/shared/teaching/follow-up-badge';
 import { useChange } from '../queries';
 import { useRefusal } from '../use-refusal';
 
@@ -232,8 +233,17 @@ export function LessonPlanItem({
   );
 }
 
-export function HomeworkItem({ homework, onEdit }: { homework: Homework; onEdit: () => void }) {
+export function HomeworkItem({
+  homework,
+  onEdit,
+  onFollowUp,
+}: {
+  homework: Homework;
+  onEdit: () => void;
+  onFollowUp: () => void;
+}) {
   const t = useTranslations('Planning.plans');
+  const words = useTranslations('Planning.followUp');
   const localized = useLocalized();
   const format = useFormat();
   const dates = useDates();
@@ -245,7 +255,11 @@ export function HomeworkItem({ homework, onEdit }: { homework: Homework; onEdit:
       badges={
         <>
           <Badge tone="neutral">{t(homework.kind)}</Badge>
-          <StatusBadge status={homework.status} />
+          {homework.followUp ? (
+            <FollowUpBadge followUp={homework.followUp} />
+          ) : (
+            <StatusBadge status={homework.status} />
+          )}
         </>
       }
       facts={[
@@ -258,14 +272,23 @@ export function HomeworkItem({ homework, onEdit }: { homework: Homework; onEdit:
         homework.chapter ? t('chapterNamed', { name: localized(homework.chapter.title) }) : null,
       ]}
       actions={
-        <StatusActions
-          row={homework}
-          name={homework.title}
-          onEdit={onEdit}
-          send={(status) =>
-            planningService.setHomeworkStatus(homework.id, { version: homework.version, status })
-          }
-        />
+        <>
+          {homework.followUp?.mayFollowUp ? (
+            <Button variant="secondary" size="sm" onClick={onFollowUp}>
+              <ListChecks aria-hidden />
+              {words('open')}
+              <span className="sr-only">: {homework.title}</span>
+            </Button>
+          ) : null}
+          <StatusActions
+            row={homework}
+            name={homework.title}
+            onEdit={onEdit}
+            send={(status) =>
+              planningService.setHomeworkStatus(homework.id, { version: homework.version, status })
+            }
+          />
+        </>
       }
     >
       <Detail label={t('instructions')}>{homework.instructions}</Detail>

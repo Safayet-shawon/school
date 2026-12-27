@@ -6,7 +6,8 @@ import { toProblem } from '@/api/problem';
 import { dashboardService } from '@/api/services/dashboard';
 import type { ShiftFilter } from '@/api/types';
 import { toast } from '@/design-system/components/toast';
-import { attendanceCsv, saveTextFile } from './attendance-csv';
+import { saveTextFile } from '@/shared/records/csv';
+import { attendanceCsv } from './attendance-csv';
 import { useQueryKeys } from '@/platform/workspace-context';
 
 export function useAttendanceDownload() {

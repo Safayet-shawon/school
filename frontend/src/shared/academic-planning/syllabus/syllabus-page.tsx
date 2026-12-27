@@ -53,7 +53,16 @@ const ProgressForm = whenOpened(() =>
   import('./progress-form').then((module) => module.ProgressForm),
 );
 
-export function SyllabusPage({ curriculumId, base }: { curriculumId: string; base: SyllabusBase }) {
+export function SyllabusPage({
+  curriculumId,
+  base,
+  sectionId,
+}: {
+  curriculumId: string;
+  base: SyllabusBase;
+  /** The section a link asks for. */
+  sectionId?: string;
+}) {
   const common = useTranslations('Common');
   const query = useSyllabus(curriculumId);
   return (
@@ -68,7 +77,13 @@ export function SyllabusPage({ curriculumId, base }: { curriculumId: string; bas
           }
         >
           {(syllabus) => (
-            <Syllabus syllabus={syllabus} base={base} reference={reference} lookup={lookup} />
+            <Syllabus
+              syllabus={syllabus}
+              base={base}
+              reference={reference}
+              lookup={lookup}
+              asked={sectionId}
+            />
           )}
         </QueryView>
       )}
@@ -83,7 +98,13 @@ interface SyllabusProps {
   lookup: Lookup;
 }
 
-function Syllabus({ syllabus, base, reference, lookup }: SyllabusProps) {
+function Syllabus({
+  syllabus,
+  base,
+  reference,
+  lookup,
+  asked,
+}: SyllabusProps & { asked?: string }) {
   const t = useTranslations('Planning.syllabus');
   const words = useTranslations('Admin.common');
   const localized = useLocalized();
@@ -91,7 +112,10 @@ function Syllabus({ syllabus, base, reference, lookup }: SyllabusProps) {
   const router = useRouter();
   const refusal = useRefusal();
   const [asking, setAsking] = useState<'approve' | 'discard' | null>(null);
-  const [sectionId, setSectionId] = useState(syllabus.sections[0]?.section.id ?? '');
+  const [sectionId, setSectionId] = useState(
+    (syllabus.sections.find(({ section }) => section.id === asked) ?? syllabus.sections[0])?.section
+      .id ?? '',
+  );
   const may = (action: Curriculum['actions'][number]) => syllabus.actions.includes(action);
 
   const approve = useChange((note: string) =>

@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { useFormat } from '@/i18n/use-format';
 
 /** Where a page may keep the words for a problem, the closest first. */
-const places = ['Planning.errors', 'Apply.errors', 'Admin.errors'] as const;
+const places = ['Teaching.errors', 'Planning.errors', 'Apply.errors', 'Admin.errors'] as const;
 
 /** Forms and the API name a problem with the same short code. This turns it into words. */
 export function useErrorText() {

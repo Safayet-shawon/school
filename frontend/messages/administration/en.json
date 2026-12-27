@@ -114,7 +114,8 @@
     "assigned": "Assigned",
     "not_started": "Not started",
     "in_progress": "In progress",
-    "needs_revision": "Needs revision"
+    "needs_revision": "Needs revision",
+    "requested": "Waiting"
   },
   "errors": {
     "not_held": "You do not hold this yourself",

@@ -9,6 +9,7 @@ import { Disclosure } from '@/design-system/components/collapsible';
 import { Drawer } from '@/design-system/components/overlay';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
+import { isEveryday } from '@/platform/navigation/nav-items';
 import { useWorkspace } from '@/platform/workspace-context';
 import { LanguageName, useLanguageSwitch } from './language-switch';
 import { useNav } from './use-nav';
@@ -26,11 +27,16 @@ export function MenuDrawer({
   const t = useTranslations('Shell');
   const common = useTranslations('Common');
   const localized = useLocalized();
-  const { session } = useWorkspace();
+  const { session, workspace } = useWorkspace();
   const { title } = usePersonDetails();
   const language = useLanguageSwitch();
   const signOut = useSignOut();
-  const groups = useNav().filter((group) => group.key !== 'main');
+  // Pages of the first group that found no place at the foot of the screen stand here alone.
+  const nav = useNav();
+  const single = nav
+    .filter((group) => group.key === 'main')
+    .flatMap((group) => group.items.filter((item) => !isEveryday(workspace, group.key, item.key)));
+  const groups = nav.filter((group) => group.key !== 'main');
 
   return (
     <Drawer
@@ -48,6 +54,22 @@ export function MenuDrawer({
       </div>
       {groups.length > 0 ? (
         <nav aria-label={t('mainNav')} className="border-t border-line px-3 py-3">
+          {single.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={item.current ? 'page' : undefined}
+              onClick={() => onOpenChange(false)}
+              className="flex min-h-11 items-center gap-3 rounded-control px-2 font-medium aria-[current=page]:text-primary"
+            >
+              <item.icon
+                className="size-5 shrink-0 text-ink-muted"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              {t(`nav_${item.key}`)}
+            </Link>
+          ))}
           {groups.map((group) => (
             <Disclosure
               key={group.key}

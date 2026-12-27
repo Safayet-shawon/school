@@ -61,6 +61,7 @@ const looks = {
   running: ['success', CircleCheck],
   past: ['neutral', History],
   withdrawn: ['neutral', Ban],
+  requested: ['warning', Hourglass],
   approved: ['success', BadgeCheck],
   superseded: ['neutral', History],
   assigned: ['success', CircleCheck],
