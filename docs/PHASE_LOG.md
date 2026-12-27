@@ -160,9 +160,9 @@ The owner asked for the three points that were still open. An independent review
 - On a phone the hidden side menu is no longer made ready before the page itself. The icon of the browser tab has 17 KB instead of 54.
 - The wait for the remaining scripts, and React making the page ready, are what is left. Loading the later steps of the admission form separately was tried, gained nothing, and was taken out again.
 
-**2. The first tap on the admission form: below 200 ms in the median, not always**
+**2. The first tap on the admission form: still open, not reliably below 200 ms**
 
-A tap on a class drew the whole form again, together with the next questions, before the mark appeared. Now only the first step is drawn, the mark first and the questions right after. The answer is saved at once, as before. In seven visits the median went from 192 to 184 ms in English and from 216 to 176 ms in Bangla, and the slowest from 296 to 200 and from 328 to 272 ms. An earlier run of seven gave 256 to 152 and 208 to 168 ms.
+A tap on a class no longer draws the whole form again, only the first step. For a time the questions that follow were also drawn a moment after the mark. That was quicker (176 to 184 ms in the median), but GitHub's two phone tests of the form failed on both tries: a quick second tap missed the question that was not there yet. The tests were right, so this part was taken out again. Without it, seven visits gave a median of 256 before and 200 ms now in English, and 200 before and 240 ms now in Bangla, with single taps between 112 and 304 ms. That is no dependable gain. Buttons on this page do respond earlier, by 0.38 s in English and 0.24 s in Bangla.
 
 **3. Reasons of Phase 02: refused, no longer cut**
 
@@ -182,8 +182,8 @@ A tap on a class drew the whole form again, together with the next questions, be
 | Overview, Bangla           | 4.41 s                  | 4.40 s | 104 ms      | 96 ms  | 330, 312 KB            |
 | Classes, English           | 4.24 s                  | 4.00 s | 96 ms       | 104 ms | 332, 287 KB            |
 | People, Bangla             | 4.19 s                  | 3.88 s | 176 ms      | 224 ms | 377, 332 KB            |
-| Admission form, English    | 4.08 s                  | 3.61 s | 192 ms      | 184 ms | 355, 311 KB            |
-| Admission form, Bangla     | 4.14 s                  | 4.12 s | 216 ms      | 176 ms | 355, 311 KB            |
+| Admission form, English    | 3.88 s                  | 3.50 s | 256 ms      | 200 ms | 355, 311 KB            |
+| Admission form, Bangla     | 3.99 s                  | 3.74 s | 200 ms      | 240 ms | 355, 311 KB            |
 | Student list, English      | 4.04 s                  | 3.64 s | 120 ms      | 112 ms | 327, 283 KB            |
 | Student list, Bangla       | 4.24 s                  | 4.36 s | 120 ms      | 88 ms  | 327, 283 KB            |
 | Student profile, English   | 4.02 s                  | 3.56 s | 136 ms      | 144 ms | 387, 343 KB            |
@@ -195,7 +195,7 @@ A tap on a class drew the whole form again, together with the next questions, be
 | Routines, English          | 4.32 s                  | 4.00 s | 192 ms      | 168 ms | 333, 289 KB            |
 | Routines, Bangla           | 4.78 s                  | 4.11 s | 176 ms      | 128 ms | 333, 289 KB            |
 
-**Results.** 752 unit and contract tests and 284 browser tests in Chromium pass, as do types, lint and formatting. No test was removed or weakened. Firefox, WebKit and the live build run on GitHub, see pull request 3. Safari itself and a real phone were not tested.
+**Results.** 757 unit and contract tests pass, as do types, lint and formatting. No test was removed or weakened. The browser tests in Chromium, Firefox and WebKit and the live build run on GitHub, see pull request 3. Safari itself and a real phone were not tested.
 
 ### Performance
 

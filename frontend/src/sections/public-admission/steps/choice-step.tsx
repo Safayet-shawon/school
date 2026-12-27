@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useDeferredValue } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { NamedRef, PublicAdmission } from '@/api/types';
 import { Badge } from '@/design-system/components/badge';
@@ -19,9 +18,9 @@ export function ChoiceStep({ admission }: { admission: PublicAdmission }) {
   const { control, getFieldState, getValues, setValue, clearErrors } =
     useFormContext<ApplyValues>();
   // Watched here and not on the form, so an answer draws this step again and not the whole page.
-  // The form holds an answer at once and its card is marked first. The questions that follow
-  // from it are drawn right after, because on a slow phone they would hold back the mark.
-  const choice = useDeferredValue(useWatch({ control, name: 'choice' }));
+  // The questions that follow from an answer appear together with its mark. Drawn later, a quick
+  // second tap would miss them.
+  const choice = useWatch({ control, name: 'choice' });
   const offer = admission.offers.find((item) => item.class.id === choice.classId);
   const choices = offer?.choices ?? [];
   const options = optionsFor(choices, choice);
@@ -33,7 +32,6 @@ export function ChoiceStep({ admission }: { admission: PublicAdmission }) {
   );
 
   const answer = (change: Partial<Choice>) => {
-    // From the form, which may be one answer ahead of what is drawn.
     const next = { ...getValues('choice'), ...change };
     const own = admission.offers.find((item) => item.class.id === next.classId);
     setValue('choice', settle(own?.choices ?? [], next), { shouldDirty: true });
