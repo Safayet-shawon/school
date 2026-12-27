@@ -95,6 +95,9 @@ const classroom = [
       if (!facts || !reachesLesson(data, session, 'planning.view', facts)) return missing();
       if (!reachesLesson(data, session, 'classroom.record', facts)) return outOfScope();
       if (yearClosed(data, facts.yearId)) return locked('year_closed');
+      if (facts.gone) {
+        return problem(409, 'conflict', 'The lesson was cancelled', { session: 'lesson_gone' });
+      }
       const stage = stageOf(facts);
       if (stage === 'upcoming' || stage === 'paused') {
         return problem(409, 'conflict', 'The lesson has not begun', {

@@ -269,7 +269,7 @@ export function tasksOf(data: Dataset, session: Session): TeacherTask[] {
 function slotsOf(data: Dataset, session: Session, day: string): TeachingSlot[] {
   const me = session.user.id;
   const own = factsOn(data, day).filter(
-    (facts) => facts.teacherId === me || facts.regularTeacherId === me,
+    (facts) => !facts.gone && (facts.teacherId === me || facts.regularTeacherId === me),
   );
   const lessons = own.map((facts): TeachingSlot => ({
     kind: 'lesson',
@@ -439,7 +439,8 @@ export function ownClass(
   const ahead = daysBetween(today(), addDays(today(), 14));
   const upcoming = ahead.flatMap((day) =>
     factsOn(data, day).filter(
-      (facts) => facts.sectionId === sectionId && !facts.paused && !lessonOver(facts),
+      (facts) =>
+        facts.sectionId === sectionId && !facts.gone && !facts.paused && !lessonOver(facts),
     ),
   );
   const year = data.years.find((row) => row.id === section.yearId)!;

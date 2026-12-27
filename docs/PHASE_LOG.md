@@ -2,7 +2,7 @@
 
 ## Phase 04: Teacher Panel, Attendance and Smart Classroom
 
-Status: **implemented, awaiting an independent review. Not approved.** On branch `phase/04-teacher-panel`, started from the merge of Phase 03 at `6e17a02`. Nothing is merged or deployed, and Phase 05 has not started.
+Status: **implemented and corrected after a first independent review. Waiting for the next review. Not approved.** On branch `phase/04-teacher-panel`, started from the merge of Phase 03 at `6e17a02`. Nothing is merged or deployed, and Phase 05 has not started.
 
 ### Completed
 
@@ -47,21 +47,31 @@ The rules and the way attendance is counted are in [API contracts](API_CONTRACTS
 
 ### Test results
 
-Run on one Windows computer with Chrome. The pull request has the run on GitHub, which adds Firefox, WebKit and the browser tests not repeated here.
+Run on one Windows computer with Chrome, after the corrections below. Firefox and WebKit run on GitHub, in the pull request.
 
-| Check                                                                       | Result                                                                                                                         |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Types, lint without warnings, formatting, generated API types               | Pass                                                                                                                           |
-| Unit and contract tests                                                     | 844 of 844                                                                                                                     |
-| Mock production build                                                       | Pass                                                                                                                           |
-| Live production build without demo data                                     | Pass, 202 files checked                                                                                                        |
-| Browser tests of Phases 00 to 04, without the accessibility and width pages | 137 of 140 in the full run. The three failures are explained below. After the repair, all 42 tests of the affected files pass  |
-| Accessibility (axe) and widths 360 to 1440                                  | 59 of 59 in a third of the pages after the last change. Before it, 45 of 46 on the pages for teaching, attendance and planning |
+| Check                                                                    | Result                               |
+| ------------------------------------------------------------------------ | ------------------------------------ |
+| Types, lint without warnings, formatting, generated API types            | Pass                                 |
+| Unit and contract tests                                                  | 854 of 854                           |
+| Mock production build                                                    | Pass                                 |
+| Live production build without demo data                                  | Pass, 202 files checked              |
+| Browser tests of Phases 00 to 04 in Chrome, all of them                  | 333 of 333, none skipped or repeated |
+| Of these, accessibility (axe) and widths 360 to 1440, English and Bangla | 194 of 194                           |
 
-- **Two older tests found a real fault.** The new words for registers replaced "Already used" in enrollment and student imports. Each form now has its own words first, and a unit test guards it.
-- **One new test had a wrong expectation** about which button of a row is focused after a key. The test was corrected, not the page.
-- **The one failure of the widths** was the table of a day for the office, 19 pixels too wide at 1024. It was repaired and passes.
-- No earlier test was removed, skipped or weakened.
+No earlier test was removed, skipped or weakened.
+
+### Corrections after the first independent review
+
+The review looked at `f694fb0`. It found three faults in the rules, shown by four tests of its own, and one in the layout, shown by the run on GitHub. The new unit tests for the rules fail on the old code and pass now.
+
+| Finding                                                                                                                     | Correction                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A repeated submission was accepted with a student named twice and another left out, and after a correction with any content | What was first sent is kept in one fixed form and never changes. Only the same person sending the same again gets the answer again                                                 |
+| A guardian heard about a correction for a child whose link had ended, if another child kept the account in use              | The link to that child, the account and the role are checked again for every message                                                                                               |
+| A substitute could submit a draft after the substitution was cancelled                                                      | Every request checks the lesson again. A draft without its lesson can be read by those who reach the section, but not changed or submitted. Submitted registers keep their history |
+| The table of sections was 11 pixels too wide at 768 on GitHub                                                               | Below 1280 the state of a register stands under the name of the section. Here the table had 6 pixels to spare at 768, and now it has 77, so other fonts fit as well                |
+
+Looking at the third finding showed two related faults, corrected with it: a draft left behind by a replaced routine blocked the register of the new lesson, and a substitute lesson without a routine could be marked on a day the school closes.
 
 ### Performance
 

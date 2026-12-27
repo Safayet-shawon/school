@@ -174,17 +174,24 @@ function Day({ daily }: { daily: DailyAttendance }) {
               role: 'lead',
               cell: (row) =>
                 row.official ? (
-                  <Link
-                    href={`/admin/attendance/${row.official.id}`}
-                    className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline md:min-h-8"
-                  >
-                    {localized(row.section.name)}
-                  </Link>
+                  <>
+                    <Link
+                      href={`/admin/attendance/${row.official.id}`}
+                      className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline md:min-h-8"
+                    >
+                      {localized(row.section.name)}
+                    </Link>
+                    {/* Eight columns do not fit a tablet, so there the state stands below the name. */}
+                    <span className="hidden pt-1 md:max-xl:block">
+                      <RegisterBadge register={row.official} />
+                    </span>
+                  </>
                 ) : null,
             },
             {
               key: 'register',
               header: t('register'),
+              className: 'md:max-xl:hidden',
               cell: (row) => (row.official ? <RegisterBadge register={row.official} /> : null),
             },
             {

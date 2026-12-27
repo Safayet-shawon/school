@@ -158,12 +158,12 @@ Each is checked on its own. The name of a role never opens anything.
 | `attendance_corrections.decide`  | Approve or refuse                        | Yes                      | Assistant head: shift                                                                           |
 | `classroom.record`               | Write down what was taught               | Yes                      | Class and subject teachers, as above                                                            |
 
-- **Three ways to a lesson.** The role covers the section or the subject in it. Or the published routine and the current subject plan both name the person. Or the person covers this one lesson, on its date only. When the plan, the cover or the role ends, the next request answers 404.
+- **Three ways to a lesson.** The role covers the section or the subject in it. Or the published routine and the current subject plan both name the person. Or the person covers this one lesson, on its date only. When the plan, the cover or the role ends, the next request answers 404. That holds for a draft they had begun as well: a substitute whose substitution was cancelled can neither read nor submit it, and nobody else can submit it for a lesson that does not take place.
 - **Class teacher and subject teacher.** A class teacher sees the attendance of the whole school day of the section. A subject teacher sees the lessons of the own subject.
 - **A decision needs more than the permission.** The policy for corrections names the roles that may ask and the roles that may decide. Nobody decides about their own request.
 - **Late submissions.** After the days the policy allows, only someone who may decide corrections can still submit.
 - **Homework follow-up** needs `planning.manage` for the subject and section. Others see the work, not the students.
-- **Guardians** are told about an absence only while their link is verified.
+- **Guardians** are told about an absence, or about its correction, only while their link to that child is verified, their account is not suspended and they hold the guardian role. Another child of the same guardian does not count.
 - **Reading and reporting are apart.** Someone who was only given `attendance.view` can open registers, and gets no page for the office.
 
 ### Students and guardians

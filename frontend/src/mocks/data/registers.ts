@@ -68,6 +68,8 @@ export interface LessonFacts {
   official: boolean;
   /** Another lesson of this date already holds the register this one would be. */
   duplicate: boolean;
+  /** A draft whose lesson no longer takes place: its cover ended, or another routine replaced it. */
+  gone: boolean;
   row: RegisterRow | undefined;
 }
 
@@ -109,6 +111,7 @@ const fromRow = (row: RegisterRow): LessonFacts => ({
   checkpoint: row.checkpoint,
   official: row.official,
   duplicate: false,
+  gone: false,
   row,
 });
 
@@ -134,8 +137,9 @@ export const lessonOf = (facts: LessonFacts) => ({
 
 /**
  * Every lesson of a date with its register. Which lesson is the first of the day, or the first
- * after the break, follows from the published routine and never from fixed times. A register
- * that was started keeps what was written down then, also when its lesson is gone.
+ * after the break, follows from the published routine and never from fixed times. A submitted
+ * register keeps what was written down then, also when its lesson is gone. A draft of such a
+ * lesson is kept to read, but it is nobody's any more and stands in the way of no other lesson.
  */
 export function factsOn(data: Dataset, day: string): LessonFacts[] {
   const saved = new Map(
@@ -187,6 +191,7 @@ export function factsOn(data: Dataset, day: string): LessonFacts[] {
         checkpoint,
         official: official === lesson.id,
         duplicate: false,
+        gone: false,
         row: undefined,
       };
     }),
@@ -206,15 +211,18 @@ export function factsOn(data: Dataset, day: string): LessonFacts[] {
       period: lesson.period.name,
       startsAt: row.startsAt,
       endsAt: row.endsAt,
-      paused: false,
+      paused: lesson.state === 'paused',
       checkpoint: 'lesson',
       official: false,
       duplicate: false,
+      gone: false,
       row: undefined,
     })),
   ];
 
-  const started = [...saved.values()];
+  const known = new Set(planned.map((item) => item.id));
+  const isGone = (row: RegisterRow) => row.state === 'draft' && !known.has(row.id);
+  const started = [...saved.values()].filter((row) => !isGone(row));
   const facts = planned.map((item): LessonFacts => {
     const row = saved.get(item.id);
     if (!row) {
@@ -235,8 +243,14 @@ export function factsOn(data: Dataset, day: string): LessonFacts[] {
       ? { ...fromRow(row), teacherId, substitute, regularTeacherId, paused }
       : fromRow(row);
   });
-  const known = new Set(planned.map((item) => item.id));
-  return [...facts, ...started.filter((row) => !known.has(row.id)).map(fromRow)].sort(
+  const left = [...saved.values()]
+    .filter((row) => !known.has(row.id))
+    .map((row): LessonFacts =>
+      isGone(row)
+        ? { ...fromRow(row), teacherId: null, substitute: false, official: false, gone: true }
+        : fromRow(row),
+    );
+  return [...facts, ...left].sort(
     (a, b) => a.startsAt.localeCompare(b.startsAt) || a.sectionId.localeCompare(b.sectionId),
   );
 }
@@ -383,6 +397,7 @@ export function isRequired(facts: LessonFacts, rules: AttendancePolicy) {
   return (
     !facts.paused &&
     !facts.duplicate &&
+    !facts.gone &&
     facts.date >= rules.registersFrom &&
     (facts.official || (rules.secondCheckpoint && facts.checkpoint !== 'lesson'))
   );
@@ -406,6 +421,7 @@ export function blockOf(
   facts: LessonFacts,
 ): AttendanceBlock | null {
   const rules = policyOf(data, facts).attendance!;
+  if (facts.gone) return 'lesson_gone';
   if (facts.paused) return 'paused';
   if (yearClosed(data, facts.yearId)) return 'year_closed';
   if (facts.duplicate) return 'duplicate';
@@ -649,7 +665,11 @@ export function auditChange(data: Dataset, { studentId, before, after }: Registe
 
 const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created += 1)}`;
 
-/** Guardians whose link to the child is verified now and who have an account here. */
+/**
+ * Guardians who may hear about a child at this moment: the link to this very child is verified,
+ * the account is not suspended, and it still holds the role of a guardian. Asked again for every
+ * message, because each of the three can end between two of them.
+ */
 const guardiansOf = (data: Dataset, studentId: string) =>
   new Set(
     data.guardianLinks.flatMap((link) => {
@@ -657,7 +677,10 @@ const guardiansOf = (data: Dataset, studentId: string) =>
         link.studentId === studentId && link.status === 'verified' && link.memberId
           ? data.members.find((row) => row.id === link.memberId)
           : undefined;
-      return member && member.status !== 'suspended' ? [member.userId] : [];
+      const holds = data.assignments.some(
+        (row) => row.memberId === member?.id && row.role === 'guardian' && !row.revokedAt,
+      );
+      return member && member.status !== 'suspended' && holds ? [member.userId] : [];
     }),
   );
 
@@ -694,7 +717,10 @@ export function tellOfAbsences(data: Dataset, facts: LessonFacts, studentIds: re
   }
 }
 
-/** Those who heard about an absence that turned out to be wrong hear that as well. */
+/**
+ * Those who heard about an absence that turned out to be wrong hear that as well, as long as
+ * they are still a guardian of this child.
+ */
 export function tellOfCorrections(
   data: Dataset,
   facts: LessonFacts,
@@ -702,6 +728,7 @@ export function tellOfCorrections(
 ) {
   for (const notice of data.absenceNotices) {
     if (notice.registerId !== facts.id || !studentIds.includes(notice.studentId)) continue;
+    if (!guardiansOf(data, notice.studentId).has(notice.userId)) continue;
     const name = studentName(
       data,
       data.students.find((row) => row.id === notice.studentId)!,

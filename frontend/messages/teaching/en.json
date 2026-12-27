@@ -16,6 +16,7 @@
     "too_early": "This lesson has not begun yet.",
     "too_late": "The time to submit this register has passed. Ask the office.",
     "paused": "There is no lesson on this day.",
+    "lesson_gone": "This lesson was cancelled or moved, so its attendance cannot be taken.",
     "year_closed": "This academic year is finished.",
     "not_in_policy": "The school does not take attendance in this lesson.",
     "duplicate": "Attendance for this check was already taken in another lesson.",

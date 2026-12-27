@@ -157,11 +157,26 @@ function started(data: Dataset, session: Session, facts: LessonFacts): RegisterR
     submittedById: null,
     submittedAt: null,
     submissionKey: null,
+    submissionPrint: null,
     events: [{ kind: 'started', at: clock.now, byId: session.user.id, reason: '', changes: [] }],
   };
   data.registers.push(row);
   return row;
 }
+
+/**
+ * A submission in one fixed form: every line that was sent, in the order of the students. Two
+ * are equal only when they say the same, so a line sent twice or left out makes another one.
+ */
+const printOf = ({ version, entries }: AttendanceSubmission) =>
+  JSON.stringify([
+    version,
+    ...entries
+      .map(({ studentId, status, minutesLate, leftAt, note }) =>
+        JSON.stringify([studentId, status, minutesLate, leftAt, note.trim()]),
+      )
+      .sort(),
+  ]);
 
 const checked = (
   data: Dataset,
@@ -264,19 +279,13 @@ const taking = [
       if (!reachesLesson(data, session, 'attendance.submit', facts)) return outOfScope();
       if (facts.row?.state === 'submitted') {
         // The answer to the first try got lost on the way. The same work is not done again.
-        // Other marks with the same key are other work, unless a correction explains them.
+        // It is compared with what was sent then, not with the marks of today, which a
+        // correction may have changed. Anything else with the same key is other work.
         const { row } = facts;
-        const saved = new Map(row.entries.map((entry) => [entry.studentId, valueOf(entry)]));
-        const same =
-          body.entries.length === saved.size &&
-          body.entries.every(({ studentId, ...value }) => {
-            const before = saved.get(studentId);
-            return before && sameValue(before, { ...value, note: value.note.trim() });
-          });
         const again =
           row.submissionKey === body.submissionKey &&
           row.submittedById === session.user.id &&
-          (same || row.events.some((event) => event.kind === 'corrected'));
+          row.submissionPrint === printOf(body);
         return again ? HttpResponse.json(registerView(data, session, facts)) : refused('submitted');
       }
       const block = blockOf(data, session, facts);
@@ -299,6 +308,7 @@ const taking = [
       row.submittedById = session.user.id;
       row.submittedAt = clock.now;
       row.submissionKey = body.submissionKey;
+      row.submissionPrint = printOf(body);
       row.events.push({
         kind: 'submitted',
         at: clock.now,

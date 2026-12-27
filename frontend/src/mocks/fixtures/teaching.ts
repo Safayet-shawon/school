@@ -82,6 +82,7 @@ function registerFrom(data: Dataset, facts: LessonFacts): RegisterRow {
     submittedById: byId,
     submittedAt: done,
     submissionKey: `seed-${facts.id}`,
+    submissionPrint: null,
     events: [
       { kind: 'started', at: begun, byId, reason: '', changes: [] },
       { kind: 'submitted', at: done, byId, reason: '', changes: [] },
@@ -200,6 +201,7 @@ export function addTeaching(data: Dataset, person: (key: string) => string) {
         submittedById: null,
         submittedAt: null,
         submissionKey: null,
+        submissionPrint: null,
         events: row.events.slice(0, 1),
       });
     }

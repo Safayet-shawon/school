@@ -14,7 +14,7 @@ import { addTeaching, noTeaching } from '../fixtures/teaching';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 6;
+export const datasetVersion = 7;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },

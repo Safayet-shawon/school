@@ -3201,7 +3201,7 @@ export interface paths {
         put?: never;
         /**
          * Makes a register official
-         * @description Every student needs a status. Sending the same submissionKey again changes nothing and gives the same answer.
+         * @description Every student needs a status. Sending the same request again, with the same submissionKey, version and entries and by the same person, changes nothing and answers with the register as it is now, also after a correction. The same submissionKey with any other content answers 409.
          */
         post: operations["submitAttendance"];
         delete?: never;
@@ -5993,7 +5993,7 @@ export interface components {
          * @description Why nobody can take this register now
          * @enum {string}
          */
-        AttendanceBlock: "too_early" | "too_late" | "paused" | "year_closed" | "not_in_policy" | "duplicate";
+        AttendanceBlock: "too_early" | "too_late" | "paused" | "lesson_gone" | "year_closed" | "not_in_policy" | "duplicate";
         /**
          * @description What one unit of a percentage is
          * @enum {string}

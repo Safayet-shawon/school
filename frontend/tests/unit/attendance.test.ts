@@ -153,6 +153,39 @@ describe('taking attendance', () => {
     await refused(() => saveDraft({ ...register, version: 1 }, entries), 409);
   });
 
+  it('takes a repeated submission only when it says the same as the first', async () => {
+    const register = await open((await nextLesson()).id);
+    const entries = marks(register, { [s('s132')]: 'absent' });
+    const key = 'same-key-2';
+    const first = await submit(register, entries, nasrin, key);
+    expect(first.status).toBe(200);
+    const before = structuredClone(data());
+    const others: [string, unknown[]][] = [
+      ['one student twice and another left out', [entries[0]!, entries[0]!, ...entries.slice(2)]],
+      ['one line too many', [...entries, entries[0]!]],
+      ['one line too few', entries.slice(1)],
+      ['nothing at all', []],
+      ['another note', entries.map((entry) => ({ ...entry, note: 'Changed' }))],
+      ['a student of another section', [mark(s('s121'), 'present'), ...entries.slice(1)]],
+    ];
+    for (const [, sent] of others) {
+      const { body } = await refused(() => submit(register, sent, nasrin, key), 409);
+      expect(body).toMatchObject({ code: 'record_locked', fields: { session: 'submitted' } });
+    }
+    await refused(() => submit({ ...register, version: 1 }, entries, nasrin, key), 409);
+    // Someone else who may submit here cannot use the key of another person either.
+    await refused(() => submit(register, entries, admin, key), 409);
+    // A request that cannot be read is refused as such.
+    await refused(() => submit(register, 'everyone', nasrin, key), 422);
+    await refused(() => submit(register, [{ studentId: s('s131') }], nasrin, key), 422);
+    expect(data()).toEqual(before);
+    // The order of the lines and spaces around a note say nothing.
+    const same = [...entries].reverse().map((entry) => ({ ...entry, note: '  ' }));
+    const again = await submit(register, same, nasrin, key);
+    expect([again.status, again.body]).toEqual([200, first.body]);
+    expect(data()).toEqual(before);
+  });
+
   it('notices when somebody else changed the register in the meantime', async () => {
     const register = await open((await nextLesson()).id);
     expect((await saveDraft(register, [mark(s('s131'), 'present')])).status).toBe(200);
@@ -371,6 +404,120 @@ describe('who may see and take attendance', () => {
     await refused(() => get(`/attendance/sessions/${lesson.id}`, kaniz), 404);
   });
 
+  /** A class without a routine that someone covers once, in the lesson that runs now. */
+  const looseLesson = () => {
+    change((all) => {
+      all.timetables = all.timetables.filter((row) => row.sectionId !== 'c9-b');
+      all.covers.push({
+        ...all.covers[0]!,
+        id: 'cover-loose',
+        version: 1,
+        status: 'assigned',
+        date: today,
+        sectionId: 'c9-b',
+        subjectId: 'mathematics',
+        regularTeacherId: 'usr_nasrin',
+        teacherId: 'usr_kaniz',
+        startsAt: '10:35',
+        endsAt: '11:15',
+      });
+    });
+    return 'cover~cover-loose';
+  };
+  const cancel = () =>
+    post(
+      '/cover-assignments/cover-loose/cancellation',
+      { version: 1, reason: 'The class goes on an excursion' },
+      admin,
+    );
+
+  it('ends a substitute’s draft together with the substitution', async () => {
+    const id = looseLesson();
+    const register = await open(id, kaniz);
+    expect(register).toMatchObject({ state: 'scheduled', mayRecord: true, substitute: true });
+    const draft = (await saveDraft(register, marks(register), kaniz)).body as AttendanceRegister;
+    expect(draft).toMatchObject({ state: 'draft', version: 1 });
+    expect((await cancel()).status).toBe(200);
+    const saved = structuredClone(data().registers.find((row) => row.id === id));
+    const told = data().notifications.length;
+
+    // The class is not theirs any more, so neither are the names in the draft.
+    await refused(() => submit(draft, marks(draft), kaniz), 404);
+    await refused(() => saveDraft(draft, marks(draft), kaniz), 404);
+    await refused(() => get(`/attendance/sessions/${id}`, kaniz), 404);
+    // Those who reach the section can read it. The lesson itself does not take place for anyone.
+    for (const caller of [nasrin, admin]) {
+      expect(await open(id, caller)).toMatchObject({
+        state: 'draft',
+        blocked: 'lesson_gone',
+        mayRecord: false,
+        maySubmit: false,
+        overdue: false,
+        teacher: null,
+      });
+      for (const write of [submit, saveDraft]) {
+        const { body } = await refused(() => write(draft, marks(draft), caller), 409);
+        expect(body.fields).toEqual({ session: 'lesson_gone' });
+      }
+    }
+    expect(data().registers.find((row) => row.id === id)).toEqual(saved);
+    expect(data().notifications).toHaveLength(told);
+  });
+
+  it('keeps what a substitute submitted before the substitution was cancelled', async () => {
+    const id = looseLesson();
+    const register = await open(id, kaniz);
+    const entries = marks(register, { [s('s132')]: 'absent' });
+    const done = await submit(register, entries, kaniz, 'loose-key-1');
+    expect(done.status).toBe(200);
+    expect((await cancel()).status).toBe(200);
+    const kept = await open(id, admin);
+    expect(kept).toMatchObject({ state: 'submitted', version: 1, substitute: true });
+    expect(kept.teacher).toEqual(done.body.teacher);
+    expect(kept.entries).toEqual(done.body.entries);
+    expect(kept.history).toEqual(done.body.history);
+    // The answer that got lost can still be fetched, and nothing else can be sent.
+    expect((await submit(register, entries, kaniz, 'loose-key-1')).status).toBe(200);
+    await refused(() => submit(register, [], kaniz, 'loose-key-1'), 409);
+  });
+
+  it('has no attendance in a substitute lesson on a day the school closes', async () => {
+    const id = looseLesson();
+    const register = await open(id, kaniz);
+    await saveDraft(register, marks(register), kaniz);
+    change((all) => {
+      const event = all.events[0]!;
+      all.events.push({
+        ...event,
+        id: 'event-closed',
+        category: 'closure',
+        status: 'scheduled',
+        startsOn: today,
+        endsOn: today,
+      });
+    });
+    const draft = { id, version: 1 };
+    for (const write of [submit, saveDraft]) {
+      const { body } = await refused(() => write(draft, marks(register), kaniz), 409);
+      expect(body.fields).toEqual({ session: 'paused' });
+    }
+  });
+
+  it('lets a new routine take over from a draft of the old one', async () => {
+    const register = await open((await nextLesson()).id);
+    await saveDraft(register, marks(register));
+    change((all) => {
+      const row = all.timetables.find((item) => item.id === 'routine-c9-b-2')!;
+      for (const entry of row.entries) entry.id = `moved-${entry.id}`;
+    });
+    const { body } = await refused(() => submit({ ...register, version: 1 }, marks(register)), 409);
+    expect(body.fields).toEqual({ session: 'lesson_gone' });
+    // The abandoned draft does not stand in the way of the lesson that takes place.
+    const moved = await open(register.id.replace(/~(?=[^~]*$)/, '~moved-'));
+    expect(moved).toMatchObject({ checkpoint: 'after_break', blocked: null, mayRecord: true });
+    expect((await submit(moved, marks(moved))).status).toBe(200);
+  });
+
   it('ends with the role', async () => {
     const lesson = await lessonAt(today, 'c9-b', '08:55');
     expect((await get(`/attendance/sessions/${lesson.id}`, golam)).status).toBe(200);
@@ -472,6 +619,97 @@ describe('corrections', () => {
     const guardianId = data().absenceNotices.find((row) => row.studentId === s('s132'))!.userId;
     expect(absences(guardianId)[0]!.title.en).toContain('Corrected');
     expect(absences('usr_nasrin')[0]!.title.en).toContain('approved');
+  });
+
+  it('compares a repeated submission with what was sent first, also after a correction', async () => {
+    const register = await open((await nextLesson()).id);
+    const entries = marks(register, { [s('s132')]: 'absent' });
+    const send = (sent: unknown, caller = nasrin) => submit(register, sent, caller, 'first-key-1');
+    const first = (await send(entries)).body as AttendanceRegister;
+    const { id } = (await ask(first)).body;
+    expect((await decide(id, { decision: 'approved' })).status).toBe(200);
+    const before = structuredClone(data());
+    const corrected = marks(register, {
+      [s('s132')]: mark(s('s132'), 'late', { minutesLate: 12 }),
+    });
+    for (const sent of [
+      [],
+      corrected,
+      marks(register),
+      [entries[0]!, entries[0]!, ...entries.slice(2)],
+    ]) {
+      const { body } = await refused(() => send(sent), 409);
+      expect(body.fields).toEqual({ session: 'submitted' });
+    }
+    await refused(() => send(entries, admin), 409);
+    // The real repetition is still answered, with the register as it is now, and tells nobody.
+    const again = await send(entries);
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual(await open(register.id));
+    expect(again.body.entries[1]).toMatchObject({ status: 'late' });
+    expect(data()).toEqual(before);
+  });
+
+  describe('told to families', () => {
+    /** One guardian with two verified children in the section, as the office would link them. */
+    const twoChildren = () => {
+      const link = data().guardianLinks.find(
+        (row) => row.studentId === s('s132') && row.status === 'verified',
+      )!;
+      change((all) => {
+        all.guardianLinks.push({ ...link, id: 'link-second', studentId: s('s134') });
+        all.members.find((row) => row.id === link.memberId)!.status = 'active';
+      });
+      const { userId } = data().members.find((row) => row.id === link.memberId)!;
+      return { link, userId, own: { account: userId } };
+    };
+    const inbox = async (caller: { account: string }) =>
+      JSON.stringify((await get('/notifications', caller)).body);
+
+    it('leaves out a guardian whose link to this child ended, who still has another', async () => {
+      const { link, userId, own } = twoChildren();
+      const register = await submitted();
+      expect(await inbox(own)).toContain('was marked absent');
+      const revoked = await post(
+        `/guardian-links/${link.id}/revocation`,
+        { version: link.version, basis: 'court_order', reason: 'Decision of the court' },
+        admin,
+      );
+      expect(revoked.status).toBe(200);
+      const before = absences(userId).length;
+      const { id } = (await ask(register)).body;
+      expect((await decide(id, { decision: 'approved' })).status).toBe(200);
+      expect(absences(userId)).toHaveLength(before);
+      expect(await inbox(own)).not.toContain('Corrected');
+      // The account itself is in use as before, and the other child is still theirs.
+      expect((await get('/notifications', own)).status).toBe(200);
+    });
+
+    it('still reaches the same guardian about the child that is theirs', async () => {
+      const { own } = twoChildren();
+      const register = await submitted();
+      const { id } = (await ask(register)).body;
+      await decide(id, { decision: 'approved' });
+      expect(await inbox(own)).toContain('Corrected');
+    });
+
+    it.each(['suspended', 'role ended'])('leaves out an account that is %s', async (end) => {
+      const { link, userId } = twoChildren();
+      const register = await submitted();
+      change((all) => {
+        if (end === 'suspended') {
+          all.members.find((row) => row.id === link.memberId)!.status = 'suspended';
+        } else {
+          for (const row of all.assignments) {
+            if (row.memberId === link.memberId) row.revokedAt = clock.now;
+          }
+        }
+      });
+      const before = absences(userId).length;
+      const { id } = (await ask(register)).body;
+      expect((await decide(id, { decision: 'approved' })).status).toBe(200);
+      expect(absences(userId)).toHaveLength(before);
+    });
   });
 
   it('needs a reason, a real change and the newest version', async () => {

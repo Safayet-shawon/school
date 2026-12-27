@@ -272,6 +272,8 @@ export interface RegisterRow {
   submittedById: string | null;
   submittedAt: string | null;
   submissionKey: string | null;
+  /** What was sent with that key, in one fixed form. It never changes, also not by a correction. */
+  submissionPrint: string | null;
   events: RegisterEventRow[];
 }
 

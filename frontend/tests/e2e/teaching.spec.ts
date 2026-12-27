@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerOf, openReady, ownRecords, responds, setDemo, signInAs } from './helpers';
+import {
+  answerOf,
+  horizontalOverflow,
+  openReady,
+  ownRecords,
+  responds,
+  setDemo,
+  signInAs,
+  tablesTooWide,
+} from './helpers';
 
 test.beforeEach(async ({ context }) => setDemo(context, { account: 'usr_nasrin' }));
 
@@ -301,6 +310,32 @@ test('other teachers, students and institutions reach none of it', async ({ page
   await setDemo(page.context(), { tenant: 'meghna', account: 'usr_nasrin' });
   for (const path of paths) {
     expect([401, 403, 404], path).toContain((await answerOf(page, path)).status);
+  }
+});
+
+test('the sections of a day keep every figure and their state at each width', async ({ page }) => {
+  await changePerson(page, 'usr_farhana');
+  for (const [locale, states] of [
+    ['en', ['Missing', 'Submitted']],
+    ['bn', ['বাকি আছে', 'জমা হয়েছে']],
+  ] as const) {
+    await openReady(page, `/${locale}/admin/attendance`);
+    const table = main(page).getByRole('table').last();
+    for (const width of [360, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      // Every section says once where its register stands, in whichever place there is room.
+      const shown = table
+        .getByText(new RegExp(`^(${states.join('|')})$`))
+        .filter({ visible: true });
+      await expect(shown, `${locale} states at ${width}px`).toHaveCount(6);
+      if (width >= 768) {
+        const [head] = await table.getByRole('row').all();
+        const columns = width < 1280 ? 7 : 8;
+        await expect(head!.getByRole('columnheader')).toHaveCount(columns);
+      }
+      expect(await horizontalOverflow(page), `overflow at ${width}px`).toBeLessThanOrEqual(0);
+      expect(await tablesTooWide(page), `tables at ${width}px`).toEqual([]);
+    }
   }
 });
 
