@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerOf, horizontalOverflow, openReady, setDemo, tablesTooWide } from './helpers';
+import {
+  answerOf,
+  horizontalOverflow,
+  openReady,
+  setDemo,
+  signInAs,
+  tablesTooWide,
+} from './helpers';
 
 /*
  * What browsers do in their own way: dragging, focus, date and time fields, fonts and layout.
@@ -139,4 +146,23 @@ test('Bangla is drawn with its own font, and no page or table is too wide', asyn
       expect(await tablesTooWide(page), `${path} at ${width}px`).toEqual([]);
     }
   }
+});
+
+test('attendance is marked by keyboard, checked and submitted', async ({ page, context }) => {
+  await signInAs(context, 'usr_nasrin');
+  await openReady(page, '/en/teacher/attendance/2026-11-17~routine-c9-b-2~c9-b-2-5');
+  const status = (name: string, value: string) =>
+    main(page)
+      .getByRole('group', { name: `Status of ${name}` })
+      .getByRole('button', { name: value });
+  await status('Fahim Majumder', 'Present').focus();
+  await page.keyboard.press('p');
+  await page.keyboard.press('a');
+  await expect(status('Mehedi Mia', 'Absent')).toBeFocused();
+  await main(page).getByRole('button', { name: 'Mark the other 9 as present' }).click();
+  await main(page).getByRole('button', { name: 'Review' }).click();
+  const check = page.getByRole('dialog');
+  await expect(check.getByText('Samia Karim')).toBeVisible();
+  await check.getByRole('button', { name: 'Submit attendance' }).click();
+  await expect(main(page).getByText(/^Submitted by Nasrin Jahan/)).toBeVisible();
 });
