@@ -311,7 +311,7 @@
     "openNamed": "{name} খুলুন",
     "stepDrafts": "{count, plural, other {#টি খসড়া অপেক্ষায় আছে}}",
     "stepDraftsBody": "শেষ করে যাচাই ও প্রকাশ করুন, তাহলে শিক্ষকেরা ক্লাস দেখতে পাবেন।",
-    "stepDraftsAction": "সময়সূচি খুলুন",
+    "stepDraftsAction": "রুটিন তৈরির পাতা খুলুন",
     "stepRoutines": "{count, plural, other {#টি শাখার এখনো রুটিন নেই}}",
     "stepRoutinesBody": "প্রথমটি দিয়ে শুরু করুন। ফাঁকা জায়গা একবারে পূরণ করা যায়।",
     "createRoutine": "রুটিন তৈরি করুন",

@@ -71,6 +71,7 @@ test('the week is edited with the keyboard, and focus comes back from a dialog',
   await page.keyboard.press('Enter');
   await expect(form).toBeHidden();
   await expect(monday).toContainText('Physics');
+  await expect(monday).toBeFocused();
   await page.keyboard.press('Delete');
   await expect(monday).not.toContainText('Physics');
   await page.keyboard.press('ControlOrMeta+z');

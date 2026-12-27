@@ -32,7 +32,7 @@ test('puts what matters on the first screens', async ({ page }) => {
       .evaluate((node) => node.getBoundingClientRect().top);
   // The bottom menu covers the last 64 px of the screen.
   expect(await top('Publish a notice')).toBeLessThan(200);
-  expect(await top('Send a teacher to Class 8, Section C')).toBeLessThan(780);
+  expect(await top('Send a teacher to Class 8, Section B')).toBeLessThan(780);
   const heading = (name: string) =>
     page
       .getByRole('heading', { name })

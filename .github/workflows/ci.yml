@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_PUBLIC_API_MODE: live
-      NEXT_PUBLIC_DEMO_TOOLS: "false"
+      NEXT_PUBLIC_DEMO_TOOLS: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -63,9 +63,9 @@ jobs:
     env:
       NEXT_PUBLIC_API_MODE: mock
       NEXT_PUBLIC_API_BASE_URL: /api/v1
-      NEXT_PUBLIC_DEMO_TOOLS: "true"
+      NEXT_PUBLIC_DEMO_TOOLS: 'true'
       # Empty means Playwright's own Chromium.
-      PW_CHANNEL: ""
+      PW_CHANNEL: ''
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -86,9 +86,9 @@ jobs:
     env:
       NEXT_PUBLIC_API_MODE: mock
       NEXT_PUBLIC_API_BASE_URL: /api/v1
-      NEXT_PUBLIC_DEMO_TOOLS: "true"
-      PW_CHANNEL: ""
-      PW_ENGINES: "1"
+      NEXT_PUBLIC_DEMO_TOOLS: 'true'
+      PW_CHANNEL: ''
+      PW_ENGINES: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
