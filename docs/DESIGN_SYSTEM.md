@@ -26,7 +26,7 @@ Status is never shown by colour alone; it always has words.
 
 ## Type
 
-Manrope for Latin and Noto Sans Bengali for Bangla, both self-hosted by the build. Bangla gets taller lines, because its marks sit above and below the letters.
+Manrope for Latin and Noto Sans Bengali for Bangla, both self-hosted by the build. Bangla pages use Manrope for their few Latin words as well, so no third font has to load. Bangla gets taller lines, because its marks sit above and below the letters.
 
 | Role      | Size |
 | --------- | ---- |

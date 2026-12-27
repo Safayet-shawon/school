@@ -97,7 +97,7 @@ The review of `ccb9c8a` did not approve the phase and named three defects. The n
 - A short overlap of two versions counted weekdays that do not occur in it. That could refuse a withdrawal without a reason.
 - The warning about a teacher's substitutions gave away how many lie in the other shift, and the taken times in the builder included the rest of that teacher's day.
 
-**Seen and left alone,** because it was not part of the review: a period plan with more than 7 groups of days or 30 periods, and a chapter with more than 40 topics, are still shortened without a message.
+**Seen and left alone at that time,** and corrected in the final hardening below: a period plan with more than 7 groups of days or 30 periods, and a chapter with more than 40 topics, were shortened without a message.
 
 The new tests are in `tests/unit/qa-corrections.test.ts` (46), and two in `tests/e2e/academic.spec.ts`. No earlier test was changed or removed. The results above are those of the reviewed commit. The results for the corrections are in pull request 3.
 
@@ -113,32 +113,87 @@ The review of `5674024` confirmed those corrections and named one more defect.
 
 The new tests are in `tests/unit/cover-times.test.ts` (17, of which 12 fail on the reviewed commit). No earlier test was changed or removed. The results are in pull request 3.
 
+### Final hardening
+
+The owner asked for every defect of this phase that the frontend can fix to be fixed before a merge. The independent review of this part is still to come.
+
+**1. Fixed and checked**
+
+- **Input is no longer cut without a word.** 31 periods, 41 topics or 1001 letters were saved as 30, 40 and 1000. Every change in this phase now checks its whole input first and answers 422 with the field. Nothing is shortened, converted or saved in part. The tests read the contract and send each kind of request with every field missing, of a wrong type, at its limit and one over it, and compare all saved records before and after. The forms count letters and say in both languages what is too long. See [the limits](API_CONTRACTS.md#academic-management-the-rules).
+- **Unsaved work in the routine builder survives a reload.** It belongs to one person, one school and one routine, never covers a newer version, and is gone after saving, discarding, signing out or a change of account. See [Architecture](ARCHITECTURE.md#unsaved-routines).
+- **Two people editing one routine.** A newer version from the server used to replace unsaved work on the screen. Now the page says there is one, and the person decides. Changes made while a save is running also stay marked as unsaved.
+- **One school day on every screen.** The overview showed lessons at 10:15 for two classes of the day shift. The three lessons without a teacher are now lessons of published routines in the morning shift. When a teacher is free comes from the routines and substitutions instead of a fixed text. The count of classes is that of the shift at school, 14, instead of an invented 64. The two sample schools have no routine, so their overview no longer names absent teachers. New tests compare shifts, campuses, rooms, subjects, teachers, dates, substitutes and plans across all screens.
+- **Bangla academic overview.** The largest text appears after 2.0 to 2.3 s instead of 2.7 to 2.9 s. The target is 2.5 s. See [Performance](#performance).
+- **Firefox and WebKit** run in every build on GitHub: dragging, clicking and keyboard in the builder, touch in an emulated iPhone, dialogs, choices, date and time fields, unsaved work, Bangla letters, and five widths. Firefox showed two calendar signs in date fields, one of its own and one of ours. Ours is hidden there now.
+- **Dialogs are checked open.** Nine forms and questions, in both languages and at two widths, have a name, keep the focus inside, close with Escape, fit a phone and pass axe. Every control of the builder shows where the keyboard is.
+- **Words.** The English pages said "cover" in one place and "substitute" in another for the same thing. A button in Bangla named the wrong page. Some sentences about conflicts were stiff.
+
+**2. Defects still open**
+
+- Buttons respond two to three seconds after a page can be read, on the simulated phone. This is the same as in earlier phases.
+- The first tap on the English admission form of Phase 02 sometimes takes slightly more than 200 ms there.
+- The stand-ins for the reasons of Phase 02 (admission, students, promotions) still cut a reason after 500 letters. The shared form stops earlier, so nobody can reach it from a page. Those handlers belong to an approved phase and were left alone.
+
+**3. Left to the backend on purpose**
+
+Real sign-in, transactions of a database, storage of files, messages outside the app, and handing in homework. The screens show what is missing, and nothing of the demo is ready for real use. [What the backend has to prove](API_CONTRACTS.md#what-the-backend-has-to-prove) lists when each part is done.
+
+**4. Decisions for the school**
+
+Everything under "Assumptions to confirm" and "Questions for the review" on this page is still open. New: whether the limits above suit the school, for example 40 topics in a chapter.
+
+**Results.** 675 unit and contract tests, 283 browser tests in Chromium (Phases 00 to 03) and 13 in Firefox and WebKit pass, as do types, lint, formatting, the generated API types and both production builds. Axe finds nothing on any page or open dialog. Pull request 3 has the commit and the run on GitHub.
+
+**What was not tested:** Safari itself, a real phone or tablet, and a screen reader. WebKit is the engine of Safari, but not Safari.
+
+**Changed expectations of earlier tests:** the overview counts 14 classes instead of 64, and the first uncovered class is Class 8, Section B instead of C, because the old values were the wrong data. The test for a class without a routine now takes the routine away first. Two tests were made certain: one waited for no focus before pressing a key, and one of Phase 02 could change the account while a search was still on its way. No test was removed, skipped or weakened.
+
 ### Performance
 
-Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data.
+Same script and simulated phone as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use, not field data. Neither the script nor the delay built into the demo was changed for the comparison.
 
-| Page                       | LCP              | Buttons respond | Tap           | Layout shift | Script |
-| -------------------------- | ---------------- | --------------- | ------------- | ------------ | ------ |
-| Academic overview, English | **2.3 s**        | 4.3 to 4.5 s    | 112 to 136 ms | 0.005        | 331 KB |
-| Academic overview, Bangla  | **2.8 to 2.9 s** | 4.8 to 5.3 s    | 128 to 160 ms | 0.003        | 331 KB |
-| Routine builder, English   | **1.7 s**        | 4.5 s           | 88 ms         | 0.001        | 358 KB |
-| Routine builder, Bangla    | **2.2 s**        | 5.3 s           | 80 ms         | 0.085        | 358 KB |
-| Routines, English          | **2.0 s**        | 4.3 s           | 128 ms        | 0.000        | 333 KB |
-| Routines, Bangla           | **2.2 to 2.3 s** | 4.8 to 5.1 s    | 136 to 192 ms | 0.004        | 333 KB |
+| Page                       | LCP before   | LCP now   | Buttons respond | Tap    | Layout shift | Script |
+| -------------------------- | ------------ | --------- | --------------- | ------ | ------------ | ------ |
+| Academic overview, English | 2.2 to 2.3 s | **1.7 s** | 4.3 s           | 112 ms | 0.000        | 331 KB |
+| Academic overview, Bangla  | 2.7 to 2.9 s | **2.0 s** | 4.7 s           | 152 ms | 0.003        | 331 KB |
+| Routine builder, English   | 1.7 s        | **1.8 s** | 4.2 s           | 72 ms  | 0.001        | 359 KB |
+| Routine builder, Bangla    | 2.2 s        | **1.9 s** | 5.0 s           | 64 ms  | 0.085        | 359 KB |
+| Routines, English          | 2.0 s        | **1.9 s** | 4.9 s           | 168 ms | 0.000        | 333 KB |
+| Routines, Bangla           | 2.2 to 2.3 s | **1.8 s** | 3.7 s           | 128 ms | 0.035        | 333 KB |
 
-**The academic overview in Bangla misses the 2.5 s target.** It shows all 28 sections at once. A phone draws only those near its screen now, which saved about a tenth. For comparison on the same day: the overview of the school in Bangla took 2.2 s and the student list 2.2 to 2.5 s. As in earlier phases, a page can be read two to three seconds before its buttons respond.
+Every page meets the 2.5 s target. In four measurements of the final code the overview in Bangla took 2.0 to 2.3 s.
+
+What made the difference on the overview:
+
+- The list of years and classes was requested twice, one after the other, on every page that needs it. The overview is now asked for at the same time as that list. The first byte comes after 0.44 s instead of 0.74 s.
+- Bangla pages loaded a second Latin font of 26 KB, and looked for fonts on the device before drawing.
+- The demo put its records together again for each request, which took 45 ms each time. It does this once now. A real backend does not have this cost, so this part of the gain belongs to the demo only.
+
+Pages of earlier phases, measured in the same run:
+
+| Page                                | LCP documented | LCP now    | Tap        |
+| ----------------------------------- | -------------- | ---------- | ---------- |
+| Sign in, English and Bangla         | 1.3, 1.4 s     | 1.2, 1.4 s | 88, 64 ms  |
+| Overview, English and Bangla        | 1.4, 1.9 s     | 1.7, 1.8 s | 96, 112 ms |
+| Classes, English                    | 1.7 s          | 2.0 s      | 88 ms      |
+| People, Bangla                      | 1.7 s          | 1.7 s      | 136 ms     |
+| Admission form, English and Bangla  | 1.4, 1.6 s     | 1.3, 1.4 s | 224, 88 ms |
+| Student list, English and Bangla    | 1.8, 2.1 s     | 1.6, 1.9 s | 96, 104 ms |
+| Student profile, English and Bangla | 1.5, 1.9 s     | 1.5, 1.6 s | 88, 80 ms  |
+
+Two pages, the school's overview and the classes in English, were 0.3 s slower than documented on another day. The overview took 1.4 s in an earlier run of this same day, so this lies within the usual variation. The first tap on the English admission form varied between 120 and 224 ms in five measurements, so it is not safely below 200 ms. Phase 02 noted 208 ms.
 
 ### Known limitations
 
 - The mock API shows how the rules behave. **It protects nothing.** The backend has to enforce every one of them, with a lock where two people publish at the same time.
 - Suggestions fill places one after another. They do not search for the best routine of a whole school, and a full week usually needs a few manual exchanges.
-- Some browsers, among them Firefox, do not drag buttons. Clicking and the keyboard do the same there. Tested was Chrome only.
+- Dragging works in the tested versions of Chromium, Firefox and WebKit. Clicking and the keyboard do the same everywhere.
 - Two weeks in turn, lessons of divided groups and one teacher for two sections at the same time are not supported. A double lesson is two lessons in a row.
 - A routine belongs to one section. A collision with a draft of someone else is a recommendation until one of the two is published.
 - Files of homework are only described. Nothing is uploaded, and nobody can hand in anything.
 - Nobody gets a message about a new routine or a substitute outside the app.
-- The overview still shows two sample lessons of Phase 00 at 10:15 for sections of the day shift, which starts later. They stay until attendance is real.
-- The unsaved week of a draft is lost with a reload. The page warns before it is left.
+- Unsaved work of a draft is kept in its browser tab only. It is gone when the tab is closed.
+- Who is away today is sample data until attendance is real.
 - The limits listed for earlier phases about browsers, screen readers, hosting and the fixed clock still apply.
 
 ### Questions for the review

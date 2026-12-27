@@ -38,6 +38,15 @@ A component calls a query hook. The hook calls a service, and the service calls 
 
 Errors arrive as one `Problem` shape with a stable `code`. Screens translate the code and never show server text. A 401 on any request leads to the session-expired page.
 
+## Unsaved routines
+
+The routine builder keeps unsaved work in the tab itself (`sessionStorage`), so a reload does not lose it. `frontend/src/platform/session/drafts.ts` holds the rules:
+
+- The key names the school, the person and the routine. Nobody else's work can be opened with it.
+- The version it was based on is kept with it. If the server has a newer one, the old work is not brought back, and the page says so.
+- Saving, discarding and leaving on purpose remove it. Signing out removes everything, and so does somebody else signing in.
+- It ends with the tab. It is a safety net, not a second place to save.
+
 ## Demo data
 
 Mock mode keeps synthetic records on the Next.js server, so changes survive a reload and a change of account.

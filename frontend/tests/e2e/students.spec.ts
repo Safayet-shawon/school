@@ -102,7 +102,10 @@ test('changing the account in a browser leaves nothing of the last person', asyn
   await openReady(page, `/en/admin/students/std_rajarbag_s074`);
   await expect(page.getByRole('heading', { level: 1, name: 'Anika Ahmed' })).toBeVisible();
   await openReady(page, '/en/admin/students');
+  // This search has to be over, or it would be the request that notices the other person.
+  const found = page.waitForResponse(/api\/v1\/students\?.*q=Anika/);
   await page.getByRole('searchbox').fill('Anika');
+  expect((await found).status()).toBe(200);
   await expect(page).toHaveURL(/q=Anika/);
   await expect(
     page.getByRole('table').getByRole('link', { name: 'Anika Ahmed' }).first(),

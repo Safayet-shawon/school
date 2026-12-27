@@ -160,7 +160,42 @@ Substitute   assigned → cancelled (with a reason)
 - **A published homework** can be changed with a reason. The old title, text and due date stay readable.
 - **Files** of homework are described by name, type and size only.
 
+**Limits.** A request that goes over one, or has the wrong shape, answers 422 `validation_failed` and names each field, for example `days.0.periods`. It is refused as a whole before anything is read from the records, and nothing is ever shortened, converted or saved in part. Texts are counted as they were sent, spaces included. Permission is checked first, so a stranger learns nothing from the answer.
+
+| What                                         | At most                      |
+| -------------------------------------------- | ---------------------------- |
+| Names and titles                             | 120 letters in each language |
+| Reasons, and the note of a publication       | 500 letters                  |
+| Reason of an unavailable time                | 300 letters                  |
+| Objectives, materials and notes of a plan    | 1000 letters each            |
+| Activities, and the instructions of homework | 2000 letters                 |
+| Groups of days in a period plan              | 7                            |
+| Periods and breaks in one group              | 30                           |
+| Chapters in a syllabus, topics in a chapter  | 60, 40                       |
+| Lessons in a week of a routine               | 200                          |
+| Routines in one publication                  | 60                           |
+| Files of one homework                        | 5, of 5 MB each              |
+
+The codes are `required`, `malformed`, `number`, `too_long`, `twice` for something repeated inside one request, and `too_many_*`. The numbers are in the contract, in `frontend/src/shared/academic-planning/limits.ts` for the forms, and in the mock, and a test compares them. A body that is no JSON object answers with the field `body`.
+
 **Assumptions to confirm with the school.** The required lessons, all limits, and the three rules (a review is required, the reviewer may be the author, no lessons on examination days) are samples, marked as such on the page.
+
+### What the backend has to prove
+
+The interface and the mock are ready for these, but none of them is real yet. Before academic management goes live, the backend needs a test for each line.
+
+| Area            | Accepted when                                                                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Signing in      | Sessions come from the server, end on the server, and carry grants worked out there. A changed cookie or header gives no access                                                                                                                     |
+| Permissions     | Every row of [Permissions](PERMISSIONS.md#academic-management) is enforced in the query itself, for lists, counts, options, conflicts and errors                                                                                                    |
+| Input           | Every limit above is enforced on the server, with the boundary and one more tested. A refused request leaves records, versions, history and messages as they were                                                                                   |
+| Transactions    | Publishing, withdrawing and what follows for substitutes happen completely or not at all. Of two people who publish at the same moment, or send the same teacher to two classes, one gets 409. The database prevents it, not only a check before it |
+| Versions        | A change from an old `version` answers 409 `stale_record` and writes nothing                                                                                                                                                                        |
+| History         | The record of a change is written in the same transaction and cannot be edited                                                                                                                                                                      |
+| Files           | Files of homework are stored privately, checked by content and size, scanned, and read only through a permission check. Today only name, type and size are kept, and the page says so                                                               |
+| Handing in work | Not part of the contract. It needs a decision of the school first                                                                                                                                                                                   |
+| Messages        | A message about a routine or a substitute is sent after the change is saved, once, and a failed one is tried again. Today a message exists only inside the app                                                                                      |
+| Time            | "Today" and "over" follow the clock of the server in the school's time zone                                                                                                                                                                         |
 
 ## Audit records
 
