@@ -142,7 +142,7 @@ Real sign-in, transactions of a database, storage of files, messages outside the
 
 Everything under "Assumptions to confirm" and "Questions for the review" on this page is still open. New: whether the limits above suit the school, for example 40 topics in a chapter.
 
-**Results.** 675 unit and contract tests, 283 browser tests in Chromium (Phases 00 to 03) and 13 in Firefox and WebKit pass, as do types, lint, formatting, the generated API types and both production builds. Axe finds nothing on any page or open dialog. Pull request 3 has the commit and the run on GitHub.
+**Results.** 675 unit and contract tests, 283 browser tests in Chromium (Phases 00 to 03) and 13 in Firefox and WebKit pass, as do types, lint, formatting, the generated API types and both production builds. Axe finds nothing on the tested pages and in the nine open dialogs above. Pull request 3 has the commit and the run on GitHub.
 
 **What was not tested:** Safari itself, a real phone or tablet, and a screen reader. WebKit is the engine of Safari, but not Safari.
 
