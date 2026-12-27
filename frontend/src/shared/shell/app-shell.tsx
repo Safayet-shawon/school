@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { sessionEvents } from '@/api/session-events';
 import { rememberSidebar } from '@/config/preferences';
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -51,7 +51,10 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
       >
         {common('skipToContent')}
       </a>
-      <Sidebar collapsed={collapsed} onToggle={toggle} />
+      {/* A part of its own for React, so the page is ready first. A phone never shows this one. */}
+      <Suspense>
+        <Sidebar collapsed={collapsed} onToggle={toggle} />
+      </Suspense>
       <div className="flex min-w-0 flex-col">
         <TopBar />
         <main

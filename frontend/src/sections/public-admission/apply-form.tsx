@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
-import { FormProvider, useForm, type Path, type Resolver } from 'react-hook-form';
+import { FormProvider, useForm, useFormState, type Path, type Resolver } from 'react-hook-form';
 import { toProblem } from '@/api/problem';
 import { publicAdmissionsService } from '@/api/services/admissions';
 import type { PublicAdmission } from '@/api/types';
@@ -117,15 +117,6 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
     },
   });
 
-  const unsaved = form.formState.isDirty || reached > 0;
-  const warn = unsaved && !send.isSuccess;
-  useEffect(() => {
-    if (!warn) return;
-    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', ask);
-    return () => window.removeEventListener('beforeunload', ask);
-  }, [warn]);
-
   if (send.isSuccess) {
     return (
       <ApplicationSent
@@ -166,6 +157,7 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
 
   return (
     <FormProvider {...form}>
+      <LeaveWarning begun={reached > 0} />
       <form
         // Without scripts a form defaults to GET, which would put its answers in the address.
         method="post"
@@ -218,6 +210,19 @@ export function ApplyForm({ admission }: { admission: PublicAdmission }) {
       </form>
     </FormProvider>
   );
+}
+
+/** Its own part of the page, so the first answer does not draw the whole form again. */
+function LeaveWarning({ begun }: { begun: boolean }) {
+  const { isDirty } = useFormState<ApplyValues>();
+  const warn = isDirty || begun;
+  useEffect(() => {
+    if (!warn) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [warn]);
+  return null;
 }
 
 function addressOf(cycleId: string, place: number) {

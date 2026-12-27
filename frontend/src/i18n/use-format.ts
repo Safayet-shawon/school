@@ -11,23 +11,30 @@ export function useFormat() {
   const locale = useLocale();
   // The school chooses its time zone in its preferences.
   const timeZone = useTimeZone();
-  return useMemo(
-    () =>
-      createFormatter({
-        // next-intl types this as an app locale; Intl accepts the regional form.
-        locale: regionFor(locale) as Locale,
-        formats: formatsFor(locale),
-        timeZone,
-      }),
-    [locale, timeZone],
-  );
+  return useMemo(() => {
+    const all = createFormatter({
+      // next-intl types this as an app locale; Intl accepts the regional form.
+      locale: regionFor(locale) as Locale,
+      formats: formatsFor(locale),
+      timeZone,
+    });
+    // A browser takes long to prepare its number rules for the first time, on a slow phone
+    // more than a tenth of a second. A plain count below a thousand has no rules to follow.
+    const number = ((value: number, ...how: []) =>
+      how.length === 0 && Number.isInteger(value) && value >= 0 && value < 1000
+        ? digitsIn(locale, String(value))
+        : all.number(value, ...how)) as typeof all.number;
+    return { ...all, number };
+  }, [locale, timeZone]);
 }
 
 /** Codes such as room numbers: digits change with the language, nothing else does. */
 export function useDigits() {
   const locale = useLocale();
-  return (code: string) =>
-    locale === 'bn'
-      ? code.replace(/\d/g, (digit) => String.fromCharCode(0x09e6 + Number(digit)))
-      : code;
+  return (code: string) => digitsIn(locale, code);
 }
+
+const digitsIn = (locale: string, code: string) =>
+  locale === 'bn'
+    ? code.replace(/\d/g, (digit) => String.fromCharCode(0x09e6 + Number(digit)))
+    : code;
