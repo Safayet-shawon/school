@@ -281,7 +281,7 @@ function Notices({ recorder }: { recorder: Recorder }) {
   const t = useTranslations('Teaching.register');
   const admin = useTranslations('Admin.common');
   const problems = useTranslations('Problems');
-  const words = useErrorText();
+  const words = useErrorText('Teaching.errors');
   const moment = useMoment();
   const { found, problem, newer, base } = recorder;
   const latest = (
@@ -354,7 +354,7 @@ function ReviewDialog({
   const status = useTranslations('Teaching.status');
   const common = useTranslations('Common');
   const problems = useTranslations('Problems');
-  const errors = useErrorText();
+  const errors = useErrorText('Teaching.errors');
   const localized = useLocalized();
   const format = useFormat();
   const words = useRegisterWords();

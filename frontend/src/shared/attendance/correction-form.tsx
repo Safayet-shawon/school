@@ -38,7 +38,7 @@ export function CorrectionForm({ open, onOpenChange, register }: CorrectionFormP
   const names = useTranslations('Teaching.register');
   const common = useTranslations('Common');
   const admin = useTranslations('Admin.common');
-  const errors = useErrorText();
+  const errors = useErrorText('Teaching.errors');
   const localized = useLocalized();
   const format = useFormat();
   const words = useRegisterWords();

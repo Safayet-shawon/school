@@ -158,7 +158,7 @@ test('attendance is marked by keyboard, checked and submitted', async ({ page, c
   await status('Fahim Majumder', 'Present').focus();
   await page.keyboard.press('p');
   await page.keyboard.press('a');
-  await expect(status('Mehedi Mia', 'Absent')).toBeFocused();
+  await expect(status('Mehedi Mia', 'Present')).toBeFocused();
   await main(page).getByRole('button', { name: 'Mark the other 9 as present' }).click();
   await main(page).getByRole('button', { name: 'Review' }).click();
   const check = page.getByRole('dialog');

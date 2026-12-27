@@ -15,7 +15,7 @@ export function useTallyColumns<Row>(tallyOf: (row: Row) => AttendanceTally | nu
       key,
       header: t(`status.${key}`),
       align: 'end',
-      className: 'max-md:hidden',
+      className: 'max-md:hidden lg:px-2 xl:px-4',
       cell: (row) => {
         const tally = tallyOf(row);
         return tally ? format.number(tally[key]) : '–';

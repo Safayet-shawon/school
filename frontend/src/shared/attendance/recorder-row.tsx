@@ -32,7 +32,7 @@ export function MarkFields({
 }: MarkFieldsProps) {
   const t = useTranslations('Teaching.register');
   const common = useTranslations('Common');
-  const words = useErrorText();
+  const words = useErrorText('Teaching.errors');
   const there = value.status === 'present' || value.status === 'late';
   return (
     <div className={cn('grid gap-3 sm:grid-cols-[8rem_9rem_minmax(0,1fr)]', className)}>

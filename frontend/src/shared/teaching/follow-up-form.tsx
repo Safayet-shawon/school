@@ -99,7 +99,7 @@ function Marks({ data, onDirty, onClose, onCancel }: PartProps & { data: Homewor
   const admin = useTranslations('Admin.common');
   const common = useTranslations('Common');
   const localized = useLocalized();
-  const errors = useErrorText();
+  const errors = useErrorText('Teaching.errors');
   const moment = useMoment();
   const [rows, setRows] = useState(data.students);
   const [reviewed, setReviewed] = useState(data.reviewed);

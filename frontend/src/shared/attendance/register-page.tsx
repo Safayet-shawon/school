@@ -51,7 +51,7 @@ function Register({ register, base }: { register: AttendanceRegister; base: Atte
   const t = useTranslations('Teaching.register');
   const localized = useLocalized();
   const words = useRegisterWords();
-  const errors = useErrorText();
+  const errors = useErrorText('Teaching.errors');
   const { state, mayRecord, blocked, policy } = register;
   const heading = useRef<HTMLHeadingElement>(null);
   // Submitting takes the button away that had the focus. The heading tells what is there now.

@@ -5,10 +5,14 @@ import { useCallback } from 'react';
 import { useFormat } from '@/i18n/use-format';
 
 /** Where a page may keep the words for a problem, the closest first. */
-const places = ['Teaching.errors', 'Planning.errors', 'Apply.errors', 'Admin.errors'] as const;
+const places = ['Planning.errors', 'Apply.errors', 'Admin.errors', 'Teaching.errors'] as const;
+type Place = (typeof places)[number];
 
-/** Forms and the API name a problem with the same short code. This turns it into words. */
-export function useErrorText() {
+/**
+ * Forms and the API name a problem with the same short code. This turns it into words. The same
+ * code can mean something else in a register than in a form, so a register says where to look first.
+ */
+export function useErrorText(first?: Place) {
   const t = useTranslations();
   const format = useFormat();
   return useCallback(
@@ -17,12 +21,12 @@ export function useErrorText() {
       if (code === 'too_long' && most) {
         return t('Common.tooLong', { most: format.number(most) });
       }
-      for (const place of places) {
+      for (const place of first ? [first, ...places] : places) {
         const key = `${place}.${code}` as 'Admin.errors.other';
         if (t.has(key)) return t(key);
       }
       return t('Common.fixThis');
     },
-    [t, format],
+    [t, format, first],
   );
 }

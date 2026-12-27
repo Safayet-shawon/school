@@ -7,6 +7,9 @@ Parts that every section uses.
 | `auth/`              | Sign-in, password recovery, session expired, no access         |
 | `shell/`             | Sidebar, top bar, mobile menu, search, notifications, language |
 | `notices/`           | Notices, which every role can read                             |
+| `academic-planning/` | Routines, syllabus, lesson plans and homework                  |
+| `attendance/`        | Taking attendance, corrections and reports                     |
+| `teaching/`          | Reads for a teacher's pages, and homework follow-up            |
 | `school-day.ts`      | Today's periods and the school's date                          |
 | `planned-workspace/` | The introduction page of a section that is not built yet       |
 | `demo-tools/`        | Demo accounts, school switcher and network simulator           |
