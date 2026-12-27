@@ -7,7 +7,7 @@ import { clock } from '@/mocks/clock';
 import { accountsAt, sessionAt, suspendedAt } from '@/mocks/fixtures/accounts';
 import { institutions } from '@/mocks/fixtures/institutions';
 import { contextKey } from '@/platform/access/context';
-import { can, canEverywhere, canOnPlatform, reachesShift } from '@/platform/access/permissions';
+import { canEverywhere, canOnPlatform, reachesShift } from '@/platform/access/permissions';
 import { navItemsFor, pathForTarget } from '@/platform/navigation/nav-items';
 import {
   workspaceBySlug,
@@ -87,10 +87,15 @@ describe('roles and scopes', () => {
   it('separates a class teacher’s section from a subject teacher’s', () => {
     const scopes = (permission: Permission) =>
       teacher.membership!.grants.filter((g) => g.permission === permission).map((g) => g.scope);
-    expect(scopes('attendance.view')).toEqual([{ kind: 'sections', sectionIds: ['c9-b'] }]);
+    // Since Phase 04 a subject teacher also takes attendance, for their own subject only.
+    expect(scopes('attendance.view')).toEqual([
+      { kind: 'sections', sectionIds: ['c9-b'] },
+      { kind: 'subject', subjectId: 'mathematics', sectionIds: ['c9-a', 'c9-b', 'c10-a'] },
+    ]);
+    expect(scopes('students.view').map((scope) => scope.kind)).not.toContain('subject');
     expect(scopes('academics.view').map((scope) => scope.kind)).toEqual(['sections', 'subject']);
     expect(canEverywhere(teacher, 'attendance.view')).toBe(false);
-    expect(can(at('rajarbag', 'usr_sadia'), 'attendance.view')).toBe(false);
+    expect(canEverywhere(at('rajarbag', 'usr_sadia'), 'attendance.view')).toBe(false);
   });
 
   it('refuses a whole-school read to someone who holds it for one section', async () => {

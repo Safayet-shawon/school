@@ -56,6 +56,9 @@ export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource
   'guardian_link',
   'student_document',
   'promotion',
+  'attendance_session',
+  'attendance_correction',
+  'homework_follow_up',
 ]);
 
 interface Entry {

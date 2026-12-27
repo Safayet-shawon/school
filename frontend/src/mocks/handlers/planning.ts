@@ -16,6 +16,7 @@ import { daysBetween } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { approvedOf, chapterOf, chapterRef } from '../data/curriculum';
+import { followUpSummary } from '../data/follow-up';
 import { yearClosed } from '../data/links';
 import { actorName, plain } from '../data/names';
 import {
@@ -67,7 +68,7 @@ export const seesPlan = (data: Dataset, session: Session, row: Row) =>
 const mayChange = (data: Dataset, session: Session, row: Row) =>
   manages(data, session, row) && !yearClosed(data, sectionBy(data, row.sectionId)!.yearId);
 
-function planView(data: Dataset, session: Session, row: LessonPlanRow): LessonPlan {
+export function planView(data: Dataset, session: Session, row: LessonPlanRow): LessonPlan {
   const section = sectionBy(data, row.sectionId)!;
   const term = data.terms.find(
     (item) =>
@@ -108,7 +109,7 @@ function planView(data: Dataset, session: Session, row: LessonPlanRow): LessonPl
   };
 }
 
-function homeworkView(data: Dataset, session: Session, row: HomeworkRow): Homework {
+export function homeworkView(data: Dataset, session: Session, row: HomeworkRow): Homework {
   const plan = data.lessonPlans.find((item) => item.id === row.lessonPlanId);
   return {
     id: row.id,
@@ -129,6 +130,7 @@ function homeworkView(data: Dataset, session: Session, row: HomeworkRow): Homewo
       .map(({ byId, ...item }) => ({ ...item, by: actorName(data, byId) }))
       .reverse(),
     mayChange: mayChange(data, session, row),
+    followUp: followUpSummary(data, session, row),
   };
 }
 
@@ -415,6 +417,10 @@ const homework = [
     if (context instanceof Response) return context;
     const data = context.read();
     const params = queryOf(info.request);
+    const state = params.get('followUp');
+    if (state && !['assigned', 'pending', 'recorded', 'reviewed'].includes(state)) {
+      return fieldsProblem({ followUp: 'malformed' });
+    }
     const rows = data.homework
       .filter(
         (row) =>
@@ -422,7 +428,8 @@ const homework = [
           matches(row, params, row.assignedOn, row.dueOn) &&
           inClass(data, row, params.get('classId')) &&
           (!params.get('kind') || row.kind === params.get('kind')) &&
-          (!params.get('lessonPlanId') || row.lessonPlanId === params.get('lessonPlanId')),
+          (!params.get('lessonPlanId') || row.lessonPlanId === params.get('lessonPlanId')) &&
+          (!state || followUpSummary(data, context.session, row)?.state === state),
       )
       .sort((a, b) => b.assignedOn.localeCompare(a.assignedOn));
     const page = paginate(context.empty ? [] : rows, info.request);

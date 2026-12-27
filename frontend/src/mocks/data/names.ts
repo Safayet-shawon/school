@@ -93,4 +93,8 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   syllabus_progress: { en: 'syllabus progress', bn: 'পাঠ্যসূচির অগ্রগতি' },
   lesson_plan: { en: 'lesson plan', bn: 'পাঠ পরিকল্পনা' },
   homework: { en: 'homework', bn: 'বাড়ির কাজ' },
+  attendance_session: { en: 'attendance register', bn: 'হাজিরা খাতা' },
+  attendance_correction: { en: 'attendance correction', bn: 'হাজিরা সংশোধন' },
+  classroom_record: { en: 'lesson record', bn: 'ক্লাসের বিবরণ' },
+  homework_follow_up: { en: 'homework follow-up', bn: 'বাড়ির কাজের খোঁজ' },
 };

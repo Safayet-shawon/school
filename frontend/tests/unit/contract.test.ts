@@ -65,6 +65,11 @@ describe('mock responses follow the OpenAPI contract', () => {
     ['/lesson-plans/plan-1', '/lesson-plans/{planId}'],
     ['/homework', '/homework'],
     ['/homework/work-1', '/homework/{homeworkId}'],
+    ['/homework/work-3/follow-up', '/homework/{homeworkId}/follow-up'],
+    ['/attendance/sessions?from=2026-11-01&to=2026-11-17', '/attendance/sessions'],
+    ['/attendance/corrections', '/attendance/corrections'],
+    ['/attendance/daily?date=2026-11-17', '/attendance/daily'],
+    ['/attendance/summary?sectionId=c9-b&from=2026-11-01&to=2026-11-17', '/attendance/summary'],
     ['/planning/options', '/planning/options'],
     ['/planning/calendar?from=2026-11-01&to=2026-11-30', '/planning/calendar'],
   ])('GET %s', async (url, path) => {

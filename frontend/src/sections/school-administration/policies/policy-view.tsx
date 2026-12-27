@@ -14,6 +14,7 @@ import { Badge } from '@/design-system/components/badge';
 import { DataTable } from '@/design-system/components/data-table';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
+import { useDates } from '@/shared/forms/use-dates';
 import { Facts } from '../kit/facts';
 import { GradeScale } from './grade-scale';
 
@@ -50,6 +51,7 @@ function useWords() {
 
 function Attendance({ policy }: { policy: AttendancePolicy }) {
   const { t, yes, percent } = useWords();
+  const { date: day } = useDates();
   return (
     <>
       <div className="mb-3" aria-hidden>
@@ -72,6 +74,15 @@ function Attendance({ policy }: { policy: AttendancePolicy }) {
           [t('absentAfterMinutes'), t('minutes', { count: policy.absentAfterMinutes })],
           [t('lateCountsAsPresent'), yes(policy.lateCountsAsPresent)],
           [t('countBy'), t(`countBy_${policy.countBy}`)],
+          [t('officialCheckpoint'), t(`officialCheckpoint_${policy.officialCheckpoint}`)],
+          [t('secondCheckpoint'), yes(policy.secondCheckpoint)],
+          [t('lessonAttendance'), yes(policy.lessonAttendance)],
+          [t('trackEarlyExit'), yes(policy.trackEarlyExit)],
+          [t('excused'), t(`excused_${policy.excused}`)],
+          [t('tellGuardians'), yes(policy.tellGuardians)],
+          [t('opensBeforeMinutes'), t('beforeLesson', { count: policy.opensBeforeMinutes })],
+          [t('submitWithinDays'), t('days', { count: policy.submitWithinDays })],
+          [t('registersFrom'), day(policy.registersFrom)],
         ]}
       />
     </>

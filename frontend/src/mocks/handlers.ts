@@ -33,6 +33,7 @@ import { attendanceReport, dashboardSummary } from './fixtures/school';
 import { academicOverviewHandlers } from './handlers/academic-overview';
 import { academicHandlers } from './handlers/academics';
 import { admissionHandlers } from './handlers/admissions';
+import { attendanceHandlers } from './handlers/attendance';
 import { curriculumHandlers } from './handlers/curriculum';
 import { guardianHandlers } from './handlers/guardians';
 import { institutionHandlers } from './handlers/institution';
@@ -44,6 +45,7 @@ import { publicAdmissionHandlers } from './handlers/public-admissions';
 import { recordHandlers as importAndAuditHandlers } from './handlers/records';
 import { scheduleHandlers } from './handlers/schedules';
 import { studentHandlers } from './handlers/students';
+import { teachingHandlers } from './handlers/teaching';
 import { timetableSetupHandlers } from './handlers/timetable-setup';
 import { timetableHandlers } from './handlers/timetables';
 import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
@@ -328,6 +330,8 @@ export const handlers = [
   ...timetableSetupHandlers,
   ...timetableHandlers,
   ...scheduleHandlers,
+  ...attendanceHandlers,
+  ...teachingHandlers,
   ...curriculumHandlers,
   ...planningHandlers,
 ];

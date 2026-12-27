@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.5.0
+  version: 0.6.0
   description: >
-    Phase 00, 01, 02 and 03 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03 and 04 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -3573,6 +3573,7 @@ paths:
         - { name: kind, in: query, schema: { $ref: '#/components/schemas/HomeworkKind' } }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/PlanStatus' } }
         - { name: lessonPlanId, in: query, schema: { type: string } }
+        - { name: followUp, in: query, schema: { $ref: '#/components/schemas/HomeworkState' } }
         - { name: page, in: query, schema: { type: integer } }
         - { name: pageSize, in: query, schema: { type: integer } }
       responses:
@@ -3675,6 +3676,350 @@ paths:
                 application/json:
                   { schema: { type: array, items: { $ref: '#/components/schemas/PlanningDay' } } },
               },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/sessions:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listAttendanceSessions
+      summary: The registers of a range of dates, also those nobody has taken yet
+      description: At most 62 days
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/AttendanceState' } }
+        - { name: pending, in: query, schema: { type: boolean } }
+        - {
+            name: mine,
+            in: query,
+            schema: { type: boolean, description: Only lessons the caller stands in },
+          }
+        - {
+            name: optional,
+            in: query,
+            schema:
+              {
+                type: boolean,
+                description: Also lessons whose register nobody asks for and nobody has started,
+              },
+          }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/RegisterPage' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/sessions/{sessionId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: sessionId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getAttendanceSession
+      summary: One register with the students who were in the section on its date
+      description: The ID is the ID of the lesson, so a lesson has one register and never two.
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AttendanceRegister' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveAttendanceDraft
+      summary: Keeps a register that is not finished
+      description: Whoever is not named stays unmarked. A submitted register is refused here.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/AttendanceDraft' } } },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AttendanceRegister' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/sessions/{sessionId}/submission:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: sessionId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: submitAttendance
+      summary: Makes a register official
+      description: Every student needs a status. Sending the same submissionKey again changes nothing and gives the same answer.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/AttendanceSubmission' } } },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AttendanceRegister' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/sessions/{sessionId}/corrections:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: sessionId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: requestAttendanceCorrection
+      summary: Asks for a change to a submitted register
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/AttendanceCorrectionInput' } },
+            },
+        }
+      responses:
+        '201':
+          {
+            description: Added,
+            content:
+              {
+                application/json: { schema: { $ref: '#/components/schemas/AttendanceCorrection' } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/corrections:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listAttendanceCorrections
+      parameters:
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: '#/components/schemas/AttendanceCorrectionStatus' },
+          }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: own, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: '#/components/schemas/AttendanceCorrectionPage' } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/corrections/{correctionId}/decision:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: correctionId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: decideAttendanceCorrection
+      summary: Approves and applies a correction in one step, or refuses it
+      description: Nobody decides about a correction they asked for.
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/AttendanceCorrectionDecision' } },
+            },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json: { schema: { $ref: '#/components/schemas/AttendanceCorrection' } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/daily:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getDailyAttendance
+      summary: Every section the caller may see, on one date
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/DailyAttendance' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/summary:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getAttendanceSummary
+      summary: One section over a range of dates, counted by the rules in force on each date
+      description: At most 62 days
+      parameters:
+        - { name: sectionId, in: query, required: true, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/AttendanceSummary' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /attendance/students/{studentId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getStudentAttendance
+      summary: The submitted registers of one student in one section
+      parameters:
+        - { name: sectionId, in: query, required: true, schema: { type: string } }
+        - { name: subjectId, in: query, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/StudentAttendance' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/teaching-day:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getTeachingDay
+      summary: A teacher's own day, the next class and what is still open
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/TeachingDay' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/classes:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listOwnClasses
+      summary: The sections a teacher is responsible for or teaches a subject in
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/TeacherClass' } } },
+              },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/classes/{sectionId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: sectionId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnClass
+      summary: One of those sections with its students
+      description: Holds names, student IDs and rolls. Contacts, documents and applications are never part of it.
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/TeacherClassDetail' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /classroom/{lessonId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: lessonId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getClassroom
+      summary: What a teacher needs for one lesson, put together from saved records
+      description: Nothing in it is written by a language model.
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Classroom' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /classroom/{lessonId}/record:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: lessonId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: saveClassroomRecord
+      summary: What was taught in one lesson
+      description: It never changes the progress of the syllabus. That is recorded on its own.
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ClassroomRecordInput' } } },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Classroom' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+  /homework/{homeworkId}/follow-up:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: homeworkId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getHomeworkFollowUp
+      summary: Who has done published work, for the teachers of that subject
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/HomeworkFollowUp' } } },
+          }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveHomeworkFollowUp
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json: { schema: { $ref: '#/components/schemas/HomeworkFollowUpInput' } },
+            },
+        }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/HomeworkFollowUp' } } },
           }
         default: { $ref: '#/components/responses/Problem' }
 components:
@@ -3812,6 +4157,12 @@ components:
           curriculum.progress,
           planning.view,
           planning.manage,
+          attendance.record,
+          attendance.submit,
+          attendance.report,
+          attendance_corrections.request,
+          attendance_corrections.decide,
+          classroom.record,
         ]
     PlatformPermission:
       type: string
@@ -4195,7 +4546,18 @@ components:
           {
             type: string,
             enum:
-              [approvals, notices, overview, applications, guardian_links, timetables, routines],
+              [
+                approvals,
+                notices,
+                overview,
+                applications,
+                guardian_links,
+                timetables,
+                routines,
+                registers,
+                corrections,
+                children,
+              ],
           }
     MarkRead:
       type: object
@@ -4305,6 +4667,10 @@ components:
             syllabus_progress,
             lesson_plan,
             homework,
+            attendance_session,
+            attendance_correction,
+            classroom_record,
+            homework_follow_up,
           ],
       }
     RecordBase:
@@ -4927,6 +5293,15 @@ components:
           absentAfterMinutes,
           lateCountsAsPresent,
           countBy,
+          officialCheckpoint,
+          secondCheckpoint,
+          lessonAttendance,
+          trackEarlyExit,
+          excused,
+          tellGuardians,
+          opensBeforeMinutes,
+          submitWithinDays,
+          registersFrom,
         ]
       properties:
         targetPercent: { type: number, minimum: 0, maximum: 100 }
@@ -4934,7 +5309,50 @@ components:
         lateAfterMinutes: { type: integer }
         absentAfterMinutes: { type: integer }
         lateCountsAsPresent: { type: boolean }
-        countBy: { type: string, enum: [day, session] }
+        countBy:
+          {
+            type: string,
+            enum: [day, session],
+            description: A second check is never a second school day,
+          }
+        officialCheckpoint:
+          {
+            type: string,
+            enum: [start_of_day, after_break],
+            description: The register that decides the school day,
+          }
+        secondCheckpoint:
+          { type: boolean, description: The other of the two times is asked for as well }
+        lessonAttendance:
+          { type: boolean, description: Teachers may take a register in any lesson of their own }
+        trackEarlyExit: { type: boolean }
+        excused:
+          {
+            type: string,
+            enum: [left_out, absent],
+            description: Whether an excused student is left out of the percentage or counts as absent,
+          }
+        tellGuardians:
+          {
+            type: boolean,
+            description: Verified guardians hear about an absence from an official or second register,
+          }
+        opensBeforeMinutes:
+          {
+            type: integer,
+            minimum: 0,
+            maximum: 240,
+            description: How long before a lesson its register opens,
+          }
+        submitWithinDays:
+          {
+            type: integer,
+            minimum: 0,
+            maximum: 60,
+            description: Afterwards only someone who decides about corrections can still hand it in,
+          }
+        registersFrom:
+          { type: string, format: date, description: No register is expected for an earlier date }
     GradeBand:
       type: object
       required: [grade, from, to, point]
@@ -7431,6 +7849,7 @@ components:
           files,
           amendments,
           mayChange,
+          followUp,
         ]
       properties:
         id: { type: string }
@@ -7454,6 +7873,8 @@ components:
         files: { type: array, items: { $ref: '#/components/schemas/HomeworkFile' } }
         amendments: { type: array, items: { $ref: '#/components/schemas/HomeworkAmendment' } }
         mayChange: { type: boolean }
+        followUp:
+          { oneOf: [{ $ref: '#/components/schemas/HomeworkFollowUpSummary' }, { type: 'null' }] }
     HomeworkPage:
       type: object
       required: [items, pageInfo]
@@ -7594,4 +8015,729 @@ components:
             type: array,
             description: The next dates of the calendar. Empty without calendar.view.,
             items: { $ref: '#/components/schemas/CalendarEvent' },
+          }
+    AttendanceStatus: { type: string, enum: [unmarked, present, absent, late, excused] }
+    MarkedStatus: { type: string, enum: [present, absent, late, excused] }
+    AttendanceState: { type: string, enum: [scheduled, draft, submitted] }
+    AttendanceCheckpoint:
+      type: string
+      description: The first lesson of the day, the first after the break, or any other lesson
+      enum: [start_of_day, after_break, lesson]
+    AttendanceBlock:
+      type: string
+      description: Why nobody can take this register now
+      enum: [too_early, too_late, paused, year_closed, not_in_policy, duplicate]
+    AttendanceBasis:
+      type: string
+      description: What one unit of a percentage is
+      enum: [day, session, mixed, lesson]
+    AttendanceCounts:
+      type: object
+      required: [total, present, absent, late, excused, unmarked]
+      properties:
+        total: { type: integer }
+        present: { type: integer }
+        absent: { type: integer }
+        late: { type: integer }
+        excused: { type: integer }
+        unmarked: { type: integer }
+    AttendanceEntryInput:
+      type: object
+      required: [studentId, status, minutesLate, leftAt, note]
+      properties:
+        studentId: { type: string }
+        status: { $ref: '#/components/schemas/AttendanceStatus' }
+        minutesLate: { type: [integer, 'null'], minimum: 1, maximum: 480 }
+        leftAt: { type: [string, 'null'], pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        note: { type: string, maxLength: 200 }
+    AttendanceValue:
+      type: object
+      required: [status, minutesLate, leftAt, note]
+      properties:
+        status: { $ref: '#/components/schemas/AttendanceStatus' }
+        minutesLate: { type: [integer, 'null'], minimum: 1, maximum: 480 }
+        leftAt: { type: [string, 'null'], pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        note: { type: string, maxLength: 200 }
+    AttendanceStudent:
+      type: object
+      description: Only what a teacher needs to tell students apart
+      required: [id, name, institutionalId, roll]
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        roll: { type: integer }
+    AttendanceEntry:
+      allOf:
+        - { $ref: '#/components/schemas/AttendanceValue' }
+        - {
+            type: object,
+            required: [student],
+            properties: { student: { $ref: '#/components/schemas/AttendanceStudent' } },
+          }
+    AttendanceChange:
+      type: object
+      required: [student, before, after]
+      properties:
+        student: { $ref: '#/components/schemas/NamedRef' }
+        before: { $ref: '#/components/schemas/AttendanceValue' }
+        after: { $ref: '#/components/schemas/AttendanceValue' }
+    AttendanceEvent:
+      type: object
+      required: [kind, at, by, reason, changes]
+      properties:
+        kind: { type: string, enum: [started, submitted, corrected] }
+        at: { type: string, format: date-time }
+        by: { $ref: '#/components/schemas/LocalizedText' }
+        reason: { type: string }
+        changes: { type: array, items: { $ref: '#/components/schemas/AttendanceChange' } }
+    RegisterSummary:
+      type: object
+      required:
+        [
+          id,
+          version,
+          state,
+          date,
+          checkpoint,
+          official,
+          section,
+          subject,
+          shiftId,
+          room,
+          teacher,
+          substitute,
+          period,
+          startsAt,
+          endsAt,
+          counts,
+          overdue,
+          blocked,
+          mayRecord,
+          maySubmit,
+          mayRequest,
+          openCorrection,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer, description: 0 while nobody has started it }
+        state: { $ref: '#/components/schemas/AttendanceState' }
+        date: { type: string, format: date }
+        checkpoint: { $ref: '#/components/schemas/AttendanceCheckpoint' }
+        official: { type: boolean, description: This one decides the school day }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        shiftId: { type: string }
+        room: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        teacher: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        substitute: { type: boolean, description: Taken by a substitute on this date only }
+        period: { $ref: '#/components/schemas/LocalizedText' }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        counts: { oneOf: [{ $ref: '#/components/schemas/AttendanceCounts' }, { type: 'null' }] }
+        overdue:
+          {
+            type: boolean,
+            description: The lesson has begun and a register the policy asks for is not submitted,
+          }
+        blocked: { oneOf: [{ $ref: '#/components/schemas/AttendanceBlock' }, { type: 'null' }] }
+        mayRecord: { type: boolean }
+        maySubmit: { type: boolean }
+        mayRequest: { type: boolean }
+        openCorrection: { type: boolean }
+    AttendanceRegister:
+      allOf:
+        - { $ref: '#/components/schemas/RegisterSummary' }
+        - type: object
+          required:
+            [year, policy, entries, savedBy, savedAt, submittedBy, submittedAt, told, history]
+          properties:
+            year: { $ref: '#/components/schemas/NamedRef' }
+            policy: { $ref: '#/components/schemas/RegisterPolicy' }
+            entries: { type: array, items: { $ref: '#/components/schemas/AttendanceEntry' } }
+            savedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+            savedAt: { type: [string, 'null'], format: date-time }
+            submittedBy:
+              { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+            submittedAt: { type: [string, 'null'], format: date-time }
+            told:
+              {
+                type: integer,
+                description: Verified guardians who were told about an absence. Simulated.,
+              }
+            history: { type: array, items: { $ref: '#/components/schemas/AttendanceEvent' } }
+    RegisterPolicy:
+      type: object
+      description: The rules this register was taken by
+      required: [revision, sample, lateAfterMinutes, absentAfterMinutes, trackEarlyExit]
+      properties:
+        revision: { type: integer }
+        sample: { type: boolean }
+        lateAfterMinutes: { type: integer }
+        absentAfterMinutes: { type: integer }
+        trackEarlyExit: { type: boolean }
+    RegisterPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RegisterSummary' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    AttendanceDraft:
+      type: object
+      required: [version, entries]
+      properties:
+        version: { type: integer }
+        entries:
+          {
+            type: array,
+            maxItems: 300,
+            items: { $ref: '#/components/schemas/AttendanceEntryInput' },
+          }
+    AttendanceSubmission:
+      type: object
+      required: [version, submissionKey, entries]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        entries:
+          {
+            type: array,
+            maxItems: 300,
+            items: { $ref: '#/components/schemas/AttendanceEntryInput' },
+          }
+    AttendanceCorrectionStatus:
+      type: string
+      description: An approved correction has been applied in the same step
+      enum: [requested, approved, rejected]
+    AttendanceCorrectionInput:
+      type: object
+      required: [version, reason, entries]
+      properties:
+        version: { type: integer }
+        reason: { type: string, maxLength: 500 }
+        entries:
+          {
+            type: array,
+            minItems: 1,
+            maxItems: 300,
+            items: { $ref: '#/components/schemas/AttendanceEntryInput' },
+          }
+    AttendanceCorrection:
+      type: object
+      required:
+        [
+          id,
+          version,
+          status,
+          session,
+          reason,
+          changes,
+          requestedBy,
+          requestedAt,
+          decidedBy,
+          decidedAt,
+          note,
+          mayDecide,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/AttendanceCorrectionStatus' }
+        session: { $ref: '#/components/schemas/RegisterSummary' }
+        reason: { type: string }
+        changes: { type: array, items: { $ref: '#/components/schemas/AttendanceChange' } }
+        requestedBy: { $ref: '#/components/schemas/LocalizedText' }
+        requestedAt: { type: string, format: date-time }
+        decidedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        decidedAt: { type: [string, 'null'], format: date-time }
+        note: { type: string }
+        mayDecide: { type: boolean }
+    AttendanceCorrectionPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AttendanceCorrection' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    AttendanceCorrectionDecision:
+      type: object
+      required: [version, decision, note]
+      properties:
+        version: { type: integer }
+        decision: { type: string, enum: [approved, rejected] }
+        note: { type: string, maxLength: 500 }
+    AttendanceTally:
+      type: object
+      required: [counted, attended, present, late, absent, excused, percent]
+      properties:
+        counted: { type: integer, description: What the percentage is taken of }
+        attended: { type: integer }
+        present: { type: integer }
+        late: { type: integer }
+        absent: { type: integer }
+        excused: { type: integer }
+        percent: { type: [number, 'null'], description: Null while there is nothing to count }
+    DailyAttendance:
+      type: object
+      required: [date, open, events, sections, submitted, expected, tally, targetPercent]
+      properties:
+        date: { type: string, format: date }
+        open: { type: boolean }
+        events:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [id, title, category],
+                properties:
+                  {
+                    id: { type: string },
+                    title: { $ref: '#/components/schemas/LocalizedText' },
+                    category: { $ref: '#/components/schemas/EventCategory' },
+                  },
+              },
+          }
+        sections:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [section, classId, shiftId, students, official, sessions, tally],
+                properties:
+                  {
+                    section: { $ref: '#/components/schemas/NamedRef' },
+                    classId: { type: string },
+                    shiftId: { type: string },
+                    students: { type: integer },
+                    official:
+                      {
+                        oneOf: [{ $ref: '#/components/schemas/RegisterSummary' }, { type: 'null' }],
+                      },
+                    sessions:
+                      { type: array, items: { $ref: '#/components/schemas/RegisterSummary' } },
+                    tally:
+                      {
+                        oneOf: [{ $ref: '#/components/schemas/AttendanceTally' }, { type: 'null' }],
+                      },
+                  },
+              },
+          }
+        submitted: { type: integer }
+        expected: { type: integer, description: Sections with an official register on this date }
+        tally: { $ref: '#/components/schemas/AttendanceTally' }
+        targetPercent: { type: integer }
+    AttendanceSummary:
+      type: object
+      required:
+        [
+          section,
+          subject,
+          from,
+          to,
+          basis,
+          lateCountsAsPresent,
+          excused,
+          targetPercent,
+          minimumPercent,
+          sample,
+          schoolDays,
+          pending,
+          tally,
+          days,
+          students,
+        ]
+      properties:
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        basis: { $ref: '#/components/schemas/AttendanceBasis' }
+        lateCountsAsPresent:
+          { type: [boolean, 'null'], description: Null when the rule changed inside the range }
+        excused: { type: [string, 'null'], enum: [left_out, absent, null] }
+        targetPercent: { type: integer }
+        minimumPercent: { type: integer }
+        sample:
+          { type: boolean, description: The rules are an example until the school saves its own }
+        schoolDays: { type: integer, description: Different dates with a submitted register }
+        pending:
+          {
+            type: integer,
+            description: Registers that should be there and are not. They count for nobody.,
+          }
+        tally: { $ref: '#/components/schemas/AttendanceTally' }
+        days:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [date, sessionId, checkpoint, tally],
+                properties:
+                  {
+                    date: { type: string, format: date },
+                    sessionId: { type: string },
+                    checkpoint: { $ref: '#/components/schemas/AttendanceCheckpoint' },
+                    tally: { $ref: '#/components/schemas/AttendanceTally' },
+                  },
+              },
+          }
+        students:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [student, active, tally, earlyExits, missedLessons],
+                properties:
+                  {
+                    student: { $ref: '#/components/schemas/AttendanceStudent' },
+                    active: { type: boolean, description: Still in the section today },
+                    tally: { $ref: '#/components/schemas/AttendanceTally' },
+                    earlyExits: { type: integer },
+                    missedLessons:
+                      {
+                        type: integer,
+                        description: Absent from a lesson on a day the student was at school,
+                      },
+                  },
+              },
+          }
+    StudentAttendance:
+      type: object
+      required: [student, section, from, to, basis, tally, records]
+      properties:
+        student: { $ref: '#/components/schemas/AttendanceStudent' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        basis: { $ref: '#/components/schemas/AttendanceBasis' }
+        tally: { $ref: '#/components/schemas/AttendanceTally' }
+        records:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [session, value, counted],
+                properties:
+                  {
+                    session: { $ref: '#/components/schemas/RegisterSummary' },
+                    value: { $ref: '#/components/schemas/AttendanceValue' },
+                    counted: { type: boolean, description: Part of the percentage },
+                  },
+              },
+          }
+    LessonPreparation: { type: string, enum: [published, draft, none] }
+    TeachingLesson:
+      type: object
+      required: [lesson, mine, stage, attendance, preparation, record, mayOpen]
+      properties:
+        lesson: { $ref: '#/components/schemas/ScheduledLesson' }
+        mine: { type: boolean, description: False when a substitute takes it }
+        stage: { $ref: '#/components/schemas/LessonStage' }
+        attendance: { oneOf: [{ $ref: '#/components/schemas/RegisterSummary' }, { type: 'null' }] }
+        preparation: { $ref: '#/components/schemas/LessonPreparation' }
+        record: { $ref: '#/components/schemas/ClassroomRecordState' }
+        mayOpen: { type: boolean }
+    LessonStage: { type: string, enum: [upcoming, current, finished, paused] }
+    ClassroomRecordState: { type: string, enum: [none, open, completed] }
+    TeachingSlot:
+      type: object
+      required: [kind, startsAt, endsAt, name, lessons]
+      properties:
+        kind: { type: string, enum: [lesson, free, assembly, break, other] }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        lessons: { type: array, items: { $ref: '#/components/schemas/TeachingLesson' } }
+    TeacherTask:
+      type: object
+      required: [id, kind, title, section, subject, date, targetId, count]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [attendance, record, progress, homework] }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        date: { type: string, format: date }
+        targetId:
+          {
+            type: string,
+            description: The register or the lesson or the syllabus or the homework it is about,
+          }
+        count: { type: [integer, 'null'] }
+    TeachingDay:
+      type: object
+      required: [now, date, open, events, slots, next, tasks, summary]
+      properties:
+        now: { type: string, format: date-time }
+        date: { type: string, format: date }
+        open: { type: boolean }
+        events:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [id, title, category],
+                properties:
+                  {
+                    id: { type: string },
+                    title: { $ref: '#/components/schemas/LocalizedText' },
+                    category: { $ref: '#/components/schemas/EventCategory' },
+                  },
+              },
+          }
+        slots: { type: array, items: { $ref: '#/components/schemas/TeachingSlot' } }
+        next: { oneOf: [{ $ref: '#/components/schemas/TeachingLesson' }, { type: 'null' }] }
+        tasks: { type: array, items: { $ref: '#/components/schemas/TeacherTask' } }
+        summary:
+          {
+            type: object,
+            required: [lessons, completed, pendingAttendance, covers, upcoming],
+            properties:
+              {
+                lessons: { type: integer },
+                completed: { type: integer },
+                pendingAttendance: { type: integer },
+                covers: { type: integer },
+                upcoming: { type: integer },
+              },
+          }
+    TeacherClass:
+      type: object
+      required: [section, class, shift, room, classTeacher, subjects, students, today]
+      properties:
+        section: { $ref: '#/components/schemas/NamedRef' }
+        class: { $ref: '#/components/schemas/NamedRef' }
+        shift: { $ref: '#/components/schemas/NamedRef' }
+        room: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        classTeacher: { type: boolean }
+        subjects: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        students: { type: integer }
+        today: { oneOf: [{ $ref: '#/components/schemas/RegisterSummary' }, { type: 'null' }] }
+    TeacherClassDetail:
+      allOf:
+        - { $ref: '#/components/schemas/TeacherClass' }
+        - type: object
+          required: [roster, former, summary, courses, followUp, missing]
+          properties:
+            roster:
+              {
+                type: array,
+                items:
+                  {
+                    type: object,
+                    required: [student, joinedOn],
+                    properties:
+                      {
+                        student: { $ref: '#/components/schemas/AttendanceStudent' },
+                        joinedOn: { type: string, format: date },
+                      },
+                  },
+              }
+            former:
+              {
+                type: array,
+                description: Left the section this year. Only for its class teacher.,
+                items:
+                  {
+                    type: object,
+                    required: [student, leftOn],
+                    properties:
+                      {
+                        student: { $ref: '#/components/schemas/AttendanceStudent' },
+                        leftOn: { type: string, format: date },
+                      },
+                  },
+              }
+            summary:
+              { oneOf: [{ $ref: '#/components/schemas/AttendanceSummary' }, { type: 'null' }] }
+            courses:
+              type: array
+              items:
+                type: object
+                required: [subject, curriculumId, progress, attendance, lastRecord, nextLesson]
+                properties:
+                  subject: { $ref: '#/components/schemas/NamedRef' }
+                  curriculumId: { type: [string, 'null'] }
+                  progress:
+                    { oneOf: [{ $ref: '#/components/schemas/SectionProgress' }, { type: 'null' }] }
+                  attendance:
+                    { oneOf: [{ $ref: '#/components/schemas/AttendanceTally' }, { type: 'null' }] }
+                  lastRecord:
+                    { oneOf: [{ $ref: '#/components/schemas/ClassroomRecord' }, { type: 'null' }] }
+                  nextLesson:
+                    { oneOf: [{ $ref: '#/components/schemas/ScheduledLesson' }, { type: 'null' }] }
+            followUp:
+              type: array
+              description: Below the minimum percentage or absent on the last days in a row. Only for the class teacher.
+              items:
+                {
+                  type: object,
+                  required: [student, reason, value],
+                  properties:
+                    {
+                      student: { $ref: '#/components/schemas/AttendanceStudent' },
+                      reason: { type: string, enum: [below_minimum, absent_in_a_row] },
+                      value: { type: number },
+                    },
+                }
+            missing: { type: array, items: { $ref: '#/components/schemas/RegisterSummary' } }
+    ClassroomRecord:
+      type: object
+      required:
+        [lessonId, version, date, teacher, chapter, topics, taught, notes, completed, savedAt]
+      properties:
+        lessonId: { type: string }
+        version: { type: integer }
+        date: { type: string, format: date }
+        teacher: { $ref: '#/components/schemas/LocalizedText' }
+        chapter: { oneOf: [{ $ref: '#/components/schemas/ChapterRef' }, { type: 'null' }] }
+        topics: { type: array, items: { $ref: '#/components/schemas/SyllabusTopic' } }
+        taught: { type: string }
+        notes: { type: string }
+        completed: { type: boolean }
+        savedAt: { type: string, format: date-time }
+    ClassroomRecordInput:
+      type: object
+      required: [version, chapterId, topicIds, taught, notes, completed]
+      properties:
+        version: { type: integer, description: 0 for the first time }
+        chapterId: { type: [string, 'null'] }
+        topicIds: { type: array, maxItems: 40, uniqueItems: true, items: { type: string } }
+        taught: { type: string, maxLength: 1000 }
+        notes: { type: string, maxLength: 1000 }
+        completed:
+          { type: boolean, description: The lesson is finished. It then needs what was taught. }
+    Classroom:
+      type: object
+      required:
+        [
+          now,
+          lesson,
+          classId,
+          stage,
+          attendance,
+          previous,
+          plan,
+          record,
+          homework,
+          syllabus,
+          mayRecord,
+          mayPlan,
+        ]
+      properties:
+        now: { type: string, format: date-time }
+        lesson: { $ref: '#/components/schemas/ScheduledLesson' }
+        classId: { type: string }
+        stage: { $ref: '#/components/schemas/LessonStage' }
+        attendance: { oneOf: [{ $ref: '#/components/schemas/RegisterSummary' }, { type: 'null' }] }
+        previous: { oneOf: [{ $ref: '#/components/schemas/ClassroomRecord' }, { type: 'null' }] }
+        plan: { oneOf: [{ $ref: '#/components/schemas/LessonPlan' }, { type: 'null' }] }
+        record: { oneOf: [{ $ref: '#/components/schemas/ClassroomRecord' }, { type: 'null' }] }
+        homework: { type: array, items: { $ref: '#/components/schemas/Homework' } }
+        syllabus:
+          {
+            oneOf:
+              [
+                {
+                  type: object,
+                  required: [curriculumId, revision, progress, current, next, mayUpdate],
+                  properties:
+                    {
+                      curriculumId: { type: string },
+                      revision: { type: integer },
+                      progress: { $ref: '#/components/schemas/SectionProgress' },
+                      current:
+                        {
+                          oneOf:
+                            [{ $ref: '#/components/schemas/ClassroomChapter' }, { type: 'null' }],
+                        },
+                      next:
+                        {
+                          oneOf:
+                            [{ $ref: '#/components/schemas/ClassroomChapter' }, { type: 'null' }],
+                        },
+                      mayUpdate: { type: boolean },
+                    },
+                },
+                { type: 'null' },
+              ],
+          }
+        mayRecord: { type: boolean }
+        mayPlan: { type: boolean }
+    ClassroomChapter:
+      type: object
+      required: [chapter, taught, left, lessonsTaught, plannedLessons, objectives]
+      properties:
+        chapter: { $ref: '#/components/schemas/ChapterRef' }
+        taught: { type: array, items: { $ref: '#/components/schemas/SyllabusTopic' } }
+        left: { type: array, items: { $ref: '#/components/schemas/SyllabusTopic' } }
+        lessonsTaught: { type: integer }
+        plannedLessons: { type: integer }
+        objectives: { type: string }
+    HomeworkMark: { type: string, enum: [pending, done, not_done, excused] }
+    HomeworkState:
+      type: string
+      description: Given and not due, due with marks missing, every student marked, or looked through by the teacher
+      enum: [assigned, pending, recorded, reviewed]
+    HomeworkFollowUpSummary:
+      type: object
+      required: [state, overdue, done, marked, total, mayFollowUp]
+      properties:
+        state: { $ref: '#/components/schemas/HomeworkState' }
+        overdue: { type: boolean }
+        done: { type: integer }
+        marked: { type: integer }
+        total: { type: integer }
+        mayFollowUp: { type: boolean }
+    HomeworkFollowUp:
+      type: object
+      required: [homeworkId, version, state, reviewed, savedBy, savedAt, students]
+      properties:
+        homeworkId: { type: string }
+        version: { type: integer }
+        state: { $ref: '#/components/schemas/HomeworkState' }
+        reviewed: { type: boolean }
+        savedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        savedAt: { type: [string, 'null'], format: date-time }
+        students:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [student, mark, note],
+                properties:
+                  {
+                    student: { $ref: '#/components/schemas/AttendanceStudent' },
+                    mark: { $ref: '#/components/schemas/HomeworkMark' },
+                    note: { type: string },
+                  },
+              },
+          }
+    HomeworkFollowUpInput:
+      type: object
+      required: [version, reviewed, students]
+      properties:
+        version: { type: integer }
+        reviewed: { type: boolean, description: Needs a mark for every student }
+        students:
+          {
+            type: array,
+            maxItems: 300,
+            items:
+              {
+                type: object,
+                required: [studentId, mark, note],
+                properties:
+                  {
+                    studentId: { type: string },
+                    mark: { $ref: '#/components/schemas/HomeworkMark' },
+                    note: { type: string, maxLength: 200 },
+                  },
+              },
           }

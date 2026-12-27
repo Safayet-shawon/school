@@ -250,7 +250,7 @@ export function scheduleBetween(
   };
 }
 
-type PlanningPermission =
+export type PlanningPermission =
   | 'timetables.view'
   | 'timetables.manage'
   | 'timetables.publish'
@@ -259,7 +259,14 @@ type PlanningPermission =
   | 'curriculum.progress'
   | 'planning.view'
   | 'planning.manage'
-  | 'students.view';
+  | 'students.view'
+  | 'attendance.view'
+  | 'attendance.record'
+  | 'attendance.submit'
+  | 'attendance.report'
+  | 'attendance_corrections.request'
+  | 'attendance_corrections.decide'
+  | 'classroom.record';
 
 /** Whether a permission reaches a section, or one subject of it when that is all someone teaches. */
 export const reachesCourse = (

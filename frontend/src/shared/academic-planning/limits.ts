@@ -22,4 +22,11 @@ export const limits = {
   routines: 60,
   files: 5,
   fileBytes: 5 * 1024 * 1024,
+  /** What was taught, and the teacher's own notes about a lesson. */
+  taught: 1000,
+  lessonNotes: 1000,
+  /** A word about one student in a register or beside a piece of homework. */
+  studentNote: 200,
+  /** Students in one register. */
+  register: 300,
 } as const;
