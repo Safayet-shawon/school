@@ -85,7 +85,7 @@ const categories = [
   ['tuition', text('Tuition fee', 'মাসিক বেতন'), 'TUI', 'tuition', '4000'],
   ['admission', text('Admission fee', 'ভর্তি ফি'), 'ADM', 'admission', '4010'],
   ['examination', text('Examination fee', 'পরীক্ষার ফি'), 'EXM', 'examination', '4020'],
-  ['library', text('Library and laboratory', 'গ্রন্থাগার ও গবেষণাগার'), 'LIB', 'other', '4030'],
+  ['laboratory', text('Computer and laboratory', 'কম্পিউটার ও গবেষণাগার'), 'LAB', 'other', '4030'],
 ] as const;
 
 /** Invented prices in taka, higher in the higher classes. */
@@ -157,7 +157,7 @@ export function addFinance(data: Dataset, person: (key: PersonKey) => string) {
       items: [
         item('tuition', tuitionOf(level) + more, 'monthly'),
         item('examination', examOf(level) + more, 'term'),
-        item('library', 500, 'once'),
+        item('laboratory', 500, 'once'),
         item('admission', 3000, 'once'),
       ],
     });

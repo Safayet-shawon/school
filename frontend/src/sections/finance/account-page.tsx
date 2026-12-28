@@ -10,7 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { useCan } from '@/platform/workspace-context';
 import { FeeSummary } from '@/shared/finance/family-fees';
 import { FeeInvoices, FeeReceipts } from '@/shared/finance/fee-invoices';
-import { BackLink } from '@/shared/finance/parts';
+import { BackLink, usePlace } from '@/shared/finance/parts';
 import { useFeeAccount } from '@/shared/finance/queries';
 import { PageHeader } from '@/shared/records/page-header';
 import { QueryView } from '@/shared/shell/query-view';
@@ -22,6 +22,7 @@ export function AccountPage({ studentId }: { studentId: string }) {
   const family = useTranslations('Finance.family');
   const common = useTranslations('Common');
   const localized = useLocalized();
+  const place = usePlace();
   const can = useCan();
   const query = useFeeAccount(studentId);
   return (
@@ -40,10 +41,7 @@ export function AccountPage({ studentId }: { studentId: string }) {
           <>
             <PageHeader
               title={localized(fees.student.name)}
-              description={[
-                fees.student.institutionalId,
-                fees.student.placement ? localized(fees.student.placement.section.name) : '',
-              ]
+              description={[fees.student.institutionalId, place(fees.student)]
                 .filter(Boolean)
                 .join(' · ')}
               action={

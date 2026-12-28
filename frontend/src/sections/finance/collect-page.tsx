@@ -238,13 +238,15 @@ function TakeMoney({ fees, onTaken }: { fees: FamilyFees; onTaken: (payment: Pay
         })}
         confirmLabel={t(method === 'cash' ? 'confirm' : 'start')}
         cancelLabel={common('cancel')}
-        loading={take.isPending}
+        // An online payment opens its own page, and the button stays busy until then.
+        loading={take.isPending || (take.isSuccess && take.data.status !== 'confirmed')}
         onConfirm={() =>
           take.mutate(undefined, {
             onSuccess: (payment) => {
-              setAsking(false);
-              if (payment.status === 'confirmed') onTaken(payment);
-              else router.push(`/finance/payments/${payment.id}`);
+              if (payment.status === 'confirmed') {
+                setAsking(false);
+                onTaken(payment);
+              } else router.push(`/finance/payments/${payment.id}`);
             },
           })
         }

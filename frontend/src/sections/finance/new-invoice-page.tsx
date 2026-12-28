@@ -247,7 +247,8 @@ function InvoiceForm({ fees, options }: { fees: FamilyFees; options: FinanceOpti
         description={t('confirmBody', { name: localized(fees.student.name) })}
         confirmLabel={t('issue')}
         cancelLabel={common('cancel')}
-        loading={issue.isPending}
+        // Stays busy until the invoice opens, so nobody presses it a second time.
+        loading={issue.isPending || issue.isSuccess}
         onConfirm={() =>
           issue.mutate(ready!, {
             onSuccess: (invoice) => {

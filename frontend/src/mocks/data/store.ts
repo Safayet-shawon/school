@@ -19,12 +19,33 @@ const starting = new Map<string, Dataset>();
 
 /**
  * The starting records of a school. They are always the same, so they are put together once.
- * Everyone gets a copy, because a handler may change what it reads.
+ * Everyone gets a copy, because a handler may change what it reads. Each list is copied when it
+ * is first read, because most requests need only a few of them.
  */
 function startingRecords(slug: string): Dataset {
   let dataset = starting.get(slug);
   if (!dataset) starting.set(slug, (dataset = createDataset(slug)));
-  return structuredClone(dataset);
+  const copy = {} as Dataset;
+  for (const [name, original] of Object.entries(dataset)) {
+    const set = (value: unknown) =>
+      Object.defineProperty(copy, name, {
+        value,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+    Object.defineProperty(copy, name, {
+      enumerable: true,
+      configurable: true,
+      get: () => {
+        const own: unknown = structuredClone(original);
+        set(own);
+        return own;
+      },
+      set,
+    });
+  }
+  return copy;
 }
 
 /**
@@ -36,13 +57,24 @@ export function readDataset(owner: string | undefined, slug: string): Dataset {
   const saved = storage.read(ownerId(owner), slug);
   if (saved) {
     try {
-      const dataset = JSON.parse(saved) as Dataset;
-      if (dataset.version === datasetVersion) return dataset;
+      const lists = JSON.parse(saved) as Partial<Dataset>;
+      if (lists.version === datasetVersion) return Object.assign(startingRecords(slug), lists);
     } catch {
       // A file someone edited by hand is treated like one from an older version.
     }
   }
   return startingRecords(slug);
+}
+
+/** Only what was used is written down. A list nobody read is still the starting one. */
+function toSave(dataset: Dataset) {
+  const used = Object.entries(Object.getOwnPropertyDescriptors(dataset)).filter(
+    ([, property]) => !property.get,
+  );
+  return JSON.stringify({
+    ...Object.fromEntries(used.map(([name, property]) => [name, property.value as unknown])),
+    version: datasetVersion,
+  });
 }
 
 /**
@@ -57,7 +89,7 @@ export function changeDataset<T>(
   const dataset = readDataset(owner, slug);
   const result = change(dataset);
   if (result instanceof Response && !result.ok) return result;
-  storage.write(ownerId(owner), slug, JSON.stringify(dataset));
+  storage.write(ownerId(owner), slug, toSave(dataset));
   return result;
 }
 

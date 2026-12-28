@@ -48,10 +48,17 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
+/** The class and the section, because "B" alone could be any class. */
+export function usePlace() {
+  const localized = useLocalized();
+  return ({ placement }: FinanceStudent) =>
+    placement ? `${localized(placement.class.name)}, ${localized(placement.section.name)}` : '';
+}
+
 /** Who an account belongs to: the name, the ID and the class, always in this order. */
 export function StudentLine({ student, href }: { student: FinanceStudent; href?: string }) {
   const localized = useLocalized();
-  const place = student.placement;
+  const place = usePlace()(student);
   const name = localized(student.name);
   return (
     <>
@@ -67,7 +74,7 @@ export function StudentLine({ student, href }: { student: FinanceStudent; href?:
       )}
       <span className="block text-label text-ink-secondary">
         {student.institutionalId}
-        {place ? ` · ${localized(place.section.name)}` : ''}
+        {place ? ` · ${place}` : ''}
       </span>
     </>
   );

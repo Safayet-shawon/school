@@ -246,7 +246,7 @@ function Statement() {
           period={`${dates.date(data.from)} – ${dates.date(data.to)}`}
           controls={
             <>
-              <Field label={admin('year')} className="w-44">
+              <Field label={admin('year')} className="w-56">
                 <Select
                   options={named(options?.years)}
                   value={year?.id ?? ''}

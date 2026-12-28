@@ -49,13 +49,13 @@ export function InvoicesPage() {
       key: 'invoice',
       header: t('invoice'),
       cell: (row) => (
-        <>
+        <div>
           <span className="block">
             {row.categories.map(({ name }) => localized(name)).join(', ')},{' '}
             {localized(row.period.name)}
           </span>
           <span className="block text-label text-ink-secondary">{row.number}</span>
-        </>
+        </div>
       ),
     },
     { key: 'dueOn', header: t('dueOn'), cell: (row) => dates.date(row.dueOn) },

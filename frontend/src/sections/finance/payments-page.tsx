@@ -44,10 +44,10 @@ export function PaymentsPage() {
       key: 'number',
       header: t('receipt'),
       cell: (row) => (
-        <>
+        <div>
           <span className="block">{row.receiptNumber ?? t('noReceipt')}</span>
           <span className="block text-label text-ink-secondary">{row.reference}</span>
-        </>
+        </div>
       ),
     },
     {

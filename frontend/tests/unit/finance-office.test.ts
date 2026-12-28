@@ -75,7 +75,7 @@ describe('billing', () => {
       studentId: tahmid,
       yearId: 'year-2026',
       period: { schedule: 'once', month: null, termId: null },
-      lines: [{ categoryId: 'fee_rajarbag_library', amountMinor: 50000, note: 'Lost book' }],
+      lines: [{ categoryId: 'fee_rajarbag_laboratory', amountMinor: 50000, note: 'Broken microscope' }],
       dueOn: '2026-12-01',
       submissionKey: key(),
       ...more,
@@ -89,7 +89,7 @@ describe('billing', () => {
       { dueOn: '2026-11-01' },
       { lines: [] },
       { period: { schedule: 'monthly', month: '2031-01', termId: null } },
-      { lines: [{ categoryId: 'fee_rajarbag_library', amountMinor: -5, note: '' }] },
+      { lines: [{ categoryId: 'fee_rajarbag_laboratory', amountMinor: -5, note: '' }] },
     ]) {
       const answer = await changesNothing(() => post('/finance/invoices', body(wrong), jahangir));
       expect(answer.status, JSON.stringify(wrong)).toBe(422);

@@ -7,6 +7,7 @@ import { Card } from '@/design-system/components/card';
 import { useLocalized } from '@/i18n/localized';
 import { useWorkspace } from '@/platform/workspace-context';
 import { useMoment } from '@/shared/records/use-moment';
+import { usePlace } from './parts';
 import { useMoney } from './use-money';
 
 /** The receipt as it is printed. It is made from the payment and can never be typed. */
@@ -14,16 +15,14 @@ export function ReceiptPaper({ receipt }: { receipt: Receipt }) {
   const t = useTranslations('Finance.receipt');
   const words = useTranslations('Finance');
   const localized = useLocalized();
+  const place = usePlace();
   const money = useMoney();
   const moment = useMoment();
   const { institution } = useWorkspace();
   const facts = [
     [t('student'), localized(receipt.student.name)],
     [t('studentId'), receipt.student.institutionalId],
-    [
-      t('class'),
-      receipt.student.placement ? localized(receipt.student.placement.section.name) : '—',
-    ],
+    [t('class'), place(receipt.student) || '—'],
     [t('receivedAt'), moment(receipt.issuedAt)],
     [t('method'), words(`method.${receipt.method}`)],
     [t('payment'), receipt.paymentReference],

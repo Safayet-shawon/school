@@ -1,5 +1,83 @@
 # Phase log
 
+## Phase 08: Finance and Accounting
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. Phase 07 is developed beside it, and Phase 09 has not started.
+
+Everything is a frontend on fictional records. No payment provider is connected and no money moves.
+
+### Completed
+
+| Part        | What it holds                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| Contract    | `/finance`, `/me/fees`, `/me/children/{studentId}/fees` and the simulated payment of a guardian          |
+| Records     | Fees, invoices, payments, receipts, concessions, refunds, a double-entry ledger, settlements, exceptions |
+| Office      | Dashboard, fee set-up, billing, desk, dues and reminders, requests, books, reconciliation, reports       |
+| Leadership  | Discounts and refunds to decide about, also for the school administrator                                 |
+| Families    | Fees and receipts for students. Guardians can also pay in the simulation                                 |
+| Next phases | One prepared way into the ledger for suppliers and for salaries                                          |
+
+The rules are in [API contracts](API_CONTRACTS.md#finance-the-rules), who may do what in [Permissions](PERMISSIONS.md#finance), the pages in the [Route map](ROUTE_MAP.md#finance), and records and transactions in [Architecture](ARCHITECTURE.md#finance).
+
+### Decisions
+
+| Decision                                                       | Reason                                      |
+| -------------------------------------------------------------- | ------------------------------------------- |
+| Money is a whole number of poisha everywhere                   | Fractions of a computer are not exact       |
+| The state of an invoice is worked out                          | It cannot disagree with what was paid       |
+| Only the provider's own record confirms an online payment      | A browser can claim anything                |
+| What is on its way counts neither as paid nor as free          | Nobody pays the same twice                  |
+| The oldest due date is paid first                              | One rule, shown before the money is taken   |
+| Fees are income on the day they are billed                     | The ledger then shows what families owe     |
+| A mistake gets a second entry, never a correction of the first | The history stays whole                     |
+| A refund says whether the family owes the amount again         | Both happen, and they mean different things |
+| Nobody decides about their own request, whatever their role    | Separation of duties                        |
+| Families never see the reasons and notes of staff              | They are written for colleagues             |
+
+### Changes to approved parts
+
+- Roles: 9 new permissions. The accounts officer, who could only read notices, now has a workspace.
+- The principal and the administrator have a page for approvals in their menus.
+- Forms and drawers also look for the problem words of finance, after those of the other modules.
+- The demo keeps its records under a new version, so saved demo changes start again once.
+
+### For Phase 07
+
+Finished here and independent of the portals: the routes `/student/fees` and `/guardian/children/[studentId]/fees` with their receipts and the simulated payment. They bring their own words in their own layouts. No page, menu, layout, message or fixture of Phase 07 was touched.
+
+After Phase 07 is merged, on this branch:
+
+1. Merge `main`. Both phases add to the contract, `query-keys.ts`, `types.ts`, the message areas in `i18n`, the seed of the demo and the documents. Keep both sides, then run `pnpm api:types`.
+2. Fill `src/shared/portal/fee-slot.tsx`: read with `useFamilyFees(studentId)` and show `FeeSummary` from `src/shared/finance/family-fees.tsx`, with a link to `feesPath(studentId)`. The slot needs the ID of the chosen child from the dashboard of the guardian, and none for a student.
+3. Supply the `Finance` words where the slot is shown.
+4. Add "Fees" to the menu of students, and to the pages of a child for guardians.
+5. The browser tests of the portals expect "Fee information not yet available". They change with the slot.
+6. Give the demo records one new version, and run the whole check again.
+
+### Policies the school has to confirm
+
+Every amount, account and rule is a sample.
+
+- Fees, due dates, and which fees exist
+- Who approves discounts and refunds, and up to which amount
+- Whether part of an invoice may be paid, and which invoice is paid first
+- Whether fees count as income when they are billed or when they are paid
+- The chart of accounts, and how long records are kept
+- Whether a late fee exists. None is charged now
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+@@RESULTS@@
+
+### Known limitations
+
+- The rules run in the mock API. The backend has to enforce every one of them again, in transactions.
+- Reminders reach guardians inside the app only.
+- There is no closing of a month or year. An entry can be dated back.
+- An advance payment is not possible: money is taken only for an invoice.
+- Receipts and reports are printed by the browser. No PDF is made or kept.
+
 ## Phase 06: Examination Management, Marks and Results
 
 Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/06-examination-management`, started from the merge of Phase 05 at `4dc79e5`. Nothing is merged or deployed, and Phase 07 has not started.

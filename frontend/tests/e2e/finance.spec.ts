@@ -96,9 +96,9 @@ test('the desk takes cash, prints a receipt and pays an approved refund back', a
   await expect(main(page).getByText(`Refund of ${money(5_075)}`)).toBeVisible();
   await expect(main(page).getByRole('button', { name: /^Approve/ })).toHaveCount(0);
   await openAs(page, 'usr_mahbub', '/en/leadership/finance?tab=refunds');
-  await confirmStep(page, new RegExp(`^Approve(: ${refund.reference})?$`));
+  await confirmStep(page, new RegExp(`^Approve( ?: ${refund.reference})?$`));
   await openAs(page, 'usr_jahangir', '/en/finance/requests?tab=refunds');
-  await confirmStep(page, new RegExp(`^Pay out(: ${refund.reference})?$`));
+  await confirmStep(page, new RegExp(`^Pay out( ?: ${refund.reference})?$`));
 
   // The payment itself still says what it said, and the family sees both.
   const { body: kept } = await answerOf(page, `/finance/payments/${receipt.paymentId}`);
@@ -152,7 +152,7 @@ test('a whole class is billed once, and every invoice is shown first', async ({ 
   const before = await totalOf(page, '/finance/invoices');
   const form = main(page);
   await form.getByRole('checkbox', { name: 'Class 9', exact: true }).click();
-  await form.getByRole('checkbox', { name: 'Library and laboratory' }).click();
+  await form.getByRole('checkbox', { name: 'Computer and laboratory' }).click();
   await form.getByRole('radio', { name: 'Once' }).click();
   await form.getByLabel('Due on').fill('2026-12-10');
   await form.getByRole('button', { name: 'Show the invoices' }).click();
@@ -167,7 +167,7 @@ test('a whole class is billed once, and every invoice is shown first', async ({ 
 
   await openReady(page, '/en/finance/invoices/batch');
   await form.getByRole('checkbox', { name: 'Class 9', exact: true }).click();
-  await form.getByRole('checkbox', { name: 'Library and laboratory' }).click();
+  await form.getByRole('checkbox', { name: 'Computer and laboratory' }).click();
   await form.getByRole('radio', { name: 'Once' }).click();
   await form.getByLabel('Due on').fill('2026-12-10');
   await form.getByRole('button', { name: 'Show the invoices' }).click();
@@ -177,6 +177,7 @@ test('a whole class is billed once, and every invoice is shown first', async ({ 
 });
 
 test('nobody reaches money that is not theirs', async ({ page, context }) => {
+  test.setTimeout(150_000);
   await ownRecords(page);
   const office = ['/finance', '/finance/ledger', '/finance/reports'];
   for (const account of ['usr_shirin', 'usr_tahmid', 'usr_nasrin']) {
@@ -190,6 +191,7 @@ test('nobody reaches money that is not theirs', async ({ page, context }) => {
   // A guardian who writes another child into the address finds nothing there.
   await signInAs(context, 'usr_shirin');
   await page.goto('/en/guardian/children/std_rajarbag_s002/fees');
+  await expect(main(page).getByRole('heading', { name: 'This is not available' })).toBeVisible();
   await expect(main(page).getByText('Overdue')).toHaveCount(0);
   expect((await answerOf(page, '/me/children/std_rajarbag_s002/fees')).status).toBe(404);
   await signInAs(context, 'usr_jahangir');

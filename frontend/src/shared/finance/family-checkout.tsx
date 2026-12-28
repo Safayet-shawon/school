@@ -150,7 +150,7 @@ function Checkout({ fees, studentId }: { fees: FamilyFees; studentId: string }) 
           <Button
             type="submit"
             size="lg"
-            loading={start.isPending}
+            loading={start.isPending || start.isSuccess}
             className="sm:justify-self-start"
           >
             <Wallet aria-hidden />

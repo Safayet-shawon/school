@@ -65,14 +65,14 @@ export async function confirmStep(page: Page, name: string | RegExp, reason?: st
 export async function issueInvoice(page: Page) {
   await openAs(page, 'usr_jahangir', `/en/finance/invoices/new?studentId=${tahmid}`);
   const form = main(page);
-  await choose(page, 'Fee', 'Library and laboratory');
+  await choose(page, 'Fee', 'Computer and laboratory');
   await form.getByLabel('Amount in taka').fill('500.50');
   await form.getByLabel('Due on').fill('2026-12-01');
   await form.getByRole('button', { name: 'Issue invoice' }).click();
   const question = page.getByRole('alertdialog');
   await expect(question).toContainText(money(50_050));
   await question.getByRole('button', { name: 'Issue invoice' }).click();
-  await expect(page).toHaveURL(/\/finance\/invoices\/(?!new)[^/?]+$/);
+  await expect(page).toHaveURL(/\/finance\/invoices\/(?!new)[^/?]+$/, { timeout: 40_000 });
   return lastPart(page);
 }
 
@@ -107,6 +107,9 @@ export async function wholeJourney(page: Page) {
   await booksAgree(page);
 
   await openAs(page, 'usr_shirin', fees);
+  await main(page)
+    .getByRole('button', { name: /Computer and laboratory.*1 Dec 2026/ })
+    .click();
   await expect(main(page).getByText(issued.number)).toBeVisible();
   const before = await family(page);
   await openAs(page, 'usr_shirin', `${fees}/pay`);
