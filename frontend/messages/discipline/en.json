@@ -427,7 +427,7 @@
   },
   "clearanceWhy": {
     "clear": "A person looked at the cases and cleared the student.",
-    "review_required": "A case reached the level that asks for a second look.",
+    "review_required": "A case reached the level that asks for a second look, or the cases changed since the last one.",
     "decision_pending": "The review has begun. The decision is still open.",
     "restricted": "An authorised person decided this under an approved rule.",
     "cleared_by_override": "An authorised person cleared the student in spite of the open cases."

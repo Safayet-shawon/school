@@ -7243,7 +7243,7 @@ export interface components {
          */
         EscalationReason: "work_incomplete" | "review_overdue" | "support_not_enough";
         /**
-         * @description review_required only asks for a person. Nothing but a decision under an approved policy restricts a student.
+         * @description review_required only asks for a person. Nothing but a decision under an approved policy restricts a student. A review or a decision holds for the active cases it was made for, and asks for a person again once they change.
          * @enum {string}
          */
         ClearanceState: "clear" | "review_required" | "decision_pending" | "restricted" | "cleared_by_override";

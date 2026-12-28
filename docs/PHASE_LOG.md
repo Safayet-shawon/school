@@ -2,7 +2,7 @@
 
 ## Phase 05: Discipline Management, Corrective Tasks and Guardian Meetings
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/05-discipline-management`, started from the merge of Phase 04 at `274f017`. Nothing is merged or deployed, and Phase 06 has not started.
+Status: **implemented and corrected after the first independent review. Waiting for the next review. Not approved.** On branch `phase/05-discipline-management`, started from the merge of Phase 04 at `274f017`. Nothing is merged or deployed, and Phase 06 has not started.
 
 ### Completed
 
@@ -76,6 +76,20 @@ Run on one Windows computer.
 The whole way of a case is tested on desktop and phone: report, corrective work, review in the next class, not completed, class teacher, assistant head, message and meeting with the guardian, principal, resolution, history and clearance.
 
 A first run with four browsers at once overloaded the computer, and an older test ran out of time. It was stopped, and the full run used two.
+
+### Corrections after the first independent review
+
+The review of `e440e7a` found three rules that the mock API did not keep. Nine new tests in `tests/unit/discipline-corrections.test.ts` cover them. Seven of these failed before the corrections, and the other two hold what was right already. Refused requests are compared with all records before and after, and nothing changes.
+
+| Found                                                                                | Now                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A case could be resolved while support went on                                       | 409 with `intervention: still_open`, for support from any level, and the page does not offer the step. Whoever closes the support first can then resolve the case                                                                       |
+| A restriction stayed after another active case came up                               | A review that was begun and a restriction hold only for the active cases they were made for. After any change of these the state is `review_required`, and a person reviews and decides again. The history keeps every earlier decision |
+| An incident could be dated after the last day of a year that was still marked active | 422 with `occurredOn: outside_year`, before the first day and after the last. The last day itself can still be written down afterwards                                                                                                  |
+
+**One decision to confirm:** when the cases behind a restriction have ended, the restriction does not run on and is not lifted silently either. It asks for a review as well.
+
+Checked with the corrections: types, lint, formatting, generated API types, the build with demo data, and 971 of 971 unit and contract tests (the 962 from before and nine new). The browser suites and the live build of the corrected code run on GitHub in pull request 5. The table above belongs to `e440e7a`.
 
 ### Performance
 

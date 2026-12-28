@@ -526,7 +526,10 @@ const reporting = [
       const fields: Fields = {};
       const year = data.years.find((item) => item.id === section.yearId)!;
       if (occurredOn > today()) fields.occurredOn = 'future';
-      else if (occurredOn < year.startsOn) fields.occurredOn = 'outside_year';
+      // A year can still be active after its last day, so its dates count and not only its state.
+      else if (occurredOn < year.startsOn || occurredOn > year.endsOn) {
+        fields.occurredOn = 'outside_year';
+      }
       const place = rosterOn(data, sectionId, occurredOn).find(
         (item) => item.studentId === body.studentId,
       );

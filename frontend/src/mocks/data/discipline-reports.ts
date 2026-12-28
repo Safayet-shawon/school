@@ -187,6 +187,10 @@ export const reachesClearance = (data: Dataset, session: Session, studentId: str
  * Whether a student is cleared. An active warning only ever asks for a review. A restriction exists
  * when an authorized person decided it, and only as long as an approved policy allows one: the
  * example rules of the demo never do.
+ *
+ * A review and a decision hold for the cases they were made for. Once these change, a review or a
+ * restriction asks for a person again, whichever way they changed: it is never carried over to new
+ * cases, and never lifted without anybody looking. What was decided stays in the history.
  */
 export function clearanceState(
   data: Dataset,
@@ -195,13 +199,15 @@ export function clearanceState(
 ): ClearanceState {
   const { warnings, sample } = rulesOn(data);
   const last = row?.events.at(-1)?.kind;
-  if (last === 'review_started') return 'decision_pending';
+  const changed = row?.basis !== basisOf(data, studentId);
+  if (last === 'review_started') return changed ? 'review_required' : 'decision_pending';
   if (last === 'restricted') {
-    return warnings?.allowRestriction && !sample ? 'restricted' : 'review_required';
+    const holds = !changed && warnings?.allowRestriction && !sample;
+    return holds ? 'restricted' : 'review_required';
   }
   const { level } = warningOf(casesOf(data, studentId), data);
   const asks = warnings !== null && level >= warnings.clearanceFromLevel;
-  if (asks && (!row || row.basis !== basisOf(data, studentId))) return 'review_required';
+  if (asks && changed) return 'review_required';
   return last === 'overridden' ? 'cleared_by_override' : 'clear';
 }
 

@@ -284,6 +284,10 @@ export function refusalOf(
       if (warnings.requireVerification && row.tasks.some((task) => task.status === 'open')) {
         return because('task', 'not_verified');
       }
+      // Support from an earlier level counts as well: somebody has to say how it ended.
+      if (row.interventions.some((item) => item.outcome === 'ongoing')) {
+        return because('intervention', 'still_open');
+      }
       return waitingMeeting ? because('meeting', 'still_open') : null;
     default:
       return null;
