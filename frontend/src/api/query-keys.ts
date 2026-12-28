@@ -34,6 +34,23 @@ import type {
   ResultCorrectionQuery,
   ResultQuery,
 } from './services/examinations';
+import type {
+  ConcessionQuery,
+  DuesQuery,
+  EntryQuery,
+  ExceptionQuery,
+  FeeAccountQuery,
+  FinanceScope,
+  InvoiceQuery,
+  JournalQuery,
+  PaymentQuery,
+  PeriodQuery,
+  RefundQuery,
+  ReminderQuery,
+  SettlementQuery,
+  StatementQuery,
+  StructureQuery,
+} from './services/finance';
 import type { RecordKey, RecordQuery } from './services/records';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { AttendanceQuery, CorrectionQuery, RegisterQuery } from './services/teaching';
@@ -190,6 +207,35 @@ export const queryKeys = (context: string) => {
         paper: (id: string) => [...admin, 'examinations', 'paper', id] as const,
         own: [...admin, 'examinations', 'own'] as const,
       },
+      /** One payment touches invoices, the ledger and every report, so all of them sit together. */
+      finance: {
+        overview: (query: FinanceScope) => [...admin, 'finance', 'overview', query] as const,
+        options: [...admin, 'finance', 'options'] as const,
+        categories: [...admin, 'finance', 'categories'] as const,
+        structures: (query: StructureQuery) => [...admin, 'finance', 'structures', query] as const,
+        invoices: (query: InvoiceQuery) => [...admin, 'finance', 'invoices', query] as const,
+        invoice: (id: string) => [...admin, 'finance', 'invoice', id] as const,
+        students: (query: FeeAccountQuery) => [...admin, 'finance', 'students', query] as const,
+        student: (id: string) => [...admin, 'finance', 'student', id] as const,
+        payments: (query: PaymentQuery) => [...admin, 'finance', 'payments', query] as const,
+        payment: (id: string) => [...admin, 'finance', 'payment', id] as const,
+        receipt: (id: string) => [...admin, 'finance', 'receipt', id] as const,
+        concessions: (query: ConcessionQuery) =>
+          [...admin, 'finance', 'concessions', query] as const,
+        refunds: (query: RefundQuery) => [...admin, 'finance', 'refunds', query] as const,
+        dues: (query: DuesQuery) => [...admin, 'finance', 'dues', query] as const,
+        reminders: (query: ReminderQuery) => [...admin, 'finance', 'reminders', query] as const,
+        accounts: [...admin, 'finance', 'accounts'] as const,
+        entries: (query: EntryQuery) => [...admin, 'finance', 'entries', query] as const,
+        journals: (query: JournalQuery) => [...admin, 'finance', 'journals', query] as const,
+        settlements: (query: SettlementQuery) =>
+          [...admin, 'finance', 'settlements', query] as const,
+        exceptions: (query: ExceptionQuery) => [...admin, 'finance', 'exceptions', query] as const,
+        daily: (on?: string) => [...admin, 'finance', 'daily', on] as const,
+        statement: (query: StatementQuery) => [...admin, 'finance', 'statement', query] as const,
+        concessionReport: (query: PeriodQuery) =>
+          [...admin, 'finance', 'concession-report', query] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {
@@ -199,6 +245,10 @@ export const queryKeys = (context: string) => {
       messages: [context, 'own', 'messages'] as const,
       results: [context, 'own', 'results'] as const,
       childResults: (id: string) => [context, 'own', 'child', id, 'results'] as const,
+      fees: [context, 'own', 'fees'] as const,
+      childFees: (id: string) => [context, 'own', 'child', id, 'fees'] as const,
+      childPayment: (id: string, paymentId: string) =>
+        [context, 'own', 'child', id, 'fees', paymentId] as const,
     },
     notifications: [context, 'notifications'] as const,
   };

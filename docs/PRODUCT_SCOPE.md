@@ -12,9 +12,9 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 | 03    | Academic management                     | Approved                       |
 | 04    | Teacher panel                           | Approved                       |
 | 05    | Discipline management                   | Approved                       |
-| 06    | Examination management                  | Waiting for independent review |
-| 07    | Student and guardian portals            | Not started                    |
-| 08    | Finance and accounting                  | Not started                    |
+| 06    | Examination management                  | Approved                       |
+| 07    | Student and guardian portals            | In development, in parallel    |
+| 08    | Finance and accounting                  | Waiting for independent review |
 | 09    | Inventory, procurement and POS          | Not started                    |
 | 10    | HR and staff management                 | Not started                    |
 | 11    | Approved campus services                | Not started                    |
@@ -41,6 +41,23 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 08 contains
+
+| Part           | What works                                                                                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Dashboard      | Collected, due, overdue, today, income and expenses by month, what waits, with filters and a way to the records   |
+| Fee set-up     | Kinds of fees, and structures by year, class, campus and group: every month, every term or once                   |
+| Billing        | Whole classes after a preview, or one invoice by hand. Nobody is billed twice for the same                        |
+| Desk           | Find the student, check the account, take cash or a simulated payment, print the receipt in English or Bangla     |
+| Online payment | bKash, Nagad and bank as a simulation, with success, refusal, no answer, a second confirmation and another amount |
+| Requests       | Discounts, scholarships, corrections and refunds, each decided by another person                                  |
+| Books          | Chart of accounts, balanced entries that never change, income, expenses and reversals                             |
+| Reconciliation | Statements of simulated providers, and a list of what does not fit                                                |
+| Reports        | Daily collection, income and expenses by month and year, dues, discounts and refunds, to print or as CSV          |
+| Families       | Fees and receipts for students, and for guardians also the simulated payment                                      |
+
+It stops there on purpose. No real payment provider is connected, no money moves, and no number, PIN or password is ever asked for. Suppliers are paid in Phase 09 and salaries in Phase 10: the ledger has one prepared way in for each. The dashboards and the menu for families belong to Phase 07.
 
 ## What Phase 06 contains
 

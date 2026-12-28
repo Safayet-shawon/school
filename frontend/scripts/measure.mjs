@@ -47,6 +47,7 @@ const pages = [
     ready: 'main a[href*="/discipline/dcs_"]',
   })),
   ...['en', 'bn'].flatMap((locale) => [
+    { path: `/${locale}/finance`, signedIn: 'usr_jahangir', control: 'main a' },
     { path: `/${locale}/examinations`, signedIn: 'usr_rafiq', control: 'main a' },
     {
       path: `/${locale}/teacher/examinations/marks/mrk_exm_model_sub_model_c9_mathematics_c9-b`,

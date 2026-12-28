@@ -19048,9 +19048,11 @@ components:
           format: date
         reference:
           type: string
+          minLength: 1
           maxLength: 120
         party:
           type: string
+          minLength: 1
           maxLength: 120
         note:
           type: string

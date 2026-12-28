@@ -43,7 +43,9 @@ The answers of a form are never part of an address and are not kept in the brows
 | `/guardian`                        | Guardian                          | Phase 07 | Introduction          |
 | `/guardian/children`               | Guardian                          | Phase 07 | Linked children       |
 | `/guardian/messages`               | Guardian                          | Phase 05 | Messages and meetings |
-| `/finance`                         | Accounts officer                  | Phase 08 | Introduction          |
+| `/finance`, `/finance/*`           | Accounts officer                  | Phase 08 | Working pages         |
+| `/student/fees/*`                  | Student                           | Phase 08 | Own fees and receipts |
+| `/guardian/children/<id>/fees/*`   | Guardian                          | Phase 08 | Fees and payment      |
 | `/inventory`                       | Inventory officer                 | Phase 09 | Introduction          |
 | `/hr`                              | HR officer                        | Phase 10 | Introduction          |
 | `/campus`                          | Campus services                   | Phase 11 | Introduction          |
@@ -194,6 +196,33 @@ Filters, tabs, the chosen examination and the chosen sitting are in the address.
 | `…/corrections`                                                 | Corrections to decide about                           | `result_corrections.decide`          |
 
 What somebody may not see answers as if it did not exist. The rules for grades are on `/admin/policies?tab=grading`.
+
+## Finance
+
+Filters, tabs and the chosen student are in the address.
+
+| Path                                                      | Page                                        | Permission                                  |
+| --------------------------------------------------------- | ------------------------------------------- | ------------------------------------------- |
+| `/finance`                                                | Figures, trend, what waits, latest payments | `finance.view`                              |
+| `/finance/collect`, `?studentId=`                         | The desk                                    | `finance.collect`                           |
+| `/finance/invoices`, `/<invoiceId>`                       | Invoices                                    | `finance.view`, cancel `finance.bill`       |
+| `/finance/invoices/new`, `/finance/invoices/batch`        | One invoice, or whole classes               | `finance.bill`                              |
+| `/finance/payments`, `/<paymentId>`                       | Payments                                    | `finance.view`, refund `finance.adjust`     |
+| `/finance/receipts/<receiptId>`                           | A receipt to print                          | `finance.view`                              |
+| `/finance/students/<studentId>`                           | The account of a student                    | `finance.view`                              |
+| `/finance/dues`                                           | Dues and reminders                          | `finance.view`, reminders `finance.bill`    |
+| `/finance/requests`, `?tab=refunds`                       | Discounts, scholarships and refunds         | `finance.view`, payout `finance.collect`    |
+| `/finance/fee-setup`                                      | Structures and kinds of fees                | `finance.view`, changes `finance.configure` |
+| `/finance/entries`                                        | Income and expenses                         | `finance.view`, new `finance.account`       |
+| `/finance/ledger`, `?tab=accounts`                        | Ledger and chart of accounts                | `finance.view`, new `finance.account`       |
+| `/finance/reconciliation`, `?tab=settlements`             | Exceptions and statements                   | `finance.view`, steps `finance.reconcile`   |
+| `/finance/reports`, `?tab=statement`, `?tab=concessions`  | Reports                                     | `finance.view`, CSV `finance.export`        |
+| `/admin/finance`, `/leadership/finance`                   | Discounts and refunds to decide about       | `finance.approve`                           |
+| `/student/fees`, `/receipts/<receiptId>`                  | Own fees                                    | Own record                                  |
+| `/guardian/children/<studentId>/fees`, `/receipts/<id>`   | Fees of a child                             | Verified link                               |
+| `/guardian/children/<studentId>/fees/pay`, `/<paymentId>` | The simulated payment                       | Verified link                               |
+
+The pages for families have no entry in the menu yet. Phase 07 owns that menu, see [Phase log](PHASE_LOG.md#for-phase-07).
 
 ## Internal
 

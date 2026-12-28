@@ -11,7 +11,7 @@ One folder for each part of the software. A section's screens, dialogs and data 
 | [Public admission](./public-admission)                          | 02                 | Built          |
 | [Student](./student)                                            | 07                 | Own record     |
 | [Guardian](./guardian)                                          | 07                 | Own record     |
-| [Finance and accounting](./finance)                             | 08                 | Not started    |
+| [Finance and accounting](./finance)                             | 08                 | In development |
 | [Inventory, procurement and POS](./inventory)                   | 09                 | Not started    |
 | [HR and staff](./hr)                                            | 10                 | Not started    |
 | [Campus services](./campus-services)                            | 11                 | Not started    |
