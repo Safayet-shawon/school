@@ -79,6 +79,10 @@ export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource
   'refund',
   'fee_reminder',
   'finance_exception',
+  // Who bought what, and where a supplier is paid.
+  'store_sale',
+  'store_return',
+  'supplier_payment_info',
 ]);
 
 interface Entry {

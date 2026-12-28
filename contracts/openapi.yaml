@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.10.0
+  version: 0.11.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06, 07 and 08 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08 and 09 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -8048,6 +8048,1927 @@ paths:
           content:
             { application/json: { schema: { $ref: '#/components/schemas/StaffGuardianRequest' } } }
         default: { $ref: '#/components/responses/Problem' }
+  # Phase 09: inventory, procurement and the school store.
+  /inventory/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getInventoryOverview
+      summary: What needs attention in the stores today
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/approvals:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listInventoryApprovals
+      summary: What waits for a decision this person may take
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryApprovalList'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/setup:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStockSetup
+      summary: Categories, units and places
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/categories:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createStockCategory
+      summary: Add a name to the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockListInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/categories/{entryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: renameStockCategory
+      summary: Change a name on the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockListUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/units:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createStockUnit
+      summary: Add a name to the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockListInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/units/{entryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: renameStockUnit
+      summary: Change a name on the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockListUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/locations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createStockLocation
+      summary: Add a warehouse or a shop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/locations/{entryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateStockLocation
+      summary: Change a place. One that holds stock cannot be archived.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLocationUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/items:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStockItems
+      summary: Items with what is on hand
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: locationId
+          in: query
+          schema:
+            type: string
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/ItemKind'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RecordStatus'
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum:
+              - low
+              - none
+              - not_valued
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockItemPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createStockItem
+      summary: Add an item to the catalogue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockItem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getStockItem
+      summary: One item, where it is and at what cost
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockItemDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateStockItem
+      summary: Change an item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockItemUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockItem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/movements:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStockMovements
+      summary: Everything that came and went, the newest first
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: itemId
+          in: query
+          schema:
+            type: string
+        - name: locationId
+          in: query
+          schema:
+            type: string
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockMovementKind'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/issues:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStockIssues
+      summary: Goods handed out
+      parameters:
+        - name: department
+          in: query
+          schema:
+            $ref: '#/components/schemas/Department'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockIssuePage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: issueStock
+      summary: Hand goods out to a department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockIssueInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockIssue'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/transfers:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStockTransfers
+      summary: Goods moved between places
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransferPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: transferStock
+      summary: Move goods to another place, with their cost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransferInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/counts:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStockCounts
+      summary: Physical counts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCountPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: recordStockCount
+      summary: Record a count. A difference becomes a request that somebody else decides on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockCountInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/adjustments:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStockAdjustments
+      summary: Requests to change stock
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockDecisionStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustmentPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestStockAdjustment
+      summary: Ask to write off damage or correct stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustmentInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/adjustments/{adjustmentId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: adjustmentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getStockAdjustment
+      summary: One request
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/adjustments/{adjustmentId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: adjustmentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideStockAdjustment
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/asset-references:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetReferences
+      summary: Assets that were handed out, for the asset register of a later phase
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetReferencePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /inventory/report:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStockReport
+      summary: The value of the stock, compared with the ledger
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockReport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/requisitions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listRequisitions
+      summary: Purchase requests
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RequisitionStatus'
+        - name: department
+          in: query
+          schema:
+            $ref: '#/components/schemas/Department'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequisitionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createRequisition
+      summary: Write a purchase request as a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequisitionInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/requisitions/{requisitionId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requisitionId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getRequisition
+      summary: One purchase request with its history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateRequisition
+      summary: Change a draft of your own
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequisitionUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/requisitions/{requisitionId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requisitionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitRequisition
+      summary: Send it for approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/requisitions/{requisitionId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requisitionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideRequisition
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/requisitions/{requisitionId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requisitionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelRequisition
+      summary: Withdraw it before quotations are asked for
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/quotation-requests:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listQuotationRequests
+      summary: Requests for quotations
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/QuotationRequestStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequestPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createQuotationRequest
+      summary: Ask suppliers for prices on an approved purchase request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationRequestInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/quotation-requests/{requestId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getQuotationRequest
+      summary: One request with its quotations side by side
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/quotation-requests/{requestId}/quotations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recordQuotation
+      summary: Write down what a supplier offered
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/quotation-requests/{requestId}/selection:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: selectQuotation
+      summary: Propose one quotation and say why
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationSelectionInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/quotation-requests/{requestId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideQuotation
+      summary: Approve or refuse the proposed quotation. Never by the person who proposed it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/quotation-requests/{requestId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelQuotationRequest
+      summary: Stop without ordering
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/orders:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPurchaseOrders
+      summary: Purchase orders
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PurchaseOrderStatus'
+        - name: supplierId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPurchaseOrder
+      summary: Write an order from the approved quotation. It never changes stock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPurchaseOrder
+      summary: One order with what has come and what has not
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/orders/{orderId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitPurchaseOrder
+      summary: Send it for approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/orders/{orderId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decidePurchaseOrder
+      summary: Approve or refuse. Never by the person who wrote it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/orders/{orderId}/dispatch:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: sendPurchaseOrder
+      summary: Note that the supplier has it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/orders/{orderId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelPurchaseOrder
+      summary: Cancel quantities that have not come
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCancellation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/deliveries:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listDeliveries
+      summary: Goods received notes
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: orderId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: receiveDelivery
+      summary: Receive goods against an approved order. Only what is accepted becomes stock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/deliveries/{deliveryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: deliveryId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getDelivery
+      summary: One goods received note
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/returns:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPurchaseReturns
+      summary: Goods sent back to suppliers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockDecisionStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturnPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestPurchaseReturn
+      summary: Ask to send accepted goods back
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseReturnInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturn'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/returns/{returnId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPurchaseReturn
+      summary: One return to a supplier
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturn'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/returns/{returnId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decidePurchaseReturn
+      summary: Approve or refuse. An approval takes the goods out and lowers what is owed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReturn'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/invoices:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listSupplierInvoices
+      summary: Supplier invoices, matched with orders and deliveries
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/SupplierInvoiceStatus'
+        - name: supplierId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoicePage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: recordSupplierInvoice
+      summary: Write down what a supplier claims. It owes nothing before it is approved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInvoiceInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/invoices/{invoiceId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSupplierInvoice
+      summary: One supplier invoice next to the order and what was accepted
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/invoices/{invoiceId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideSupplierInvoice
+      summary: Recognise what is owed, or refuse. Never by the person who recorded it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInvoiceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/invoices/{invoiceId}/payments:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: paySupplierInvoice
+      summary: Pay all or a part. Never by the person who approved the invoice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierPaymentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/payable-adjustments:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPayableAdjustments
+      summary: Corrections of what is owed
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockDecisionStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayableAdjustmentPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestPayableAdjustment
+      summary: Ask to change what is owed on an invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableAdjustmentInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayableAdjustment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/payable-adjustments/{adjustmentId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: adjustmentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decidePayableAdjustment
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayableAdjustment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/suppliers:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listSuppliers
+      summary: Suppliers
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RecordStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createSupplier
+      summary: Add a supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/suppliers/{supplierId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: supplierId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSupplier
+      summary: One supplier with orders, payments and what is owed
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateSupplier
+      summary: Change the contact details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/suppliers/{supplierId}/payment-information:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: supplierId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateSupplierPaymentInformation
+      summary: Change where the supplier is paid. Kept apart from those who buy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierPaymentInfoInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          $ref: '#/components/responses/Problem'
+  /procurement/report:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getSpendingReport
+      summary: What was ordered, owed and paid in a period
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpendingReport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/catalog:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStoreCatalog
+      summary: What the counter can sell at one place
+      parameters:
+        - name: locationId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreCatalog'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/students:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: findStoreStudents
+      summary: Find a student by ID or name, with nothing else about them
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoreStudent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/sales:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listSales
+      summary: Sales. A cashier sees only their own.
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/SaleStatus'
+        - name: method
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentMethod'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalePage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createSale
+      summary: Sell. Cash completes at once, any other way waits for the payment and keeps the goods reserved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/sales/{saleId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: saleId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSale
+      summary: One sale with its receipt and returns
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/sales/{saleId}/payment:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: saleId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: answerSalePayment
+      summary: The simulated answer of the payment provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalePaymentAnswer'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/sales/{saleId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: saleId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelSale
+      summary: Give up a payment that has not come, and release the goods
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/sales/{saleId}/returns:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: saleId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: requestSaleReturn
+      summary: Ask to take goods back or to void the sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleReturnInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReturn'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/returns:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listSaleReturns
+      summary: Returns and voided sales
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockDecisionStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReturnPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/returns/{returnId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideSaleReturn
+      summary: Approve or refuse. An approval pays the money back and returns good items to stock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReturn'
+        default:
+          $ref: '#/components/responses/Problem'
+  /store/report:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStoreReport
+      summary: Sales, cost and gross profit of a period, compared with the ledger
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreReport'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     ExpectedContext:
@@ -8133,6 +10054,8 @@ components:
           guardian,
           finance,
           inventory,
+          procurement,
+          cashier,
           hr,
           campus_services,
           general_staff,
@@ -8228,6 +10151,18 @@ components:
           finance.account,
           finance.reconcile,
           finance.export,
+          inventory.view,
+          inventory.manage,
+          inventory.approve,
+          procurement.view,
+          procurement.request,
+          procurement.manage,
+          procurement.receive,
+          procurement.approve,
+          suppliers.payment,
+          store.sell,
+          store.authorize,
+          store.report,
         ]
     PlatformPermission:
       type: string
@@ -8617,6 +10552,7 @@ components:
                 discipline,
                 examination,
                 finance,
+                inventory,
                 guardian_request,
               ],
           }
@@ -8653,6 +10589,15 @@ components:
                 finance_requests,
                 finance_reconciliation,
                 own_requests,
+                inventory_approvals,
+                requisitions,
+                quotations,
+                purchase_orders,
+                supplier_invoices,
+                finance_payables,
+                stock_adjustments,
+                store_sales,
+                stock_items,
               ],
           }
         studentId:
@@ -8805,6 +10750,24 @@ components:
             finance_exception,
             finance_export,
             guardian_request,
+            stock_item,
+            stock_setup,
+            stock_issue,
+            stock_move,
+            stock_count,
+            stock_adjustment,
+            supplier,
+            supplier_payment_info,
+            requisition,
+            quotation_request,
+            purchase_order,
+            delivery,
+            purchase_return,
+            supplier_invoice,
+            supplier_payment,
+            payable_adjustment,
+            store_sale,
+            store_return,
           ],
       }
     RecordBase:
@@ -17581,7 +19544,7 @@ components:
         - clearing
     LedgerSource:
       type: string
-      description: 'What a journal entry was written for. `supplier_payment` and `payroll` are kept for Phase 09 and Phase 10, and nothing writes them yet.'
+      description: 'What a journal entry was written for. The sources from `supplier_payment` on come from other parts of the school through one door. `payroll` is kept for Phase 10, and nothing writes it yet.'
       enum:
         - opening
         - invoice
@@ -17596,6 +19559,14 @@ components:
         - reversal
         - supplier_payment
         - payroll
+        - supplier_invoice
+        - supplier_adjustment
+        - purchase_return
+        - stock_opening
+        - stock_issue
+        - stock_adjustment
+        - store_sale
+        - store_return
     ExceptionKind:
       type: string
       enum:
@@ -20660,3 +22631,3432 @@ components:
                 { type: 'null' },
               ],
           }
+    # Phase 09: inventory, procurement and the school store.
+    InventoryNameInput:
+      type: object
+      required:
+        - en
+        - bn
+      properties:
+        en:
+          type: string
+          minLength: 1
+          maxLength: 120
+        bn:
+          type: string
+          minLength: 1
+          maxLength: 120
+    ItemKind:
+      type: string
+      enum:
+        - supply
+        - resale
+        - asset
+      description: A supply is used in the school, a resale item is sold at the counter, and an asset is handed over to the asset register of a later phase when it is issued.
+    StockLocationKind:
+      type: string
+      enum:
+        - warehouse
+        - shop
+    Department:
+      type: string
+      enum:
+        - administration
+        - academic
+        - science
+        - ict
+        - sports
+        - examinations
+        - accounts
+        - shop
+    StockMovementKind:
+      type: string
+      enum:
+        - opening
+        - receipt
+        - valuation
+        - issue
+        - moved_out
+        - moved_in
+        - adjustment
+        - sale
+        - sale_return
+        - purchase_return
+    StockSourceKind:
+      type: string
+      enum:
+        - opening
+        - delivery
+        - supplier_invoice
+        - issue
+        - move
+        - adjustment
+        - sale
+        - sale_return
+        - purchase_return
+    StockDecisionStatus:
+      type: string
+      enum:
+        - requested
+        - approved
+        - rejected
+    StockAdjustmentKind:
+      type: string
+      enum:
+        - count
+        - damage
+        - correction
+    RequisitionStatus:
+      type: string
+      enum:
+        - draft
+        - submitted
+        - approved
+        - rejected
+        - cancelled
+    QuotationRequestStatus:
+      type: string
+      enum:
+        - open
+        - selection_submitted
+        - approved
+        - cancelled
+    PurchaseOrderStatus:
+      type: string
+      enum:
+        - draft
+        - submitted
+        - approved
+        - rejected
+        - sent
+        - partially_received
+        - completed
+        - cancelled
+    SupplierInvoiceStatus:
+      type: string
+      enum:
+        - waiting
+        - rejected
+        - unpaid
+        - partially_paid
+        - paid
+    MatchProblem:
+      type: string
+      enum:
+        - quantity
+        - price
+    SaleStatus:
+      type: string
+      enum:
+        - pending
+        - completed
+        - failed
+        - cancelled
+        - partly_returned
+        - returned
+        - voided
+    SaleReturnKind:
+      type: string
+      enum:
+        - return
+        - void
+    ReturnCondition:
+      type: string
+      enum:
+        - good
+        - damaged
+    ProcurementAction:
+      type: string
+      enum:
+        - created
+        - changed
+        - submitted
+        - approved
+        - rejected
+        - sent
+        - cancelled
+    DocumentRef:
+      type: object
+      required:
+        - id
+        - number
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+    ItemRef:
+      type: object
+      required:
+        - id
+        - sku
+        - name
+        - unit
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        unit:
+          $ref: '#/components/schemas/LocalizedText'
+    ProcurementEvent:
+      type: object
+      required:
+        - action
+        - by
+        - at
+        - note
+      properties:
+        action:
+          $ref: '#/components/schemas/ProcurementAction'
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+    StockListEntry:
+      type: object
+      required:
+        - id
+        - version
+        - name
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+    StockLocation:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - kind
+        - status
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        kind:
+          $ref: '#/components/schemas/StockLocationKind'
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+    StockSetup:
+      type: object
+      required:
+        - categories
+        - units
+        - locations
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockListEntry'
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockListEntry'
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLocation'
+    StockListInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          $ref: '#/components/schemas/InventoryNameInput'
+    StockListUpdate:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          $ref: '#/components/schemas/InventoryNameInput'
+        version:
+          type: integer
+    StockLocationInput:
+      type: object
+      required:
+        - name
+        - kind
+      properties:
+        name:
+          $ref: '#/components/schemas/InventoryNameInput'
+        kind:
+          $ref: '#/components/schemas/StockLocationKind'
+    StockLocationUpdate:
+      type: object
+      required:
+        - name
+        - kind
+        - status
+        - version
+      properties:
+        name:
+          $ref: '#/components/schemas/InventoryNameInput'
+        kind:
+          $ref: '#/components/schemas/StockLocationKind'
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        version:
+          type: integer
+    StockPlace:
+      type: object
+      required:
+        - location
+        - onHand
+        - notValued
+        - reserved
+        - available
+        - valueMinor
+      properties:
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        onHand:
+          type: integer
+        notValued:
+          type: integer
+        reserved:
+          type: integer
+        available:
+          type: integer
+        valueMinor:
+          type: integer
+    StockItem:
+      type: object
+      description: 'Everything about quantities is worked out from the movements. `available` is what may be sold or handed out: on hand, with an approved cost, and not reserved by a payment on its way.'
+      required:
+        - id
+        - version
+        - sku
+        - barcode
+        - name
+        - category
+        - unit
+        - kind
+        - priceMinor
+        - reorderLevel
+        - reorderQuantity
+        - status
+        - onHand
+        - notValued
+        - reserved
+        - available
+        - onOrder
+        - valueMinor
+        - low
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        sku:
+          type: string
+        barcode:
+          oneOf:
+            - type: string
+            - type: 'null'
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        unit:
+          $ref: '#/components/schemas/NamedRef'
+        kind:
+          $ref: '#/components/schemas/ItemKind'
+        priceMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        reorderLevel:
+          type: integer
+        reorderQuantity:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        onHand:
+          type: integer
+        notValued:
+          type: integer
+        reserved:
+          type: integer
+        available:
+          type: integer
+        onOrder:
+          type: integer
+        valueMinor:
+          type: integer
+        low:
+          type: boolean
+    StockItemPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockItem'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          type: object
+          required:
+            - valueMinor
+            - lowCount
+          properties:
+            valueMinor:
+              type: integer
+            lowCount:
+              type: integer
+    StockLot:
+      type: object
+      description: One delivery of one item at one cost. Lots leave in the order they came. Without an approved cost the value is null and the lot cannot leave.
+      required:
+        - id
+        - location
+        - receivedOn
+        - quantity
+        - valueMinor
+      properties:
+        id:
+          type: string
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        receivedOn:
+          type: string
+          format: date
+        quantity:
+          type: integer
+        valueMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+    StockItemDetail:
+      type: object
+      required:
+        - item
+        - places
+        - lots
+        - lastCostMinor
+      properties:
+        item:
+          $ref: '#/components/schemas/StockItem'
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockPlace'
+        lots:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLot'
+        lastCostMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+    StockItemInput:
+      type: object
+      required:
+        - sku
+        - barcode
+        - name
+        - categoryId
+        - unitId
+        - kind
+        - priceMinor
+        - reorderLevel
+        - reorderQuantity
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 20
+        barcode:
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 32
+            - type: 'null'
+        name:
+          $ref: '#/components/schemas/InventoryNameInput'
+        categoryId:
+          type: string
+          minLength: 1
+        unitId:
+          type: string
+          minLength: 1
+        kind:
+          $ref: '#/components/schemas/ItemKind'
+        priceMinor:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 1000000000
+            - type: 'null'
+        reorderLevel:
+          type: integer
+          minimum: 0
+          maximum: 100000
+        reorderQuantity:
+          type: integer
+          minimum: 0
+          maximum: 100000
+    StockItemUpdate:
+      allOf:
+        - $ref: '#/components/schemas/StockItemInput'
+        - type: object
+          required:
+            - version
+            - status
+          properties:
+            version:
+              type: integer
+            status:
+              $ref: '#/components/schemas/RecordStatus'
+    StockSource:
+      type: object
+      required:
+        - kind
+        - id
+        - number
+      properties:
+        kind:
+          $ref: '#/components/schemas/StockSourceKind'
+        id:
+          type: string
+        number:
+          type: string
+    StockMovement:
+      type: object
+      description: Never edited and never removed. A mistake is put right by another movement. `balance` is what was on hand of this item in the whole school afterwards.
+      required:
+        - id
+        - number
+        - kind
+        - at
+        - item
+        - location
+        - quantity
+        - valueMinor
+        - balance
+        - source
+        - by
+        - note
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        kind:
+          $ref: '#/components/schemas/StockMovementKind'
+        at:
+          type: string
+          format: date-time
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        quantity:
+          type: integer
+        valueMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        balance:
+          type: integer
+        source:
+          $ref: '#/components/schemas/StockSource'
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        note:
+          type: string
+    StockMovementPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StockLineInput:
+      type: object
+      required:
+        - itemId
+        - quantity
+      properties:
+        itemId:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100000
+    StockCostLine:
+      type: object
+      required:
+        - item
+        - quantity
+        - costMinor
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        costMinor:
+          type: integer
+    StockIssue:
+      type: object
+      required:
+        - id
+        - number
+        - at
+        - location
+        - department
+        - recipient
+        - purpose
+        - lines
+        - costMinor
+        - by
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        at:
+          type: string
+          format: date-time
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        department:
+          $ref: '#/components/schemas/Department'
+        recipient:
+          type: string
+        purpose:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCostLine'
+        costMinor:
+          type: integer
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+    StockIssuePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockIssue'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StockIssueInput:
+      type: object
+      required:
+        - locationId
+        - department
+        - recipient
+        - purpose
+        - lines
+        - submissionKey
+      properties:
+        locationId:
+          type: string
+          minLength: 1
+        department:
+          $ref: '#/components/schemas/Department'
+        recipient:
+          type: string
+          minLength: 1
+          maxLength: 120
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLineInput'
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StockTransfer:
+      type: object
+      required:
+        - id
+        - number
+        - at
+        - from
+        - to
+        - note
+        - lines
+        - by
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        at:
+          type: string
+          format: date-time
+        from:
+          $ref: '#/components/schemas/NamedRef'
+        to:
+          $ref: '#/components/schemas/NamedRef'
+        note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCostLine'
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+    StockTransferPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransfer'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StockTransferInput:
+      type: object
+      required:
+        - fromId
+        - toId
+        - note
+        - lines
+        - submissionKey
+      properties:
+        fromId:
+          type: string
+          minLength: 1
+        toId:
+          type: string
+          minLength: 1
+        note:
+          type: string
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLineInput'
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StockCountLine:
+      type: object
+      required:
+        - item
+        - expected
+        - counted
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        expected:
+          type: integer
+        counted:
+          type: integer
+    StockCount:
+      type: object
+      required:
+        - id
+        - number
+        - at
+        - location
+        - note
+        - lines
+        - by
+        - adjustment
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        at:
+          type: string
+          format: date-time
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCountLine'
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        adjustment:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+    StockCountPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCount'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StockCountInput:
+      type: object
+      description: '`expected` is what the screen showed. When stock moved since, the count is refused and has to be read again.'
+      required:
+        - locationId
+        - note
+        - lines
+        - submissionKey
+      properties:
+        locationId:
+          type: string
+          minLength: 1
+        note:
+          type: string
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - itemId
+              - expected
+              - counted
+            properties:
+              itemId:
+                type: string
+                minLength: 1
+              expected:
+                type: integer
+                minimum: 0
+                maximum: 100000
+              counted:
+                type: integer
+                minimum: 0
+                maximum: 100000
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StockAdjustmentLine:
+      type: object
+      required:
+        - item
+        - quantity
+        - unitCostMinor
+        - valueMinor
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        unitCostMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        valueMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+    StockAdjustment:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - kind
+        - location
+        - reason
+        - lines
+        - status
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - mayDecide
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        kind:
+          $ref: '#/components/schemas/StockAdjustmentKind'
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustmentLine'
+        status:
+          $ref: '#/components/schemas/StockDecisionStatus'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+        mayDecide:
+          type: boolean
+    StockAdjustmentPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustment'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StockAdjustmentInput:
+      type: object
+      required:
+        - kind
+        - locationId
+        - reason
+        - lines
+        - submissionKey
+      properties:
+        kind:
+          type: string
+          enum:
+            - damage
+            - correction
+        locationId:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - itemId
+              - quantity
+              - unitCostMinor
+            properties:
+              itemId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: -100000
+                maximum: 100000
+              unitCostMinor:
+                oneOf:
+                  - type: integer
+                    minimum: 1
+                    maximum: 1000000000
+                  - type: 'null'
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetReference:
+      type: object
+      description: What a later asset register reads. The ID never changes and names one line of one issue.
+      required:
+        - id
+        - item
+        - quantity
+        - valueMinor
+        - issuedOn
+        - issue
+        - department
+        - recipient
+      properties:
+        id:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        valueMinor:
+          type: integer
+        issuedOn:
+          type: string
+          format: date
+        issue:
+          $ref: '#/components/schemas/DocumentRef'
+        department:
+          $ref: '#/components/schemas/Department'
+        recipient:
+          type: string
+    AssetReferencePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetReference'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    SupplierPaymentInfo:
+      type: object
+      required:
+        - bankName
+        - accountName
+        - accountNumber
+        - mobileNumber
+      properties:
+        bankName:
+          type: string
+        accountName:
+          type: string
+        accountNumber:
+          type: string
+        mobileNumber:
+          type: string
+    Supplier:
+      type: object
+      description: '`payment` is null for everybody who may not read it, and `paymentHidden` then says so.'
+      required:
+        - id
+        - version
+        - name
+        - contactPerson
+        - phone
+        - email
+        - address
+        - status
+        - balanceMinor
+        - creditMinor
+        - openOrders
+        - payment
+        - paymentHidden
+        - mayChangePayment
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        contactPerson:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        balanceMinor:
+          type: integer
+        creditMinor:
+          type: integer
+        openOrders:
+          type: integer
+        payment:
+          oneOf:
+            - $ref: '#/components/schemas/SupplierPaymentInfo'
+            - type: 'null'
+        paymentHidden:
+          type: boolean
+        mayChangePayment:
+          type: boolean
+    SupplierPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Supplier'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    SupplierInput:
+      type: object
+      required:
+        - name
+        - contactPerson
+        - phone
+        - email
+        - address
+      properties:
+        name:
+          $ref: '#/components/schemas/InventoryNameInput'
+        contactPerson:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        email:
+          type: string
+          maxLength: 120
+        address:
+          type: string
+          maxLength: 300
+    SupplierUpdate:
+      allOf:
+        - $ref: '#/components/schemas/SupplierInput'
+        - type: object
+          required:
+            - version
+            - status
+          properties:
+            version:
+              type: integer
+            status:
+              $ref: '#/components/schemas/RecordStatus'
+    SupplierPaymentInfoInput:
+      type: object
+      required:
+        - version
+        - bankName
+        - accountName
+        - accountNumber
+        - mobileNumber
+      properties:
+        version:
+          type: integer
+        bankName:
+          type: string
+          maxLength: 120
+        accountName:
+          type: string
+          maxLength: 120
+        accountNumber:
+          type: string
+          maxLength: 40
+        mobileNumber:
+          type: string
+          maxLength: 20
+    SupplierTransaction:
+      type: object
+      required:
+        - id
+        - kind
+        - number
+        - on
+        - amountMinor
+        - balanceMinor
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - invoice
+            - payment
+            - credit
+            - charge
+        number:
+          type: string
+        on:
+          type: string
+          format: date
+        amountMinor:
+          type: integer
+        balanceMinor:
+          type: integer
+    SupplierOrderLine:
+      type: object
+      required:
+        - id
+        - number
+        - on
+        - totalMinor
+        - status
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        on:
+          type: string
+          format: date
+        totalMinor:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatus'
+    SupplierDetail:
+      type: object
+      required:
+        - supplier
+        - orders
+        - transactions
+        - totals
+      properties:
+        supplier:
+          $ref: '#/components/schemas/Supplier'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierOrderLine'
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierTransaction'
+        totals:
+          type: object
+          required:
+            - orderedMinor
+            - invoicedMinor
+            - paidMinor
+            - creditedMinor
+          properties:
+            orderedMinor:
+              type: integer
+            invoicedMinor:
+              type: integer
+            paidMinor:
+              type: integer
+            creditedMinor:
+              type: integer
+    RequisitionLineInput:
+      type: object
+      required:
+        - itemId
+        - quantity
+        - estimatedUnitMinor
+      properties:
+        itemId:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        estimatedUnitMinor:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+    RequisitionLine:
+      type: object
+      required:
+        - item
+        - quantity
+        - estimatedUnitMinor
+        - estimatedMinor
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        estimatedUnitMinor:
+          type: integer
+        estimatedMinor:
+          type: integer
+    Requisition:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - department
+        - costCentre
+        - purpose
+        - neededOn
+        - lines
+        - estimatedMinor
+        - status
+        - requestedBy
+        - createdAt
+        - history
+        - quotationRequest
+        - order
+        - own
+        - steps
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        department:
+          $ref: '#/components/schemas/Department'
+        costCentre:
+          type: string
+        purpose:
+          type: string
+        neededOn:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisitionLine'
+        estimatedMinor:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RequisitionStatus'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        createdAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcurementEvent'
+        quotationRequest:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        order:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        own:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: string
+            enum:
+              - edit
+              - submit
+              - decide
+              - cancel
+              - request_quotations
+    RequisitionPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Requisition'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    RequisitionInput:
+      type: object
+      required:
+        - department
+        - costCentre
+        - purpose
+        - neededOn
+        - lines
+        - submissionKey
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        costCentre:
+          type: string
+          minLength: 1
+          maxLength: 20
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 500
+        neededOn:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisitionLineInput'
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    RequisitionUpdate:
+      allOf:
+        - $ref: '#/components/schemas/RequisitionInput'
+        - type: object
+          required:
+            - version
+          properties:
+            version:
+              type: integer
+    QuotationLine:
+      type: object
+      required:
+        - itemId
+        - unitPriceMinor
+        - totalMinor
+      properties:
+        itemId:
+          type: string
+        unitPriceMinor:
+          type: integer
+        totalMinor:
+          type: integer
+    Quotation:
+      type: object
+      required:
+        - id
+        - supplier
+        - reference
+        - lines
+        - totalMinor
+        - deliveryDays
+        - quality
+        - terms
+        - validUntil
+        - recordedBy
+        - recordedAt
+        - cheapest
+        - fastest
+        - bestQuality
+        - expired
+      properties:
+        id:
+          type: string
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        reference:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotationLine'
+        totalMinor:
+          type: integer
+        deliveryDays:
+          type: integer
+        quality:
+          type: integer
+        terms:
+          type: string
+        validUntil:
+          type: string
+          format: date
+        recordedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        recordedAt:
+          type: string
+          format: date-time
+        cheapest:
+          type: boolean
+        fastest:
+          type: boolean
+        bestQuality:
+          type: boolean
+        expired:
+          type: boolean
+    QuotationSelection:
+      type: object
+      required:
+        - quotationId
+        - justification
+        - by
+        - at
+        - decidedBy
+        - decidedAt
+        - decisionNote
+      properties:
+        quotationId:
+          type: string
+        justification:
+          type: string
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        at:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decisionNote:
+          type: string
+    QuotationRequest:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - requisition
+        - department
+        - purpose
+        - closesOn
+        - note
+        - suppliers
+        - lines
+        - quotations
+        - status
+        - selection
+        - order
+        - createdBy
+        - createdAt
+        - own
+        - steps
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        requisition:
+          $ref: '#/components/schemas/DocumentRef'
+        department:
+          $ref: '#/components/schemas/Department'
+        purpose:
+          type: string
+        closesOn:
+          type: string
+          format: date
+        note:
+          type: string
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisitionLine'
+        quotations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quotation'
+        status:
+          $ref: '#/components/schemas/QuotationRequestStatus'
+        selection:
+          oneOf:
+            - $ref: '#/components/schemas/QuotationSelection'
+            - type: 'null'
+        order:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        createdBy:
+          $ref: '#/components/schemas/LocalizedText'
+        createdAt:
+          type: string
+          format: date-time
+        own:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: string
+            enum:
+              - add_quotation
+              - select
+              - decide
+              - cancel
+              - create_order
+    QuotationRequestPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotationRequest'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    QuotationRequestInput:
+      type: object
+      required:
+        - requisitionId
+        - supplierIds
+        - closesOn
+        - note
+        - submissionKey
+      properties:
+        requisitionId:
+          type: string
+          minLength: 1
+        supplierIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          maxItems: 20
+          uniqueItems: true
+        closesOn:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    QuotationInput:
+      type: object
+      required:
+        - version
+        - supplierId
+        - reference
+        - lines
+        - deliveryDays
+        - quality
+        - terms
+        - validUntil
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        supplierId:
+          type: string
+          minLength: 1
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 40
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - itemId
+              - unitPriceMinor
+            properties:
+              itemId:
+                type: string
+                minLength: 1
+              unitPriceMinor:
+                type: integer
+                minimum: 1
+                maximum: 1000000000
+          maxItems: 100
+        deliveryDays:
+          type: integer
+          minimum: 0
+          maximum: 365
+        quality:
+          type: integer
+          minimum: 1
+          maximum: 5
+        terms:
+          type: string
+          maxLength: 500
+        validUntil:
+          type: string
+          format: date
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    QuotationSelectionInput:
+      type: object
+      required:
+        - version
+        - quotationId
+        - justification
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        quotationId:
+          type: string
+          minLength: 1
+        justification:
+          type: string
+          minLength: 1
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PurchaseOrderLine:
+      type: object
+      description: '`outstanding` is what may still be received, and `toInvoice` what was accepted and not yet recognised on an approved invoice.'
+      required:
+        - id
+        - item
+        - ordered
+        - cancelled
+        - accepted
+        - rejected
+        - damaged
+        - returned
+        - outstanding
+        - invoiced
+        - toInvoice
+        - unitPriceMinor
+        - totalMinor
+      properties:
+        id:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        ordered:
+          type: integer
+        cancelled:
+          type: integer
+        accepted:
+          type: integer
+        rejected:
+          type: integer
+        damaged:
+          type: integer
+        returned:
+          type: integer
+        outstanding:
+          type: integer
+        invoiced:
+          type: integer
+        toInvoice:
+          type: integer
+        unitPriceMinor:
+          type: integer
+        totalMinor:
+          type: integer
+    PurchaseOrder:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - supplier
+        - requisition
+        - quotationRequest
+        - location
+        - expectedOn
+        - note
+        - lines
+        - totalMinor
+        - status
+        - late
+        - createdBy
+        - createdAt
+        - history
+        - deliveries
+        - invoices
+        - own
+        - steps
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        requisition:
+          $ref: '#/components/schemas/DocumentRef'
+        quotationRequest:
+          $ref: '#/components/schemas/DocumentRef'
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        expectedOn:
+          type: string
+          format: date
+        note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderLine'
+        totalMinor:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatus'
+        late:
+          type: boolean
+        createdBy:
+          $ref: '#/components/schemas/LocalizedText'
+        createdAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcurementEvent'
+        deliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        own:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: string
+            enum:
+              - submit
+              - decide
+              - send
+              - receive
+              - invoice
+              - cancel
+    PurchaseOrderPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrder'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    PurchaseOrderInput:
+      type: object
+      required:
+        - quotationRequestId
+        - locationId
+        - expectedOn
+        - note
+        - submissionKey
+      properties:
+        quotationRequestId:
+          type: string
+          minLength: 1
+        locationId:
+          type: string
+          minLength: 1
+        expectedOn:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    OrderCancellation:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+        - lines
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - orderLineId
+              - quantity
+            properties:
+              orderLineId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 100000
+          maxItems: 100
+    DeliveryLine:
+      type: object
+      required:
+        - id
+        - orderLineId
+        - item
+        - accepted
+        - rejected
+        - damaged
+        - returned
+        - returnable
+        - reason
+      properties:
+        id:
+          type: string
+        orderLineId:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        accepted:
+          type: integer
+        rejected:
+          type: integer
+        damaged:
+          type: integer
+        returned:
+          type: integer
+        returnable:
+          type: integer
+        reason:
+          type: string
+    Delivery:
+      type: object
+      required:
+        - id
+        - number
+        - order
+        - supplier
+        - location
+        - deliveryNote
+        - on
+        - at
+        - by
+        - note
+        - lines
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        order:
+          $ref: '#/components/schemas/DocumentRef'
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        deliveryNote:
+          type: string
+        on:
+          type: string
+          format: date
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryLine'
+    DeliveryPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    DeliveryInput:
+      type: object
+      required:
+        - orderId
+        - version
+        - locationId
+        - deliveryNote
+        - on
+        - note
+        - lines
+        - submissionKey
+      properties:
+        orderId:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+        locationId:
+          type: string
+          minLength: 1
+        deliveryNote:
+          type: string
+          minLength: 1
+          maxLength: 40
+        on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - orderLineId
+              - accepted
+              - rejected
+              - damaged
+              - reason
+            properties:
+              orderLineId:
+                type: string
+                minLength: 1
+              accepted:
+                type: integer
+                minimum: 0
+                maximum: 100000
+              rejected:
+                type: integer
+                minimum: 0
+                maximum: 100000
+              damaged:
+                type: integer
+                minimum: 0
+                maximum: 100000
+              reason:
+                type: string
+                maxLength: 300
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PurchaseReturnLine:
+      type: object
+      required:
+        - item
+        - quantity
+        - valueMinor
+      properties:
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        valueMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+    PurchaseReturn:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - delivery
+        - supplier
+        - location
+        - reason
+        - lines
+        - creditMinor
+        - status
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - mayDecide
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        delivery:
+          $ref: '#/components/schemas/DocumentRef'
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseReturnLine'
+        creditMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/StockDecisionStatus'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+        mayDecide:
+          type: boolean
+    PurchaseReturnPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseReturn'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    PurchaseReturnInput:
+      type: object
+      required:
+        - deliveryId
+        - reason
+        - lines
+        - submissionKey
+      properties:
+        deliveryId:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - deliveryLineId
+              - quantity
+            properties:
+              deliveryLineId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 100000
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    SupplierInvoiceLine:
+      type: object
+      required:
+        - id
+        - orderLineId
+        - item
+        - quantity
+        - unitPriceMinor
+        - totalMinor
+        - ordered
+        - accepted
+        - toInvoice
+        - orderPriceMinor
+        - problems
+        - approvedQuantity
+        - approvedUnitMinor
+      properties:
+        id:
+          type: string
+        orderLineId:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        unitPriceMinor:
+          type: integer
+        totalMinor:
+          type: integer
+        ordered:
+          type: integer
+        accepted:
+          type: integer
+        toInvoice:
+          type: integer
+        orderPriceMinor:
+          type: integer
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchProblem'
+        approvedQuantity:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        approvedUnitMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+    SupplierPayment:
+      type: object
+      required:
+        - id
+        - number
+        - on
+        - amountMinor
+        - from
+        - reference
+        - by
+        - journal
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        on:
+          type: string
+          format: date
+        amountMinor:
+          type: integer
+        from:
+          type: string
+          enum:
+            - cash
+            - bank
+        reference:
+          type: string
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        journal:
+          $ref: '#/components/schemas/DocumentRef'
+    PayableAdjustment:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - invoice
+        - supplier
+        - direction
+        - amountMinor
+        - reason
+        - status
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - mayDecide
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        invoice:
+          $ref: '#/components/schemas/DocumentRef'
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        direction:
+          type: string
+          enum:
+            - less
+            - more
+        amountMinor:
+          type: integer
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/StockDecisionStatus'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+        mayDecide:
+          type: boolean
+    PayableAdjustmentPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayableAdjustment'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    PayableAdjustmentInput:
+      type: object
+      required:
+        - invoiceId
+        - direction
+        - amountMinor
+        - reason
+        - submissionKey
+      properties:
+        invoiceId:
+          type: string
+          minLength: 1
+        direction:
+          type: string
+          enum:
+            - less
+            - more
+        amountMinor:
+          type: integer
+          minimum: 1
+          maximum: 100000000000
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    SupplierInvoice:
+      type: object
+      description: '`creditedMinor` is the credit of returned goods set off against this invoice. `dueMinor` is approved, adjusted, less credit and payments.'
+      required:
+        - id
+        - version
+        - number
+        - supplierNumber
+        - supplier
+        - order
+        - on
+        - dueOn
+        - lines
+        - claimedMinor
+        - approvedMinor
+        - adjustedMinor
+        - creditedMinor
+        - paidMinor
+        - dueMinor
+        - status
+        - matched
+        - recordedBy
+        - recordedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - payments
+        - adjustments
+        - journals
+        - own
+        - steps
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        supplierNumber:
+          type: string
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        order:
+          $ref: '#/components/schemas/DocumentRef'
+        on:
+          type: string
+          format: date
+        dueOn:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierInvoiceLine'
+        claimedMinor:
+          type: integer
+        approvedMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        adjustedMinor:
+          type: integer
+        creditedMinor:
+          type: integer
+        paidMinor:
+          type: integer
+        dueMinor:
+          type: integer
+        status:
+          $ref: '#/components/schemas/SupplierInvoiceStatus'
+        matched:
+          type: boolean
+        recordedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        recordedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decisionNote:
+          type: string
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierPayment'
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayableAdjustment'
+        journals:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        own:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: string
+            enum:
+              - decide
+              - pay
+              - adjust
+    SupplierInvoicePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierInvoice'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          type: object
+          required:
+            - dueMinor
+            - waiting
+          properties:
+            dueMinor:
+              type: integer
+            waiting:
+              type: integer
+    SupplierInvoiceInput:
+      type: object
+      required:
+        - orderId
+        - supplierNumber
+        - on
+        - dueOn
+        - lines
+        - submissionKey
+      properties:
+        orderId:
+          type: string
+          minLength: 1
+        supplierNumber:
+          type: string
+          minLength: 1
+          maxLength: 40
+        on:
+          type: string
+          format: date
+        dueOn:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - orderLineId
+              - quantity
+              - unitPriceMinor
+            properties:
+              orderLineId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 100000
+              unitPriceMinor:
+                type: integer
+                minimum: 1
+                maximum: 1000000000
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    SupplierInvoiceDecision:
+      type: object
+      description: An approval names, for every line, the quantity and the price that are recognised. Never more than was accepted and not yet invoiced.
+      required:
+        - version
+        - submissionKey
+        - decision
+        - note
+        - lines
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        note:
+          type: string
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - lineId
+              - quantity
+              - price
+            properties:
+              lineId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: 0
+                maximum: 100000
+              price:
+                type: string
+                enum:
+                  - order
+                  - invoice
+          maxItems: 100
+    SupplierPaymentInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - amountMinor
+        - from
+        - reference
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        amountMinor:
+          type: integer
+          minimum: 1
+          maximum: 100000000000
+        from:
+          type: string
+          enum:
+            - cash
+            - bank
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 120
+    CatalogItem:
+      type: object
+      required:
+        - id
+        - sku
+        - barcode
+        - name
+        - category
+        - unit
+        - priceMinor
+        - available
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        barcode:
+          oneOf:
+            - type: string
+            - type: 'null'
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/LocalizedText'
+        unit:
+          $ref: '#/components/schemas/LocalizedText'
+        priceMinor:
+          type: integer
+        available:
+          type: integer
+    StoreCatalog:
+      type: object
+      required:
+        - locations
+        - locationId
+        - items
+        - discountLimitPercent
+        - mayAuthorize
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        locationId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        discountLimitPercent:
+          type: integer
+        mayAuthorize:
+          type: boolean
+    StoreStudent:
+      type: object
+      required:
+        - id
+        - name
+        - institutionalId
+        - section
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        institutionalId:
+          type: string
+        section:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    SaleLine:
+      type: object
+      required:
+        - id
+        - item
+        - quantity
+        - unitPriceMinor
+        - discountMinor
+        - totalMinor
+        - returnable
+        - costMinor
+      properties:
+        id:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        unitPriceMinor:
+          type: integer
+        discountMinor:
+          type: integer
+        totalMinor:
+          type: integer
+        returnable:
+          type: integer
+        costMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+    SaleReturnLine:
+      type: object
+      required:
+        - saleLineId
+        - item
+        - quantity
+        - condition
+        - amountMinor
+      properties:
+        saleLineId:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        condition:
+          $ref: '#/components/schemas/ReturnCondition'
+        amountMinor:
+          type: integer
+    SaleReturn:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - sale
+        - kind
+        - lines
+        - amountMinor
+        - method
+        - reason
+        - status
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - mayDecide
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        sale:
+          $ref: '#/components/schemas/DocumentRef'
+        kind:
+          $ref: '#/components/schemas/SaleReturnKind'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleReturnLine'
+        amountMinor:
+          type: integer
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/StockDecisionStatus'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+        mayDecide:
+          type: boolean
+    SaleReturnPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleReturn'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    Sale:
+      type: object
+      description: Only a sale with a receipt number was paid. A sale is never a fee invoice, also when a student bought.
+      required:
+        - id
+        - version
+        - number
+        - location
+        - at
+        - cashier
+        - student
+        - customerName
+        - lines
+        - grossMinor
+        - discountMinor
+        - discountReason
+        - totalMinor
+        - refundedMinor
+        - method
+        - receivedMinor
+        - changeMinor
+        - status
+        - completedAt
+        - receiptNumber
+        - returns
+        - journals
+        - steps
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        location:
+          $ref: '#/components/schemas/NamedRef'
+        at:
+          type: string
+          format: date-time
+        cashier:
+          $ref: '#/components/schemas/LocalizedText'
+        student:
+          oneOf:
+            - $ref: '#/components/schemas/StoreStudent'
+            - type: 'null'
+        customerName:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleLine'
+        grossMinor:
+          type: integer
+        discountMinor:
+          type: integer
+        discountReason:
+          type: string
+        totalMinor:
+          type: integer
+        refundedMinor:
+          type: integer
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        receivedMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        changeMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/SaleStatus'
+        completedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        receiptNumber:
+          oneOf:
+            - type: string
+            - type: 'null'
+        returns:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleReturn'
+        journals:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        steps:
+          type: array
+          items:
+            type: string
+            enum:
+              - confirm_payment
+              - cancel
+              - return
+              - void
+    SalePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sale'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          type: object
+          required:
+            - count
+            - totalMinor
+            - refundedMinor
+          properties:
+            count:
+              type: integer
+            totalMinor:
+              type: integer
+            refundedMinor:
+              type: integer
+    SaleInput:
+      type: object
+      description: '`unitPriceMinor` is the price the screen showed. The price itself always comes from the item.'
+      required:
+        - locationId
+        - studentId
+        - customerName
+        - lines
+        - discountMinor
+        - discountReason
+        - method
+        - receivedMinor
+        - submissionKey
+      properties:
+        locationId:
+          type: string
+          minLength: 1
+        studentId:
+          oneOf:
+            - type: string
+              minLength: 1
+            - type: 'null'
+        customerName:
+          type: string
+          maxLength: 120
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - itemId
+              - quantity
+              - unitPriceMinor
+            properties:
+              itemId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 100000
+              unitPriceMinor:
+                type: integer
+                minimum: 1
+                maximum: 1000000000
+          maxItems: 100
+        discountMinor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+        discountReason:
+          type: string
+          maxLength: 300
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        receivedMinor:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 100000000000
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    SalePaymentAnswer:
+      type: object
+      description: Simulated. A live school hears this from the provider and never from a screen.
+      required:
+        - version
+        - submissionKey
+        - outcome
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        outcome:
+          type: string
+          enum:
+            - paid
+            - declined
+    SaleReturnInput:
+      type: object
+      description: A void names no lines and turns the whole sale back on the day it was made.
+      required:
+        - kind
+        - reason
+        - lines
+        - submissionKey
+      properties:
+        kind:
+          $ref: '#/components/schemas/SaleReturnKind'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - saleLineId
+              - quantity
+              - condition
+            properties:
+              saleLineId:
+                type: string
+                minLength: 1
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 100000
+              condition:
+                $ref: '#/components/schemas/ReturnCondition'
+          maxItems: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    InventoryApprovalKind:
+      type: string
+      enum:
+        - requisition
+        - quotation
+        - order
+        - supplier_invoice
+        - stock_adjustment
+        - purchase_return
+        - payable_adjustment
+        - sale_return
+    InventoryApproval:
+      type: object
+      required:
+        - kind
+        - id
+        - number
+        - title
+        - by
+        - at
+        - amountMinor
+        - own
+        - parentId
+      properties:
+        kind:
+          $ref: '#/components/schemas/InventoryApprovalKind'
+        id:
+          type: string
+        number:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        at:
+          type: string
+          format: date-time
+        amountMinor:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        own:
+          type: boolean
+        parentId:
+          oneOf:
+            - type: string
+            - type: 'null'
+    InventoryApprovalList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryApproval'
+    InventoryDelivery:
+      type: object
+      required:
+        - order
+        - supplier
+        - expectedOn
+        - late
+        - outstanding
+      properties:
+        order:
+          $ref: '#/components/schemas/DocumentRef'
+        supplier:
+          $ref: '#/components/schemas/NamedRef'
+        expectedOn:
+          type: string
+          format: date
+        late:
+          type: boolean
+        outstanding:
+          type: integer
+    InventoryOverview:
+      type: object
+      required:
+        - valueMinor
+        - lowCount
+        - low
+        - notValued
+        - waiting
+        - toReceive
+        - toMatch
+        - toPayMinor
+        - openRequisitions
+        - sales
+      properties:
+        valueMinor:
+          type: integer
+        lowCount:
+          type: integer
+        low:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockItem'
+        notValued:
+          type: integer
+        waiting:
+          type: integer
+        toReceive:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryDelivery'
+        toMatch:
+          type: integer
+        toPayMinor:
+          type: integer
+        openRequisitions:
+          type: integer
+        sales:
+          type: object
+          required:
+            - count
+            - totalMinor
+            - pending
+          properties:
+            count:
+              type: integer
+            totalMinor:
+              type: integer
+            pending:
+              type: integer
+    StockReportRow:
+      type: object
+      required:
+        - of
+        - items
+        - onHand
+        - notValued
+        - valueMinor
+      properties:
+        of:
+          $ref: '#/components/schemas/NamedRef'
+        items:
+          type: integer
+        onHand:
+          type: integer
+        notValued:
+          type: integer
+        valueMinor:
+          type: integer
+    StockLoss:
+      type: object
+      required:
+        - id
+        - on
+        - item
+        - quantity
+        - what
+        - number
+        - reason
+      properties:
+        id:
+          type: string
+        on:
+          type: string
+          format: date
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        what:
+          type: string
+          enum:
+            - damaged
+            - rejected
+        number:
+          type: string
+        reason:
+          type: string
+    StockReport:
+      type: object
+      required:
+        - categories
+        - places
+        - losses
+        - valueMinor
+        - notValued
+        - ledgerMinor
+        - agrees
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockReportRow'
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockReportRow'
+        losses:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLoss'
+        valueMinor:
+          type: integer
+        notValued:
+          type: integer
+        ledgerMinor:
+          type: integer
+        agrees:
+          type: boolean
+    SpendingRow:
+      type: object
+      required:
+        - of
+        - orderedMinor
+        - approvedMinor
+        - paidMinor
+        - dueMinor
+      properties:
+        of:
+          $ref: '#/components/schemas/NamedRef'
+        orderedMinor:
+          type: integer
+        approvedMinor:
+          type: integer
+        paidMinor:
+          type: integer
+        dueMinor:
+          type: integer
+    SpendingReport:
+      type: object
+      required:
+        - from
+        - to
+        - suppliers
+        - categories
+        - orderedMinor
+        - approvedMinor
+        - paidMinor
+        - dueMinor
+        - ledgerMinor
+        - agrees
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpendingRow'
+        categories:
+          type: array
+          items:
+            type: object
+            required:
+              - of
+              - approvedMinor
+            properties:
+              of:
+                $ref: '#/components/schemas/NamedRef'
+              approvedMinor:
+                type: integer
+        orderedMinor:
+          type: integer
+        approvedMinor:
+          type: integer
+        paidMinor:
+          type: integer
+        dueMinor:
+          type: integer
+        ledgerMinor:
+          type: integer
+        agrees:
+          type: boolean
+    StoreReportDay:
+      type: object
+      required:
+        - on
+        - count
+        - revenueMinor
+        - costMinor
+        - profitMinor
+      properties:
+        on:
+          type: string
+          format: date
+        count:
+          type: integer
+        revenueMinor:
+          type: integer
+        costMinor:
+          type: integer
+        profitMinor:
+          type: integer
+    StoreReport:
+      type: object
+      required:
+        - from
+        - to
+        - count
+        - grossMinor
+        - discountMinor
+        - refundMinor
+        - revenueMinor
+        - costMinor
+        - profitMinor
+        - ledgerRevenueMinor
+        - ledgerCostMinor
+        - agrees
+        - days
+        - cashiers
+        - methods
+        - items
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        count:
+          type: integer
+        grossMinor:
+          type: integer
+        discountMinor:
+          type: integer
+        refundMinor:
+          type: integer
+        revenueMinor:
+          type: integer
+        costMinor:
+          type: integer
+        profitMinor:
+          type: integer
+        ledgerRevenueMinor:
+          type: integer
+        ledgerCostMinor:
+          type: integer
+        agrees:
+          type: boolean
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoreReportDay'
+        cashiers:
+          type: array
+          items:
+            type: object
+            required:
+              - name
+              - count
+              - totalMinor
+            properties:
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              count:
+                type: integer
+              totalMinor:
+                type: integer
+        methods:
+          type: array
+          items:
+            type: object
+            required:
+              - method
+              - totalMinor
+            properties:
+              method:
+                $ref: '#/components/schemas/PaymentMethod'
+              totalMinor:
+                type: integer
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - item
+              - quantity
+              - revenueMinor
+            properties:
+              item:
+                $ref: '#/components/schemas/ItemRef'
+              quantity:
+                type: integer
+              revenueMinor:
+                type: integer

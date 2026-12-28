@@ -138,6 +138,8 @@ const staff: readonly RoleId[] = [
   'exam_controller',
   'finance',
   'inventory',
+  'procurement',
+  'cashier',
   'hr',
 ];
 

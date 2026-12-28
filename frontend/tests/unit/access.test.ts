@@ -208,6 +208,7 @@ describe('navigation', () => {
       'exam_results',
       'exam_corrections',
       'finance_approvals',
+      'inventory_approvals',
       'academics',
       'timetables',
       'routines',

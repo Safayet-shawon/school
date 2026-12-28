@@ -101,6 +101,18 @@ export const everything: readonly Permission[] = [
   'finance.account',
   'finance.reconcile',
   'finance.export',
+  'inventory.view',
+  'inventory.manage',
+  'inventory.approve',
+  'procurement.view',
+  'procurement.request',
+  'procurement.manage',
+  'procurement.receive',
+  'procurement.approve',
+  'suppliers.payment',
+  'store.sell',
+  'store.authorize',
+  'store.report',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -223,7 +235,28 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'finance.reconcile',
     'finance.export',
   ],
-  inventory: ['notices.view'],
+  // Keeps the stock, buys and runs the shop counter. Approving any of it belongs to somebody else.
+  inventory: [
+    'notices.view',
+    'inventory.view',
+    'inventory.manage',
+    'procurement.view',
+    'procurement.request',
+    'procurement.manage',
+    'procurement.receive',
+    'store.sell',
+    'store.report',
+  ],
+  // Asks for goods and buys them. Taking them in is left to whoever keeps the stock.
+  procurement: [
+    'notices.view',
+    'inventory.view',
+    'procurement.view',
+    'procurement.request',
+    'procurement.manage',
+  ],
+  // Sells at the counter and sees only the own sales.
+  cashier: ['notices.view', 'store.sell'],
   hr: ['notices.view'],
   campus_services: ['notices.view'],
   general_staff: ['notices.view'],

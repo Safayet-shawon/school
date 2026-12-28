@@ -58,6 +58,14 @@ const sources = [
   'reversal',
   'supplier_payment',
   'payroll',
+  'supplier_invoice',
+  'supplier_adjustment',
+  'purchase_return',
+  'stock_opening',
+  'stock_issue',
+  'stock_adjustment',
+  'store_sale',
+  'store_return',
 ] as const satisfies readonly LedgerSource[];
 
 /** The books: every posting, and the account it belongs to. Nothing here can be edited. */

@@ -6839,6 +6839,1331 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventory/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What needs attention in the stores today */
+        get: operations["getInventoryOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/approvals": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What waits for a decision this person may take */
+        get: operations["listInventoryApprovals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/setup": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories, units and places */
+        get: operations["getStockSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/categories": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a name to the list */
+        post: operations["createStockCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/categories/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a name on the list */
+        put: operations["renameStockCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/units": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a name to the list */
+        post: operations["createStockUnit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/units/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a name on the list */
+        put: operations["renameStockUnit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/locations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a warehouse or a shop */
+        post: operations["createStockLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/locations/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a place. One that holds stock cannot be archived. */
+        put: operations["updateStockLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/items": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Items with what is on hand */
+        get: operations["listStockItems"];
+        put?: never;
+        /** Add an item to the catalogue */
+        post: operations["createStockItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        /** One item, where it is and at what cost */
+        get: operations["getStockItem"];
+        /** Change an item */
+        put: operations["updateStockItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/movements": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything that came and went, the newest first */
+        get: operations["listStockMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/issues": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods handed out */
+        get: operations["listStockIssues"];
+        put?: never;
+        /** Hand goods out to a department */
+        post: operations["issueStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/transfers": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods moved between places */
+        get: operations["listStockTransfers"];
+        put?: never;
+        /** Move goods to another place, with their cost */
+        post: operations["transferStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/counts": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Physical counts */
+        get: operations["listStockCounts"];
+        put?: never;
+        /** Record a count. A difference becomes a request that somebody else decides on. */
+        post: operations["recordStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/adjustments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests to change stock */
+        get: operations["listStockAdjustments"];
+        put?: never;
+        /** Ask to write off damage or correct stock */
+        post: operations["requestStockAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/adjustments/{adjustmentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        /** One request */
+        get: operations["getStockAdjustment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/adjustments/{adjustmentId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decideStockAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/asset-references": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Assets that were handed out, for the asset register of a later phase */
+        get: operations["listAssetReferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/report": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The value of the stock, compared with the ledger */
+        get: operations["getStockReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/requisitions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Purchase requests */
+        get: operations["listRequisitions"];
+        put?: never;
+        /** Write a purchase request as a draft */
+        post: operations["createRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/requisitions/{requisitionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        /** One purchase request with its history */
+        get: operations["getRequisition"];
+        /** Change a draft of your own */
+        put: operations["updateRequisition"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/requisitions/{requisitionId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send it for approval */
+        post: operations["submitRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/requisitions/{requisitionId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decideRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/requisitions/{requisitionId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw it before quotations are asked for */
+        post: operations["cancelRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/quotation-requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests for quotations */
+        get: operations["listQuotationRequests"];
+        put?: never;
+        /** Ask suppliers for prices on an approved purchase request */
+        post: operations["createQuotationRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/quotation-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        /** One request with its quotations side by side */
+        get: operations["getQuotationRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/quotation-requests/{requestId}/quotations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down what a supplier offered */
+        post: operations["recordQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/quotation-requests/{requestId}/selection": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose one quotation and say why */
+        post: operations["selectQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/quotation-requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse the proposed quotation. Never by the person who proposed it. */
+        post: operations["decideQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/quotation-requests/{requestId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop without ordering */
+        post: operations["cancelQuotationRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/orders": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Purchase orders */
+        get: operations["listPurchaseOrders"];
+        put?: never;
+        /** Write an order from the approved quotation. It never changes stock. */
+        post: operations["createPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        /** One order with what has come and what has not */
+        get: operations["getPurchaseOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/orders/{orderId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send it for approval */
+        post: operations["submitPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/orders/{orderId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who wrote it. */
+        post: operations["decidePurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/orders/{orderId}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note that the supplier has it */
+        post: operations["sendPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/orders/{orderId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel quantities that have not come */
+        post: operations["cancelPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/deliveries": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods received notes */
+        get: operations["listDeliveries"];
+        put?: never;
+        /** Receive goods against an approved order. Only what is accepted becomes stock. */
+        post: operations["receiveDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/deliveries/{deliveryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                deliveryId: string;
+            };
+            cookie?: never;
+        };
+        /** One goods received note */
+        get: operations["getDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/returns": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods sent back to suppliers */
+        get: operations["listPurchaseReturns"];
+        put?: never;
+        /** Ask to send accepted goods back */
+        post: operations["requestPurchaseReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/returns/{returnId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        /** One return to a supplier */
+        get: operations["getPurchaseReturn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/returns/{returnId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. An approval takes the goods out and lowers what is owed. */
+        post: operations["decidePurchaseReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/invoices": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier invoices, matched with orders and deliveries */
+        get: operations["listSupplierInvoices"];
+        put?: never;
+        /** Write down what a supplier claims. It owes nothing before it is approved. */
+        post: operations["recordSupplierInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        /** One supplier invoice next to the order and what was accepted */
+        get: operations["getSupplierInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/invoices/{invoiceId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recognise what is owed, or refuse. Never by the person who recorded it. */
+        post: operations["decideSupplierInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/invoices/{invoiceId}/payments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay all or a part. Never by the person who approved the invoice. */
+        post: operations["paySupplierInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/payable-adjustments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Corrections of what is owed */
+        get: operations["listPayableAdjustments"];
+        put?: never;
+        /** Ask to change what is owed on an invoice */
+        post: operations["requestPayableAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/payable-adjustments/{adjustmentId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decidePayableAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/suppliers": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Suppliers */
+        get: operations["listSuppliers"];
+        put?: never;
+        /** Add a supplier */
+        post: operations["createSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/suppliers/{supplierId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        /** One supplier with orders, payments and what is owed */
+        get: operations["getSupplier"];
+        /** Change the contact details */
+        put: operations["updateSupplier"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/suppliers/{supplierId}/payment-information": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change where the supplier is paid. Kept apart from those who buy. */
+        put: operations["updateSupplierPaymentInformation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procurement/report": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What was ordered, owed and paid in a period */
+        get: operations["getSpendingReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/catalog": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What the counter can sell at one place */
+        get: operations["getStoreCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/students": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a student by ID or name, with nothing else about them */
+        get: operations["findStoreStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/sales": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales. A cashier sees only their own. */
+        get: operations["listSales"];
+        put?: never;
+        /** Sell. Cash completes at once, any other way waits for the payment and keeps the goods reserved. */
+        post: operations["createSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/sales/{saleId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        /** One sale with its receipt and returns */
+        get: operations["getSale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/sales/{saleId}/payment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The simulated answer of the payment provider */
+        post: operations["answerSalePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/sales/{saleId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up a payment that has not come, and release the goods */
+        post: operations["cancelSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/sales/{saleId}/returns": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to take goods back or to void the sale */
+        post: operations["requestSaleReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/returns": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns and voided sales */
+        get: operations["listSaleReturns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/returns/{returnId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. An approval pays the money back and returns good items to stock. */
+        post: operations["decideSaleReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/report": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales, cost and gross profit of a period, compared with the ledger */
+        get: operations["getStoreReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6867,9 +8192,9 @@ export interface components {
          * @description A role inside one institution. Zerosoft26 staff hold none; see PlatformAccess.
          * @enum {string}
          */
-        RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
+        RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "procurement" | "cashier" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -7156,13 +8481,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "guardian_request";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items";
             /** @description The child a guardian reads about. Left out when the link is no longer in force. */
             studentId?: string;
         };
@@ -7198,7 +8523,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "guardian_request";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return";
         RecordBase: {
             id: string;
             version: number;
@@ -11562,10 +12887,10 @@ export interface components {
          */
         MoneyKind: "cash" | "bank" | "clearing";
         /**
-         * @description What a journal entry was written for. `supplier_payment` and `payroll` are kept for Phase 09 and Phase 10, and nothing writes them yet.
+         * @description What a journal entry was written for. The sources from `supplier_payment` on come from other parts of the school through one door. `payroll` is kept for Phase 10, and nothing writes it yet.
          * @enum {string}
          */
-        LedgerSource: "opening" | "invoice" | "invoice_cancellation" | "concession" | "concession_reversal" | "payment" | "refund" | "settlement" | "entry" | "manual" | "reversal" | "supplier_payment" | "payroll";
+        LedgerSource: "opening" | "invoice" | "invoice_cancellation" | "concession" | "concession_reversal" | "payment" | "refund" | "settlement" | "entry" | "manual" | "reversal" | "supplier_payment" | "payroll" | "supplier_invoice" | "supplier_adjustment" | "purchase_return" | "stock_opening" | "stock_issue" | "stock_adjustment" | "store_sale" | "store_return";
         /** @enum {string} */
         ExceptionKind: "missing_confirmation" | "missing_settlement" | "duplicate_confirmation" | "amount_mismatch" | "unknown_transaction";
         /** @enum {string} */
@@ -12713,6 +14038,1090 @@ export interface components {
                 startsAt: string;
                 place: string;
             } | null;
+        };
+        InventoryNameInput: {
+            en: string;
+            bn: string;
+        };
+        /**
+         * @description A supply is used in the school, a resale item is sold at the counter, and an asset is handed over to the asset register of a later phase when it is issued.
+         * @enum {string}
+         */
+        ItemKind: "supply" | "resale" | "asset";
+        /** @enum {string} */
+        StockLocationKind: "warehouse" | "shop";
+        /** @enum {string} */
+        Department: "administration" | "academic" | "science" | "ict" | "sports" | "examinations" | "accounts" | "shop";
+        /** @enum {string} */
+        StockMovementKind: "opening" | "receipt" | "valuation" | "issue" | "moved_out" | "moved_in" | "adjustment" | "sale" | "sale_return" | "purchase_return";
+        /** @enum {string} */
+        StockSourceKind: "opening" | "delivery" | "supplier_invoice" | "issue" | "move" | "adjustment" | "sale" | "sale_return" | "purchase_return";
+        /** @enum {string} */
+        StockDecisionStatus: "requested" | "approved" | "rejected";
+        /** @enum {string} */
+        StockAdjustmentKind: "count" | "damage" | "correction";
+        /** @enum {string} */
+        RequisitionStatus: "draft" | "submitted" | "approved" | "rejected" | "cancelled";
+        /** @enum {string} */
+        QuotationRequestStatus: "open" | "selection_submitted" | "approved" | "cancelled";
+        /** @enum {string} */
+        PurchaseOrderStatus: "draft" | "submitted" | "approved" | "rejected" | "sent" | "partially_received" | "completed" | "cancelled";
+        /** @enum {string} */
+        SupplierInvoiceStatus: "waiting" | "rejected" | "unpaid" | "partially_paid" | "paid";
+        /** @enum {string} */
+        MatchProblem: "quantity" | "price";
+        /** @enum {string} */
+        SaleStatus: "pending" | "completed" | "failed" | "cancelled" | "partly_returned" | "returned" | "voided";
+        /** @enum {string} */
+        SaleReturnKind: "return" | "void";
+        /** @enum {string} */
+        ReturnCondition: "good" | "damaged";
+        /** @enum {string} */
+        ProcurementAction: "created" | "changed" | "submitted" | "approved" | "rejected" | "sent" | "cancelled";
+        DocumentRef: {
+            id: string;
+            number: string;
+        };
+        ItemRef: {
+            id: string;
+            sku: string;
+            name: components["schemas"]["LocalizedText"];
+            unit: components["schemas"]["LocalizedText"];
+        };
+        ProcurementEvent: {
+            action: components["schemas"]["ProcurementAction"];
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+            note: string;
+        };
+        StockListEntry: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+        };
+        StockLocation: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            kind: components["schemas"]["StockLocationKind"];
+            status: components["schemas"]["RecordStatus"];
+        };
+        StockSetup: {
+            categories: components["schemas"]["StockListEntry"][];
+            units: components["schemas"]["StockListEntry"][];
+            locations: components["schemas"]["StockLocation"][];
+        };
+        StockListInput: {
+            name: components["schemas"]["InventoryNameInput"];
+        };
+        StockListUpdate: {
+            name: components["schemas"]["InventoryNameInput"];
+            version: number;
+        };
+        StockLocationInput: {
+            name: components["schemas"]["InventoryNameInput"];
+            kind: components["schemas"]["StockLocationKind"];
+        };
+        StockLocationUpdate: {
+            name: components["schemas"]["InventoryNameInput"];
+            kind: components["schemas"]["StockLocationKind"];
+            status: components["schemas"]["RecordStatus"];
+            version: number;
+        };
+        StockPlace: {
+            location: components["schemas"]["NamedRef"];
+            onHand: number;
+            notValued: number;
+            reserved: number;
+            available: number;
+            valueMinor: number;
+        };
+        /** @description Everything about quantities is worked out from the movements. `available` is what may be sold or handed out: on hand, with an approved cost, and not reserved by a payment on its way. */
+        StockItem: {
+            id: string;
+            version: number;
+            sku: string;
+            barcode: string | null;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["NamedRef"];
+            unit: components["schemas"]["NamedRef"];
+            kind: components["schemas"]["ItemKind"];
+            priceMinor: number | null;
+            reorderLevel: number;
+            reorderQuantity: number;
+            status: components["schemas"]["RecordStatus"];
+            onHand: number;
+            notValued: number;
+            reserved: number;
+            available: number;
+            onOrder: number;
+            valueMinor: number;
+            low: boolean;
+        };
+        StockItemPage: {
+            items: components["schemas"]["StockItem"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: {
+                valueMinor: number;
+                lowCount: number;
+            };
+        };
+        /** @description One delivery of one item at one cost. Lots leave in the order they came. Without an approved cost the value is null and the lot cannot leave. */
+        StockLot: {
+            id: string;
+            location: components["schemas"]["NamedRef"];
+            /** Format: date */
+            receivedOn: string;
+            quantity: number;
+            valueMinor: number | null;
+        };
+        StockItemDetail: {
+            item: components["schemas"]["StockItem"];
+            places: components["schemas"]["StockPlace"][];
+            lots: components["schemas"]["StockLot"][];
+            lastCostMinor: number | null;
+        };
+        StockItemInput: {
+            sku: string;
+            barcode: string | null;
+            name: components["schemas"]["InventoryNameInput"];
+            categoryId: string;
+            unitId: string;
+            kind: components["schemas"]["ItemKind"];
+            priceMinor: number | null;
+            reorderLevel: number;
+            reorderQuantity: number;
+        };
+        StockItemUpdate: components["schemas"]["StockItemInput"] & {
+            version: number;
+            status: components["schemas"]["RecordStatus"];
+        };
+        StockSource: {
+            kind: components["schemas"]["StockSourceKind"];
+            id: string;
+            number: string;
+        };
+        /** @description Never edited and never removed. A mistake is put right by another movement. `balance` is what was on hand of this item in the whole school afterwards. */
+        StockMovement: {
+            id: string;
+            number: string;
+            kind: components["schemas"]["StockMovementKind"];
+            /** Format: date-time */
+            at: string;
+            item: components["schemas"]["ItemRef"];
+            location: components["schemas"]["NamedRef"];
+            quantity: number;
+            valueMinor: number | null;
+            balance: number;
+            source: components["schemas"]["StockSource"];
+            by: components["schemas"]["LocalizedText"];
+            note: string;
+        };
+        StockMovementPage: {
+            items: components["schemas"]["StockMovement"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StockLineInput: {
+            itemId: string;
+            quantity: number;
+        };
+        StockCostLine: {
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            costMinor: number;
+        };
+        StockIssue: {
+            id: string;
+            number: string;
+            /** Format: date-time */
+            at: string;
+            location: components["schemas"]["NamedRef"];
+            department: components["schemas"]["Department"];
+            recipient: string;
+            purpose: string;
+            lines: components["schemas"]["StockCostLine"][];
+            costMinor: number;
+            by: components["schemas"]["LocalizedText"];
+        };
+        StockIssuePage: {
+            items: components["schemas"]["StockIssue"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StockIssueInput: {
+            locationId: string;
+            department: components["schemas"]["Department"];
+            recipient: string;
+            purpose: string;
+            lines: components["schemas"]["StockLineInput"][];
+            submissionKey: string;
+        };
+        StockTransfer: {
+            id: string;
+            number: string;
+            /** Format: date-time */
+            at: string;
+            from: components["schemas"]["NamedRef"];
+            to: components["schemas"]["NamedRef"];
+            note: string;
+            lines: components["schemas"]["StockCostLine"][];
+            by: components["schemas"]["LocalizedText"];
+        };
+        StockTransferPage: {
+            items: components["schemas"]["StockTransfer"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StockTransferInput: {
+            fromId: string;
+            toId: string;
+            note: string;
+            lines: components["schemas"]["StockLineInput"][];
+            submissionKey: string;
+        };
+        StockCountLine: {
+            item: components["schemas"]["ItemRef"];
+            expected: number;
+            counted: number;
+        };
+        StockCount: {
+            id: string;
+            number: string;
+            /** Format: date-time */
+            at: string;
+            location: components["schemas"]["NamedRef"];
+            note: string;
+            lines: components["schemas"]["StockCountLine"][];
+            by: components["schemas"]["LocalizedText"];
+            adjustment: components["schemas"]["DocumentRef"] | null;
+        };
+        StockCountPage: {
+            items: components["schemas"]["StockCount"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description `expected` is what the screen showed. When stock moved since, the count is refused and has to be read again. */
+        StockCountInput: {
+            locationId: string;
+            note: string;
+            lines: {
+                itemId: string;
+                expected: number;
+                counted: number;
+            }[];
+            submissionKey: string;
+        };
+        StockAdjustmentLine: {
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            unitCostMinor: number | null;
+            valueMinor: number | null;
+        };
+        StockAdjustment: {
+            id: string;
+            version: number;
+            number: string;
+            kind: components["schemas"]["StockAdjustmentKind"];
+            location: components["schemas"]["NamedRef"];
+            reason: string;
+            lines: components["schemas"]["StockAdjustmentLine"][];
+            status: components["schemas"]["StockDecisionStatus"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            decidedAt: string | null;
+            decisionNote: string;
+            own: boolean;
+            mayDecide: boolean;
+        };
+        StockAdjustmentPage: {
+            items: components["schemas"]["StockAdjustment"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StockAdjustmentInput: {
+            /** @enum {string} */
+            kind: "damage" | "correction";
+            locationId: string;
+            reason: string;
+            lines: {
+                itemId: string;
+                quantity: number;
+                unitCostMinor: number | null;
+            }[];
+            submissionKey: string;
+        };
+        /** @description What a later asset register reads. The ID never changes and names one line of one issue. */
+        AssetReference: {
+            id: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            valueMinor: number;
+            /** Format: date */
+            issuedOn: string;
+            issue: components["schemas"]["DocumentRef"];
+            department: components["schemas"]["Department"];
+            recipient: string;
+        };
+        AssetReferencePage: {
+            items: components["schemas"]["AssetReference"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        SupplierPaymentInfo: {
+            bankName: string;
+            accountName: string;
+            accountNumber: string;
+            mobileNumber: string;
+        };
+        /** @description `payment` is null for everybody who may not read it, and `paymentHidden` then says so. */
+        Supplier: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            contactPerson: string;
+            phone: string;
+            email: string;
+            address: string;
+            status: components["schemas"]["RecordStatus"];
+            balanceMinor: number;
+            creditMinor: number;
+            openOrders: number;
+            payment: components["schemas"]["SupplierPaymentInfo"] | null;
+            paymentHidden: boolean;
+            mayChangePayment: boolean;
+        };
+        SupplierPage: {
+            items: components["schemas"]["Supplier"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        SupplierInput: {
+            name: components["schemas"]["InventoryNameInput"];
+            contactPerson: string;
+            phone: string;
+            email: string;
+            address: string;
+        };
+        SupplierUpdate: components["schemas"]["SupplierInput"] & {
+            version: number;
+            status: components["schemas"]["RecordStatus"];
+        };
+        SupplierPaymentInfoInput: {
+            version: number;
+            bankName: string;
+            accountName: string;
+            accountNumber: string;
+            mobileNumber: string;
+        };
+        SupplierTransaction: {
+            id: string;
+            /** @enum {string} */
+            kind: "invoice" | "payment" | "credit" | "charge";
+            number: string;
+            /** Format: date */
+            on: string;
+            amountMinor: number;
+            balanceMinor: number;
+        };
+        SupplierOrderLine: {
+            id: string;
+            number: string;
+            /** Format: date */
+            on: string;
+            totalMinor: number;
+            status: components["schemas"]["PurchaseOrderStatus"];
+        };
+        SupplierDetail: {
+            supplier: components["schemas"]["Supplier"];
+            orders: components["schemas"]["SupplierOrderLine"][];
+            transactions: components["schemas"]["SupplierTransaction"][];
+            totals: {
+                orderedMinor: number;
+                invoicedMinor: number;
+                paidMinor: number;
+                creditedMinor: number;
+            };
+        };
+        RequisitionLineInput: {
+            itemId: string;
+            quantity: number;
+            estimatedUnitMinor: number;
+        };
+        RequisitionLine: {
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            estimatedUnitMinor: number;
+            estimatedMinor: number;
+        };
+        Requisition: {
+            id: string;
+            version: number;
+            number: string;
+            department: components["schemas"]["Department"];
+            costCentre: string;
+            purpose: string;
+            /** Format: date */
+            neededOn: string;
+            lines: components["schemas"]["RequisitionLine"][];
+            estimatedMinor: number;
+            status: components["schemas"]["RequisitionStatus"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            createdAt: string;
+            history: components["schemas"]["ProcurementEvent"][];
+            quotationRequest: components["schemas"]["DocumentRef"] | null;
+            order: components["schemas"]["DocumentRef"] | null;
+            own: boolean;
+            steps: ("edit" | "submit" | "decide" | "cancel" | "request_quotations")[];
+        };
+        RequisitionPage: {
+            items: components["schemas"]["Requisition"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        RequisitionInput: {
+            department: components["schemas"]["Department"];
+            costCentre: string;
+            purpose: string;
+            /** Format: date */
+            neededOn: string;
+            lines: components["schemas"]["RequisitionLineInput"][];
+            submissionKey: string;
+        };
+        RequisitionUpdate: components["schemas"]["RequisitionInput"] & {
+            version: number;
+        };
+        QuotationLine: {
+            itemId: string;
+            unitPriceMinor: number;
+            totalMinor: number;
+        };
+        Quotation: {
+            id: string;
+            supplier: components["schemas"]["NamedRef"];
+            reference: string;
+            lines: components["schemas"]["QuotationLine"][];
+            totalMinor: number;
+            deliveryDays: number;
+            quality: number;
+            terms: string;
+            /** Format: date */
+            validUntil: string;
+            recordedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            recordedAt: string;
+            cheapest: boolean;
+            fastest: boolean;
+            bestQuality: boolean;
+            expired: boolean;
+        };
+        QuotationSelection: {
+            quotationId: string;
+            justification: string;
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            decidedAt: string | null;
+            decisionNote: string;
+        };
+        QuotationRequest: {
+            id: string;
+            version: number;
+            number: string;
+            requisition: components["schemas"]["DocumentRef"];
+            department: components["schemas"]["Department"];
+            purpose: string;
+            /** Format: date */
+            closesOn: string;
+            note: string;
+            suppliers: components["schemas"]["NamedRef"][];
+            lines: components["schemas"]["RequisitionLine"][];
+            quotations: components["schemas"]["Quotation"][];
+            status: components["schemas"]["QuotationRequestStatus"];
+            selection: components["schemas"]["QuotationSelection"] | null;
+            order: components["schemas"]["DocumentRef"] | null;
+            createdBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            createdAt: string;
+            own: boolean;
+            steps: ("add_quotation" | "select" | "decide" | "cancel" | "create_order")[];
+        };
+        QuotationRequestPage: {
+            items: components["schemas"]["QuotationRequest"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        QuotationRequestInput: {
+            requisitionId: string;
+            supplierIds: string[];
+            /** Format: date */
+            closesOn: string;
+            note: string;
+            submissionKey: string;
+        };
+        QuotationInput: {
+            version: number;
+            supplierId: string;
+            reference: string;
+            lines: {
+                itemId: string;
+                unitPriceMinor: number;
+            }[];
+            deliveryDays: number;
+            quality: number;
+            terms: string;
+            /** Format: date */
+            validUntil: string;
+            submissionKey: string;
+        };
+        QuotationSelectionInput: {
+            version: number;
+            quotationId: string;
+            justification: string;
+            submissionKey: string;
+        };
+        /** @description `outstanding` is what may still be received, and `toInvoice` what was accepted and not yet recognised on an approved invoice. */
+        PurchaseOrderLine: {
+            id: string;
+            item: components["schemas"]["ItemRef"];
+            ordered: number;
+            cancelled: number;
+            accepted: number;
+            rejected: number;
+            damaged: number;
+            returned: number;
+            outstanding: number;
+            invoiced: number;
+            toInvoice: number;
+            unitPriceMinor: number;
+            totalMinor: number;
+        };
+        PurchaseOrder: {
+            id: string;
+            version: number;
+            number: string;
+            supplier: components["schemas"]["NamedRef"];
+            requisition: components["schemas"]["DocumentRef"];
+            quotationRequest: components["schemas"]["DocumentRef"];
+            location: components["schemas"]["NamedRef"];
+            /** Format: date */
+            expectedOn: string;
+            note: string;
+            lines: components["schemas"]["PurchaseOrderLine"][];
+            totalMinor: number;
+            status: components["schemas"]["PurchaseOrderStatus"];
+            late: boolean;
+            createdBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            createdAt: string;
+            history: components["schemas"]["ProcurementEvent"][];
+            deliveries: components["schemas"]["DocumentRef"][];
+            invoices: components["schemas"]["DocumentRef"][];
+            own: boolean;
+            steps: ("submit" | "decide" | "send" | "receive" | "invoice" | "cancel")[];
+        };
+        PurchaseOrderPage: {
+            items: components["schemas"]["PurchaseOrder"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PurchaseOrderInput: {
+            quotationRequestId: string;
+            locationId: string;
+            /** Format: date */
+            expectedOn: string;
+            note: string;
+            submissionKey: string;
+        };
+        OrderCancellation: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+            lines: {
+                orderLineId: string;
+                quantity: number;
+            }[];
+        };
+        DeliveryLine: {
+            id: string;
+            orderLineId: string;
+            item: components["schemas"]["ItemRef"];
+            accepted: number;
+            rejected: number;
+            damaged: number;
+            returned: number;
+            returnable: number;
+            reason: string;
+        };
+        Delivery: {
+            id: string;
+            number: string;
+            order: components["schemas"]["DocumentRef"];
+            supplier: components["schemas"]["NamedRef"];
+            location: components["schemas"]["NamedRef"];
+            deliveryNote: string;
+            /** Format: date */
+            on: string;
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            note: string;
+            lines: components["schemas"]["DeliveryLine"][];
+        };
+        DeliveryPage: {
+            items: components["schemas"]["Delivery"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        DeliveryInput: {
+            orderId: string;
+            version: number;
+            locationId: string;
+            deliveryNote: string;
+            /** Format: date */
+            on: string;
+            note: string;
+            lines: {
+                orderLineId: string;
+                accepted: number;
+                rejected: number;
+                damaged: number;
+                reason: string;
+            }[];
+            submissionKey: string;
+        };
+        PurchaseReturnLine: {
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            valueMinor: number | null;
+        };
+        PurchaseReturn: {
+            id: string;
+            version: number;
+            number: string;
+            delivery: components["schemas"]["DocumentRef"];
+            supplier: components["schemas"]["NamedRef"];
+            location: components["schemas"]["NamedRef"];
+            reason: string;
+            lines: components["schemas"]["PurchaseReturnLine"][];
+            creditMinor: number | null;
+            status: components["schemas"]["StockDecisionStatus"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            decidedAt: string | null;
+            decisionNote: string;
+            own: boolean;
+            mayDecide: boolean;
+        };
+        PurchaseReturnPage: {
+            items: components["schemas"]["PurchaseReturn"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PurchaseReturnInput: {
+            deliveryId: string;
+            reason: string;
+            lines: {
+                deliveryLineId: string;
+                quantity: number;
+            }[];
+            submissionKey: string;
+        };
+        SupplierInvoiceLine: {
+            id: string;
+            orderLineId: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            unitPriceMinor: number;
+            totalMinor: number;
+            ordered: number;
+            accepted: number;
+            toInvoice: number;
+            orderPriceMinor: number;
+            problems: components["schemas"]["MatchProblem"][];
+            approvedQuantity: number | null;
+            approvedUnitMinor: number | null;
+        };
+        SupplierPayment: {
+            id: string;
+            number: string;
+            /** Format: date */
+            on: string;
+            amountMinor: number;
+            /** @enum {string} */
+            from: "cash" | "bank";
+            reference: string;
+            by: components["schemas"]["LocalizedText"];
+            journal: components["schemas"]["DocumentRef"];
+        };
+        PayableAdjustment: {
+            id: string;
+            version: number;
+            number: string;
+            invoice: components["schemas"]["DocumentRef"];
+            supplier: components["schemas"]["NamedRef"];
+            /** @enum {string} */
+            direction: "less" | "more";
+            amountMinor: number;
+            reason: string;
+            status: components["schemas"]["StockDecisionStatus"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            decidedAt: string | null;
+            decisionNote: string;
+            own: boolean;
+            mayDecide: boolean;
+        };
+        PayableAdjustmentPage: {
+            items: components["schemas"]["PayableAdjustment"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PayableAdjustmentInput: {
+            invoiceId: string;
+            /** @enum {string} */
+            direction: "less" | "more";
+            amountMinor: number;
+            reason: string;
+            submissionKey: string;
+        };
+        /** @description `creditedMinor` is the credit of returned goods set off against this invoice. `dueMinor` is approved, adjusted, less credit and payments. */
+        SupplierInvoice: {
+            id: string;
+            version: number;
+            number: string;
+            supplierNumber: string;
+            supplier: components["schemas"]["NamedRef"];
+            order: components["schemas"]["DocumentRef"];
+            /** Format: date */
+            on: string;
+            /** Format: date */
+            dueOn: string;
+            lines: components["schemas"]["SupplierInvoiceLine"][];
+            claimedMinor: number;
+            approvedMinor: number | null;
+            adjustedMinor: number;
+            creditedMinor: number;
+            paidMinor: number;
+            dueMinor: number;
+            status: components["schemas"]["SupplierInvoiceStatus"];
+            matched: boolean;
+            recordedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            recordedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            decidedAt: string | null;
+            decisionNote: string;
+            payments: components["schemas"]["SupplierPayment"][];
+            adjustments: components["schemas"]["PayableAdjustment"][];
+            journals: components["schemas"]["DocumentRef"][];
+            own: boolean;
+            steps: ("decide" | "pay" | "adjust")[];
+        };
+        SupplierInvoicePage: {
+            items: components["schemas"]["SupplierInvoice"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: {
+                dueMinor: number;
+                waiting: number;
+            };
+        };
+        SupplierInvoiceInput: {
+            orderId: string;
+            supplierNumber: string;
+            /** Format: date */
+            on: string;
+            /** Format: date */
+            dueOn: string;
+            lines: {
+                orderLineId: string;
+                quantity: number;
+                unitPriceMinor: number;
+            }[];
+            submissionKey: string;
+        };
+        /** @description An approval names, for every line, the quantity and the price that are recognised. Never more than was accepted and not yet invoiced. */
+        SupplierInvoiceDecision: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            note: string;
+            lines: {
+                lineId: string;
+                quantity: number;
+                /** @enum {string} */
+                price: "order" | "invoice";
+            }[];
+        };
+        SupplierPaymentInput: {
+            version: number;
+            submissionKey: string;
+            amountMinor: number;
+            /** @enum {string} */
+            from: "cash" | "bank";
+            reference: string;
+        };
+        CatalogItem: {
+            id: string;
+            sku: string;
+            barcode: string | null;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["LocalizedText"];
+            unit: components["schemas"]["LocalizedText"];
+            priceMinor: number;
+            available: number;
+        };
+        StoreCatalog: {
+            locations: components["schemas"]["NamedRef"][];
+            locationId: string | null;
+            items: components["schemas"]["CatalogItem"][];
+            discountLimitPercent: number;
+            mayAuthorize: boolean;
+        };
+        StoreStudent: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            section: components["schemas"]["LocalizedText"] | null;
+        };
+        SaleLine: {
+            id: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            unitPriceMinor: number;
+            discountMinor: number;
+            totalMinor: number;
+            returnable: number;
+            costMinor: number | null;
+        };
+        SaleReturnLine: {
+            saleLineId: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            condition: components["schemas"]["ReturnCondition"];
+            amountMinor: number;
+        };
+        SaleReturn: {
+            id: string;
+            version: number;
+            number: string;
+            sale: components["schemas"]["DocumentRef"];
+            kind: components["schemas"]["SaleReturnKind"];
+            lines: components["schemas"]["SaleReturnLine"][];
+            amountMinor: number;
+            method: components["schemas"]["PaymentMethod"];
+            reason: string;
+            status: components["schemas"]["StockDecisionStatus"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            decidedAt: string | null;
+            decisionNote: string;
+            own: boolean;
+            mayDecide: boolean;
+        };
+        SaleReturnPage: {
+            items: components["schemas"]["SaleReturn"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description Only a sale with a receipt number was paid. A sale is never a fee invoice, also when a student bought. */
+        Sale: {
+            id: string;
+            version: number;
+            number: string;
+            location: components["schemas"]["NamedRef"];
+            /** Format: date-time */
+            at: string;
+            cashier: components["schemas"]["LocalizedText"];
+            student: components["schemas"]["StoreStudent"] | null;
+            customerName: string;
+            lines: components["schemas"]["SaleLine"][];
+            grossMinor: number;
+            discountMinor: number;
+            discountReason: string;
+            totalMinor: number;
+            refundedMinor: number;
+            method: components["schemas"]["PaymentMethod"];
+            receivedMinor: number | null;
+            changeMinor: number | null;
+            status: components["schemas"]["SaleStatus"];
+            completedAt: string | null;
+            receiptNumber: string | null;
+            returns: components["schemas"]["SaleReturn"][];
+            journals: components["schemas"]["DocumentRef"][];
+            steps: ("confirm_payment" | "cancel" | "return" | "void")[];
+        };
+        SalePage: {
+            items: components["schemas"]["Sale"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: {
+                count: number;
+                totalMinor: number;
+                refundedMinor: number;
+            };
+        };
+        /** @description `unitPriceMinor` is the price the screen showed. The price itself always comes from the item. */
+        SaleInput: {
+            locationId: string;
+            studentId: string | null;
+            customerName: string;
+            lines: {
+                itemId: string;
+                quantity: number;
+                unitPriceMinor: number;
+            }[];
+            discountMinor: number;
+            discountReason: string;
+            method: components["schemas"]["PaymentMethod"];
+            receivedMinor: number | null;
+            submissionKey: string;
+        };
+        /** @description Simulated. A live school hears this from the provider and never from a screen. */
+        SalePaymentAnswer: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            outcome: "paid" | "declined";
+        };
+        /** @description A void names no lines and turns the whole sale back on the day it was made. */
+        SaleReturnInput: {
+            kind: components["schemas"]["SaleReturnKind"];
+            reason: string;
+            lines: {
+                saleLineId: string;
+                quantity: number;
+                condition: components["schemas"]["ReturnCondition"];
+            }[];
+            submissionKey: string;
+        };
+        /** @enum {string} */
+        InventoryApprovalKind: "requisition" | "quotation" | "order" | "supplier_invoice" | "stock_adjustment" | "purchase_return" | "payable_adjustment" | "sale_return";
+        InventoryApproval: {
+            kind: components["schemas"]["InventoryApprovalKind"];
+            id: string;
+            number: string;
+            title: components["schemas"]["LocalizedText"];
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+            amountMinor: number | null;
+            own: boolean;
+            parentId: string | null;
+        };
+        InventoryApprovalList: {
+            items: components["schemas"]["InventoryApproval"][];
+        };
+        InventoryDelivery: {
+            order: components["schemas"]["DocumentRef"];
+            supplier: components["schemas"]["NamedRef"];
+            /** Format: date */
+            expectedOn: string;
+            late: boolean;
+            outstanding: number;
+        };
+        InventoryOverview: {
+            valueMinor: number;
+            lowCount: number;
+            low: components["schemas"]["StockItem"][];
+            notValued: number;
+            waiting: number;
+            toReceive: components["schemas"]["InventoryDelivery"][];
+            toMatch: number;
+            toPayMinor: number;
+            openRequisitions: number;
+            sales: {
+                count: number;
+                totalMinor: number;
+                pending: number;
+            };
+        };
+        StockReportRow: {
+            of: components["schemas"]["NamedRef"];
+            items: number;
+            onHand: number;
+            notValued: number;
+            valueMinor: number;
+        };
+        StockLoss: {
+            id: string;
+            /** Format: date */
+            on: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            /** @enum {string} */
+            what: "damaged" | "rejected";
+            number: string;
+            reason: string;
+        };
+        StockReport: {
+            categories: components["schemas"]["StockReportRow"][];
+            places: components["schemas"]["StockReportRow"][];
+            losses: components["schemas"]["StockLoss"][];
+            valueMinor: number;
+            notValued: number;
+            ledgerMinor: number;
+            agrees: boolean;
+        };
+        SpendingRow: {
+            of: components["schemas"]["NamedRef"];
+            orderedMinor: number;
+            approvedMinor: number;
+            paidMinor: number;
+            dueMinor: number;
+        };
+        SpendingReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            suppliers: components["schemas"]["SpendingRow"][];
+            categories: {
+                of: components["schemas"]["NamedRef"];
+                approvedMinor: number;
+            }[];
+            orderedMinor: number;
+            approvedMinor: number;
+            paidMinor: number;
+            dueMinor: number;
+            ledgerMinor: number;
+            agrees: boolean;
+        };
+        StoreReportDay: {
+            /** Format: date */
+            on: string;
+            count: number;
+            revenueMinor: number;
+            costMinor: number;
+            profitMinor: number;
+        };
+        StoreReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            count: number;
+            grossMinor: number;
+            discountMinor: number;
+            refundMinor: number;
+            revenueMinor: number;
+            costMinor: number;
+            profitMinor: number;
+            ledgerRevenueMinor: number;
+            ledgerCostMinor: number;
+            agrees: boolean;
+            days: components["schemas"]["StoreReportDay"][];
+            cashiers: {
+                name: components["schemas"]["LocalizedText"];
+                count: number;
+                totalMinor: number;
+            }[];
+            methods: {
+                method: components["schemas"]["PaymentMethod"];
+                totalMinor: number;
+            }[];
+            items: {
+                item: components["schemas"]["ItemRef"];
+                quantity: number;
+                revenueMinor: number;
+            }[];
         };
     };
     responses: {
@@ -24117,6 +26526,2253 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffGuardianRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getInventoryOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listInventoryApprovals: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryApprovalList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStockSetup: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createStockCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockListInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    renameStockCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockListUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createStockUnit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockListInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    renameStockUnit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockListUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createStockLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockLocationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateStockLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockLocationUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStockItems: {
+        parameters: {
+            query?: {
+                q?: string;
+                categoryId?: string;
+                locationId?: string;
+                kind?: components["schemas"]["ItemKind"];
+                status?: components["schemas"]["RecordStatus"];
+                level?: "low" | "none" | "not_valued";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItemPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createStockItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockItemInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStockItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItemDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateStockItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStockMovements: {
+        parameters: {
+            query?: {
+                q?: string;
+                itemId?: string;
+                locationId?: string;
+                kind?: components["schemas"]["StockMovementKind"];
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovementPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStockIssues: {
+        parameters: {
+            query?: {
+                department?: components["schemas"]["Department"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockIssuePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    issueStock: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockIssueInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockIssue"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStockTransfers: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransferPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    transferStock: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockTransferInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStockCounts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockCountPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordStockCount: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockCountInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockCount"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStockAdjustments: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StockDecisionStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestStockAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAdjustmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStockAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideStockAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetReferences: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetReferencePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStockReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRequisitions: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["RequisitionStatus"];
+                department?: components["schemas"]["Department"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequisitionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createRequisition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequisitionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requisition"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRequisition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requisition"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateRequisition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequisitionUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requisition"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitRequisition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requisition"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideRequisition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requisition"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelRequisition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requisitionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requisition"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listQuotationRequests: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["QuotationRequestStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequestPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createQuotationRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationRequestInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getQuotationRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordQuotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    selectQuotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationSelectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideQuotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelQuotationRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPurchaseOrders: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["PurchaseOrderStatus"];
+                supplierId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDeliveries: {
+        parameters: {
+            query?: {
+                q?: string;
+                orderId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    receiveDelivery: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDelivery: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                deliveryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delivery"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPurchaseReturns: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StockDecisionStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturnPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestPurchaseReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseReturnInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturn"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPurchaseReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturn"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePurchaseReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturn"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSupplierInvoices: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["SupplierInvoiceStatus"];
+                supplierId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoicePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordSupplierInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInvoiceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSupplierInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideSupplierInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInvoiceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    paySupplierInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayableAdjustments: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StockDecisionStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableAdjustmentPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestPayableAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableAdjustmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableAdjustment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePayableAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableAdjustment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSuppliers: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["RecordStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createSupplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSupplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateSupplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateSupplierPaymentInformation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                supplierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierPaymentInfoInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSpendingReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpendingReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStoreCatalog: {
+        parameters: {
+            query?: {
+                locationId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreCatalog"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    findStoreStudents: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["StoreStudent"][];
+                    };
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSales: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["SaleStatus"];
+                method?: components["schemas"]["PaymentMethod"];
+                studentId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createSale: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sale"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSale: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sale"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerSalePayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalePaymentAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sale"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelSale: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sale"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestSaleReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                saleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleReturnInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleReturn"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSaleReturns: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StockDecisionStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleReturnPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideSaleReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleReturn"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStoreReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreReport"];
                 };
             };
             default: components["responses"]["Problem"];
