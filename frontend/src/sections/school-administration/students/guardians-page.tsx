@@ -1,11 +1,12 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { UsersRound } from 'lucide-react';
+import { MessageSquareText, UsersRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { guardiansService, type GuardianQuery } from '@/api/services/students';
 import type { GuardianLink } from '@/api/types';
 
+import { Button } from '@/design-system/components/button';
 import { DataTable, type Column } from '@/design-system/components/data-table';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
@@ -34,9 +35,24 @@ export function GuardiansPage() {
     placeholderData: keepPreviousData,
   });
   const steps = useGuardianSteps();
+  const requests = useTranslations('Portal.requests');
+  const answers = useCanAnywhere()('guardians.manage');
   return (
     <>
-      <PageHeader title={nav('nav_guardian_links')} description={t('description')} />
+      <PageHeader
+        title={nav('nav_guardian_links')}
+        description={t('description')}
+        action={
+          answers ? (
+            <Button asChild variant="secondary" className="max-sm:w-full">
+              <Link href="/admin/guardians/requests">
+                <MessageSquareText aria-hidden />
+                {requests('officeTitle')}
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
       <ListPanel
         title={nav('nav_guardian_links')}
         icon={UsersRound}

@@ -16,10 +16,11 @@ export async function Prefetched({
   reads,
   children,
 }: {
-  reads: readonly ServerRead[];
+  /** A read that needs something the server could not get is left out as well. */
+  reads: readonly (ServerRead | undefined)[];
   children: ReactNode;
 }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  await Promise.all(reads.map((read) => client.prefetchQuery(read)));
+  await Promise.all(reads.map((read) => read && client.prefetchQuery(read)));
   return <HydrationBoundary state={dehydrate(client)}>{children}</HydrationBoundary>;
 }

@@ -26,6 +26,8 @@ export function portalReads(session: Session, studentId = 'self') {
     read(keys.routine(range), () => serverGet(`${about}/routine`, { path, query: range }));
   const attendance = (range: { from: string; to: string }) =>
     read(keys.attendance(range), () => serverGet(`${about}/attendance`, { path, query: range }));
+  const calendar = (range: { from: string; to: string }) =>
+    read(own.calendar(range), () => serverGet('/me/calendar', { query: range }));
   return {
     record: self ? ownReads(session).student : ownReads(session).child(studentId),
     children: ownReads(session).children,
@@ -46,7 +48,6 @@ export function portalReads(session: Session, studentId = 'self') {
     on: (day: OwnSchoolDay | null, { weekStartsOn }: Pick<Institution, 'weekStartsOn'>) => {
       if (!day) return null;
       const today = day.date;
-      const ahead = firstRanges.ahead(today);
       const report = { period: 'week', on: today } as const;
       return {
         day: read(own.schoolDay, () => Promise.resolve(day)),
@@ -54,7 +55,8 @@ export function portalReads(session: Session, studentId = 'self') {
         week: routine(firstRanges.week(today, weekStartsOn)),
         month: attendance(firstRanges.month(today)),
         lately: attendance(firstRanges.lately(today)),
-        calendar: read(own.calendar(ahead), () => serverGet('/me/calendar', { query: ahead })),
+        calendar: calendar(firstRanges.ahead(today)),
+        year: calendar(firstRanges.year(today)),
         report: read(keys.report(report), () =>
           serverGet(`${about}/report`, { path, query: report }),
         ),

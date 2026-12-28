@@ -11,5 +11,10 @@ export const firstRanges = {
   month: (today: string): DayRange => periodOf('month', today, 0),
   /** What the start page counts attendance over. */
   lately: (today: string): DayRange => ({ from: addDays(today, -29), to: today }),
+  /** This school year and the start of the next, in one answer. */
+  year: (today: string): DayRange => {
+    const from = `${today.slice(0, 4)}-01-01`;
+    return { from, to: addDays(from, 399) };
+  },
   ahead: (today: string): DayRange => ({ from: today, to: addDays(today, 60) }),
 };

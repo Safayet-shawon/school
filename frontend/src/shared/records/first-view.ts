@@ -52,6 +52,7 @@ export const studentKeys = [
   'sort',
 ] as const;
 export const guardianKeys = ['status'] as const;
+export const guardianRequestKeys = ['kind', 'status'] as const;
 export const promotionKeys = ['status'] as const;
 
 /** Turns an address into the query of its list. Used by the server and the browser alike. */
