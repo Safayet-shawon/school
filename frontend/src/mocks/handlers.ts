@@ -37,6 +37,11 @@ import { attendanceHandlers } from './handlers/attendance';
 import { curriculumHandlers } from './handlers/curriculum';
 import { disciplineHandlers } from './handlers/discipline';
 import { disciplineFamilyHandlers } from './handlers/discipline-family';
+import { examMarksHandlers } from './handlers/exam-marks';
+import { examPaperHandlers } from './handlers/exam-papers';
+import { examResultHandlers } from './handlers/exam-results';
+import { examRoomHandlers } from './handlers/exam-rooms';
+import { examinationHandlers } from './handlers/examinations';
 import { guardianHandlers } from './handlers/guardians';
 import { institutionHandlers } from './handlers/institution';
 import { ownRecordHandlers } from './handlers/own-records';
@@ -338,4 +343,9 @@ export const handlers = [
   ...planningHandlers,
   ...disciplineHandlers,
   ...disciplineFamilyHandlers,
+  ...examinationHandlers,
+  ...examMarksHandlers,
+  ...examResultHandlers,
+  ...examRoomHandlers,
+  ...examPaperHandlers,
 ];

@@ -65,6 +65,13 @@ export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource
   'guardian_meeting',
   'clearance_review',
   'discipline_export',
+  'marks_register',
+  'mark_adjustment',
+  'result_correction',
+  'admit_card',
+  // Not about a child, but nobody outside the work on a paper may learn what is in it.
+  'exam_question',
+  'question_paper',
 ]);
 
 interface Entry {

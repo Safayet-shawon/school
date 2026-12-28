@@ -210,6 +210,10 @@ export const institutionHandlers = [
       const kept = newest.discipline?.warnings;
       const inherits = kind === 'discipline' && body.discipline && !body.discipline.warnings;
       if (inherits && kept) body.discipline = { ...body.discipline!, warnings: kept };
+      const examRules = newest.grading?.examinations;
+      if (kind === 'grading' && body.grading && !body.grading.examinations && examRules) {
+        body.grading = { ...body.grading, examinations: examRules };
+      }
       if (newest.revision !== body.expectedRevision) return stale();
       const fields = policyProblems(kind, body);
       // A rule never reaches back: what was decided under the old one stays decided.

@@ -4272,6 +4272,1181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/examinations/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What waits for the signed-in person, worked out from the records */
+        get: operations["getExamOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The choices for setting up an examination */
+        get: operations["getExamOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/types": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The kinds of examination this school uses */
+        get: operations["listExamTypes"];
+        put?: never;
+        /** Add a kind of examination */
+        post: operations["createExamType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/types/{typeId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename a kind of examination or stop offering it */
+        put: operations["updateExamType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Examinations within reach, the newest first */
+        get: operations["listExams"];
+        put?: never;
+        /**
+         * Save a new examination as a draft
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** One examination with its schedule and history */
+        get: operations["getExam"];
+        /** Change the setup of a draft. Once a schedule is published only the name, the dates for marks and the number of invigilators can change. */
+        put: operations["updateExam"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an examination that has no published results
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["cancelExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the schedule that is being prepared */
+        put: operations["saveExamSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/schedule/check": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look for conflicts without saving */
+        post: operations["checkExamSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/schedule/publication": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish the prepared schedule as a new version. A change of a published one needs a reason.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["publishExamSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/schedule": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Sessions between two dates */
+        get: operations["listExamSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Registers within reach */
+        get: operations["listMarksRegisters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        /** One register with its marks and history */
+        get: operations["getMarksRegister"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/draft": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Save marks as a draft. A missing mark stays missing. */
+        put: operations["saveMarks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand in a complete register. Its students are fixed from then on.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["submitMarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/verification": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm that a submitted register is complete and valid
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["verifyMarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/return": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a register back for correction
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["returnMarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/approval": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a verified register
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["approveMarks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/assignment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make another teacher responsible
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["assignMarksRegister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/adjustments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose another mark. The submitted one is never changed.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["proposeAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/marks/{registerId}/adjustments/{adjustmentId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept or refuse a proposed mark
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["decideAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/results": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** Provisional or published results */
+        get: operations["getExamResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/results/publication": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish the results as a version that never changes
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["publishExamResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/results/export": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Result rows. Every export is written to the audit history. */
+        post: operations["exportExamResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/results/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a correction of a published result
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["requestResultCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Corrections within reach */
+        get: operations["listResultCorrections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/corrections/{correctionId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide about a correction. An approved one publishes a new version.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["decideResultCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/sessions/{sessionId}/seating": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        /** The seating of one session */
+        get: operations["getSeating"];
+        /** Save a seating plan as a draft */
+        put: operations["saveSeating"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/sessions/{sessionId}/seating/suggestion": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A plan by fixed rules. The same request always gives the same seats. Nothing is saved. */
+        post: operations["suggestSeating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/sessions/{sessionId}/seating/publication": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a seating plan as a new version
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["publishSeating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/duties": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** Rooms, invigilators and open places */
+        get: operations["getDutyBoard"];
+        put?: never;
+        /**
+         * Assign an invigilator as a draft
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["assignDuty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/duties/staff": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** Who could take a duty, and why somebody cannot */
+        get: operations["listDutyStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/duties/publication": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the drafts again and publish them
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["publishDuties"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/duties/{dutyId}/replacement": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                dutyId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a duty to somebody else
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["replaceDuty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/duties/{dutyId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                dutyId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a duty
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["cancelDuty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/admit-cards": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** Eligible students with their clearance and cards */
+        get: operations["listAdmitCards"];
+        put?: never;
+        /**
+         * Issue first cards. All of them or none.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["issueAdmitCards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/exams/{examId}/admit-cards/{studentId}/reissue": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace a card. The earlier one stays in the history.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reissueAdmitCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/questions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions for authorized staff only */
+        get: operations["listQuestions"];
+        put?: never;
+        /**
+         * Write a question
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a new revision of a question */
+        put: operations["updateQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/questions/{questionId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Offer a question for papers or retire it
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["setQuestionStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Question papers for authorized staff only */
+        get: operations["listPapers"];
+        put?: never;
+        /**
+         * Start a question paper
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createPaper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers/{paperId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        /** One paper, without its answers */
+        get: operations["getPaper"];
+        /** Change a draft */
+        put: operations["updatePaper"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers/{paperId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a paper for review
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["submitPaper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers/{paperId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a paper or send it back. Never by its author.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reviewPaper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers/{paperId}/lock": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock an approved paper for good
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["lockPaper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers/{paperId}/revision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a new draft of an approved or locked paper
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["revisePaper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/question-papers/{paperId}/access": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The paper or its answer key for printing. Every request is written down. */
+        post: operations["openPaperPrint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/examinations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Own registers, sessions and duties of a member of staff */
+        get: operations["getOwnExaminations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/results": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Published results of the signed-in student */
+        get: operations["listOwnResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/results": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /** Published results of a child, for a guardian whose link is verified */
+        get: operations["listChildResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4302,7 +5477,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -4589,13 +5764,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record";
         };
         MarkRead: {
             ids: string[];
@@ -4629,7 +5804,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper";
         RecordBase: {
             id: string;
             version: number;
@@ -5046,6 +6221,8 @@ export interface components {
         };
         GradingPolicy: {
             templates: components["schemas"]["GradingTemplate"][];
+            /** @description How examinations are calculated. Revisions saved before Phase 06 have none. A revision sent without them keeps those of the newest one. */
+            examinations?: components["schemas"]["ExamRules"];
         };
         DisciplinePolicy: {
             /** @description The four levels of an open case. Revisions saved before Phase 05 have none. A revision sent without them keeps those of the newest one. */
@@ -7882,6 +9059,1048 @@ export interface components {
                 outcome: string;
                 followUp: string;
                 mayAnswer: boolean;
+            }[];
+        };
+        /** @enum {string} */
+        ExamCategory: "class_test" | "continuous" | "midterm" | "half_yearly" | "annual" | "practical" | "subject_specific";
+        /** @description How examinations are calculated and approved. A demonstration until the school saves its own. */
+        ExamRules: {
+            /**
+             * @description How a percentage between two whole numbers finds its grade. "down" keeps the grade it has reached, so 79.5 counts as 79; "half_up" counts it as 80.
+             * @enum {string}
+             */
+            fractions: "down" | "half_up";
+            /**
+             * @description What an absent component does to the subject. Marks that were never entered are always incomplete.
+             * @enum {string}
+             */
+            absent: "fail" | "zero" | "incomplete";
+            allowExempt: boolean;
+            marksDecimals: number;
+            /** @description Every component with passing marks has to be passed on its own */
+            componentPassing: boolean;
+            /** @enum {string} */
+            gpaMethod: "equal" | "weighted";
+            gpaDecimals: number;
+            /** @enum {string} */
+            gpaRounding: "down" | "half_up";
+            /** @description An optional subject adds the points it has above this value */
+            optionalAbovePoint: number;
+            /**
+             * @description Whether one failed compulsory subject fails the whole result
+             * @enum {string}
+             */
+            failedCompulsory: "fails_overall" | "counts_only";
+            approvalBy: components["schemas"]["RoleId"][];
+        };
+        ExamPolicy: {
+            revision: number;
+            /** @description True while these are demonstration values the school has not approved */
+            sample: boolean;
+            template: components["schemas"]["GradingTemplate"];
+            rules: components["schemas"]["ExamRules"];
+        };
+        ExamType: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["ExamCategory"];
+            active: boolean;
+        };
+        ExamTypeInput: {
+            /** @description Needed when an existing type is changed */
+            version?: number;
+            name: components["schemas"]["LocalizedName"];
+            category: components["schemas"]["ExamCategory"];
+            active: boolean;
+        };
+        ExamComponent: {
+            id: string;
+            name: components["schemas"]["LocalizedName"];
+            /** @enum {string} */
+            kind: "theory" | "mcq" | "practical" | "oral" | "assignment" | "other";
+            maxMarks: number;
+            passMarks: number | null;
+            weight: number;
+        };
+        ExamSubjectInput: {
+            id: string;
+            subjectId: string;
+            classId: string;
+            sectionIds: string[];
+            optional: boolean;
+            weight: number;
+            passPercent: number | null;
+            /**
+             * @description Add the marks as they are, or count each component by its weight
+             * @enum {string}
+             */
+            combine: "marks" | "weights";
+            components: components["schemas"]["ExamComponent"][];
+        };
+        ExamInput: {
+            submissionKey: string;
+            name: components["schemas"]["LocalizedName"];
+            typeId: string;
+            yearId: string;
+            termId: string | null;
+            /** @description The revision of the grading policy this examination is calculated with */
+            gradingRevision: number;
+            templateId: string;
+            sectionIds: string[];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            marksOpenOn: string;
+            /** Format: date */
+            marksCloseOn: string;
+            approvalsNeeded: number;
+            invigilatorsPerRoom: number;
+            subjects: components["schemas"]["ExamSubjectInput"][];
+        };
+        ExamUpdate: {
+            version: number;
+            submissionKey: string;
+            name: components["schemas"]["LocalizedName"];
+            typeId: string;
+            yearId: string;
+            termId: string | null;
+            /** @description The revision of the grading policy this examination is calculated with */
+            gradingRevision: number;
+            templateId: string;
+            sectionIds: string[];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            marksOpenOn: string;
+            /** Format: date */
+            marksCloseOn: string;
+            approvalsNeeded: number;
+            invigilatorsPerRoom: number;
+            subjects: components["schemas"]["ExamSubjectInput"][];
+        };
+        ExamConfig: {
+            name: components["schemas"]["LocalizedName"];
+            typeId: string;
+            yearId: string;
+            termId: string | null;
+            /** @description The revision of the grading policy this examination is calculated with */
+            gradingRevision: number;
+            templateId: string;
+            sectionIds: string[];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            marksOpenOn: string;
+            /** Format: date */
+            marksCloseOn: string;
+            approvalsNeeded: number;
+            invigilatorsPerRoom: number;
+            subjects: components["schemas"]["ExamSubjectInput"][];
+        };
+        ExamCommand: {
+            version: number;
+            submissionKey: string;
+        };
+        ExamReasonCommand: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        ExamNoteCommand: {
+            version: number;
+            submissionKey: string;
+            note: string;
+        };
+        ExamDecision: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            note: string;
+        };
+        /** @enum {string} */
+        ExamStage: "draft" | "scheduled" | "marks_entry" | "verification" | "approval" | "ready" | "published" | "cancelled";
+        /** @enum {string} */
+        ExamAction: "publish_schedule" | "follow_marks" | "verify_marks" | "approve_marks" | "publish_results";
+        RegisterCounts: {
+            total: number;
+            notStarted: number;
+            draft: number;
+            submitted: number;
+            verified: number;
+            approved: number;
+            published: number;
+        };
+        ExamSummary: {
+            id: string;
+            version: number;
+            reference: string;
+            name: components["schemas"]["LocalizedText"];
+            type: components["schemas"]["NamedRef"];
+            category: components["schemas"]["ExamCategory"];
+            year: components["schemas"]["NamedRef"];
+            term: components["schemas"]["NamedRef"] | null;
+            stage: components["schemas"]["ExamStage"];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            marksOpenOn: string;
+            /** Format: date */
+            marksCloseOn: string;
+            classes: components["schemas"]["NamedRef"][];
+            sections: number;
+            sessions: number;
+            registers: components["schemas"]["RegisterCounts"];
+            /** @description 0 until a schedule is published */
+            scheduleVersion: number;
+            scheduleChanged: boolean;
+            resultVersion: number;
+            nextAction: components["schemas"]["ExamAction"] | null;
+        };
+        ExamPage: {
+            items: components["schemas"]["ExamSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        ExamSessionInput: {
+            id: string;
+            examSubjectId: string;
+            componentIds: string[];
+            sectionIds: string[];
+            /** Format: date */
+            date: string;
+            startsAt: string;
+            endsAt: string;
+            roomIds: string[];
+        };
+        ExamScheduleInput: {
+            version: number;
+            sessions: components["schemas"]["ExamSessionInput"][];
+        };
+        ExamConflict: {
+            /** @enum {string} */
+            code: "section_twice" | "room_twice" | "room_other_exam" | "section_other_exam" | "room_too_small" | "room_unavailable" | "no_room" | "time_order" | "outside_exam" | "outside_year" | "closed_day" | "outside_shift" | "cross_shift" | "wrong_subject" | "wrong_section" | "duplicate_session" | "not_scheduled";
+            /** @enum {string} */
+            severity: "blocking" | "warning";
+            sessionId: string | null;
+            otherSessionId: string | null;
+            about: components["schemas"]["LocalizedText"] | null;
+        };
+        ExamScheduleCheck: {
+            conflicts: components["schemas"]["ExamConflict"][];
+        };
+        ExamScheduleVersion: {
+            version: number;
+            /** Format: date-time */
+            publishedAt: string;
+            by: components["schemas"]["LocalizedText"];
+            reason: string;
+            sessions: components["schemas"]["ExamSessionInput"][];
+        };
+        ExamHistoryEntry: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            kind: string;
+            reason: string;
+        };
+        ExamDetail: {
+            summary: components["schemas"]["ExamSummary"];
+            config: components["schemas"]["ExamConfig"];
+            policy: components["schemas"]["ExamPolicy"];
+            /** @description The names behind the IDs in this answer */
+            names: components["schemas"]["NamedRef"][];
+            /** @description The schedule as it is being prepared */
+            sessions: components["schemas"]["ExamSessionInput"][];
+            conflicts: components["schemas"]["ExamConflict"][];
+            scheduleVersions: components["schemas"]["ExamScheduleVersion"][];
+            history: components["schemas"]["ExamHistoryEntry"][];
+            may: {
+                configure: boolean;
+                changeDates: boolean;
+                schedule: boolean;
+                publishSchedule: boolean;
+                cancel: boolean;
+            };
+        };
+        ExamScheduleItem: {
+            exam: components["schemas"]["NamedRef"];
+            sessionId: string;
+            /** Format: date */
+            date: string;
+            startsAt: string;
+            endsAt: string;
+            subject: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            components: components["schemas"]["LocalizedText"][];
+            sections: components["schemas"]["NamedRef"][];
+            rooms: components["schemas"]["NamedRef"][];
+            published: boolean;
+        };
+        ExamOptions: {
+            /** Format: date */
+            today: string;
+            types: components["schemas"]["ExamType"][];
+            years: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                /** Format: date */
+                startsOn: string;
+                /** Format: date */
+                endsOn: string;
+            }[];
+            terms: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                yearId: string;
+            }[];
+            sections: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                yearId: string;
+                classId: string;
+                groupId: string | null;
+                shiftId: string;
+                campusId: string;
+                students: number;
+            }[];
+            classes: components["schemas"]["NamedRef"][];
+            groups: components["schemas"]["NamedRef"][];
+            shifts: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                startsAt: string;
+                endsAt: string;
+            }[];
+            campuses: components["schemas"]["NamedRef"][];
+            /** @description Taken from the active subject plans */
+            subjects: {
+                yearId: string;
+                classId: string;
+                subject: components["schemas"]["NamedRef"];
+                sectionIds: string[];
+                optional: boolean;
+                theoryMarks: number;
+                practicalMarks: number;
+            }[];
+            chapters: {
+                id: string;
+                classId: string;
+                subjectId: string;
+                name: components["schemas"]["LocalizedText"];
+            }[];
+            rooms: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                capacity: number;
+            }[];
+            policies: components["schemas"]["ExamPolicy"][];
+        };
+        /** @enum {string} */
+        ExamWorkKind: "configure" | "schedule" | "missing_marks" | "verification" | "approval" | "publication" | "corrections" | "seating" | "invigilators" | "admit_cards" | "papers" | "clearance";
+        ExamOverview: {
+            /** Format: date */
+            today: string;
+            policy: {
+                revision: number;
+                sample: boolean;
+            } | null;
+            exams: components["schemas"]["ExamSummary"][];
+            /** @description What still needs a person, the most urgent first */
+            work: {
+                kind: components["schemas"]["ExamWorkKind"];
+                count: number;
+                exam: components["schemas"]["NamedRef"] | null;
+            }[];
+            upcoming: components["schemas"]["ExamScheduleItem"][];
+            activity: components["schemas"]["ExamHistoryEntry"][];
+            may: {
+                create: boolean;
+                verify: boolean;
+                approve: boolean;
+                publish: boolean;
+                seating: boolean;
+                duties: boolean;
+                admitCards: boolean;
+                papers: boolean;
+            };
+        };
+        /** @enum {string} */
+        MarkState: "not_entered" | "present" | "absent" | "exempt";
+        ComponentMark: {
+            componentId: string;
+            state: components["schemas"]["MarkState"];
+            marks: number | null;
+        };
+        StudentMarksInput: {
+            studentId: string;
+            components: components["schemas"]["ComponentMark"][];
+        };
+        MarksDraftInput: {
+            version: number;
+            entries: components["schemas"]["StudentMarksInput"][];
+        };
+        /** @enum {string} */
+        RegisterState: "not_started" | "draft" | "submitted" | "verified" | "approved" | "published";
+        /** @enum {string} */
+        MarksBlock: "not_open" | "closed" | "cancelled" | "year_closed" | "no_teacher";
+        MarksRegisterSummary: {
+            id: string;
+            version: number;
+            state: components["schemas"]["RegisterState"];
+            exam: components["schemas"]["NamedRef"];
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"] | null;
+            counts: {
+                students: number;
+                complete: number;
+                missing: number;
+                absent: number;
+                invalid: number;
+            };
+            /** Format: date */
+            opensOn: string;
+            /** Format: date */
+            closesOn: string;
+            blocked: components["schemas"]["MarksBlock"] | null;
+            /** @description Why the register came back for correction */
+            returned: string | null;
+            openAdjustments: number;
+            approvals: number;
+            approvalsNeeded: number;
+            may: {
+                enter: boolean;
+                submit: boolean;
+                verify: boolean;
+                return: boolean;
+                approve: boolean;
+                propose: boolean;
+                decide: boolean;
+                assign: boolean;
+            };
+        };
+        MarksRegisterPage: {
+            items: components["schemas"]["MarksRegisterSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        MarksIssue: {
+            /** @enum {string} */
+            code: "missing" | "above_max" | "negative" | "precision" | "not_in_section" | "roster_changed" | "exempt_not_allowed" | "open_adjustment" | "no_students";
+            studentId: string | null;
+            componentId: string | null;
+        };
+        MarkAdjustment: {
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: "proposed" | "approved" | "rejected";
+            studentId: string;
+            componentId: string;
+            before: components["schemas"]["ComponentMark"];
+            after: components["schemas"]["ComponentMark"];
+            reason: string;
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            note: string;
+            mayDecide: boolean;
+        };
+        MarkAdjustmentInput: {
+            version: number;
+            submissionKey: string;
+            studentId: string;
+            componentId: string;
+            /** @enum {string} */
+            state: "present" | "absent" | "exempt";
+            marks: number | null;
+            reason: string;
+        };
+        ComponentResult: {
+            componentId: string;
+            name: components["schemas"]["LocalizedText"];
+            state: components["schemas"]["MarkState"];
+            marks: number | null;
+            maxMarks: number;
+            passed: boolean | null;
+        };
+        SubjectResult: {
+            examSubjectId: string;
+            subject: components["schemas"]["NamedRef"];
+            optional: boolean;
+            weight: number;
+            /** @enum {string} */
+            status: "incomplete" | "passed" | "failed" | "exempt";
+            total: number | null;
+            maxTotal: number;
+            /** @description Shown with two decimals, rounded down. The grade follows from countedPercent. */
+            percent: number | null;
+            countedPercent: number | null;
+            grade: string | null;
+            point: number | null;
+            components: components["schemas"]["ComponentResult"][];
+            notes: ("missing_marks" | "absent_fails" | "absent_zero" | "absent_open" | "component_failed" | "below_pass" | "fraction_down" | "fraction_up" | "exempt_left_out")[];
+        };
+        MarksRegister: {
+            summary: components["schemas"]["MarksRegisterSummary"];
+            components: components["schemas"]["ExamComponent"][];
+            rules: {
+                decimals: number;
+                allowExempt: boolean;
+                sample: boolean;
+                revision: number;
+            };
+            entries: {
+                student: components["schemas"]["AttendanceStudent"];
+                components: components["schemas"]["ComponentMark"][];
+                /** @description The marks as the teacher submitted them, before any adjustment */
+                submitted: components["schemas"]["ComponentMark"][];
+                result: components["schemas"]["SubjectResult"];
+            }[];
+            issues: components["schemas"]["MarksIssue"][];
+            adjustments: components["schemas"]["MarkAdjustment"][];
+            history: components["schemas"]["ExamHistoryEntry"][];
+            /** @description Who could be made responsible. Empty unless the reader may change that. */
+            teachers: components["schemas"]["NamedRef"][];
+        };
+        RegisterAssignment: {
+            version: number;
+            submissionKey: string;
+            teacherId: string;
+            reason: string;
+        };
+        ResultStep: {
+            /** @enum {string} */
+            code: "points_sum" | "weighted_sum" | "bonus" | "divided_by" | "capped" | "rounded" | "failed_compulsory" | "incomplete";
+            value: string | null;
+        };
+        StudentResult: {
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            /** @enum {string} */
+            status: "incomplete" | "passed" | "failed";
+            gpa: number | null;
+            grade: string | null;
+            total: number | null;
+            maxTotal: number;
+            failedSubjects: number;
+            subjects: components["schemas"]["SubjectResult"][];
+            steps: components["schemas"]["ResultStep"][];
+        };
+        ResultBlock: {
+            /** @enum {string} */
+            code: "no_schedule" | "not_submitted" | "not_verified" | "not_approved" | "open_adjustments" | "roster_changed" | "incomplete_results" | "already_published" | "cancelled";
+            /** @enum {string} */
+            severity: "blocking" | "warning";
+            count: number;
+        };
+        ResultVersion: {
+            version: number;
+            /** Format: date-time */
+            publishedAt: string;
+            by: components["schemas"]["LocalizedText"];
+            reason: string;
+            correctionId: string | null;
+        };
+        ResultFigures: {
+            students: number;
+            complete: number;
+            passed: number;
+            failed: number;
+            incomplete: number;
+            averageGpa: number | null;
+        };
+        ExamResults: {
+            exam: components["schemas"]["ExamSummary"];
+            policy: components["schemas"]["ExamPolicy"];
+            /** @description The published version shown, or nothing while the figures are provisional */
+            version: number | null;
+            versions: components["schemas"]["ResultVersion"][];
+            ready: boolean;
+            blocks: components["schemas"]["ResultBlock"][];
+            figures: components["schemas"]["ResultFigures"];
+            sections: {
+                section: components["schemas"]["NamedRef"];
+                figures: components["schemas"]["ResultFigures"];
+            }[];
+            subjects: {
+                subject: components["schemas"]["NamedRef"];
+                class: components["schemas"]["NamedRef"];
+                students: number;
+                passed: number;
+                failed: number;
+                incomplete: number;
+                averagePercent: number | null;
+                highest: number | null;
+                lowest: number | null;
+            }[];
+            students: components["schemas"]["StudentResult"][];
+            may: {
+                publish: boolean;
+                export: boolean;
+                correct: boolean;
+            };
+        };
+        ResultExport: {
+            name: string;
+            headers: string[];
+            rows: string[][];
+        };
+        ResultExportInput: {
+            version: number | null;
+            sectionId: string | null;
+        };
+        /** @description A published result as the student and verified guardians read it. Nothing about work in progress. */
+        OwnExamResult: {
+            examId: string;
+            exam: components["schemas"]["LocalizedText"];
+            type: components["schemas"]["LocalizedText"];
+            year: components["schemas"]["LocalizedText"];
+            section: components["schemas"]["LocalizedText"];
+            roll: number;
+            studentName: components["schemas"]["LocalizedText"];
+            version: number;
+            /** Format: date-time */
+            publishedAt: string;
+            scale: components["schemas"]["LocalizedText"];
+            sample: boolean;
+            /** @enum {string} */
+            status: "incomplete" | "passed" | "failed";
+            gpa: number | null;
+            grade: string | null;
+            total: number | null;
+            maxTotal: number;
+            subjects: components["schemas"]["SubjectResult"][];
+        };
+        ResultCorrectionInput: {
+            submissionKey: string;
+            resultVersion: number;
+            studentId: string;
+            examSubjectId: string;
+            componentId: string;
+            /** @enum {string} */
+            state: "present" | "absent" | "exempt";
+            marks: number | null;
+            reason: string;
+        };
+        ResultCorrection: {
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: "requested" | "approved" | "rejected";
+            exam: components["schemas"]["NamedRef"];
+            resultVersion: number;
+            newVersion: number | null;
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            component: components["schemas"]["LocalizedText"];
+            before: components["schemas"]["ComponentMark"];
+            after: components["schemas"]["ComponentMark"];
+            reason: string;
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            note: string;
+            effect: {
+                gpaBefore: number | null;
+                gpaAfter: number | null;
+                gradeBefore: string | null;
+                gradeAfter: string | null;
+            } | null;
+            mayDecide: boolean;
+        };
+        ResultCorrectionPage: {
+            items: components["schemas"]["ResultCorrection"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        SeatingRoom: {
+            roomId: string;
+            rows: number;
+            columns: number;
+        };
+        Seat: {
+            studentId: string;
+            roomId: string;
+            row: number;
+            column: number;
+        };
+        SeatingRequest: {
+            rooms: components["schemas"]["SeatingRoom"][];
+            /**
+             * @description "mixed" takes the sections in turn, so neighbours come from different ones where possible
+             * @enum {string}
+             */
+            order: "roll" | "mixed";
+        };
+        SeatingSuggestion: {
+            seats: components["schemas"]["Seat"][];
+            unassigned: string[];
+        };
+        SeatingInput: {
+            version: number;
+            rooms: components["schemas"]["SeatingRoom"][];
+            seats: components["schemas"]["Seat"][];
+        };
+        SeatingProblem: {
+            /** @enum {string} */
+            code: "unassigned" | "student_twice" | "seat_twice" | "outside_room" | "over_capacity" | "room_busy" | "room_unavailable" | "not_eligible" | "no_rooms";
+            /** @enum {string} */
+            severity: "blocking" | "warning";
+            studentId: string | null;
+            roomId: string | null;
+            count: number;
+        };
+        SeatingPlan: {
+            version: number;
+            /** @enum {string} */
+            state: "none" | "draft" | "published" | "changed";
+            exam: components["schemas"]["NamedRef"];
+            session: components["schemas"]["ExamScheduleItem"];
+            rooms: components["schemas"]["SeatingRoom"][];
+            seats: components["schemas"]["Seat"][];
+            students: {
+                student: components["schemas"]["AttendanceStudent"];
+                section: components["schemas"]["NamedRef"];
+            }[];
+            choices: {
+                room: components["schemas"]["NamedRef"];
+                capacity: number;
+                busy: boolean;
+            }[];
+            problems: components["schemas"]["SeatingProblem"][];
+            versions: {
+                version: number;
+                /** Format: date-time */
+                publishedAt: string;
+                by: components["schemas"]["LocalizedText"];
+                reason: string;
+                rooms: components["schemas"]["SeatingRoom"][];
+                seats: components["schemas"]["Seat"][];
+            }[];
+            may: {
+                edit: boolean;
+                publish: boolean;
+            };
+        };
+        InvigilationDuty: {
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: "draft" | "published" | "replaced" | "cancelled";
+            session: components["schemas"]["ExamScheduleItem"];
+            room: components["schemas"]["NamedRef"];
+            staff: components["schemas"]["NamedRef"];
+            history: components["schemas"]["ExamHistoryEntry"][];
+        };
+        /** @enum {string} */
+        DutyProblem: "overlapping_duty" | "lesson" | "unavailable" | "inactive" | "twice" | "session_gone";
+        DutyBoard: {
+            exam: components["schemas"]["ExamSummary"];
+            needs: {
+                session: components["schemas"]["ExamScheduleItem"];
+                room: components["schemas"]["NamedRef"];
+                needed: number;
+                duties: components["schemas"]["InvigilationDuty"][];
+            }[];
+            problems: {
+                dutyId: string;
+                code: components["schemas"]["DutyProblem"];
+            }[];
+            past: components["schemas"]["InvigilationDuty"][];
+            may: {
+                assign: boolean;
+                publish: boolean;
+            };
+        };
+        DutyStaff: {
+            staff: components["schemas"]["NamedRef"];
+            title: components["schemas"]["LocalizedText"];
+            problem: components["schemas"]["DutyProblem"] | null;
+            duties: number;
+        };
+        DutyInput: {
+            submissionKey: string;
+            sessionId: string;
+            roomId: string;
+            staffId: string;
+        };
+        DutyReplacement: {
+            version: number;
+            submissionKey: string;
+            staffId: string;
+            reason: string;
+        };
+        DutyPublication: {
+            submissionKey: string;
+            duties: {
+                id: string;
+                version: number;
+            }[];
+        };
+        /** @description The examination work of the signed-in person, and nobody else's */
+        OwnExaminations: {
+            registers: components["schemas"]["MarksRegisterSummary"][];
+            schedule: components["schemas"]["ExamScheduleItem"][];
+            duties: components["schemas"]["InvigilationDuty"][];
+        };
+        AdmitCard: {
+            id: string;
+            number: string;
+            issue: number;
+            /** Format: date-time */
+            issuedAt: string;
+            by: components["schemas"]["LocalizedText"];
+            reason: string;
+            scheduleVersion: number;
+            clearance: components["schemas"]["ClearanceState"];
+        };
+        AdmitCardEntry: {
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            clearance: components["schemas"]["ClearanceState"];
+            /** @enum {string|null} */
+            blocked: "restricted" | "no_schedule" | "cancelled" | null;
+            card: components["schemas"]["AdmitCard"] | null;
+            /** @description The schedule changed after the card was issued */
+            outdated: boolean;
+            history: components["schemas"]["AdmitCard"][];
+            /** @description Session IDs of this student */
+            sessions: string[];
+        };
+        AdmitCardList: {
+            exam: components["schemas"]["ExamSummary"];
+            counts: {
+                students: number;
+                issued: number;
+                waiting: number;
+                review: number;
+                restricted: number;
+                outdated: number;
+            };
+            sessions: components["schemas"]["ExamScheduleItem"][];
+            items: components["schemas"]["AdmitCardEntry"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            mayIssue: boolean;
+        };
+        AdmitCardIssue: {
+            submissionKey: string;
+            studentIds: string[];
+        };
+        AdmitCardReissue: {
+            submissionKey: string;
+            /** @description The issue that is replaced */
+            issue: number;
+            reason: string;
+        };
+        /** @enum {string} */
+        QuestionKind: "mcq" | "short" | "descriptive" | "creative" | "practical";
+        QuestionInput: {
+            version?: number;
+            submissionKey: string;
+            subjectId: string;
+            classId: string;
+            chapterId: string | null;
+            topic: string;
+            kind: components["schemas"]["QuestionKind"];
+            marks: number;
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard";
+            text: string;
+            options: {
+                text: string;
+                correct: boolean;
+            }[];
+            answer: string;
+            guideline: string;
+        };
+        /** @enum {string} */
+        QuestionStatus: "draft" | "active" | "retired";
+        QuestionStatusInput: {
+            version: number;
+            submissionKey: string;
+            status: components["schemas"]["QuestionStatus"];
+        };
+        Question: {
+            id: string;
+            version: number;
+            revision: number;
+            status: components["schemas"]["QuestionStatus"];
+            subject: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            chapter: components["schemas"]["NamedRef"] | null;
+            author: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description In how many papers. Only for those who review papers, because it says what may come up. */
+            usedIn: number | null;
+            /** @description Other questions with the same words */
+            similar: number;
+            content: components["schemas"]["QuestionContent"];
+            revisions: {
+                revision: number;
+                /** Format: date-time */
+                at: string;
+                by: components["schemas"]["LocalizedText"];
+                text: string;
+                marks: number;
+            }[];
+            mayEdit: boolean;
+        };
+        QuestionContent: {
+            subjectId: string;
+            classId: string;
+            chapterId: string | null;
+            topic: string;
+            kind: components["schemas"]["QuestionKind"];
+            marks: number;
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard";
+            text: string;
+            options: {
+                text: string;
+                correct: boolean;
+            }[];
+            answer: string;
+            guideline: string;
+        };
+        QuestionPage: {
+            items: components["schemas"]["Question"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        PaperStatus: "draft" | "in_review" | "approved" | "locked";
+        PaperSectionInput: {
+            id: string;
+            title: string;
+            instructions: string;
+            items: {
+                questionId: string;
+                marks: number;
+            }[];
+        };
+        PaperInput: {
+            version?: number;
+            submissionKey: string;
+            examId: string;
+            examSubjectId: string;
+            title: string;
+            minutes: number;
+            instructions: string;
+            sections: components["schemas"]["PaperSectionInput"][];
+        };
+        PaperProblem: {
+            /** @enum {string} */
+            code: "marks_differ" | "question_twice" | "same_words" | "question_not_active" | "wrong_subject" | "empty_section";
+            /** @enum {string} */
+            severity: "blocking" | "warning";
+            sectionId: string | null;
+            questionId: string | null;
+        };
+        PaperSummary: {
+            id: string;
+            /** @description Names the paper in histories, without its title */
+            reference: string;
+            version: number;
+            revision: number;
+            status: components["schemas"]["PaperStatus"];
+            title: string;
+            exam: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            marks: number;
+            expectedMarks: number;
+            questions: number;
+            author: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            updatedAt: string;
+            returned: string | null;
+        };
+        PaperPage: {
+            items: components["schemas"]["PaperSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        Paper: {
+            summary: components["schemas"]["PaperSummary"];
+            content: {
+                examId: string;
+                examSubjectId: string;
+                title: string;
+                minutes: number;
+                instructions: string;
+                sections: components["schemas"]["PaperSectionInput"][];
+            };
+            /** @description Without answers. The answer key is asked for on its own. */
+            questions: {
+                id: string;
+                revision: number;
+                kind: components["schemas"]["QuestionKind"];
+                text: string;
+                topic: string;
+                options: string[];
+            }[];
+            problems: components["schemas"]["PaperProblem"][];
+            revisions: {
+                revision: number;
+                status: components["schemas"]["PaperStatus"];
+                /** Format: date-time */
+                at: string;
+                by: components["schemas"]["LocalizedText"];
+            }[];
+            access: components["schemas"]["ExamHistoryEntry"][];
+            history: components["schemas"]["ExamHistoryEntry"][];
+            may: {
+                edit: boolean;
+                submit: boolean;
+                review: boolean;
+                lock: boolean;
+                revise: boolean;
+                print: boolean;
+                answers: boolean;
+            };
+        };
+        PaperAccessInput: {
+            /** @enum {string} */
+            kind: "print" | "answer_key";
+        };
+        PaperPrint: {
+            title: string;
+            exam: components["schemas"]["LocalizedText"];
+            subject: components["schemas"]["LocalizedText"];
+            class: components["schemas"]["LocalizedText"];
+            minutes: number;
+            marks: number;
+            instructions: string;
+            revision: number;
+            status: components["schemas"]["PaperStatus"];
+            /** @description Names this copy in the access history */
+            copy: string;
+            sections: {
+                title: string;
+                instructions: string;
+                items: {
+                    number: number;
+                    marks: number;
+                    text: string;
+                    options: string[];
+                    answer: string | null;
+                    guideline: string | null;
+                }[];
             }[];
         };
     };
@@ -15451,6 +17670,1728 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChildDiscipline"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getExamOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getExamOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listExamTypes: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamType"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createExamType: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamTypeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamType"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateExamType: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamTypeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamType"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listExams: {
+        parameters: {
+            query?: {
+                search?: string;
+                stage?: components["schemas"]["ExamStage"];
+                typeId?: string;
+                yearId?: string;
+                classId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createExam: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getExam: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateExam: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelExam: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveExamSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkExamSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamScheduleCheck"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishExamSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamNoteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listExamSchedule: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                examId?: string;
+                classId?: string;
+                shiftId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamScheduleItem"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMarksRegisters: {
+        parameters: {
+            query?: {
+                view?: "verification" | "approval" | "missing";
+                search?: string;
+                state?: components["schemas"]["RegisterState"];
+                examId?: string;
+                classId?: string;
+                sectionId?: string;
+                subjectId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegisterPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMarksRegister: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMarks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarksDraftInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitMarks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    verifyMarks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamNoteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnMarks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveMarks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamNoteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignMarksRegister: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterAssignment"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    proposeAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkAdjustmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideAdjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                registerId: string;
+                adjustmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getExamResults: {
+        parameters: {
+            query?: {
+                version?: number;
+                sectionId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamResults"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishExamResults: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamNoteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamResults"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportExamResults: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultExportInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultExport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestResultCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listResultCorrections: {
+        parameters: {
+            query?: {
+                status?: "requested" | "approved" | "rejected";
+                examId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultCorrectionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideResultCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSeating: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatingPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSeating: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatingPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    suggestSeating: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatingSuggestion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishSeating: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamNoteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatingPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDutyBoard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignDuty: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDutyStaff: {
+        parameters: {
+            query: {
+                sessionId: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyStaff"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishDuties: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyPublication"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    replaceDuty: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                dutyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyReplacement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelDuty: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                dutyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdmitCards: {
+        parameters: {
+            query?: {
+                state?: "waiting" | "issued" | "review" | "restricted" | "outdated";
+                search?: string;
+                sectionId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmitCardList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    issueAdmitCards: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmitCardIssue"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmitCardList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reissueAdmitCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                examId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmitCardReissue"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmitCardList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listQuestions: {
+        parameters: {
+            query?: {
+                search?: string;
+                subjectId?: string;
+                classId?: string;
+                kind?: components["schemas"]["QuestionKind"];
+                difficulty?: "easy" | "medium" | "hard";
+                status?: components["schemas"]["QuestionStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createQuestion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateQuestion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setQuestionStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionStatusInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Question"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPapers: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PaperStatus"];
+                examId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createPaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaperInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updatePaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaperInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitPaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewPaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    lockPaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    revisePaper: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paper"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openPaperPrint: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaperAccessInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperPrint"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnExaminations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnExaminations"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnResults: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnExamResult"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listChildResults: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnExamResult"][];
                 };
             };
             default: components["responses"]["Problem"];

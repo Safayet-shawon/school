@@ -38,6 +38,13 @@ export const whole =
     if (!inside) fields[at] = 'number';
   };
 
+/** Names one attempt to send a form, so that sending it twice does nothing twice. */
+export const submissionKey: Check = (value, at, fields) => {
+  if (value === undefined || value === null || value === '') fields[at] = 'required';
+  else if (typeof value !== 'string' || value.length < 8) fields[at] = 'malformed';
+  else if (value.length > 64) fields[at] = 'too_long';
+};
+
 /** Words of a person. Spaces alone count as nothing. */
 export const words =
   (most: number, { required = false } = {}): Check =>

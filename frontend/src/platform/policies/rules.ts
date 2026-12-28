@@ -3,6 +3,7 @@ import type {
   AttendancePolicy,
   CorrectionPolicy,
   DisciplinePolicy,
+  ExamRules,
   GradeBand,
   GradingPolicy,
   GradingTemplate,
@@ -106,7 +107,41 @@ const attendance = (policy: AttendancePolicy): Fields => {
   return fields;
 };
 
-const grading = ({ templates }: GradingPolicy): Fields => {
+/** Who may approve marks. Whoever enters or verifies them is no choice, so the work stays apart. */
+export const markApprovers: readonly RoleId[] = ['school_admin', 'principal', 'assistant_head'];
+
+function examinations(rules: ExamRules): Fields {
+  if (typeof rules !== 'object' || rules === null) return { examinations: 'malformed' };
+  const fields: Fields = {};
+  const choices = {
+    fractions: ['down', 'half_up'],
+    absent: ['fail', 'zero', 'incomplete'],
+    gpaMethod: ['equal', 'weighted'],
+    gpaRounding: ['down', 'half_up'],
+    failedCompulsory: ['fails_overall', 'counts_only'],
+  } as const;
+  for (const key of Object.keys(choices) as (keyof typeof choices)[]) {
+    if (!(choices[key] as readonly string[]).includes(rules[key])) {
+      fields[`examinations.${key}`] = 'malformed';
+    }
+  }
+  for (const key of ['allowExempt', 'componentPassing'] as const) {
+    if (typeof rules[key] !== 'boolean') fields[`examinations.${key}`] = 'malformed';
+  }
+  if (!whole(rules.marksDecimals, 0, 2)) fields['examinations.marksDecimals'] = 'number';
+  if (!whole(rules.gpaDecimals, 0, 3)) fields['examinations.gpaDecimals'] = 'number';
+  if (!(rules.optionalAbovePoint >= 0 && rules.optionalAbovePoint <= 10)) {
+    fields['examinations.optionalAbovePoint'] = 'number';
+  }
+  if (!Array.isArray(rules.approvalBy) || rules.approvalBy.length === 0) {
+    fields['examinations.approvalBy'] = 'required';
+  } else if (!rules.approvalBy.every((role) => markApprovers.includes(role))) {
+    fields['examinations.approvalBy'] = 'malformed';
+  }
+  return fields;
+}
+
+const grading = ({ templates, examinations: rules }: GradingPolicy): Fields => {
   const fields: Fields = {};
   if (templates.length === 0) return { templates: 'required' };
   templates.forEach((template, index) => {
@@ -114,6 +149,8 @@ const grading = ({ templates }: GradingPolicy): Fields => {
     if (problem) fields[`templates.${index}`] = problem;
   });
   if (templates.filter((item) => item.isDefault).length !== 1) fields.templates = 'one_default';
+  // Revisions from before the examinations have none, and stay as they are.
+  if (rules !== undefined) Object.assign(fields, examinations(rules));
   return fields;
 };
 
