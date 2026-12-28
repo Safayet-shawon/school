@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.6.0
+  version: 0.7.0
   description: >
-    Phase 00, 01, 02, 03 and 04 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04 and 05 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -4022,6 +4022,593 @@ paths:
               { application/json: { schema: { $ref: '#/components/schemas/HomeworkFollowUp' } } },
           }
         default: { $ref: '#/components/responses/Problem' }
+  /discipline/overview:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getDisciplineOverview
+      summary: What waits for the signed-in person, and the rules in force today
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/DisciplineOverview' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/courses:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listDisciplineCourses
+      summary: Where the signed-in person may report an incident
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                {
+                  schema: { type: array, items: { $ref: '#/components/schemas/DisciplineCourse' } },
+                },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/courses/{sectionId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: sectionId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getDisciplineRoster
+      summary: The students, lessons and reviewers of one course on one date
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+        - { name: subjectId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/DisciplineRoster' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/incidents:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    post:
+      operationId: reportIncident
+      summary: Record an incident and open its case
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/IncidentInput' } } }
+      responses:
+        '201':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listDisciplineCases
+      summary: Cases within reach, the most urgent first
+      parameters:
+        - {
+            name: view,
+            in: query,
+            schema: { type: string, enum: [mine, waiting, follow_up, resolved] },
+          }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/CaseState' } }
+        - { name: level, in: query, schema: { type: integer, minimum: 1, maximum: 4 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/DisciplineCasePage' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getDisciplineCase
+      summary: One case with its whole history
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/tasks:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: assignCorrectiveTask
+      summary: Assign corrective work
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/CorrectiveTaskCommand' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/reviews:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: reviewDisciplineCase
+      summary: Record an assessment and the next review date
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CaseReviewInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/interventions:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: startIntervention
+      summary: Record support for the student
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/InterventionInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/escalations:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: escalateDisciplineCase
+      summary: Move the case to the next level, or further with an authorized override
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EscalationInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/contacts:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: contactGuardians
+      summary: Inform the verified guardians inside the application
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/GuardianContactInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/meetings:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: requestGuardianMeeting
+      summary: Ask for a meeting with the guardians
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/MeetingRequestInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/resolution:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: resolveDisciplineCase
+      summary: Close the case with a decision
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ResolutionInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/reopening:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: reopenDisciplineCase
+      summary: Open a resolved case again
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CaseReasonInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/corrections:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: requestIncidentCorrection
+      summary: Ask to correct what was recorded. The original stays.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/IncidentCorrectionInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/tasks/{taskId}/change:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+      - { name: taskId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: changeCorrectiveTask
+      summary: Move or cancel corrective work
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/TaskChangeInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/interventions/{interventionId}/outcome:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+      - { name: interventionId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: closeIntervention
+      summary: Record how the support went
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          {
+            application/json: { schema: { $ref: '#/components/schemas/InterventionOutcomeInput' } },
+          }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/meetings/{meetingId}/schedule:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+      - { name: meetingId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: scheduleGuardianMeeting
+      summary: Set or change the time of a meeting
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/MeetingScheduleInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/meetings/{meetingId}/outcome:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+      - { name: meetingId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: recordMeetingOutcome
+      summary: Record who came and what was agreed
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/MeetingOutcomeInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/meetings/{meetingId}/cancellation:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+      - { name: meetingId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelGuardianMeeting
+      summary: Cancel a meeting
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CaseReasonInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/cases/{caseId}/corrections/{correctionId}/decision:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: caseId, in: path, required: true, schema: { type: string } }
+      - { name: correctionId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: decideIncidentCorrection
+      summary: Decide on a correction somebody else asked for
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/CorrectionDecisionInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisciplineCase' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/tasks:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listCorrectiveTasks
+      summary: Corrective work the signed-in person may review
+      parameters:
+        - { name: lessonId, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/CorrectiveTaskState' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CorrectiveTaskPage' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/tasks/{taskId}/verification:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: taskId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: verifyCorrectiveTask
+      summary: Record explicitly whether the work was done. It cannot be changed afterwards.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/TaskVerificationInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CorrectiveTaskItem' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/meetings:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listGuardianMeetings
+      summary: Guardian meetings within reach
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/MeetingStatus' } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/GuardianMeetingPage' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/reports:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getDisciplineReport
+      summary: Figures worked out from the records of a period
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/CaseState' } }
+        - { name: level, in: query, schema: { type: integer, minimum: 1, maximum: 4 } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/DisciplineReport' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/exports:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    post:
+      operationId: exportDiscipline
+      summary: The cases of a period as rows. Every export is written to the audit history.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/DisciplineExportInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/DisciplineExport' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/clearance:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listClearance
+      summary: Students whose clearance needs a person, and what was decided
+      parameters:
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/ClearanceState' } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: yearId, in: query, schema: { type: string } }
+        - { name: campusId, in: query, schema: { type: string } }
+        - { name: shiftId, in: query, schema: { type: string } }
+        - { name: classId, in: query, schema: { type: string } }
+        - { name: sectionId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/ClearancePage' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/clearance/{studentId}/review:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: startClearanceReview
+      summary: Open a clearance review
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ClearanceReasonInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ClearanceReview' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/clearance/{studentId}/decision:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: decideClearance
+      summary: Record a decision. A restriction needs a policy that allows it.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ClearanceDecisionInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ClearanceReview' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /discipline/clearance/{studentId}/override:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: overrideClearance
+      summary: Clear a student by authorized override
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ClearanceReasonInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ClearanceReview' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /students/{studentId}/discipline:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getStudentDiscipline
+      summary: A limited summary for staff who may see the cases of this student
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/StudentDiscipline' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/discipline:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listOwnDisciplineMessages
+      summary: What the school shared with a verified guardian, kept apart for each child
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                {
+                  schema: { type: array, items: { $ref: '#/components/schemas/ChildDiscipline' } },
+                },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/discipline/contacts/{contactId}/acknowledgement:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: contactId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: acknowledgeContact
+      summary: Say that a message was read
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/ContactAcknowledgement' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ChildDiscipline' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/discipline/meetings/{meetingId}/answer:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: meetingId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: answerMeeting
+      summary: Confirm the time of a meeting or ask for another one
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/MeetingAnswerInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ChildDiscipline' } } }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     ExpectedContext:
@@ -4163,6 +4750,18 @@ components:
           attendance_corrections.request,
           attendance_corrections.decide,
           classroom.record,
+          discipline.view,
+          discipline.report,
+          discipline.assign_tasks,
+          discipline.verify,
+          discipline.manage,
+          discipline.escalate,
+          discipline.meetings,
+          discipline.acknowledge,
+          discipline.resolve,
+          discipline.export,
+          discipline.clearance,
+          discipline.override,
         ]
     PlatformPermission:
       type: string
@@ -4538,7 +5137,11 @@ components:
       required: [id, kind, title, at, read, target]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [approval, notice, attendance, access, admission, timetable] }
+        kind:
+          {
+            type: string,
+            enum: [approval, notice, attendance, access, admission, timetable, discipline],
+          }
         title: { $ref: '#/components/schemas/LocalizedText' }
         at: { type: string, format: date-time }
         read: { type: boolean }
@@ -4557,6 +5160,9 @@ components:
                 registers,
                 corrections,
                 children,
+                discipline,
+                discipline_clearance,
+                school_messages,
               ],
           }
     MarkRead:
@@ -4671,6 +5277,12 @@ components:
             attendance_correction,
             classroom_record,
             homework_follow_up,
+            discipline_case,
+            discipline_task,
+            guardian_contact,
+            guardian_meeting,
+            clearance_review,
+            discipline_export,
           ],
       }
     RecordBase:
@@ -5381,6 +5993,9 @@ components:
       type: object
       required: [countWithinDays, steps]
       properties:
+        warnings:
+          $ref: '#/components/schemas/WarningPolicy'
+          description: The four levels of an open case. Revisions saved before Phase 05 have none. A revision sent without them keeps those of the newest one.
         countWithinDays: { type: integer }
         steps:
           {
@@ -8738,6 +9353,1115 @@ components:
                     studentId: { type: string },
                     mark: { $ref: '#/components/schemas/HomeworkMark' },
                     note: { type: string, maxLength: 200 },
+                  },
+              },
+          }
+    CaseState:
+      type: string
+      enum: [open, resolved]
+    CaseStatus:
+      type: string
+      description: What happens next. It follows from the saved records.
+      enum: [task_assigned, review_due, needs_decision, resolved]
+    CorrectiveTaskState:
+      type: string
+      description: Work nobody has reviewed is awaiting review. It never turns into incomplete work by itself.
+      enum:
+        [assigned, awaiting_review, verified_completed, verified_incomplete, rescheduled, cancelled]
+    DisciplineCategory:
+      type: string
+      enum:
+        [
+          punctuality,
+          homework,
+          classroom_conduct,
+          respect_and_safety,
+          property,
+          device_use,
+          uniform,
+          other,
+        ]
+    MeetingStatus:
+      type: string
+      enum: [requested, scheduled, confirmed, completed, not_attended, cancelled]
+    EscalationReason:
+      type: string
+      description: Why the policy lets a case move to the next level
+      enum: [work_incomplete, review_overdue, support_not_enough]
+    ClearanceState:
+      type: string
+      description: review_required only asks for a person. Nothing but a decision under an approved policy restricts a student.
+      enum: [clear, review_required, decision_pending, restricted, cleared_by_override]
+    InterventionKind:
+      type: string
+      enum: [counselling, mentoring, seating_change, learning_support, behaviour_plan, other]
+    InterventionOutcome:
+      type: string
+      enum: [ongoing, improved, partly_improved, not_improved]
+    ResolutionOutcome:
+      type: string
+      enum: [improved, support_completed, no_further_action, recorded_in_error]
+    WarningLevel:
+      type: object
+      required: [name, handledBy, reviewWithinDays]
+      properties:
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        handledBy: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        reviewWithinDays: { type: integer }
+    WarningPolicy:
+      type: object
+      description: The levels of an open case. It is separate from steps, which count incidents within a number of days.
+      required:
+        [
+          levels,
+          requireVerification,
+          mostDeferrals,
+          escalateWhenIncomplete,
+          escalateWhenOverdue,
+          escalateWhenNotImproved,
+          allowSkipping,
+          informGuardianFromLevel,
+          guardianAnswerWithinDays,
+          warningEndsAfterDays,
+          clearanceFromLevel,
+          allowRestriction,
+          clearanceBy,
+          overrideBy,
+        ]
+      properties:
+        levels:
+          {
+            type: array,
+            minItems: 4,
+            maxItems: 4,
+            items: { $ref: '#/components/schemas/WarningLevel' },
+          }
+        requireVerification:
+          { type: boolean, description: Open corrective work keeps a case from being resolved }
+        mostDeferrals:
+          { type: integer, description: How often a review may be put off. 0 means never. }
+        escalateWhenIncomplete: { type: boolean }
+        escalateWhenOverdue: { type: boolean }
+        escalateWhenNotImproved: { type: boolean }
+        allowSkipping:
+          { type: boolean, description: Whether an authorized override may pass over a level }
+        informGuardianFromLevel: { type: integer, minimum: 1, maximum: 4 }
+        guardianAnswerWithinDays: { type: integer }
+        warningEndsAfterDays:
+          { type: integer, description: Days a warning stays active after its case was resolved }
+        clearanceFromLevel: { type: integer, minimum: 1, maximum: 4 }
+        allowRestriction: { type: boolean }
+        clearanceBy: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        overrideBy: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+    DisciplineEvidence:
+      type: object
+      description: Where the school keeps something. No file and no address of a file is ever sent.
+      required: [kind, reference, note]
+      properties:
+        kind:
+          {
+            type: string,
+            enum: [written_note, notebook_page, photo_on_file, witness_statement, other],
+          }
+        reference: { type: string, minLength: 1, maxLength: 60 }
+        note: { type: string, maxLength: 200 }
+    IncidentInput:
+      type: object
+      required:
+        [
+          submissionKey,
+          studentId,
+          sectionId,
+          subjectId,
+          lessonId,
+          occurredOn,
+          category,
+          description,
+          evidence,
+          reviewBy,
+          task,
+        ]
+      properties:
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        studentId: { type: string }
+        sectionId: { type: string }
+        subjectId: { type: [string, 'null'] }
+        lessonId: { type: [string, 'null'] }
+        occurredOn: { type: string, format: date }
+        category: { $ref: '#/components/schemas/DisciplineCategory' }
+        description: { type: string, minLength: 1, maxLength: 1000 }
+        evidence:
+          {
+            type: [object, 'null'],
+            required: [kind, reference, note],
+            properties:
+              {
+                kind:
+                  {
+                    type: string,
+                    enum: [written_note, notebook_page, photo_on_file, witness_statement, other],
+                  },
+                reference: { type: string, minLength: 1, maxLength: 60 },
+                note: { type: string, maxLength: 200 },
+              },
+          }
+        reviewBy: { type: string, format: date }
+        task:
+          {
+            type: [object, 'null'],
+            required: [instructions, dueOn, reviewerId, reviewLessonId],
+            properties:
+              {
+                instructions: { type: string, minLength: 1, maxLength: 500 },
+                dueOn: { type: string, format: date },
+                reviewerId: { type: string },
+                reviewLessonId: { type: [string, 'null'] },
+              },
+          }
+    CorrectiveTaskCommand:
+      type: object
+      required: [version, submissionKey, instructions, dueOn, reviewerId, reviewLessonId]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        instructions: { type: string, minLength: 1, maxLength: 500 }
+        dueOn: { type: string, format: date }
+        reviewerId: { type: string }
+        reviewLessonId: { type: [string, 'null'] }
+    TaskVerificationInput:
+      type: object
+      required: [version, submissionKey, result, note]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        result: { type: string, enum: [completed, incomplete, deferred] }
+        note: { type: string, maxLength: 500 }
+    TaskChangeInput:
+      type: object
+      required: [version, submissionKey, change, dueOn, reviewLessonId, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        change: { type: string, enum: [reschedule, cancel] }
+        dueOn: { type: [string, 'null'], format: date }
+        reviewLessonId: { type: [string, 'null'] }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    CaseReasonInput:
+      type: object
+      required: [version, submissionKey, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    CaseReviewInput:
+      type: object
+      required: [version, submissionKey, note, reviewBy]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        note: { type: string, minLength: 1, maxLength: 500 }
+        reviewBy: { type: string, format: date }
+    InterventionInput:
+      type: object
+      required: [version, submissionKey, kind, plan, followUpOn]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        kind: { $ref: '#/components/schemas/InterventionKind' }
+        plan: { type: string, minLength: 1, maxLength: 500 }
+        followUpOn: { type: string, format: date }
+    InterventionOutcomeInput:
+      type: object
+      required: [version, submissionKey, outcome, note]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        outcome: { type: string, enum: [improved, partly_improved, not_improved] }
+        note: { type: string, minLength: 1, maxLength: 500 }
+    EscalationInput:
+      type: object
+      required: [version, submissionKey, toLevel, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        toLevel: { type: integer, minimum: 2, maximum: 4 }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    GuardianContactInput:
+      type: object
+      required: [version, submissionKey, kind, message, answerBy]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        kind: { type: string, enum: [information, contact_request] }
+        message: { type: string, minLength: 1, maxLength: 500 }
+        answerBy: { type: string, format: date }
+    MeetingRequestInput:
+      type: object
+      required: [version, submissionKey, purpose]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        purpose: { type: string, minLength: 1, maxLength: 500 }
+    MeetingScheduleInput:
+      type: object
+      description: A new time for a scheduled meeting needs a reason, and the guardians confirm it again
+      required: [version, submissionKey, date, startsAt, endsAt, place, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        date: { type: string, format: date }
+        startsAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        endsAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        place: { type: string, minLength: 1, maxLength: 120 }
+        reason: { type: string, maxLength: 500 }
+    MeetingOutcomeInput:
+      type: object
+      required: [version, submissionKey, attended, guardianIds, outcome, internalNote, followUp]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        attended: { type: boolean }
+        guardianIds: { type: array, maxItems: 10, uniqueItems: true, items: { type: string } }
+        outcome: { type: string, maxLength: 500, description: Shared with the guardians }
+        internalNote: { type: string, maxLength: 500 }
+        followUp: { type: string, maxLength: 500 }
+    ResolutionInput:
+      type: object
+      required: [version, submissionKey, outcome, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        outcome: { $ref: '#/components/schemas/ResolutionOutcome' }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    IncidentCorrectionInput:
+      type: object
+      required: [version, submissionKey, category, description, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        category: { $ref: '#/components/schemas/DisciplineCategory' }
+        description: { type: string, minLength: 1, maxLength: 1000 }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    CorrectionDecisionInput:
+      type: object
+      required: [version, submissionKey, decision, note]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        decision: { type: string, enum: [approved, rejected] }
+        note: { type: string, maxLength: 500 }
+    ClearanceReasonInput:
+      type: object
+      required: [version, submissionKey, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    ClearanceDecisionInput:
+      type: object
+      required: [version, submissionKey, decision, reason]
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        decision: { type: string, enum: [clear, restrict] }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    ContactAcknowledgement:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, maxLength: 500 }
+    MeetingAnswerInput:
+      type: object
+      required: [version, answer, note]
+      properties:
+        version: { type: integer }
+        answer: { type: string, enum: [confirmed, other_time] }
+        note: { type: string, maxLength: 500 }
+    DisciplineExportInput:
+      type: object
+      required: [from, to, state, level, yearId, campusId, shiftId, classId, sectionId]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        state: { oneOf: [{ $ref: '#/components/schemas/CaseState' }, { type: 'null' }] }
+        level: { type: [integer, 'null'], minimum: 1, maximum: 4 }
+        yearId: { type: [string, 'null'] }
+        campusId: { type: [string, 'null'] }
+        shiftId: { type: [string, 'null'] }
+        classId: { type: [string, 'null'] }
+        sectionId: { type: [string, 'null'] }
+    DisciplineCourse:
+      type: object
+      required: [section, subject]
+      properties:
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+    DisciplineReviewer:
+      type: object
+      description: The next lessons follow from the published routine and the calendar
+      required: [person, subject, lessons]
+      properties:
+        person: { $ref: '#/components/schemas/NamedRef' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        lessons: { type: array, items: { $ref: '#/components/schemas/ScheduledLesson' } }
+    DisciplineRoster:
+      type: object
+      required: [section, subject, date, students, lessons, reviewers, reviewByLatest]
+      properties:
+        section: { $ref: '#/components/schemas/NamedRef' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        date: { type: string, format: date }
+        students: { type: array, items: { $ref: '#/components/schemas/AttendanceStudent' } }
+        lessons: { type: array, items: { $ref: '#/components/schemas/ScheduledLesson' } }
+        reviewers: { type: array, items: { $ref: '#/components/schemas/DisciplineReviewer' } }
+        reviewByLatest: { type: string, format: date }
+    CorrectiveTask:
+      type: object
+      required:
+        [
+          id,
+          version,
+          state,
+          level,
+          instructions,
+          assignedBy,
+          assignedOn,
+          dueOn,
+          reviewer,
+          reviewLesson,
+          reviewOn,
+          lessonMoved,
+          deferralsLeft,
+          verifications,
+          mayVerify,
+          mayChange,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        state: { $ref: '#/components/schemas/CorrectiveTaskState' }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        instructions: { type: string }
+        assignedBy: { $ref: '#/components/schemas/LocalizedText' }
+        assignedOn: { type: string, format: date }
+        dueOn: { type: string, format: date }
+        reviewer: { $ref: '#/components/schemas/NamedRef' }
+        reviewLesson:
+          { oneOf: [{ $ref: '#/components/schemas/ScheduledLesson' }, { type: 'null' }] }
+        reviewOn: { type: string, format: date }
+        lessonMoved:
+          {
+            type: boolean,
+            description: The planned lesson no longer takes place,
+            so the next one counts,
+          }
+        deferralsLeft: { type: integer }
+        verifications:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [result, note, by, at],
+                properties:
+                  {
+                    result: { type: string, enum: [completed, incomplete, deferred] },
+                    note: { type: string },
+                    by: { $ref: '#/components/schemas/LocalizedText' },
+                    at: { type: string, format: date-time },
+                  },
+              },
+          }
+        mayVerify: { type: boolean }
+        mayChange: { type: boolean }
+    CorrectiveTaskItem:
+      type: object
+      required: [task, student, section, caseId]
+      properties:
+        task: { $ref: '#/components/schemas/CorrectiveTask' }
+        student: { $ref: '#/components/schemas/AttendanceStudent' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        caseId:
+          {
+            type: [string, 'null'],
+            description: Null for a substitute who may review the work but not read the case,
+          }
+    DisciplineCaseSummary:
+      type: object
+      required:
+        [
+          id,
+          version,
+          reference,
+          student,
+          section,
+          shift,
+          subject,
+          category,
+          occurredOn,
+          openedAt,
+          reportedBy,
+          state,
+          status,
+          level,
+          reviewBy,
+          overdue,
+          ageDays,
+          mayMoveUp,
+          waitsForMe,
+          resolvedAt,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        reference: { type: string }
+        student: { $ref: '#/components/schemas/AttendanceStudent' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        shift: { $ref: '#/components/schemas/NamedRef' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        category: { $ref: '#/components/schemas/DisciplineCategory' }
+        occurredOn: { type: string, format: date }
+        openedAt: { type: string, format: date-time }
+        reportedBy: { $ref: '#/components/schemas/NamedRef' }
+        state: { $ref: '#/components/schemas/CaseState' }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        reviewBy: { type: [string, 'null'], format: date }
+        overdue: { type: boolean }
+        ageDays: { type: integer }
+        mayMoveUp: { oneOf: [{ $ref: '#/components/schemas/EscalationReason' }, { type: 'null' }] }
+        waitsForMe: { type: boolean }
+        resolvedAt: { type: [string, 'null'], format: date-time }
+    DisciplineCasePage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/DisciplineCaseSummary' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    CorrectiveTaskPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CorrectiveTaskItem' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    Intervention:
+      type: object
+      required:
+        [id, level, kind, plan, followUpOn, outcome, note, startedBy, startedAt, closedAt, mayClose]
+      properties:
+        id: { type: string }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        kind: { $ref: '#/components/schemas/InterventionKind' }
+        plan: { type: string }
+        followUpOn: { type: string, format: date }
+        outcome: { $ref: '#/components/schemas/InterventionOutcome' }
+        note: { type: string }
+        startedBy: { $ref: '#/components/schemas/LocalizedText' }
+        startedAt: { type: string, format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        mayClose: { type: boolean }
+    GuardianContact:
+      type: object
+      required: [id, kind, message, sentBy, sentAt, answerBy, state, told, acknowledgements]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [information, contact_request] }
+        message: { type: string }
+        sentBy: { $ref: '#/components/schemas/LocalizedText' }
+        sentAt: { type: string, format: date-time }
+        answerBy: { type: string, format: date }
+        state:
+          {
+            type: string,
+            enum: [waiting, acknowledged, no_answer],
+            description: No answer says nothing about the student and never changes the level,
+          }
+        told: { type: integer }
+        acknowledgements:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [name, at, note],
+                properties:
+                  {
+                    name: { $ref: '#/components/schemas/LocalizedText' },
+                    at: { type: string, format: date-time },
+                    note: { type: string },
+                  },
+              },
+          }
+    GuardianMeeting:
+      type: object
+      required:
+        [
+          id,
+          version,
+          status,
+          purpose,
+          requestedBy,
+          requestedAt,
+          date,
+          startsAt,
+          endsAt,
+          place,
+          answer,
+          outcome,
+          followUp,
+          internalNote,
+          invited,
+          attended,
+          maySchedule,
+          mayRecord,
+          mayCancel,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/MeetingStatus' }
+        purpose: { type: string }
+        requestedBy: { $ref: '#/components/schemas/LocalizedText' }
+        requestedAt: { type: string, format: date-time }
+        date: { type: [string, 'null'], format: date }
+        startsAt: { type: [string, 'null'] }
+        endsAt: { type: [string, 'null'] }
+        place: { type: string }
+        answer: { type: string, description: What a guardian wrote when asking for another time }
+        outcome: { type: string }
+        followUp: { type: string }
+        internalNote: { type: string }
+        invited: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        attended: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        maySchedule: { type: boolean }
+        mayRecord: { type: boolean }
+        mayCancel: { type: boolean }
+    GuardianMeetingItem:
+      type: object
+      required: [meeting, caseId, student, section]
+      properties:
+        meeting: { $ref: '#/components/schemas/GuardianMeeting' }
+        caseId: { type: string }
+        student: { $ref: '#/components/schemas/AttendanceStudent' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+    GuardianMeetingPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/GuardianMeetingItem' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    CaseResolution:
+      type: object
+      required: [number, outcome, reason, level, policyRevision, by, at, reopened]
+      properties:
+        number: { type: integer }
+        outcome: { $ref: '#/components/schemas/ResolutionOutcome' }
+        reason: { type: string }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        policyRevision: { type: integer }
+        by: { $ref: '#/components/schemas/LocalizedText' }
+        at: { type: string, format: date-time }
+        reopened:
+          {
+            oneOf:
+              [
+                {
+                  type: object,
+                  required: [reason, by, at],
+                  properties:
+                    {
+                      reason: { type: string },
+                      by: { $ref: '#/components/schemas/LocalizedText' },
+                      at: { type: string, format: date-time },
+                    },
+                },
+                { type: 'null' },
+              ],
+          }
+    IncidentCorrection:
+      type: object
+      required:
+        [
+          id,
+          status,
+          reason,
+          before,
+          after,
+          requestedBy,
+          requestedAt,
+          decidedBy,
+          decidedAt,
+          note,
+          mayDecide,
+        ]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [requested, approved, rejected] }
+        reason: { type: string }
+        before: { $ref: '#/components/schemas/IncidentWords' }
+        after: { $ref: '#/components/schemas/IncidentWords' }
+        requestedBy: { $ref: '#/components/schemas/LocalizedText' }
+        requestedAt: { type: string, format: date-time }
+        decidedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        decidedAt: { type: [string, 'null'], format: date-time }
+        note: { type: string }
+        mayDecide: { type: boolean }
+    IncidentWords:
+      type: object
+      required: [category, description]
+      properties:
+        category: { $ref: '#/components/schemas/DisciplineCategory' }
+        description: { type: string }
+    CaseEventKind:
+      type: string
+      enum:
+        [
+          incident_reported,
+          correction_requested,
+          correction_decided,
+          task_assigned,
+          task_verified,
+          task_rescheduled,
+          task_cancelled,
+          reviewed,
+          escalated,
+          guardian_told,
+          guardian_acknowledged,
+          meeting_requested,
+          meeting_scheduled,
+          meeting_rescheduled,
+          meeting_confirmed,
+          meeting_other_time,
+          meeting_completed,
+          meeting_not_attended,
+          meeting_cancelled,
+          intervention_started,
+          intervention_closed,
+          resolved,
+          reopened,
+        ]
+    CaseEvent:
+      type: object
+      required: [id, kind, at, by, level, reason, override, changes]
+      properties:
+        id: { type: string }
+        kind: { $ref: '#/components/schemas/CaseEventKind' }
+        at: { type: string, format: date-time }
+        by: { $ref: '#/components/schemas/LocalizedText' }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        reason: { type: string }
+        override: { type: boolean, description: Done by an authorized override }
+        changes:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [field, before, after],
+                properties:
+                  {
+                    field:
+                      {
+                        type: string,
+                        enum: [level, state, due, category, description, time, result],
+                      },
+                    before: { type: [string, 'null'] },
+                    after: { type: [string, 'null'] },
+                  },
+              },
+          }
+    StudentWarning:
+      type: object
+      required: [level, name, activeCases, incidents, endsOn]
+      properties:
+        level:
+          {
+            type: integer,
+            minimum: 0,
+            maximum: 4,
+            description: The highest level among the active cases. 0 is no active warning.,
+          }
+        name: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        activeCases: { type: integer }
+        incidents: { type: integer, description: Every incident on record, also resolved ones }
+        endsOn:
+          {
+            type: [string, 'null'],
+            format: date,
+            description: Known only when every case is resolved and the warning still runs,
+          }
+    DisciplineCase:
+      type: object
+      required:
+        [
+          summary,
+          incident,
+          warning,
+          guidance,
+          levels,
+          sample,
+          policyRevision,
+          limited,
+          tasks,
+          interventions,
+          contacts,
+          meetings,
+          resolutions,
+          corrections,
+          timeline,
+          guardians,
+          may,
+        ]
+      properties:
+        summary: { $ref: '#/components/schemas/DisciplineCaseSummary' }
+        incident:
+          {
+            type: object,
+            required: [category, description, evidence, lesson, recorded],
+            properties:
+              {
+                category: { $ref: '#/components/schemas/DisciplineCategory' },
+                description: { type: string },
+                evidence:
+                  {
+                    oneOf: [{ $ref: '#/components/schemas/DisciplineEvidence' }, { type: 'null' }],
+                  },
+                lesson:
+                  { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] },
+                recorded:
+                  {
+                    description: What was first written,
+                    before any correction,
+                    $ref: '#/components/schemas/IncidentWords',
+                  },
+              },
+          }
+        warning: { $ref: '#/components/schemas/StudentWarning' }
+        guidance:
+          {
+            type: object,
+            description: What the counted steps of the policy say about the number of incidents. It decides nothing.,
+            required: [withinDays, incidents, step],
+            properties:
+              {
+                withinDays: { type: integer },
+                incidents: { type: integer },
+                step: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] },
+              },
+          }
+        levels: { type: array, items: { $ref: '#/components/schemas/WarningLevel' } }
+        sample:
+          {
+            type: boolean,
+            description: The rules in force are an example the school has not approved,
+          }
+        policyRevision: { type: integer }
+        limited:
+          { type: boolean, description: Notes and guardian details are left out for this reader }
+        tasks: { type: array, items: { $ref: '#/components/schemas/CorrectiveTask' } }
+        interventions: { type: array, items: { $ref: '#/components/schemas/Intervention' } }
+        contacts: { type: array, items: { $ref: '#/components/schemas/GuardianContact' } }
+        meetings: { type: array, items: { $ref: '#/components/schemas/GuardianMeeting' } }
+        resolutions: { type: array, items: { $ref: '#/components/schemas/CaseResolution' } }
+        corrections: { type: array, items: { $ref: '#/components/schemas/IncidentCorrection' } }
+        timeline: { type: array, items: { $ref: '#/components/schemas/CaseEvent' } }
+        guardians:
+          { type: integer, description: Verified guardians with an account who can be reached now }
+        may:
+          {
+            type: object,
+            required:
+              [assignTask, review, intervene, contact, meet, resolve, reopen, correct, escalateTo],
+            properties:
+              {
+                assignTask: { type: boolean },
+                review: { type: boolean },
+                intervene: { type: boolean },
+                contact: { type: boolean },
+                meet: { type: boolean },
+                resolve: { type: boolean },
+                reopen: { type: boolean },
+                correct: { type: boolean },
+                escalateTo: { type: array, items: { type: integer } },
+              },
+          }
+    DisciplineOverview:
+      type: object
+      required: [today, warnings, sample, mayReport, counts]
+      properties:
+        today: { type: string, format: date }
+        warnings: { oneOf: [{ $ref: '#/components/schemas/WarningPolicy' }, { type: 'null' }] }
+        sample: { type: boolean }
+        mayReport: { type: boolean }
+        counts:
+          {
+            type: object,
+            required: [mine, waiting, reviews, followUp, meetings, resolved],
+            properties:
+              {
+                mine: { type: integer },
+                waiting: { type: integer },
+                reviews: { type: integer },
+                followUp: { type: integer },
+                meetings: { type: integer },
+                resolved: { type: integer },
+              },
+          }
+    StudentDiscipline:
+      type: object
+      required: [warning, open, resolved, cases]
+      properties:
+        warning: { $ref: '#/components/schemas/StudentWarning' }
+        open: { type: integer }
+        resolved: { type: integer }
+        cases: { type: array, items: { $ref: '#/components/schemas/DisciplineCaseSummary' } }
+    DisciplineReport:
+      type: object
+      required:
+        [
+          from,
+          to,
+          incidents,
+          open,
+          resolved,
+          tasks,
+          completionPercent,
+          escalations,
+          meetings,
+          contacts,
+          interventions,
+          categories,
+          weeks,
+          sections,
+        ]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        incidents: { type: integer }
+        open: { type: integer, description: Cases open at the end of the period }
+        resolved: { type: integer, description: Cases resolved within the period }
+        tasks:
+          {
+            type: object,
+            required: [assigned, completed, incomplete, pending, cancelled],
+            properties:
+              {
+                assigned: { type: integer },
+                completed: { type: integer },
+                incomplete: { type: integer },
+                pending: { type: integer },
+                cancelled: { type: integer },
+              },
+          }
+        completionPercent:
+          {
+            type: [integer, 'null'],
+            description: Completed out of verified work. Null when nothing was verified.,
+          }
+        escalations:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [level, count],
+                properties: { level: { type: integer }, count: { type: integer } },
+              },
+          }
+        meetings:
+          {
+            type: object,
+            required: [requested, completed, notAttended, cancelled],
+            properties:
+              {
+                requested: { type: integer },
+                completed: { type: integer },
+                notAttended: { type: integer },
+                cancelled: { type: integer },
+              },
+          }
+        contacts:
+          {
+            type: object,
+            required: [sent, acknowledged, waiting, noAnswer],
+            properties:
+              {
+                sent: { type: integer },
+                acknowledged: { type: integer },
+                waiting: { type: integer },
+                noAnswer: { type: integer },
+              },
+          }
+        interventions:
+          {
+            type: object,
+            required: [started, ongoing, improved, partlyImproved, notImproved],
+            properties:
+              {
+                started: { type: integer },
+                ongoing: { type: integer },
+                improved: { type: integer },
+                partlyImproved: { type: integer },
+                notImproved: { type: integer },
+              },
+          }
+        categories:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [category, count],
+                properties:
+                  {
+                    category: { $ref: '#/components/schemas/DisciplineCategory' },
+                    count: { type: integer },
+                  },
+              },
+          }
+        weeks:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [from, to, incidents, resolved],
+                properties:
+                  {
+                    from: { type: string, format: date },
+                    to: { type: string, format: date },
+                    incidents: { type: integer },
+                    resolved: { type: integer },
+                  },
+              },
+          }
+        sections:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [section, incidents, open, resolved],
+                properties:
+                  {
+                    section: { $ref: '#/components/schemas/NamedRef' },
+                    incidents: { type: integer },
+                    open: { type: integer },
+                    resolved: { type: integer },
+                  },
+              },
+          }
+    DisciplineExport:
+      type: object
+      required: [from, to, rows]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        rows: { type: array, items: { $ref: '#/components/schemas/DisciplineCaseSummary' } }
+    ClearanceReview:
+      type: object
+      description: A review is about a person deciding. It holds nothing an examination could read as a block.
+      required: [version, student, section, state, level, activeCases, policyRevision, history, may]
+      properties:
+        version: { type: integer }
+        student: { $ref: '#/components/schemas/AttendanceStudent' }
+        section: { $ref: '#/components/schemas/NamedRef' }
+        state: { $ref: '#/components/schemas/ClearanceState' }
+        level: { type: integer, minimum: 0, maximum: 4 }
+        activeCases: { type: integer }
+        policyRevision: { type: integer }
+        history:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [kind, at, by, reason, policyRevision],
+                properties:
+                  {
+                    kind: { type: string, enum: [review_started, cleared, restricted, overridden] },
+                    at: { type: string, format: date-time },
+                    by: { $ref: '#/components/schemas/LocalizedText' },
+                    reason: { type: string },
+                    policyRevision: { type: integer },
+                  },
+              },
+          }
+        may:
+          {
+            type: object,
+            required: [review, clear, restrict, override],
+            properties:
+              {
+                review: { type: boolean },
+                clear: { type: boolean },
+                restrict: { type: boolean },
+                override: { type: boolean },
+              },
+          }
+    ClearancePage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ClearanceReview' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    ChildDiscipline:
+      type: object
+      description: Only what the school addressed to this guardian. Levels, notes, evidence and other people stay out.
+      required: [child, contacts, meetings]
+      properties:
+        child: { $ref: '#/components/schemas/NamedRef' }
+        contacts:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [id, kind, message, sentAt, answerBy, acknowledgedAt],
+                properties:
+                  {
+                    id: { type: string },
+                    kind: { type: string, enum: [information, contact_request] },
+                    message: { type: string },
+                    sentAt: { type: string, format: date-time },
+                    answerBy: { type: string, format: date },
+                    acknowledgedAt: { type: [string, 'null'], format: date-time },
+                  },
+              },
+          }
+        meetings:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required:
+                  [
+                    id,
+                    version,
+                    status,
+                    purpose,
+                    date,
+                    startsAt,
+                    endsAt,
+                    place,
+                    outcome,
+                    followUp,
+                    mayAnswer,
+                  ],
+                properties:
+                  {
+                    id: { type: string },
+                    version: { type: integer },
+                    status: { $ref: '#/components/schemas/MeetingStatus' },
+                    purpose: { type: string },
+                    date: { type: [string, 'null'], format: date },
+                    startsAt: { type: [string, 'null'] },
+                    endsAt: { type: [string, 'null'] },
+                    place: { type: string },
+                    outcome: { type: string },
+                    followUp: { type: string },
+                    mayAnswer: { type: boolean },
                   },
               },
           }

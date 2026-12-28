@@ -200,6 +200,9 @@ describe('navigation', () => {
       'student_imports',
       'registers',
       'corrections',
+      'discipline',
+      'discipline_meetings',
+      'discipline_reports',
       'academics',
       'timetables',
       'routines',
@@ -234,13 +237,19 @@ describe('navigation', () => {
       'registers',
       'register_history',
       'corrections',
+      'discipline',
       'routines',
       'syllabus',
       'planning',
     ]);
     // Their own record, and nothing that belongs to staff.
     expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual(['overview', 'record', 'notices']);
-    expect(keys(at('rajarbag', 'usr_shirin'))).toEqual(['overview', 'children', 'notices']);
+    expect(keys(at('rajarbag', 'usr_shirin'))).toEqual([
+      'overview',
+      'children',
+      'school_messages',
+      'notices',
+    ]);
   });
 
   it('opens a notification where its page exists', () => {

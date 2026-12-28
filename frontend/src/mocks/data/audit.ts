@@ -59,6 +59,12 @@ export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource
   'attendance_session',
   'attendance_correction',
   'homework_follow_up',
+  'discipline_case',
+  'discipline_task',
+  'guardian_contact',
+  'guardian_meeting',
+  'clearance_review',
+  'discipline_export',
 ]);
 
 interface Entry {

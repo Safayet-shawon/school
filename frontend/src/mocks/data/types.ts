@@ -1,4 +1,13 @@
 import type {
+  DisciplineCategory,
+  DisciplineEvidence,
+  CaseEvent,
+  CaseState,
+  IncidentWords,
+  InterventionKind,
+  InterventionOutcome,
+  MeetingStatus,
+  ResolutionOutcome,
   AcademicSession,
   AcademicYear,
   Achievement,
@@ -94,7 +103,16 @@ export type PlaceFacts = Omit<SectionFacts, 'id'> & { id?: string };
 
 export interface NotificationRecord extends Omit<AppNotification, 'read'> {
   /** Everyone holding a permission, everyone a notice is addressed to, or one person. */
-  to: { permission: Permission; within?: PlaceFacts } | { noticeId: string } | { userId: string };
+  to:
+    | { permission: Permission; within?: PlaceFacts }
+    | { noticeId: string }
+    | { userId: string }
+    /** Whoever handles this level of a case, except the person who did it. */
+    | { caseId: string; level: number; byId: string }
+    /** One person, as long as they may still see the case or review its work. */
+    | { caseId: string; personId: string }
+    /** A guardian, as long as the link to this very child is verified. */
+    | { childId: string; guardianId: string };
 }
 
 export interface LessonRecord extends Omit<
@@ -329,6 +347,175 @@ export interface TeachingData {
   followUps: HomeworkFollowUpRow[];
 }
 
+/** The lesson that was planned for a review. Whether it still takes place is asked each time. */
+export interface PlannedLesson {
+  id: string;
+  date: string;
+  subjectId: string;
+}
+
+export interface CorrectiveTaskRow {
+  id: string;
+  version: number;
+  level: number;
+  instructions: string;
+  assignedById: string;
+  assignedAt: string;
+  dueOn: string;
+  reviewerId: string;
+  lesson: PlannedLesson | null;
+  /** "open" until somebody says otherwise. Time alone never changes it. */
+  status: 'open' | 'completed' | 'incomplete' | 'cancelled';
+  moved: boolean;
+  deferrals: number;
+  /** Lines are only ever added. */
+  verifications: {
+    result: 'completed' | 'incomplete' | 'deferred';
+    note: string;
+    byId: string;
+    at: string;
+    lessonId: string | null;
+  }[];
+}
+
+export interface InterventionRow {
+  id: string;
+  level: number;
+  kind: InterventionKind;
+  plan: string;
+  followUpOn: string;
+  outcome: InterventionOutcome;
+  note: string;
+  startedById: string;
+  startedAt: string;
+  closedAt: string | null;
+}
+
+export interface GuardianContactRow {
+  id: string;
+  kind: 'information' | 'contact_request';
+  message: string;
+  answerBy: string;
+  sentById: string;
+  sentAt: string;
+  /** The guardians who were verified when it was sent. Asked again whenever one of them reads. */
+  toIds: string[];
+  answers: { userId: string; at: string; note: string }[];
+}
+
+export interface GuardianMeetingRow {
+  id: string;
+  version: number;
+  status: MeetingStatus;
+  purpose: string;
+  requestedById: string;
+  requestedAt: string;
+  date: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  place: string;
+  invitedIds: string[];
+  attendedIds: string[];
+  answer: string;
+  outcome: string;
+  internalNote: string;
+  followUp: string;
+}
+
+export interface CaseResolutionRow {
+  outcome: ResolutionOutcome;
+  reason: string;
+  level: number;
+  policyRevision: number;
+  byId: string;
+  at: string;
+  reopened: { reason: string; byId: string; at: string } | null;
+}
+
+export interface IncidentCorrectionRow {
+  id: string;
+  status: 'requested' | 'approved' | 'rejected';
+  reason: string;
+  before: IncidentWords;
+  after: IncidentWords;
+  requestedById: string;
+  requestedAt: string;
+  decidedById: string | null;
+  decidedAt: string | null;
+  note: string;
+}
+
+export type CaseEventRow = Omit<CaseEvent, 'by'> & { byId: string };
+
+/** What happened, in the words of the person who reported it. Corrections stand beside it. */
+export interface IncidentRow {
+  id: string;
+  occurredOn: string;
+  subjectId: string | null;
+  lessonId: string | null;
+  /** The name of the lesson then. A later routine does not change it. */
+  lesson: LocalizedText | null;
+  category: DisciplineCategory;
+  description: string;
+  evidence: DisciplineEvidence | null;
+  reportedById: string;
+  reportedAt: string;
+}
+
+/**
+ * One case for each incident. The incident never changes; everything else is added to it. Class,
+ * shift, campus and year follow from the section the student was in on the day of the incident.
+ */
+export interface DisciplineCaseRow {
+  id: string;
+  version: number;
+  reference: string;
+  studentId: string;
+  enrollmentId: string;
+  roll: number;
+  sectionId: string;
+  incident: IncidentRow;
+  state: CaseState;
+  level: number;
+  reviewBy: string;
+  tasks: CorrectiveTaskRow[];
+  interventions: InterventionRow[];
+  contacts: GuardianContactRow[];
+  meetings: GuardianMeetingRow[];
+  resolutions: CaseResolutionRow[];
+  corrections: IncidentCorrectionRow[];
+  /** Every step, oldest first. Nothing here is edited or removed. */
+  events: CaseEventRow[];
+}
+
+export interface ClearanceRow {
+  studentId: string;
+  version: number;
+  /** The active cases that were looked at. Another one asks for a new review. */
+  basis: string;
+  events: {
+    kind: 'review_started' | 'cleared' | 'restricted' | 'overridden';
+    at: string;
+    byId: string;
+    reason: string;
+    policyRevision: number;
+  }[];
+}
+
+/** What was sent under a key, in one fixed form, and the record it led to. */
+export interface SentRequestRow {
+  key: string;
+  byId: string;
+  print: string;
+  recordId: string;
+}
+
+export interface DisciplineData {
+  disciplineCases: DisciplineCaseRow[];
+  clearances: ClearanceRow[];
+  disciplineRequests: SentRequestRow[];
+}
+
 /** What is saved of a master record. The rest is worked out from the other records. */
 export type Saved<T> = Omit<T, 'dependents' | 'locked'>;
 
@@ -470,7 +657,8 @@ export interface StudentData {
   promotions: PromotionRow[];
 }
 
-export interface Dataset extends AcademicData, StudentData, PlanningData, TeachingData {
+export interface Dataset
+  extends AcademicData, StudentData, PlanningData, TeachingData, DisciplineData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;

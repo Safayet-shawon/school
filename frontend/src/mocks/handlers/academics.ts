@@ -616,6 +616,7 @@ const referenceReaders: readonly Permission[] = [
   ...studentReaders,
   'admissions.configure',
   'students.import',
+  'discipline.view',
 ];
 
 export const academicHandlers = [

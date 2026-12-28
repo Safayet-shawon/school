@@ -266,7 +266,17 @@ export type PlanningPermission =
   | 'attendance.report'
   | 'attendance_corrections.request'
   | 'attendance_corrections.decide'
-  | 'classroom.record';
+  | 'classroom.record'
+  | 'discipline.view'
+  | 'discipline.report'
+  | 'discipline.assign_tasks'
+  | 'discipline.verify'
+  | 'discipline.manage'
+  | 'discipline.escalate'
+  | 'discipline.meetings'
+  | 'discipline.resolve'
+  | 'discipline.export'
+  | 'discipline.clearance';
 
 /** Whether a permission reaches a section, or one subject of it when that is all someone teaches. */
 export const reachesCourse = (

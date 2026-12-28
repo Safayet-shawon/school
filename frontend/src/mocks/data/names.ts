@@ -97,4 +97,10 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   attendance_correction: { en: 'attendance correction', bn: 'হাজিরা সংশোধন' },
   classroom_record: { en: 'lesson record', bn: 'ক্লাসের বিবরণ' },
   homework_follow_up: { en: 'homework follow-up', bn: 'বাড়ির কাজের খোঁজ' },
+  discipline_case: { en: 'discipline case', bn: 'শৃঙ্খলা বিষয়ক কেস' },
+  discipline_task: { en: 'corrective task', bn: 'সংশোধনমূলক কাজ' },
+  guardian_contact: { en: 'message to guardians', bn: 'অভিভাবকের কাছে বার্তা' },
+  guardian_meeting: { en: 'guardian meeting', bn: 'অভিভাবক সভা' },
+  clearance_review: { en: 'clearance review', bn: 'অনাপত্তি পর্যালোচনা' },
+  discipline_export: { en: 'discipline export', bn: 'শৃঙ্খলা তথ্য এক্সপোর্ট' },
 };

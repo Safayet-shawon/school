@@ -29,4 +29,9 @@ export const limits = {
   studentNote: 200,
   /** Students in one register. */
   register: 300,
+  /** What happened, as a teacher reports it. */
+  incident: 1000,
+  correctiveTask: 500,
+  /** Where the school keeps a piece of evidence. Never a file or an address. */
+  evidenceReference: 60,
 } as const;

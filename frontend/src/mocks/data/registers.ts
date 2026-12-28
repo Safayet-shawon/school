@@ -277,6 +277,8 @@ const acting: ReadonlySet<PlanningPermission> = new Set([
   'attendance.submit',
   'attendance_corrections.request',
   'classroom.record',
+  'discipline.report',
+  'discipline.verify',
 ]);
 
 /** Whether someone's own part in a course was taken away, whatever a routine still says. */
@@ -670,7 +672,7 @@ const nextId = (data: Dataset, prefix: string) => `${prefix}_new_${(data.created
  * the account is not suspended, and it still holds the role of a guardian. Asked again for every
  * message, because each of the three can end between two of them.
  */
-const guardiansOf = (data: Dataset, studentId: string) =>
+export const guardiansOf = (data: Dataset, studentId: string) =>
   new Set(
     data.guardianLinks.flatMap((link) => {
       const member =

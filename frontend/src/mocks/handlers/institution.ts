@@ -206,6 +206,10 @@ export const institutionHandlers = [
     const body = await bodyOf<PolicyUpdate>(info.request);
     return context.change((data) => {
       const newest = data.policies[kind][0]!;
+      // Somebody who only knows the counted steps must not wipe out the levels by leaving them out.
+      const kept = newest.discipline?.warnings;
+      const inherits = kind === 'discipline' && body.discipline && !body.discipline.warnings;
+      if (inherits && kept) body.discipline = { ...body.discipline!, warnings: kept };
       if (newest.revision !== body.expectedRevision) return stale();
       const fields = policyProblems(kind, body);
       // A rule never reaches back: what was decided under the old one stays decided.
