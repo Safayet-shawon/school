@@ -4,24 +4,24 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 
 ## Phases
 
-| Phase | Scope                                   | Status         |
-| ----- | --------------------------------------- | -------------- |
-| 00    | Foundation and design system            | Approved       |
-| 01    | School administration                   | Approved       |
-| 02    | Admission and student management        | Approved       |
-| 03    | Academic management                     | Approved       |
-| 04    | Teacher panel                           | In development |
-| 05    | Discipline management                   | Not started    |
-| 06    | Examination management                  | Not started    |
-| 07    | Student and guardian portals            | Not started    |
-| 08    | Finance and accounting                  | Not started    |
-| 09    | Inventory, procurement and POS          | Not started    |
-| 10    | HR and staff management                 | Not started    |
-| 11    | Approved campus services                | Not started    |
-| 12    | AI features                             | Not started    |
-| 13    | Leadership and communication            | Not started    |
-| 14    | Zerosoft26 SaaS administration          | Not started    |
-| 15    | Final integration and quality assurance | Not started    |
+| Phase | Scope                                   | Status                         |
+| ----- | --------------------------------------- | ------------------------------ |
+| 00    | Foundation and design system            | Approved                       |
+| 01    | School administration                   | Approved                       |
+| 02    | Admission and student management        | Approved                       |
+| 03    | Academic management                     | Approved                       |
+| 04    | Teacher panel                           | Approved                       |
+| 05    | Discipline management                   | Waiting for independent review |
+| 06    | Examination management                  | Not started                    |
+| 07    | Student and guardian portals            | Not started                    |
+| 08    | Finance and accounting                  | Not started                    |
+| 09    | Inventory, procurement and POS          | Not started                    |
+| 10    | HR and staff management                 | Not started                    |
+| 11    | Approved campus services                | Not started                    |
+| 12    | AI features                             | Not started                    |
+| 13    | Leadership and communication            | Not started                    |
+| 14    | Zerosoft26 SaaS administration          | Not started                    |
+| 15    | Final integration and quality assurance | Not started                    |
 
 Each phase starts only after the previous one is approved. Modules not listed here need confirmation first.
 
@@ -41,6 +41,22 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 05 contains
+
+| Part             | What works                                                                                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reporting        | A teacher reports an incident for a student of an own class: when, in which lesson, what happened, where evidence is kept, a corrective task and a review date |
+| Corrective tasks | Work with a reviewer and a class. It waits on the page of that lesson, and somebody says whether it is completed, not completed or reviewed later              |
+| Four levels      | Subject teacher, class teacher, assistant head, principal. A case moves up only when a rule gives a reason and a person decides it                             |
+| Support          | Counselling, mentoring, another seat, help with learning or a behaviour plan, with a result                                                                    |
+| Guardians        | A message, an acknowledgement, and a meeting that is asked for, scheduled, confirmed, held and written down                                                    |
+| Leadership       | Queues for the assistant head's shift and for the principal, with only the steps each may take                                                                 |
+| History          | Every step with time, person, reason and old and new values. Decisions are numbered, and corrections keep the first words                                      |
+| Reports          | A week, a month or own dates, by campus, shift, class, section, state and level, and a file for Excel                                                          |
+| Clearance        | Which students need a second look before examinations. A person decides. Phase 06 reads the answer                                                             |
+
+It stops there on purpose. A warning never suspends, excludes or keeps a student from an examination by itself. Examinations and admit cards belong to Phase 06, the full pages for students and guardians to Phase 07 and the dashboard for leadership to Phase 13. No SMS, email or file leaves or enters the app.
 
 ## What Phase 04 contains
 

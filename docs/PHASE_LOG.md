@@ -1,8 +1,127 @@
 # Phase log
 
+## Phase 05: Discipline Management, Corrective Tasks and Guardian Meetings
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/05-discipline-management`, started from the merge of Phase 04 at `274f017`. Nothing is merged or deployed, and Phase 06 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                   |
+| ----- | ----------------------------------------------------------------------------------------------- |
+| 05-A  | Contract, records, permissions, and the four levels as a new part of the versioned policy       |
+| 05-B  | The workspace of a teacher and the report of an incident                                        |
+| 05-C  | Corrective tasks, the class for their review, and verification on the page of the lesson        |
+| 05-D  | Cases for the class teacher: reviews, support, and passing on                                   |
+| 05-E  | Four levels, worked out from the records, with reasons and without gaps                         |
+| 05-F  | Messages to guardians, acknowledgements and meetings                                            |
+| 05-G  | Queues for the assistant head and the principal                                                 |
+| 05-H  | The history of a case, numbered decisions, corrections, and the overview in the student profile |
+| 05-I  | Reports, download and clearance                                                                 |
+| 05-J  | Links from classes, notifications, menus and search, tests, previews and documents              |
+
+The rules are in [API contracts](API_CONTRACTS.md#discipline-and-student-support-the-rules), who may do what in [Permissions](PERMISSIONS.md#discipline-and-student-support), and how the records belong together in [Architecture](ARCHITECTURE.md#discipline-and-student-support).
+
+### Decisions
+
+| Decision                                                                               | Reason                                                                           |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Screens speak of support cases                                                         | The aim is to help a student. The word discipline stays in reports and policies  |
+| One incident opens one case                                                            | A level then always has one clear cause                                          |
+| The older count of incidents stays as it was                                           | A school may already rely on it. It is shown as a suggestion and decides nothing |
+| Stars show only active warnings                                                        | A resolved case says how far it went, without stars                              |
+| Work nobody looked at has not failed                                                   | A student must not suffer because a review was forgotten                         |
+| Silence of a guardian changes nothing                                                  | It says nothing about the student                                                |
+| A teacher of one subject sees the incident and the work, not the talks with the family | They need no more to do their part                                               |
+| A sample policy can never restrict a student                                           | The school has not approved it                                                   |
+| Deadlines already set do not move with a new policy                                    | People planned by them                                                           |
+
+### Changes to approved parts
+
+- The contract adds `/discipline`, `/me/discipline` and `/students/{studentId}/discipline`, and an optional `warnings` in the discipline policy.
+- Demo data has one more person: Nurjahan Begum, assistant head of the morning shift.
+- Class page: a card for corrective work. Student profile: a tab. The note there that discipline comes later is gone.
+- The question before leaving an unsaved form moved from the routine builder to `shared/forms`, so both use one.
+- The demo keeps its records under a new version, so saved demo changes start again once.
+
+### Policies the school has to confirm
+
+Every value is a sample and marked as one on screen.
+
+- Who handles each level, and the days for a review: 3, 5, 5 and 7
+- Which reasons let a case move up, and how often a review can be put off (2)
+- From which level guardians are told (2), and the 3 days for an answer
+- How long a warning runs after a case is resolved (30 days)
+- From which level clearance asks for a review (3), who decides, and whether a restriction is ever allowed (now: no)
+- Whether a level may be left out, and by whom (now: no)
+- Whether a class without a class teacher goes to the assistant head
+- The kinds of incidents and of support, and how long records are kept
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+Run on one Windows computer.
+
+| Check                                                         | Result                                                                                                                                                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types, lint without warnings, formatting, generated API types | Pass                                                                                                                                                          |
+| Unit and contract tests                                       | 962 of 962. Phase 04 had 854, and none was removed or weakened                                                                                                |
+| Production build with demo data                               | Pass                                                                                                                                                          |
+| Live build                                                    | Pass. 218 browser files without demo data or mock routes                                                                                                      |
+| Browser tests in Chrome                                       | 388 of 389 in the full run. One page did not open because the network of the computer changed at that moment (`ERR_NETWORK_CHANGED`). It passed when repeated |
+| Firefox and WebKit                                            | 18 of 19. One fails in WebKit on Windows, see below                                                                                                           |
+| Accessibility and widths                                      | 17 new page addresses in both languages: Axe, and 360, 390, 768, 1024 and 1440px without overflow                                                             |
+
+**The one that fails:** dragging a lesson in the routine builder, in WebKit on Windows. It fails there every time, and in the same way with the code of Phase 04 at `274f017`, so Phase 05 did not cause it. Earlier phases ran WebKit only on GitHub, on Linux. The run there decides.
+
+The whole way of a case is tested on desktop and phone: report, corrective work, review in the next class, not completed, class teacher, assistant head, message and meeting with the guardian, principal, resolution, history and clearance.
+
+A first run with four browsers at once overloaded the computer, and an older test ran out of time. It was stopped, and the full run used two.
+
+### Performance
+
+`scripts/measure.mjs` on a simulated phone, as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use.
+
+| Page                          | LCP   | Buttons respond | Tap    | Layout shift | Script |
+| ----------------------------- | ----- | --------------- | ------ | ------------ | ------ |
+| Cases of a teacher, English   | 2.0 s | 4.0 s           | 72 ms  | 0.000        | 288 KB |
+| Cases of a teacher, Bangla    | 1.9 s | 4.3 s           | 80 ms  | 0.001        | 288 KB |
+| Cases for leadership, English | 2.1 s | 3.9 s           | 152 ms | 0.000        | 288 KB |
+
+As in the phases before, buttons respond about two seconds after the page can be read.
+
+### Known limitations
+
+- **It does not protect anything.** The mock API shows how the rules behave. A backend has to enforce them, with transactions, unique keys and its own audit.
+- **Nothing happens by itself.** Overdue reviews are shown when somebody looks. A backend would send reminders.
+- **The clock of the demo stands still**, so dates that pass can be seen in tests, not on screen.
+- **Messages** appear in the app only. A guardian without an account cannot be reached here.
+- **Free text** is not checked for names of other students. The form asks for it, and people have to read it.
+- **Class teachers** have no page for reports. The API answers for their own section.
+- **Students** see nothing yet. What they may read is for Phase 07.
+- The case texts of the demo are in English only, as a person would have typed them.
+- WebKit is the engine of Safari, but not Safari itself, and no real phone was used.
+
+### Previews
+
+Synthetic data only. Desktop is 1440px wide and mobile 390px.
+
+| Desktop, English                                                                       |                                                                                 |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Cases of a teacher](previews/phase-05/cases-desktop-en.png)                          | ![Reporting an incident](previews/phase-05/report-desktop-en.png)               |
+| ![Corrective work on the page of a lesson](previews/phase-05/classroom-desktop-en.png) | ![A case for the class teacher](previews/phase-05/case-desktop-en.png)          |
+| ![What a guardian reads](previews/phase-05/guardian-desktop-en.png)                    | ![The queue of the assistant head](previews/phase-05/leadership-desktop-en.png) |
+| ![A case for the principal](previews/phase-05/decision-desktop-en.png)                 | ![Clearance review](previews/phase-05/clearance-desktop-en.png)                 |
+| ![Reports](previews/phase-05/figures-desktop-en.png)                                   | ![Overview in the student profile](previews/phase-05/student-desktop-en.png)    |
+
+| Mobile, Bangla                                                     |                                                                                |                                                                                       |                                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![Cases of a teacher](previews/phase-05/cases-mobile-bn.png)       | ![Reporting an incident](previews/phase-05/report-mobile-bn.png)               | ![Corrective work on the page of a lesson](previews/phase-05/classroom-mobile-bn.png) | ![A case for the class teacher](previews/phase-05/case-mobile-bn.png) |
+| ![What a guardian reads](previews/phase-05/guardian-mobile-bn.png) | ![The queue of the assistant head](previews/phase-05/leadership-mobile-bn.png) | ![A case for the principal](previews/phase-05/decision-mobile-bn.png)                 | ![Clearance review](previews/phase-05/clearance-mobile-bn.png)        |
+| ![Reports](previews/phase-05/figures-mobile-bn.png)                | ![Overview in the student profile](previews/phase-05/student-mobile-bn.png)    |                                                                                       |                                                                       |
+
 ## Phase 04: Teacher Panel, Attendance and Smart Classroom
 
-Status: **implemented and corrected after a first independent review. Waiting for the next review. Not approved.** On branch `phase/04-teacher-panel`, started from the merge of Phase 03 at `6e17a02`. Nothing is merged or deployed, and Phase 05 has not started.
+Status: **approved and merged** into `main` at `274f017`. The branch `phase/04-teacher-panel` started from `6e17a02`.
 
 ### Completed
 

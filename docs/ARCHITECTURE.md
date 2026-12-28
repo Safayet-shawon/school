@@ -164,17 +164,38 @@ Homework (Phase 03) ── follow-up ── student marks
 
 For a future PostgreSQL schema: `attendance_session` (unique on lesson and date), `attendance_entry`, `attendance_event`, `attendance_correction`, `correction_change`, `lesson_record`, `homework_follow_up`, each with `institution_id`. Submitting and approving need one transaction, with a unique key for the submission and for each notice of guardian, student and date.
 
+## Discipline and student support
+
+```
+Incident ── opens ── Case (level 1 to 4, open or resolved, review date)
+   │                   ├── Corrective task ── lesson for the review ── verifications (never changed)
+   └── corrections     ├── Support ── result
+       (first words    ├── Message to guardians ── acknowledgements
+        stay)          ├── Meeting ── requested, scheduled, confirmed, held
+                       ├── Resolution 1, 2 … ── opened again
+                       └── Events ── the history
+Student ── active warning, clearance: worked out from the cases, with the policy in force
+```
+
+- **Two counts that mean different things.** The policy of Phase 01 counted incidents within some days and suggested a step. It works as before and decides nothing. The four levels are a new, optional part of the same versioned policy (`warnings`). A school whose policy has none cannot report yet, and older versions stay valid.
+- **The warning is not saved.** It is the highest level among open cases, and those resolved within the days the policy names. The number of incidents only grows.
+- **The class for a review** follows from the published routine and the calendar, asked again on every request. If that lesson is cancelled, falls on a day off or left the routine, the next lesson of the subject takes its place.
+- **Rules** are in `src/mocks/data/discipline.ts`, figures and clearance in `src/mocks/data/discipline-reports.ts`. They stand in for the backend. The API says which steps are possible (`may`), and screens show only those.
+- **`shared/discipline`** holds the pages for teachers, the office and leadership. The page for guardians is in `sections/guardian`.
+
+For a future PostgreSQL schema: `discipline_incident`, `discipline_case`, `corrective_task`, `task_verification`, `case_event`, `intervention`, `guardian_contact`, `contact_acknowledgement`, `guardian_meeting`, `case_resolution`, `incident_correction`, `clearance_step`, `sent_request`, each with `institution_id`. Events, verifications and resolutions only ever get new rows; the database user may not change or delete them. Unique keys: the submission key for each institution, one open task and one waiting message for a case, one step to a level each time a case is opened, one notice for each guardian and message. Every step needs one transaction with a lock on the case and its audit record.
+
 ## Boundaries prepared for the backend
 
-| Concern           | Where it connects                                                             |
-| ----------------- | ----------------------------------------------------------------------------- |
-| Authentication    | `/auth/*` and `/session` in the contract; `platform/session`                  |
-| Tenant isolation  | `/institution`; the backend scopes every query by the resolved tenant         |
-| Authorisation     | 403 with code `forbidden`; the backend decides                                |
-| Audit logging     | The backend writes records with each change; `/audit` lists them              |
-| Files             | Not started. Plan: private storage with short-lived links                     |
-| Guardian identity | `POST /guardian-links/{linkId}/verification` records a decision a person made |
-| Messages          | None leaves the app. Guardians read about an absence in their notifications   |
+| Concern           | Where it connects                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Authentication    | `/auth/*` and `/session` in the contract; `platform/session`                            |
+| Tenant isolation  | `/institution`; the backend scopes every query by the resolved tenant                   |
+| Authorisation     | 403 with code `forbidden`; the backend decides                                          |
+| Audit logging     | The backend writes records with each change; `/audit` lists them                        |
+| Files             | Not started. Plan: private storage with short-lived links                               |
+| Guardian identity | `POST /guardian-links/{linkId}/verification` records a decision a person made           |
+| Messages          | None leaves the app. Guardians read about an absence, a message or a meeting in the app |
 
 ## Conventions
 

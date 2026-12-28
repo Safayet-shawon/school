@@ -1,6 +1,6 @@
 # Zerosoft26 School OS
 
-A multi-tenant, white-label school operating system. It is at **Phase 04: Teacher Panel, Attendance and Smart Classroom**, in development. The frontend runs today on fictional data. The backend has not been started.
+A multi-tenant, white-label school operating system. It is at **Phase 05: Discipline Management, Corrective Tasks and Guardian Meetings**, waiting for independent review. The frontend runs today on fictional data. The backend has not been started.
 
 ## What is where
 
@@ -36,24 +36,27 @@ corepack pnpm dev
 
 Open <http://localhost:3000>. On the sign-in page, choose an account under **Demo sign-in** and the form fills itself in. Inside the app, the dashed **Demo** button switches account, school and network condition.
 
-| To see                              | Do this                                          |
-| ----------------------------------- | ------------------------------------------------ |
-| The School Administration overview  | Sign in as School administrator                  |
-| Applying for admission as a family  | `/en/admission`, without signing in              |
-| A review and a decision             | Admission → Applications, as Farhana Sultana     |
-| Review without the right to decide  | Demo → account → Rubina Haque                    |
-| A student's own record              | Demo → account → Tahmid Rahman                   |
-| A guardian's linked children        | Demo → account → Shirin Rahman                   |
-| A routine with conflicts to correct | Routine builder → Class 11, Section A            |
-| A substitute teacher                | Substitute teachers → choose a day and a lesson  |
-| A teacher's day and attendance      | Demo → account → Nasrin Jahan                    |
-| Deciding about a correction         | Attendance → Corrections, as Farhana Sultana     |
-| A teacher's own routine             | Demo → account → Nasrin Jahan → Routines         |
-| Another school's branding           | Demo → School                                    |
-| Loading, failure and empty states   | Demo → Network                                   |
-| What a delegated administrator sees | Demo → account → Kamrul Hasan                    |
-| Bangla                              | The language button, or change `/en` to `/bn`    |
-| Every component                     | Demo → Component showcase (`/en/dev/components`) |
+| To see                              | Do this                                           |
+| ----------------------------------- | ------------------------------------------------- |
+| The School Administration overview  | Sign in as School administrator                   |
+| Applying for admission as a family  | `/en/admission`, without signing in               |
+| A review and a decision             | Admission → Applications, as Farhana Sultana      |
+| Review without the right to decide  | Demo → account → Rubina Haque                     |
+| A student's own record              | Demo → account → Tahmid Rahman                    |
+| A guardian's linked children        | Demo → account → Shirin Rahman                    |
+| A routine with conflicts to correct | Routine builder → Class 11, Section A             |
+| A substitute teacher                | Substitute teachers → choose a day and a lesson   |
+| A teacher's day and attendance      | Demo → account → Nasrin Jahan                     |
+| Deciding about a correction         | Attendance → Corrections, as Farhana Sultana      |
+| Reporting an incident               | Demo → account → Sadia Afrin → Support cases      |
+| A case waiting for the shift head   | Demo → account → Nurjahan Begum → Student support |
+| A decision of the principal         | Demo → account → Mahbub Alam → Student support    |
+| A teacher's own routine             | Demo → account → Nasrin Jahan → Routines          |
+| Another school's branding           | Demo → School                                     |
+| Loading, failure and empty states   | Demo → Network                                    |
+| What a delegated administrator sees | Demo → account → Kamrul Hasan                     |
+| Bangla                              | The language button, or change `/en` to `/bn`     |
+| Every component                     | Demo → Component showcase (`/en/dev/components`)  |
 
 Demo changes are saved for your browser and survive a reload. **Demo → Reset demo data** starts again. Do not type real names or details: the records are plain files in `frontend/.demo-data`.
 
