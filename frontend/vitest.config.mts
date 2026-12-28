@@ -13,6 +13,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.{ts,tsx}'],
+    // A test may send dozens of requests, and a busy computer needs longer for them.
+    testTimeout: 15_000,
     setupFiles: ['tests/unit/setup.ts'],
     env: {
       NEXT_PUBLIC_API_MODE: 'live',

@@ -18,6 +18,7 @@ import type {
 } from './services/planning';
 import type { RecordKey, RecordQuery } from './services/records';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
+import type { AttendanceQuery, CorrectionQuery, RegisterQuery } from './services/teaching';
 import type { ShiftFilter } from './types';
 
 /**
@@ -110,6 +111,22 @@ export const queryKeys = (context: string) => {
         calendar: (query: DayRange) => [...admin, 'planning', 'calendar', query] as const,
         lessonPlans: (query: PlanQuery) => [...admin, 'planning', 'lesson-plans', query] as const,
         homework: (query: HomeworkQuery) => [...admin, 'planning', 'homework', query] as const,
+      },
+      /** Attendance and what teachers do in class. They rest on the routine and the students. */
+      teaching: {
+        day: [...admin, 'teaching', 'day'] as const,
+        classes: [...admin, 'teaching', 'classes'] as const,
+        class: (sectionId: string) => [...admin, 'teaching', 'classes', sectionId] as const,
+        classroom: (lessonId: string) => [...admin, 'teaching', 'classroom', lessonId] as const,
+        followUp: (homeworkId: string) => [...admin, 'teaching', 'follow-up', homeworkId] as const,
+        registers: (query: RegisterQuery) => [...admin, 'teaching', 'registers', query] as const,
+        register: (sessionId: string) => [...admin, 'teaching', 'register', sessionId] as const,
+        corrections: (query: CorrectionQuery) =>
+          [...admin, 'teaching', 'corrections', query] as const,
+        daily: (date: string) => [...admin, 'teaching', 'daily', date] as const,
+        summary: (query: AttendanceQuery) => [...admin, 'teaching', 'summary', query] as const,
+        student: (studentId: string, query: AttendanceQuery) =>
+          [...admin, 'teaching', 'student', studentId, query] as const,
       },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */

@@ -1,9 +1,9 @@
 import type {
-  Achievement,
   AcademicSession,
-  AdmissionCycleInput,
   AcademicYear,
+  Achievement,
   ActivityEntry,
+  AdmissionCycleInput,
   ApplicantDetails,
   ApplicationEvent,
   ApplicationStatus,
@@ -11,12 +11,18 @@ import type {
   Approval,
   Assessment,
   AssignmentRecord,
+  AttendanceCheckpoint,
+  AttendanceCorrection,
+  AttendanceEvent,
+  AttendanceStatus,
+  AttendanceValue,
   AuditRecord,
   AvailabilityInput,
   CalendarEvent,
   Campus,
   ClassGroup,
   ClassLevel,
+  ClassroomRecordInput,
   CoverStatus,
   CurriculumStatus,
   CycleStatus,
@@ -27,10 +33,12 @@ import type {
   GuardianLink,
   HomeworkAmendment,
   HomeworkInput,
+  HomeworkMark,
   ImportRun,
   InformationRequest,
   InstitutionSettings,
   LessonPlanInput,
+  LocalizedText,
   Member,
   Notice,
   PeriodTemplateInput,
@@ -207,6 +215,120 @@ export interface PlanningData {
   homework: HomeworkRow[];
 }
 
+/** One student in a register. What is not said about them is left out. */
+export interface RegisterEntryRow {
+  studentId: string;
+  enrollmentId: string;
+  roll: number;
+  status: AttendanceStatus;
+  minutesLate?: number;
+  leftAt?: string;
+  note?: string;
+}
+
+export interface RegisterChangeRow {
+  studentId: string;
+  before: AttendanceValue;
+  after: AttendanceValue;
+}
+
+export interface RegisterEventRow {
+  kind: AttendanceEvent['kind'];
+  at: string;
+  byId: string;
+  reason: string;
+  changes: RegisterChangeRow[];
+}
+
+/**
+ * A register someone has started. It has the ID of its lesson, so a lesson never has two.
+ * Everything about the lesson is written down with it: a routine, a teacher or a rule that
+ * changes later does not change what was recorded.
+ */
+export interface RegisterRow {
+  id: string;
+  version: number;
+  state: 'draft' | 'submitted';
+  date: string;
+  yearId: string;
+  sectionId: string;
+  subjectId: string;
+  shiftId: string;
+  roomId: string | null;
+  timetableId: string | null;
+  checkpoint: AttendanceCheckpoint;
+  official: boolean;
+  regularTeacherId: string | null;
+  teacherId: string | null;
+  substitute: boolean;
+  period: LocalizedText;
+  startsAt: string;
+  endsAt: string;
+  policyRevision: number;
+  /** The students of the section on that date. Fixed once the register is submitted. */
+  entries: RegisterEntryRow[];
+  savedById: string;
+  savedAt: string;
+  submittedById: string | null;
+  submittedAt: string | null;
+  submissionKey: string | null;
+  /** What was sent with that key, in one fixed form. It never changes, also not by a correction. */
+  submissionPrint: string | null;
+  events: RegisterEventRow[];
+}
+
+export interface AttendanceCorrectionRow {
+  id: string;
+  version: number;
+  status: AttendanceCorrection['status'];
+  registerId: string;
+  reason: string;
+  changes: RegisterChangeRow[];
+  requestedById: string;
+  requestedAt: string;
+  decidedById: string | null;
+  decidedAt: string | null;
+  note: string;
+}
+
+/** Who was told about an absence. One line for each guardian, child and date, and never two. */
+export interface AbsenceNoticeRow {
+  date: string;
+  studentId: string;
+  userId: string;
+  registerId: string;
+}
+
+export type ClassroomRecordRow = Omit<ClassroomRecordInput, 'version'> & {
+  lessonId: string;
+  version: number;
+  date: string;
+  startsAt: string;
+  sectionId: string;
+  subjectId: string;
+  teacherId: string;
+  curriculumId: string | null;
+  savedAt: string;
+};
+
+export interface HomeworkFollowUpRow {
+  homeworkId: string;
+  version: number;
+  reviewed: boolean;
+  savedById: string;
+  savedAt: string;
+  marks: { studentId: string; mark: HomeworkMark; note: string }[];
+}
+
+/** What happens in the classroom. The lessons themselves follow from the published routines. */
+export interface TeachingData {
+  registers: RegisterRow[];
+  corrections: AttendanceCorrectionRow[];
+  absenceNotices: AbsenceNoticeRow[];
+  classroomRecords: ClassroomRecordRow[];
+  followUps: HomeworkFollowUpRow[];
+}
+
 /** What is saved of a master record. The rest is worked out from the other records. */
 export type Saved<T> = Omit<T, 'dependents' | 'locked'>;
 
@@ -348,7 +470,7 @@ export interface StudentData {
   promotions: PromotionRow[];
 }
 
-export interface Dataset extends AcademicData, StudentData, PlanningData {
+export interface Dataset extends AcademicData, StudentData, PlanningData, TeachingData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;

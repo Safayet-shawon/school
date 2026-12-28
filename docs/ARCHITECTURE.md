@@ -144,6 +144,26 @@ Class + subject + year ── Syllabus version ── chapters ── topics
 
 For a future PostgreSQL schema: `period_template`, `period`, `availability`, `weekly_need`, `timetable`, `timetable_entry`, `cover_assignment`, `curriculum`, `chapter`, `topic`, `progress_line`, `lesson_plan`, `homework`, `homework_amendment`, each with `institution_id`. An exclusion constraint on section and date range prevents two versions in force. Teachers and rooms across sections need a check in the same transaction with a lock for the year, because times come from another table. No database exists yet.
 
+## Teaching and attendance
+
+```
+Published routine ── on a date ── Lesson ── Register ── entries (student, status, minutes, left at)
+        │                           │           ├── policy revision it was taken by
+        │                           │           ├── events: started, submitted, corrected
+        │                           │           └── Correction ── changes, reason, decision
+        │                           └── Lesson record ── chapter, topics, what was taught
+Homework (Phase 03) ── follow-up ── student marks
+```
+
+- **Lessons are not saved.** They follow from the routine, as in Phase 03. A register or a lesson record is saved only once somebody writes it, under the ID of the lesson.
+- **Nothing is kept twice.** Students come from the enrollments, plans and homework from Phase 03, times from the period plan. Dashboard, class, classroom and reports count the same registers.
+- **Rules** are in `src/mocks/rules/attendance.ts` (counting) and `src/mocks/data/registers.ts` (steps, access, corrections). They stand in for the backend.
+- **`shared/attendance`** holds taking, reading, correcting and reporting, for teachers and the office. **`shared/teaching`** holds reads and the homework follow-up. The pages of a teacher are in `sections/teacher`.
+- **Unsaved marks** use the drafts of Phase 03: for one person at one school, in the memory of the tab, tied to the version they began with.
+- **The figures on `/admin`** are still the prepared ones of Phase 00. `/admin/attendance` counts registers. A backend serves both from the registers.
+
+For a future PostgreSQL schema: `attendance_session` (unique on lesson and date), `attendance_entry`, `attendance_event`, `attendance_correction`, `correction_change`, `lesson_record`, `homework_follow_up`, each with `institution_id`. Submitting and approving need one transaction, with a unique key for the submission and for each notice of guardian, student and date.
+
 ## Boundaries prepared for the backend
 
 | Concern           | Where it connects                                                             |
@@ -154,7 +174,7 @@ For a future PostgreSQL schema: `period_template`, `period`, `availability`, `we
 | Audit logging     | The backend writes records with each change; `/audit` lists them              |
 | Files             | Not started. Plan: private storage with short-lived links                     |
 | Guardian identity | `POST /guardian-links/{linkId}/verification` records a decision a person made |
-| Messages          | None is sent. Applications list what a family would have been told            |
+| Messages          | None leaves the app. Guardians read about an absence in their notifications   |
 
 ## Conventions
 

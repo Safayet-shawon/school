@@ -3,17 +3,14 @@ import type { ReactNode } from 'react';
 import { MoreMessages } from '@/i18n/more-messages';
 import { WorkspaceLayout } from '@/shared/shell/workspace-layout';
 
-/**
- * Phase 04 builds this workspace. Until then it holds what planning already knows about
- * a teacher: the routine, the syllabus and the plans.
- */
+/** Everything a teacher works with. The shell brings the menu and checks who may be here. */
 export default async function TeacherLayout({ children }: { children: ReactNode }) {
-  const { Planning, Admin } = await getMessages();
+  const { Planning, Teaching, Admin } = await getMessages();
   // The shared parts of a record screen find their words here. The rest stays behind.
   const { common, status, errors } = Admin;
   return (
     <WorkspaceLayout slug="teacher">
-      <MoreMessages messages={{ Planning, Admin: { common, status, errors } }}>
+      <MoreMessages messages={{ Planning, Teaching, Admin: { common, status, errors } }}>
         {children}
       </MoreMessages>
     </WorkspaceLayout>

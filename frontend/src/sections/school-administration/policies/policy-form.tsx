@@ -187,6 +187,51 @@ function AttendanceFields() {
         }))}
       />
       <CheckField name="attendance.lateCountsAsPresent" label={t('lateCountsAsPresent')} />
+      <TwoColumns>
+        <SelectField
+          name="attendance.officialCheckpoint"
+          label={t('officialCheckpoint')}
+          required
+          options={(['start_of_day', 'after_break'] as const).map((value) => ({
+            value,
+            label: t(`officialCheckpoint_${value}`),
+          }))}
+        />
+        <SelectField
+          name="attendance.excused"
+          label={t('excused')}
+          required
+          options={(['left_out', 'absent'] as const).map((value) => ({
+            value,
+            label: t(`excused_${value}`),
+          }))}
+        />
+      </TwoColumns>
+      <div className="grid gap-2">
+        <CheckField name="attendance.secondCheckpoint" label={t('secondCheckpoint')} />
+        <p className="text-caption text-ink-muted">{t('secondCheckpointHint')}</p>
+      </div>
+      <CheckField name="attendance.lessonAttendance" label={t('lessonAttendance')} />
+      <CheckField name="attendance.trackEarlyExit" label={t('trackEarlyExit')} />
+      <CheckField name="attendance.tellGuardians" label={t('tellGuardians')} />
+      <TwoColumns>
+        <NumberField
+          name="attendance.opensBeforeMinutes"
+          label={t('opensBeforeMinutes')}
+          hint={t('opensHint')}
+        />
+        <NumberField
+          name="attendance.submitWithinDays"
+          label={t('submitWithinDays')}
+          hint={t('submitHint')}
+        />
+      </TwoColumns>
+      <DateField
+        name="attendance.registersFrom"
+        label={t('registersFrom')}
+        className="sm:max-w-xs"
+      />
+      <p className="-mt-3 text-caption text-ink-muted">{t('registersFromHint')}</p>
     </>
   );
 }

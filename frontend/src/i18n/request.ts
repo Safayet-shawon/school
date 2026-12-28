@@ -12,14 +12,16 @@ export default getRequestConfig(async ({ requestLocale }) => {
     { default: Admin },
     { default: records },
     { default: Planning },
+    { default: Teaching },
     { timeZone },
   ] = await Promise.all([
     import(`../../messages/${locale}.json`),
     import(`../../messages/administration/${locale}.json`),
     import(`../../messages/student-records/${locale}.json`),
     import(`../../messages/academic-planning/${locale}.json`),
+    import(`../../messages/teaching/${locale}.json`),
     getInstitution(),
   ]);
-  const messages = { ...base, Admin, Planning, ...records };
+  const messages = { ...base, Admin, Planning, Teaching, ...records };
   return { locale, messages, formats, timeZone };
 });

@@ -5,6 +5,7 @@ import { isTeacher } from '../rules/academics';
 import { audit } from './audit';
 import { actorName, plain } from './names';
 import {
+  calendarOn,
   dayPlan,
   lessonOver,
   lessonsOn,
@@ -214,8 +215,12 @@ export function settleCovers(
   }
 }
 
-/** Covers of classes that have no routine yet. They are still real lessons for whoever takes them. */
+/**
+ * Covers of classes that have no routine yet. They are still real lessons for whoever takes them,
+ * unless the school is closed on that date or its examinations pause the lessons.
+ */
 export function looseCovers(data: Dataset, day: string): (ScheduledLesson & { row: CoverRow })[] {
+  const { open, paused } = calendarOn(data, day);
   return data.covers
     .filter(
       (row) =>
@@ -245,7 +250,7 @@ export function looseCovers(data: Dataset, day: string): (ScheduledLesson & { ro
         startsAt: row.startsAt,
         endsAt: row.endsAt,
         over: lessonOver(row),
-        state: 'planned' as const,
+        state: open && !paused ? ('planned' as const) : ('paused' as const),
         cover: { id: row.id, teacher: personRef(data, row.teacherId) },
       };
     });

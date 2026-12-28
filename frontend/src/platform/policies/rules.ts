@@ -9,6 +9,7 @@ import type {
   PolicyKind,
   PolicyRevision,
 } from '@/api/types';
+import { isCalendarDay } from '@/shared/calendar-day';
 
 /**
  * The checks a policy must pass. The form uses them while someone types and the
@@ -78,6 +79,27 @@ const attendance = (policy: AttendancePolicy): Fields => {
   if (!whole(policy.absentAfterMinutes, 1, 480)) fields.absentAfterMinutes = 'number';
   else if (policy.absentAfterMinutes <= policy.lateAfterMinutes) {
     fields.absentAfterMinutes = 'before_late';
+  }
+  if (!whole(policy.opensBeforeMinutes, 0, 240)) fields.opensBeforeMinutes = 'number';
+  if (!whole(policy.submitWithinDays, 0, 60)) fields.submitWithinDays = 'number';
+  if (!isCalendarDay(policy.registersFrom)) fields.registersFrom = 'required';
+  // A choice nobody offered is refused, never read as one of the others.
+  const choices = {
+    countBy: ['day', 'session'],
+    officialCheckpoint: ['start_of_day', 'after_break'],
+    excused: ['left_out', 'absent'],
+  } as const;
+  for (const key of ['countBy', 'officialCheckpoint', 'excused'] as const) {
+    if (!(choices[key] as readonly string[]).includes(policy[key])) fields[key] = 'malformed';
+  }
+  for (const key of [
+    'lateCountsAsPresent',
+    'secondCheckpoint',
+    'lessonAttendance',
+    'trackEarlyExit',
+    'tellGuardians',
+  ] as const) {
+    if (typeof policy[key] !== 'boolean') fields[key] = 'malformed';
   }
   return fields;
 };

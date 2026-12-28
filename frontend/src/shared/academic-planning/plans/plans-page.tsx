@@ -22,6 +22,7 @@ import { PageHeader } from '@/shared/records/page-header';
 import { PageTabs } from '@/shared/records/page-tabs';
 import { addDays } from '@/shared/school-time';
 import { QueryView } from '@/shared/shell/query-view';
+import { followUpStates } from '@/shared/teaching/follow-up-badge';
 import { DateSteps } from '../date-steps';
 import { datesOf } from '../dates';
 import { MonthView, type MonthDay } from '../month-view';
@@ -36,7 +37,12 @@ const HomeworkForm = whenOpened(() =>
   import('./homework-form').then((module) => module.HomeworkForm),
 );
 
+const FollowUpForm = whenOpened(() =>
+  import('@/shared/teaching/follow-up-form').then((module) => module.FollowUpForm),
+);
+
 type Asked =
+  | { what: 'followUp'; homework: Homework }
   | { what: 'plan'; plan: LessonPlan | null; date?: string; course?: string }
   | {
       what: 'homework';
@@ -62,10 +68,13 @@ export function PlansPage() {
   });
   const show: Open = (asked) => setForm(({ key }) => ({ key: key + 1, open: true, asked }));
   const { asked } = form;
-  const dialog = {
+  const drawer = {
     open: form.open,
     onOpenChange: (open: boolean) => setForm((now) => ({ ...now, open })),
-    start: { course: asked.course, date: asked.date },
+  };
+  const dialog = {
+    ...drawer,
+    start: asked.what === 'followUp' ? {} : { course: asked.course, date: asked.date },
   };
   return (
     <>
@@ -102,7 +111,14 @@ export function PlansPage() {
                   },
                 ]}
               />
-              {asked.what === 'plan' ? (
+              {asked.what === 'followUp' ? (
+                <FollowUpForm
+                  key={`follow ${form.key}`}
+                  {...drawer}
+                  homeworkId={asked.homework.id}
+                  title={asked.homework.title}
+                />
+              ) : asked.what === 'plan' ? (
                 <LessonPlanForm
                   key={`plan ${form.key}`}
                   {...dialog}
@@ -300,11 +316,13 @@ const PlanRow = ({ plan, show }: { plan: LessonPlan; show: Open }) => (
 
 function HomeworkList({ options, mayAdd, show }: TabProps) {
   const t = useTranslations('Planning.plans');
+  const words = useTranslations('Planning.followUp');
   const common = useTranslations('Common');
   const view = useWindow(options);
   const filters = useCourseFilters(options);
   const kind = (['homework', 'classwork'] as const).find((item) => item === view.values.kind);
-  const query = useHomework({ ...view.query, kind });
+  const followUp = followUpStates.find((item) => item === view.values.followUp);
+  const query = useHomework({ ...view.query, kind, followUp });
   return (
     <PlanCard
       title={t('homeworkTab')}
@@ -319,6 +337,12 @@ function HomeworkList({ options, mayAdd, show }: TabProps) {
             { value: 'homework', label: t('homework') },
             { value: 'classwork', label: t('classwork') },
           ],
+        },
+        {
+          key: 'followUp',
+          label: words('filter'),
+          all: words('anyState'),
+          options: followUpStates.map((value) => ({ value, label: words(`state_${value}`) })),
         },
       ]}
       add={
@@ -350,6 +374,7 @@ function HomeworkList({ options, mayAdd, show }: TabProps) {
                   key={homework.id}
                   homework={homework}
                   onEdit={() => show({ what: 'homework', homework })}
+                  onFollowUp={() => show({ what: 'followUp', homework })}
                 />
               )}
             </Rows>
@@ -456,6 +481,7 @@ function DayPlans({ day, mayAdd, show }: { day: string; mayAdd: boolean; show: O
                   key={item.id}
                   homework={item}
                   onEdit={() => show({ what: 'homework', homework: item })}
+                  onFollowUp={() => show({ what: 'followUp', homework: item })}
                 />
               ))}
             </ul>

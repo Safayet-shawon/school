@@ -35,6 +35,8 @@ interface ProgressFormProps {
   sectionId: string;
   chapter: SyllabusChapter;
   progress: ChapterProgress;
+  /** What a lesson record says already. It is only filled in, never saved by itself. */
+  suggested?: Pick<Values, 'status' | 'topicIds' | 'lessonsTaught'>;
 }
 
 /** What a section has reached in one chapter. Every entry stays in its history. */
@@ -45,6 +47,7 @@ export function ProgressForm({
   sectionId,
   chapter,
   progress,
+  suggested,
 }: ProgressFormProps) {
   const t = useTranslations('Planning.syllabus');
   const localized = useLocalized();
@@ -64,10 +67,12 @@ export function ProgressForm({
       description={localized(chapter.title)}
       schema={schema}
       values={{
-        status: progress.status,
+        status: suggested?.status ?? progress.status,
         // Topics that a newer version of the syllabus dropped no longer count.
-        topicIds: progress.topicIds.filter((id) => chapter.topics.some((item) => item.id === id)),
-        lessonsTaught: progress.lessonsTaught,
+        topicIds: (suggested ?? progress).topicIds.filter((id) =>
+          chapter.topics.some((item) => item.id === id),
+        ),
+        lessonsTaught: (suggested ?? progress).lessonsTaught,
         note: '',
       }}
       onSubmit={async (values) => {

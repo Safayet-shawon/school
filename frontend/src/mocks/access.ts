@@ -56,6 +56,12 @@ export const everything: readonly Permission[] = [
   'curriculum.progress',
   'planning.view',
   'planning.manage',
+  'attendance.record',
+  'attendance.submit',
+  'attendance.report',
+  'attendance_corrections.request',
+  'attendance_corrections.decide',
+  'classroom.record',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -65,6 +71,8 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   assistant_head: [
     'attendance.view',
     'attendance.export',
+    'attendance.report',
+    'attendance_corrections.decide',
     'academics.view',
     'members.view',
     'notices.view',
@@ -82,6 +90,10 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   // A class teacher follows the whole section. Changing plans and progress comes with a subject.
   class_teacher: [
     'attendance.view',
+    'attendance.record',
+    'attendance.submit',
+    'attendance_corrections.request',
+    'classroom.record',
     'academics.view',
     'members.view',
     'notices.view',
@@ -89,7 +101,13 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'curriculum.view',
     'planning.view',
   ],
+  // Only the lessons of the subject. The register of another subject stays out of sight.
   subject_teacher: [
+    'attendance.view',
+    'attendance.record',
+    'attendance.submit',
+    'attendance_corrections.request',
+    'classroom.record',
     'academics.view',
     'notices.view',
     'timetables.view',

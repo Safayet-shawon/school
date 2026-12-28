@@ -3133,6 +3133,351 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance/sessions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The registers of a range of dates, also those nobody has taken yet
+         * @description At most 62 days
+         */
+        get: operations["listAttendanceSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * One register with the students who were in the section on its date
+         * @description The ID is the ID of the lesson, so a lesson has one register and never two.
+         */
+        get: operations["getAttendanceSession"];
+        /**
+         * Keeps a register that is not finished
+         * @description Whoever is not named stays unmarked. A submitted register is refused here.
+         */
+        put: operations["saveAttendanceDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/sessions/{sessionId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Makes a register official
+         * @description Every student needs a status. Sending the same request again, with the same submissionKey, version and entries and by the same person, changes nothing and answers with the register as it is now, also after a correction. The same submissionKey with any other content answers 409.
+         */
+        post: operations["submitAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/sessions/{sessionId}/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks for a change to a submitted register */
+        post: operations["requestAttendanceCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAttendanceCorrections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/corrections/{correctionId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approves and applies a correction in one step, or refuses it
+         * @description Nobody decides about a correction they asked for.
+         */
+        post: operations["decideAttendanceCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/daily": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Every section the caller may see, on one date */
+        get: operations["getDailyAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/summary": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One section over a range of dates, counted by the rules in force on each date
+         * @description At most 62 days
+         */
+        get: operations["getAttendanceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/students/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /** The submitted registers of one student in one section */
+        get: operations["getStudentAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/teaching-day": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** A teacher's own day, the next class and what is still open */
+        get: operations["getTeachingDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/classes": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The sections a teacher is responsible for or teaches a subject in */
+        get: operations["listOwnClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/classes/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * One of those sections with its students
+         * @description Holds names, student IDs and rolls. Contacts, documents and applications are never part of it.
+         */
+        get: operations["getOwnClass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classroom/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * What a teacher needs for one lesson, put together from saved records
+         * @description Nothing in it is written by a language model.
+         */
+        get: operations["getClassroom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classroom/{lessonId}/record": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * What was taught in one lesson
+         * @description It never changes the progress of the syllabus. That is recorded on its own.
+         */
+        put: operations["saveClassroomRecord"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homework/{homeworkId}/follow-up": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        /** Who has done published work, for the teachers of that subject */
+        get: operations["getHomeworkFollowUp"];
+        put: operations["saveHomeworkFollowUp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3163,7 +3508,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -3456,7 +3801,7 @@ export interface components {
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children";
         };
         MarkRead: {
             ids: string[];
@@ -3490,7 +3835,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up";
         RecordBase: {
             id: string;
             version: number;
@@ -3858,8 +4203,37 @@ export interface components {
             lateAfterMinutes: number;
             absentAfterMinutes: number;
             lateCountsAsPresent: boolean;
-            /** @enum {string} */
+            /**
+             * @description A second check is never a second school day
+             * @enum {string}
+             */
             countBy: "day" | "session";
+            /**
+             * @description The register that decides the school day
+             * @enum {string}
+             */
+            officialCheckpoint: "start_of_day" | "after_break";
+            /** @description The other of the two times is asked for as well */
+            secondCheckpoint: boolean;
+            /** @description Teachers may take a register in any lesson of their own */
+            lessonAttendance: boolean;
+            trackEarlyExit: boolean;
+            /**
+             * @description Whether an excused student is left out of the percentage or counts as absent
+             * @enum {string}
+             */
+            excused: "left_out" | "absent";
+            /** @description Verified guardians hear about an absence from an official or second register */
+            tellGuardians: boolean;
+            /** @description How long before a lesson its register opens */
+            opensBeforeMinutes: number;
+            /** @description Afterwards only someone who decides about corrections can still hand it in */
+            submitWithinDays: number;
+            /**
+             * Format: date
+             * @description No register is expected for an earlier date
+             */
+            registersFrom: string;
         };
         GradeBand: {
             grade: string;
@@ -5520,6 +5894,7 @@ export interface components {
             files: components["schemas"]["HomeworkFile"][];
             amendments: components["schemas"]["HomeworkAmendment"][];
             mayChange: boolean;
+            followUp: components["schemas"]["HomeworkFollowUpSummary"] | null;
         };
         HomeworkPage: {
             items: components["schemas"]["Homework"][];
@@ -5602,6 +5977,453 @@ export interface components {
             attention: components["schemas"]["TimetableSummary"][];
             /** @description The next dates of the calendar. Empty without calendar.view. */
             events: components["schemas"]["CalendarEvent"][];
+        };
+        /** @enum {string} */
+        AttendanceStatus: "unmarked" | "present" | "absent" | "late" | "excused";
+        /** @enum {string} */
+        MarkedStatus: "present" | "absent" | "late" | "excused";
+        /** @enum {string} */
+        AttendanceState: "scheduled" | "draft" | "submitted";
+        /**
+         * @description The first lesson of the day, the first after the break, or any other lesson
+         * @enum {string}
+         */
+        AttendanceCheckpoint: "start_of_day" | "after_break" | "lesson";
+        /**
+         * @description Why nobody can take this register now
+         * @enum {string}
+         */
+        AttendanceBlock: "too_early" | "too_late" | "paused" | "lesson_gone" | "year_closed" | "not_in_policy" | "duplicate";
+        /**
+         * @description What one unit of a percentage is
+         * @enum {string}
+         */
+        AttendanceBasis: "day" | "session" | "mixed" | "lesson";
+        AttendanceCounts: {
+            total: number;
+            present: number;
+            absent: number;
+            late: number;
+            excused: number;
+            unmarked: number;
+        };
+        AttendanceEntryInput: {
+            studentId: string;
+            status: components["schemas"]["AttendanceStatus"];
+            minutesLate: number | null;
+            leftAt: string | null;
+            note: string;
+        };
+        AttendanceValue: {
+            status: components["schemas"]["AttendanceStatus"];
+            minutesLate: number | null;
+            leftAt: string | null;
+            note: string;
+        };
+        /** @description Only what a teacher needs to tell students apart */
+        AttendanceStudent: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            roll: number;
+        };
+        AttendanceEntry: components["schemas"]["AttendanceValue"] & {
+            student: components["schemas"]["AttendanceStudent"];
+        };
+        AttendanceChange: {
+            student: components["schemas"]["NamedRef"];
+            before: components["schemas"]["AttendanceValue"];
+            after: components["schemas"]["AttendanceValue"];
+        };
+        AttendanceEvent: {
+            /** @enum {string} */
+            kind: "started" | "submitted" | "corrected";
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            reason: string;
+            changes: components["schemas"]["AttendanceChange"][];
+        };
+        RegisterSummary: {
+            id: string;
+            /** @description 0 while nobody has started it */
+            version: number;
+            state: components["schemas"]["AttendanceState"];
+            /** Format: date */
+            date: string;
+            checkpoint: components["schemas"]["AttendanceCheckpoint"];
+            /** @description This one decides the school day */
+            official: boolean;
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            shiftId: string;
+            room: components["schemas"]["NamedRef"] | null;
+            teacher: components["schemas"]["NamedRef"] | null;
+            /** @description Taken by a substitute on this date only */
+            substitute: boolean;
+            period: components["schemas"]["LocalizedText"];
+            startsAt: string;
+            endsAt: string;
+            counts: components["schemas"]["AttendanceCounts"] | null;
+            /** @description The lesson has begun and a register the policy asks for is not submitted */
+            overdue: boolean;
+            blocked: components["schemas"]["AttendanceBlock"] | null;
+            mayRecord: boolean;
+            maySubmit: boolean;
+            mayRequest: boolean;
+            openCorrection: boolean;
+        };
+        AttendanceRegister: components["schemas"]["RegisterSummary"] & {
+            year: components["schemas"]["NamedRef"];
+            policy: components["schemas"]["RegisterPolicy"];
+            entries: components["schemas"]["AttendanceEntry"][];
+            savedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            savedAt: string | null;
+            submittedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** @description Verified guardians who were told about an absence. Simulated. */
+            told: number;
+            history: components["schemas"]["AttendanceEvent"][];
+        };
+        /** @description The rules this register was taken by */
+        RegisterPolicy: {
+            revision: number;
+            sample: boolean;
+            lateAfterMinutes: number;
+            absentAfterMinutes: number;
+            trackEarlyExit: boolean;
+        };
+        RegisterPage: {
+            items: components["schemas"]["RegisterSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AttendanceDraft: {
+            version: number;
+            entries: components["schemas"]["AttendanceEntryInput"][];
+        };
+        AttendanceSubmission: {
+            version: number;
+            submissionKey: string;
+            entries: components["schemas"]["AttendanceEntryInput"][];
+        };
+        /**
+         * @description An approved correction has been applied in the same step
+         * @enum {string}
+         */
+        AttendanceCorrectionStatus: "requested" | "approved" | "rejected";
+        AttendanceCorrectionInput: {
+            version: number;
+            reason: string;
+            entries: components["schemas"]["AttendanceEntryInput"][];
+        };
+        AttendanceCorrection: {
+            id: string;
+            version: number;
+            status: components["schemas"]["AttendanceCorrectionStatus"];
+            session: components["schemas"]["RegisterSummary"];
+            reason: string;
+            changes: components["schemas"]["AttendanceChange"][];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            note: string;
+            mayDecide: boolean;
+        };
+        AttendanceCorrectionPage: {
+            items: components["schemas"]["AttendanceCorrection"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AttendanceCorrectionDecision: {
+            version: number;
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            note: string;
+        };
+        AttendanceTally: {
+            /** @description What the percentage is taken of */
+            counted: number;
+            attended: number;
+            present: number;
+            late: number;
+            absent: number;
+            excused: number;
+            /** @description Null while there is nothing to count */
+            percent: number | null;
+        };
+        DailyAttendance: {
+            /** Format: date */
+            date: string;
+            open: boolean;
+            events: {
+                id: string;
+                title: components["schemas"]["LocalizedText"];
+                category: components["schemas"]["EventCategory"];
+            }[];
+            sections: {
+                section: components["schemas"]["NamedRef"];
+                classId: string;
+                shiftId: string;
+                students: number;
+                official: components["schemas"]["RegisterSummary"] | null;
+                sessions: components["schemas"]["RegisterSummary"][];
+                tally: components["schemas"]["AttendanceTally"] | null;
+            }[];
+            submitted: number;
+            /** @description Sections with an official register on this date */
+            expected: number;
+            tally: components["schemas"]["AttendanceTally"];
+            targetPercent: number;
+        };
+        AttendanceSummary: {
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            basis: components["schemas"]["AttendanceBasis"];
+            /** @description Null when the rule changed inside the range */
+            lateCountsAsPresent: boolean | null;
+            /** @enum {string|null} */
+            excused: "left_out" | "absent" | null;
+            targetPercent: number;
+            minimumPercent: number;
+            /** @description The rules are an example until the school saves its own */
+            sample: boolean;
+            /** @description Different dates with a submitted register */
+            schoolDays: number;
+            /** @description Registers that should be there and are not. They count for nobody. */
+            pending: number;
+            tally: components["schemas"]["AttendanceTally"];
+            days: {
+                /** Format: date */
+                date: string;
+                sessionId: string;
+                checkpoint: components["schemas"]["AttendanceCheckpoint"];
+                tally: components["schemas"]["AttendanceTally"];
+            }[];
+            students: {
+                student: components["schemas"]["AttendanceStudent"];
+                /** @description Still in the section today */
+                active: boolean;
+                tally: components["schemas"]["AttendanceTally"];
+                earlyExits: number;
+                /** @description Absent from a lesson on a day the student was at school */
+                missedLessons: number;
+            }[];
+        };
+        StudentAttendance: {
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            basis: components["schemas"]["AttendanceBasis"];
+            tally: components["schemas"]["AttendanceTally"];
+            records: {
+                session: components["schemas"]["RegisterSummary"];
+                value: components["schemas"]["AttendanceValue"];
+                /** @description Part of the percentage */
+                counted: boolean;
+            }[];
+        };
+        /** @enum {string} */
+        LessonPreparation: "published" | "draft" | "none";
+        TeachingLesson: {
+            lesson: components["schemas"]["ScheduledLesson"];
+            /** @description False when a substitute takes it */
+            mine: boolean;
+            stage: components["schemas"]["LessonStage"];
+            attendance: components["schemas"]["RegisterSummary"] | null;
+            preparation: components["schemas"]["LessonPreparation"];
+            record: components["schemas"]["ClassroomRecordState"];
+            mayOpen: boolean;
+        };
+        /** @enum {string} */
+        LessonStage: "upcoming" | "current" | "finished" | "paused";
+        /** @enum {string} */
+        ClassroomRecordState: "none" | "open" | "completed";
+        TeachingSlot: {
+            /** @enum {string} */
+            kind: "lesson" | "free" | "assembly" | "break" | "other";
+            startsAt: string;
+            endsAt: string;
+            name: components["schemas"]["LocalizedText"];
+            lessons: components["schemas"]["TeachingLesson"][];
+        };
+        TeacherTask: {
+            id: string;
+            /** @enum {string} */
+            kind: "attendance" | "record" | "progress" | "homework";
+            title: components["schemas"]["LocalizedText"];
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            date: string;
+            /** @description The register or the lesson or the syllabus or the homework it is about */
+            targetId: string;
+            count: number | null;
+        };
+        TeachingDay: {
+            /** Format: date-time */
+            now: string;
+            /** Format: date */
+            date: string;
+            open: boolean;
+            events: {
+                id: string;
+                title: components["schemas"]["LocalizedText"];
+                category: components["schemas"]["EventCategory"];
+            }[];
+            slots: components["schemas"]["TeachingSlot"][];
+            next: components["schemas"]["TeachingLesson"] | null;
+            tasks: components["schemas"]["TeacherTask"][];
+            summary: {
+                lessons: number;
+                completed: number;
+                pendingAttendance: number;
+                covers: number;
+                upcoming: number;
+            };
+        };
+        TeacherClass: {
+            section: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            shift: components["schemas"]["NamedRef"];
+            room: components["schemas"]["NamedRef"] | null;
+            classTeacher: boolean;
+            subjects: components["schemas"]["NamedRef"][];
+            students: number;
+            today: components["schemas"]["RegisterSummary"] | null;
+        };
+        TeacherClassDetail: components["schemas"]["TeacherClass"] & {
+            roster: {
+                student: components["schemas"]["AttendanceStudent"];
+                /** Format: date */
+                joinedOn: string;
+            }[];
+            /** @description Left the section this year. Only for its class teacher. */
+            former: {
+                student: components["schemas"]["AttendanceStudent"];
+                /** Format: date */
+                leftOn: string;
+            }[];
+            summary: components["schemas"]["AttendanceSummary"] | null;
+            courses: {
+                subject: components["schemas"]["NamedRef"];
+                curriculumId: string | null;
+                progress: components["schemas"]["SectionProgress"] | null;
+                attendance: components["schemas"]["AttendanceTally"] | null;
+                lastRecord: components["schemas"]["ClassroomRecord"] | null;
+                nextLesson: components["schemas"]["ScheduledLesson"] | null;
+            }[];
+            /** @description Below the minimum percentage or absent on the last days in a row. Only for the class teacher. */
+            followUp: {
+                student: components["schemas"]["AttendanceStudent"];
+                /** @enum {string} */
+                reason: "below_minimum" | "absent_in_a_row";
+                value: number;
+            }[];
+            missing: components["schemas"]["RegisterSummary"][];
+        };
+        ClassroomRecord: {
+            lessonId: string;
+            version: number;
+            /** Format: date */
+            date: string;
+            teacher: components["schemas"]["LocalizedText"];
+            chapter: components["schemas"]["ChapterRef"] | null;
+            topics: components["schemas"]["SyllabusTopic"][];
+            taught: string;
+            notes: string;
+            completed: boolean;
+            /** Format: date-time */
+            savedAt: string;
+        };
+        ClassroomRecordInput: {
+            /** @description 0 for the first time */
+            version: number;
+            chapterId: string | null;
+            topicIds: string[];
+            taught: string;
+            notes: string;
+            /** @description The lesson is finished. It then needs what was taught. */
+            completed: boolean;
+        };
+        Classroom: {
+            /** Format: date-time */
+            now: string;
+            lesson: components["schemas"]["ScheduledLesson"];
+            classId: string;
+            stage: components["schemas"]["LessonStage"];
+            attendance: components["schemas"]["RegisterSummary"] | null;
+            previous: components["schemas"]["ClassroomRecord"] | null;
+            plan: components["schemas"]["LessonPlan"] | null;
+            record: components["schemas"]["ClassroomRecord"] | null;
+            homework: components["schemas"]["Homework"][];
+            syllabus: {
+                curriculumId: string;
+                revision: number;
+                progress: components["schemas"]["SectionProgress"];
+                current: components["schemas"]["ClassroomChapter"] | null;
+                next: components["schemas"]["ClassroomChapter"] | null;
+                mayUpdate: boolean;
+            } | null;
+            mayRecord: boolean;
+            mayPlan: boolean;
+        };
+        ClassroomChapter: {
+            chapter: components["schemas"]["ChapterRef"];
+            taught: components["schemas"]["SyllabusTopic"][];
+            left: components["schemas"]["SyllabusTopic"][];
+            lessonsTaught: number;
+            plannedLessons: number;
+            objectives: string;
+        };
+        /** @enum {string} */
+        HomeworkMark: "pending" | "done" | "not_done" | "excused";
+        /**
+         * @description Given and not due, due with marks missing, every student marked, or looked through by the teacher
+         * @enum {string}
+         */
+        HomeworkState: "assigned" | "pending" | "recorded" | "reviewed";
+        HomeworkFollowUpSummary: {
+            state: components["schemas"]["HomeworkState"];
+            overdue: boolean;
+            done: number;
+            marked: number;
+            total: number;
+            mayFollowUp: boolean;
+        };
+        HomeworkFollowUp: {
+            homeworkId: string;
+            version: number;
+            state: components["schemas"]["HomeworkState"];
+            reviewed: boolean;
+            savedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            savedAt: string | null;
+            students: {
+                student: components["schemas"]["AttendanceStudent"];
+                mark: components["schemas"]["HomeworkMark"];
+                note: string;
+            }[];
+        };
+        HomeworkFollowUpInput: {
+            version: number;
+            /** @description Needs a mark for every student */
+            reviewed: boolean;
+            students: {
+                studentId: string;
+                mark: components["schemas"]["HomeworkMark"];
+                note: string;
+            }[];
         };
     };
     responses: {
@@ -11494,6 +12316,7 @@ export interface operations {
                 kind?: components["schemas"]["HomeworkKind"];
                 status?: components["schemas"]["PlanStatus"];
                 lessonPlanId?: string;
+                followUp?: components["schemas"]["HomeworkState"];
                 page?: number;
                 pageSize?: number;
             };
@@ -11678,6 +12501,489 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanningDay"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAttendanceSessions: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                sectionId?: string;
+                subjectId?: string;
+                state?: components["schemas"]["AttendanceState"];
+                pending?: boolean;
+                mine?: boolean;
+                optional?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAttendanceSession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAttendanceDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceDraft"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitAttendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceSubmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceRegister"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestAttendanceCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAttendanceCorrections: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["AttendanceCorrectionStatus"];
+                sectionId?: string;
+                own?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrectionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideAttendanceCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCorrectionDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDailyAttendance: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyAttendance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAttendanceSummary: {
+        parameters: {
+            query: {
+                sectionId: string;
+                subjectId?: string;
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStudentAttendance: {
+        parameters: {
+            query: {
+                sectionId: string;
+                subjectId?: string;
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAttendance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getTeachingDay: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeachingDay"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnClasses: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherClass"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnClass: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherClassDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClassroom: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Classroom"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClassroomRecord: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassroomRecordInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Classroom"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getHomeworkFollowUp: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkFollowUp"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveHomeworkFollowUp: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                homeworkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkFollowUpInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkFollowUp"];
                 };
             };
             default: components["responses"]["Problem"];

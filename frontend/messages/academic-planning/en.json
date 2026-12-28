@@ -665,5 +665,28 @@
     "planCount": "{count, plural, one {# lesson plan} other {# lesson plans}}",
     "dueCount": "{count, plural, one {# due} other {# due}}",
     "nothingThatDay": "Nothing is planned for this day."
+  },
+  "followUp": {
+    "open": "Follow up",
+    "title": "Homework follow-up",
+    "body": "Mark who has done the work. This is only for teachers and is not a grade.",
+    "savedBy": "Last saved by {name}, {at}.",
+    "restDone": "{count, plural, =0 {All students are marked} one {Mark the last # as done} other {Mark the other # as done}}",
+    "mark_done": "Done",
+    "mark_not_done": "Not done",
+    "mark_excused": "Excused",
+    "noteFor": "Note about {name}",
+    "reviewed": "I have looked through this work",
+    "reviewedHint": "It then leaves the list of open work.",
+    "reviewedNotYet": "{count, plural, one {# student is not marked yet.} other {# students are not marked yet.}}",
+    "saved": "Follow-up saved",
+    "filter": "Follow-up",
+    "anyState": "Any follow-up",
+    "state_assigned": "Assigned",
+    "state_pending": "Waiting for follow-up",
+    "state_recorded": "All marked",
+    "state_reviewed": "Reviewed",
+    "state_overdue": "Follow-up overdue",
+    "counts": "{done, number} of {total, number} done"
   }
 }

@@ -26,26 +26,26 @@ The answers of a form are never part of an address and are not kept in the brows
 
 ## Workspaces
 
-| Path                   | Role                              | Opens in | Now                      |
-| ---------------------- | --------------------------------- | -------- | ------------------------ |
-| `/admin`               | School or delegated administrator | Phase 01 | Dashboard                |
-| `/admin/approvals`     | School administrator              | Phase 01 | Working page             |
-| `/admin/*`             | Depends on the page, see below    | Phase 01 | Working pages            |
-| `/admin/notices`       | School administrator              | Phase 01 | Working page             |
-| `/leadership`          | Principal, assistant head         | Phase 13 | Introduction             |
-| `/teacher`             | Class or subject teacher          | Phase 04 | Introduction             |
-| `/teacher/*`           | Class or subject teacher          | Phase 03 | Routine, syllabus, plans |
-| `/examinations`        | Examination controller            | Phase 06 | Introduction             |
-| `/student`             | Student                           | Phase 07 | Introduction             |
-| `/student/record`      | Student                           | Phase 07 | Own record               |
-| `/guardian`            | Guardian                          | Phase 07 | Introduction             |
-| `/guardian/children`   | Guardian                          | Phase 07 | Linked children          |
-| `/finance`             | Accounts officer                  | Phase 08 | Introduction             |
-| `/inventory`           | Inventory officer                 | Phase 09 | Introduction             |
-| `/hr`                  | HR officer                        | Phase 10 | Introduction             |
-| `/campus`              | Campus services                   | Phase 11 | Introduction             |
-| `/platform`            | Zerosoft26 administrator          | Phase 14 | Introduction             |
-| `/<workspace>/notices` | Every school workspace            |          | Notices, read only       |
+| Path                   | Role                              | Opens in | Now                |
+| ---------------------- | --------------------------------- | -------- | ------------------ |
+| `/admin`               | School or delegated administrator | Phase 01 | Dashboard          |
+| `/admin/approvals`     | School administrator              | Phase 01 | Working page       |
+| `/admin/*`             | Depends on the page, see below    | Phase 01 | Working pages      |
+| `/admin/notices`       | School administrator              | Phase 01 | Working page       |
+| `/leadership`          | Principal, assistant head         | Phase 13 | Introduction       |
+| `/teacher`             | Class or subject teacher          | Phase 04 | A teacher's day    |
+| `/teacher/*`           | Class or subject teacher          | Phase 04 | Working pages      |
+| `/examinations`        | Examination controller            | Phase 06 | Introduction       |
+| `/student`             | Student                           | Phase 07 | Introduction       |
+| `/student/record`      | Student                           | Phase 07 | Own record         |
+| `/guardian`            | Guardian                          | Phase 07 | Introduction       |
+| `/guardian/children`   | Guardian                          | Phase 07 | Linked children    |
+| `/finance`             | Accounts officer                  | Phase 08 | Introduction       |
+| `/inventory`           | Inventory officer                 | Phase 09 | Introduction       |
+| `/hr`                  | HR officer                        | Phase 10 | Introduction       |
+| `/campus`              | Campus services                   | Phase 11 | Introduction       |
+| `/platform`            | Zerosoft26 administrator          | Phase 14 | Introduction       |
+| `/<workspace>/notices` | Every school workspace            |          | Notices, read only |
 
 One dynamic route serves every introduction page. When a workspace is built it gets its own folder, which takes over automatically, as `/admin` does.
 
@@ -117,6 +117,26 @@ All of these answer for one part of the school as well, unless it says _whole sc
 | `/teacher/planning`          | Their lesson plans, homework and calendar               | `planning.view`                             |
 
 Filters, view and date of a routine are in the address: `/admin/routines?sectionId=&teacherId=&roomId=&view=day&date=`. The menus of campuses, shifts, classes, sections, rooms and people lead there.
+
+## Teaching and attendance
+
+A lesson has one address part, for example `2026-11-17~routine-c9-b-2~c9-b-2-5`: date, routine and place in the week. A register has the ID of its lesson, so there is never a second one.
+
+| Path                              | Page                                               | Permission                                                                  |
+| --------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| `/teacher`                        | Next class, today's lessons, what is still to do   | The teacher workspace                                                       |
+| `/teacher/classes`                | Sections they lead or teach                        | `attendance.view`                                                           |
+| `/teacher/classes/<sectionId>`    | One section: students, subjects, missing registers | `attendance.view` for that section or subject                               |
+| `/teacher/classroom/<lessonId>`   | One lesson, before, during and after it            | The same                                                                    |
+| `/teacher/attendance`             | Today's registers, and those still missing         | `attendance.view`                                                           |
+| `/teacher/attendance/<sessionId>` | Take attendance, or read the summary               | `attendance.view`; `attendance.record` and `attendance.submit` to change it |
+| `/teacher/attendance/history`     | Past registers, and `?tab=reports`                 | `attendance.view`                                                           |
+| `/teacher/attendance/corrections` | Corrections they asked for or may see              | `attendance.view`                                                           |
+| `/admin/attendance`               | A day by section, reports and registers            | `attendance.report`                                                         |
+| `/admin/attendance/<sessionId>`   | One register                                       | `attendance.view`                                                           |
+| `/admin/attendance/corrections`   | Requests to decide                                 | `attendance.report`; `attendance_corrections.decide` to decide              |
+
+A register, lesson or section outside the caller's part answers as if it did not exist.
 
 ## Internal
 

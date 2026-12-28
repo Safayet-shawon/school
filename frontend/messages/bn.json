@@ -203,7 +203,12 @@
     "nav_substitutes": "বদলি শিক্ষক",
     "nav_syllabus": "পাঠ্যসূচি",
     "nav_planning": "পাঠ পরিকল্পনা",
-    "nav_periods": "পিরিয়ড ও নিয়ম"
+    "nav_periods": "পিরিয়ড ও নিয়ম",
+    "group_attendance": "হাজিরা",
+    "nav_own_classes": "আমার ক্লাস",
+    "nav_registers": "হাজিরা",
+    "nav_register_history": "আগের হাজিরা",
+    "nav_corrections": "সংশোধন"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",

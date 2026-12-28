@@ -665,5 +665,28 @@
     "planCount": "{count, plural, other {#টি পাঠ পরিকল্পনা}}",
     "dueCount": "{count, plural, other {#টি জমা}}",
     "nothingThatDay": "এই দিনের জন্য কিছু পরিকল্পনা করা হয়নি।"
+  },
+  "followUp": {
+    "open": "কাজ দেখুন",
+    "title": "কাজের খোঁজ",
+    "body": "কে কাজ করেছে লিখুন। এটি শুধু শিক্ষকদের জন্য, কোনো নম্বর নয়।",
+    "savedBy": "শেষবার রেখেছেন {name}, {at}।",
+    "restDone": "{count, plural, =0 {সবার অবস্থা দেওয়া হয়েছে} other {বাকি # জনকে ‘করেছে’ দিন}}",
+    "mark_done": "করেছে",
+    "mark_not_done": "করেনি",
+    "mark_excused": "কারণসহ",
+    "noteFor": "{name} সম্পর্কে মন্তব্য",
+    "reviewed": "আমি এই কাজ দেখে শেষ করেছি",
+    "reviewedHint": "তাহলে এটি বাকি কাজের তালিকায় থাকবে না।",
+    "reviewedNotYet": "{count, plural, other {# জনের}} অবস্থা এখনো দেওয়া হয়নি।",
+    "saved": "রাখা হয়েছে",
+    "filter": "কাজের খোঁজ",
+    "anyState": "যেকোনো অবস্থা",
+    "state_assigned": "দেওয়া হয়েছে",
+    "state_pending": "দেখা বাকি",
+    "state_recorded": "সবার তথ্য আছে",
+    "state_reviewed": "দেখা শেষ",
+    "state_overdue": "দেখার সময় পেরিয়েছে",
+    "counts": "{total, number} জনের মধ্যে {done, number} জন করেছে"
   }
 }

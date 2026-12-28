@@ -21,3 +21,18 @@ test('a lesson is moved by touch, and the menu and its drawer work', async ({ pa
   await page.getByRole('navigation').getByRole('link').first().tap();
   await expect(page).not.toHaveURL(/routine-c11-a-1/);
 });
+
+test('attendance is taken by touch', async ({ page, context }) => {
+  await setDemo(context, { account: 'usr_nasrin' });
+  await openReady(page, '/bn/teacher/attendance/2026-11-17~routine-c9-b-2~c9-b-2-5');
+  const main = page.getByRole('main');
+  await main.locator('[data-status=absent]').nth(1).tap();
+  await main.getByRole('button', { name: /জনকে উপস্থিত দিন/ }).tap();
+  await main.getByRole('button', { name: 'মিলিয়ে দেখুন' }).tap();
+  const check = page.getByRole('dialog');
+  await expect(check.getByText('সামিয়া করিম')).toBeVisible();
+  await check.getByRole('button').last().tap();
+  await expect(check).toBeHidden();
+  await expect(main.locator('[data-status]')).toHaveCount(0);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+});

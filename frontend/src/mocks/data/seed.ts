@@ -10,10 +10,11 @@ import { lessonSeeds, standbyTeachers } from '../fixtures/school';
 import { policySeeds, settingsSeed } from '../fixtures/settings';
 import { academicSeeds, recordId } from '../fixtures/structure';
 import { studentSeeds } from '../fixtures/students';
+import { addTeaching, noTeaching } from '../fixtures/teaching';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 5;
+export const datasetVersion = 7;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -92,7 +93,7 @@ export function createDataset(slug: string): Dataset {
   const applied = applicationSeeds(slug);
   const schedule = scheduleSeeds(slug, academic);
 
-  return structuredClone<Dataset>({
+  const dataset = structuredClone<Dataset>({
     version: datasetVersion,
     institution: slug,
     settings: settingsSeed(slug),
@@ -163,7 +164,10 @@ export function createDataset(slug: string): Dataset {
     freeTeachers: (schedule.timetables.length > 0 ? standbyTeachers : []).map((key) => ({
       teacherId: id(key),
     })),
+    ...noTeaching(),
     failedLogins: {},
     created: 0,
   });
+  addTeaching(dataset, (key) => id(key as PersonKey));
+  return dataset;
 }
