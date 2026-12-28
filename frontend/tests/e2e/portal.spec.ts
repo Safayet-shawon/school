@@ -67,16 +67,13 @@ test('no address opens the pages of a child who is not linked', async ({ page, c
   await expect(page).toHaveURL('/en/unauthorized');
 });
 
-test('a link that ends closes the child at once, also in an open page', async ({
-  page,
-  context,
-}) => {
+test('a link that ends closes the child at once, also in an open page', async ({ page }) => {
   test.setTimeout(120_000);
   await ownRecords(page);
   await openAs(page, 'usr_shirin', `${child}/attendance`);
   await expect(main(page)).toContainText('How this is counted');
-  await signInAs(context, 'usr_farhana');
-  await openReady(page, `/en/admin/students/${tahmid}?tab=guardians`);
+  // Leaves the page first. An open page notices the other person and goes away by itself.
+  await openAs(page, 'usr_farhana', `/en/admin/students/${tahmid}?tab=guardians`);
   await page.getByRole('button', { name: 'End access' }).first().click();
   await dialog(page).getByRole('radio', { name: 'Wrong person' }).click();
   await dialog(page).getByLabel('Explain').fill('Papers belong to another family');
@@ -91,10 +88,7 @@ test('a link that ends closes the child at once, also in an open page', async ({
   await expect(main(page)).not.toContainText('How this is counted');
 });
 
-test('a revoked link takes the fees and the notes about money with it', async ({
-  page,
-  context,
-}) => {
+test('a revoked link takes the fees and the notes about money with it', async ({ page }) => {
   test.setTimeout(150_000);
   await ownRecords(page);
   await openAs(page, 'usr_shirin', `${child}/fees/pay`);
@@ -108,8 +102,8 @@ test('a revoked link takes the fees and the notes about money with it', async ({
   await note.click();
   await expect(page).toHaveURL(`${child}/fees`);
 
-  await signInAs(context, 'usr_farhana');
-  await openReady(page, `/en/admin/students/${tahmid}?tab=guardians`);
+  // Leaves the page first. An open page notices the other person and goes away by itself.
+  await openAs(page, 'usr_farhana', `/en/admin/students/${tahmid}?tab=guardians`);
   await page.getByRole('button', { name: 'End access' }).first().click();
   await dialog(page).getByRole('radio', { name: 'Wrong person' }).click();
   await dialog(page).getByLabel('Explain').fill('Papers belong to another family');

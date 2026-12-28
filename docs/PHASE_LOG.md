@@ -2,7 +2,7 @@
 
 ## Phase 08: Finance and Accounting
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. The portals of Phase 07 are merged into the branch and connected. Phase 09 has not started.
+Status: **merged** into `main` at `13510fb`. The branch `phase/08-finance-accounting` started from the merge of Phase 06 at `1b05328`. The test results were written down after the merge. Nothing is deployed. The portals of Phase 07 are merged into the branch and connected. Phase 09 has not started.
 
 Everything is a frontend on fictional records. No payment provider is connected and no money moves.
 
@@ -69,7 +69,24 @@ Every amount, account and rule is a sample.
 
 ### Test results
 
-@@RESULTS@@
+Measured at `1be098f`, on Windows and on GitHub. Only a browser test and this document changed after it.
+
+| Check                                    | Result                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| Types, lint without warnings, formatting | Pass                                                                      |
+| Unit and contract tests                  | 1383 of 1383, in 55 files. Phase 07 had 1260                              |
+| Production build with demo data          | Pass                                                                      |
+| Live build                               | Pass. 317 browser files without demo data or mock routes                  |
+| Browser tests in Chromium, on Windows    | 623 of 624. The other one was a fault of the test, see below              |
+| Finance and fee pages, English, Bangla   | 44 of 44, each at 360, 390, 768, 1024 and 1440 pixels, with accessibility |
+| GitHub, six jobs                         | Pass, with all browser tests in Chromium, and Firefox and WebKit          |
+
+**Found by the tests and corrected**
+
+- The table of payments was 18 pixels too wide at 768 pixels on GitHub. "Waiting for the provider" could not wrap and pushed the other columns together. The status now stands under the amount and may wrap, and the date under the way of paying. Nothing is hidden, and 67 pixels are left in English and 122 in Bangla.
+- The table of accounts was 2 pixels too wide there. The type of an account now stands under its name.
+- The figures under the chart of the dashboard were not a valid list for screen readers.
+- One browser test about a revoked link changed the person while a page was still open. That page left by itself, as it should, and stopped the test. The test now leaves the page first and expects the same as before. It and the new test about notes on money passed ten times in a row.
 
 ### Known limitations
 
