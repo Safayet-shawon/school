@@ -100,6 +100,8 @@ The review of `5a8b326` found two ways to read confidential questions through th
 
 Every other place that accepts a repeated request was read as well: changes in examinations, discipline, attendance and public applications. They look up what the person may see first, or give back only a receipt.
 
+**Found by the browser tests on GitHub:** the calendar of the examination schedule was 10 pixels too wide at 360 px. Long subject names could not wrap in the month view on a phone. It showed only with the wider letters of the font there. They wrap now, also in the planning calendar and routines, which share this view.
+
 **Kept as it was:** an author can still open their own papers after losing the subject, and whoever asked for a correction still sees that request.
 
 Checked with the corrections: types, lint, formatting, both builds, 1209 of 1209 unit and contract tests, and the 24 browser tests of examinations. The whole browser suite runs on GitHub in pull request 6. The table above belongs to `5a8b326`.
