@@ -24,6 +24,16 @@ import type {
   MeetingQuery,
   TaskQuery,
 } from './services/discipline';
+import type {
+  AdmitCardQuery,
+  ExamQuery,
+  ExamScheduleQuery,
+  PaperQuery,
+  QuestionQuery,
+  RegisterListQuery,
+  ResultCorrectionQuery,
+  ResultQuery,
+} from './services/examinations';
 import type { RecordKey, RecordQuery } from './services/records';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { AttendanceQuery, CorrectionQuery, RegisterQuery } from './services/teaching';
@@ -151,6 +161,35 @@ export const queryKeys = (context: string) => {
         clearance: (query: ClearanceQuery) => [...admin, 'discipline', 'clearance', query] as const,
         student: (id: string) => [...admin, 'discipline', 'student', id] as const,
       },
+      /** Examinations rest on students, routines, policies and clearance, so they sit here too. */
+      examinations: {
+        overview: [...admin, 'examinations', 'overview'] as const,
+        options: [...admin, 'examinations', 'options'] as const,
+        types: [...admin, 'examinations', 'types'] as const,
+        exams: (query: ExamQuery) => [...admin, 'examinations', 'exams', query] as const,
+        exam: (id: string) => [...admin, 'examinations', 'exam', id] as const,
+        schedule: (query: ExamScheduleQuery) =>
+          [...admin, 'examinations', 'schedule', query] as const,
+        registers: (query: RegisterListQuery) =>
+          [...admin, 'examinations', 'registers', query] as const,
+        register: (id: string) => [...admin, 'examinations', 'register', id] as const,
+        results: (id: string, query: ResultQuery) =>
+          [...admin, 'examinations', 'results', id, query] as const,
+        corrections: (query: ResultCorrectionQuery) =>
+          [...admin, 'examinations', 'corrections', query] as const,
+        seating: (examId: string, sessionId: string) =>
+          [...admin, 'examinations', 'seating', examId, sessionId] as const,
+        duties: (id: string) => [...admin, 'examinations', 'duties', id] as const,
+        dutyStaff: (id: string, sessionId: string) =>
+          [...admin, 'examinations', 'duties', id, 'staff', sessionId] as const,
+        admitCards: (id: string, query: AdmitCardQuery) =>
+          [...admin, 'examinations', 'admit-cards', id, query] as const,
+        questions: (query: QuestionQuery) =>
+          [...admin, 'examinations', 'questions', query] as const,
+        papers: (query: PaperQuery) => [...admin, 'examinations', 'papers', query] as const,
+        paper: (id: string) => [...admin, 'examinations', 'paper', id] as const,
+        own: [...admin, 'examinations', 'own'] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {
@@ -158,6 +197,8 @@ export const queryKeys = (context: string) => {
       children: [context, 'own', 'children'] as const,
       child: (id: string) => [context, 'own', 'child', id] as const,
       messages: [context, 'own', 'messages'] as const,
+      results: [context, 'own', 'results'] as const,
+      childResults: (id: string) => [context, 'own', 'child', id, 'results'] as const,
     },
     notifications: [context, 'notifications'] as const,
   };

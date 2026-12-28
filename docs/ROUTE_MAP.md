@@ -26,28 +26,29 @@ The answers of a form are never part of an address and are not kept in the brows
 
 ## Workspaces
 
-| Path                       | Role                              | Opens in | Now                   |
-| -------------------------- | --------------------------------- | -------- | --------------------- |
-| `/admin`                   | School or delegated administrator | Phase 01 | Dashboard             |
-| `/admin/approvals`         | School administrator              | Phase 01 | Working page          |
-| `/admin/*`                 | Depends on the page, see below    | Phase 01 | Working pages         |
-| `/admin/notices`           | School administrator              | Phase 01 | Working page          |
-| `/leadership`              | Principal, assistant head         | Phase 13 | Introduction          |
-| `/leadership/discipline/*` | Principal, assistant head         | Phase 05 | Working pages         |
-| `/teacher`                 | Class or subject teacher          | Phase 04 | A teacher's day       |
-| `/teacher/*`               | Class or subject teacher          | Phase 04 | Working pages         |
-| `/examinations`            | Examination controller            | Phase 06 | Introduction          |
-| `/student`                 | Student                           | Phase 07 | Introduction          |
-| `/student/record`          | Student                           | Phase 07 | Own record            |
-| `/guardian`                | Guardian                          | Phase 07 | Introduction          |
-| `/guardian/children`       | Guardian                          | Phase 07 | Linked children       |
-| `/guardian/messages`       | Guardian                          | Phase 05 | Messages and meetings |
-| `/finance`                 | Accounts officer                  | Phase 08 | Introduction          |
-| `/inventory`               | Inventory officer                 | Phase 09 | Introduction          |
-| `/hr`                      | HR officer                        | Phase 10 | Introduction          |
-| `/campus`                  | Campus services                   | Phase 11 | Introduction          |
-| `/platform`                | Zerosoft26 administrator          | Phase 14 | Introduction          |
-| `/<workspace>/notices`     | Every school workspace            |          | Notices, read only    |
+| Path                               | Role                              | Opens in | Now                   |
+| ---------------------------------- | --------------------------------- | -------- | --------------------- |
+| `/admin`                           | School or delegated administrator | Phase 01 | Dashboard             |
+| `/admin/approvals`                 | School administrator              | Phase 01 | Working page          |
+| `/admin/*`                         | Depends on the page, see below    | Phase 01 | Working pages         |
+| `/admin/notices`                   | School administrator              | Phase 01 | Working page          |
+| `/leadership`                      | Principal, assistant head         | Phase 13 | Introduction          |
+| `/leadership/discipline/*`         | Principal, assistant head         | Phase 05 | Working pages         |
+| `/teacher`                         | Class or subject teacher          | Phase 04 | A teacher's day       |
+| `/teacher/*`                       | Class or subject teacher          | Phase 04 | Working pages         |
+| `/examinations`, `/examinations/*` | Examination controller            | Phase 06 | Working pages         |
+| `/leadership/examinations/*`       | Principal, assistant head         | Phase 06 | Working pages         |
+| `/student`                         | Student                           | Phase 07 | Introduction          |
+| `/student/record`                  | Student                           | Phase 07 | Own record            |
+| `/guardian`                        | Guardian                          | Phase 07 | Introduction          |
+| `/guardian/children`               | Guardian                          | Phase 07 | Linked children       |
+| `/guardian/messages`               | Guardian                          | Phase 05 | Messages and meetings |
+| `/finance`                         | Accounts officer                  | Phase 08 | Introduction          |
+| `/inventory`                       | Inventory officer                 | Phase 09 | Introduction          |
+| `/hr`                              | HR officer                        | Phase 10 | Introduction          |
+| `/campus`                          | Campus services                   | Phase 11 | Introduction          |
+| `/platform`                        | Zerosoft26 administrator          | Phase 14 | Introduction          |
+| `/<workspace>/notices`             | Every school workspace            |          | Notices, read only    |
 
 One dynamic route serves every introduction page. When a workspace is built it gets its own folder, which takes over automatically, as `/admin` does.
 
@@ -159,6 +160,40 @@ Each page answers for the caller's part of the school. Filters and tabs are in t
 | `/guardian/messages`                                      | Messages and meetings about linked children                               | `discipline.acknowledge` | Verified children only                                    |
 
 A case outside the caller's part answers as if it did not exist.
+
+## Examinations
+
+Filters, tabs, the chosen examination and the chosen sitting are in the address.
+
+| Path                                                            | Page                                                  | Permission                           |
+| --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------ |
+| `/examinations`                                                 | What to do next, counted from the records             | `exams.view`                         |
+| `/examinations/exams`, `?tab=types`                             | Examinations, and their kinds                         | `exams.view`, changes `exams.manage` |
+| `/examinations/exams/new`, `/exams/<examId>/edit`               | Set-up                                                | `exams.manage`                       |
+| `/examinations/exams/<examId>`, `?tab=schedule`, `?tab=history` | One examination, its schedule and history             | `exams.view`                         |
+| `/examinations/schedule`, `?view=calendar`, `?view=timetable`   | Sittings of all examinations                          | `exams.view`                         |
+| `/examinations/marks`, `/verification`, `/approvals`            | Registers: all, to check, waiting for approval        | `marks.verify`                       |
+| `/examinations/marks/<registerId>`                              | One register                                          | `marks.verify`                       |
+| `/examinations/results`, `/results/<examId>`, `?version=`       | Preview, publication and earlier versions             | `results.view`                       |
+| `/examinations/results/<examId>/print`                          | Result sheet and marksheets                           | `results.view`                       |
+| `/examinations/corrections`                                     | Corrections of published results                      | `results.publish`                    |
+| `/examinations/seating`                                         | Seating plan, room plan and attendance list           | `seating.manage`                     |
+| `/examinations/invigilators`                                    | Duties                                                | `invigilation.manage`                |
+| `/examinations/admit-cards`                                     | Admit cards and clearance                             | `admit_cards.manage`                 |
+| `/examinations/questions`                                       | Question bank                                         | `questions.manage`                   |
+| `/examinations/question-papers`, `/new`, `/<paperId>`           | Question papers                                       | `papers.manage` or `papers.review`   |
+| `/teacher/examinations`                                         | A teacher's registers, sittings and duties            | `exams.view`                         |
+| `/teacher/examinations/marks/<registerId>`                      | Marks entry                                           | `marks.enter`, only when named       |
+| `/teacher/examinations/duties`                                  | Own published duties                                  | `invigilation.own`                   |
+| `/teacher/examinations/results`, `/<examId>`, `/print`          | Published results of the own section                  | `results.view`                       |
+| `/teacher/examinations/corrections`                             | Ask for a correction, and follow it                   | `result_corrections.request`         |
+| `/teacher/examinations/questions`, `/question-papers`           | Questions and papers of own subjects                  | `questions.manage`, `papers.manage`  |
+| `/leadership/examinations`, `/admin/examinations`               | Overview for the principal, assistant head and office | `exams.view`                         |
+| `…/approvals`, `…/marks/<registerId>`                           | Marks to approve                                      | `marks.approve`                      |
+| `…/results`, `…/results/<examId>`, `…/print`                    | Results                                               | `results.view`                       |
+| `…/corrections`                                                 | Corrections to decide about                           | `result_corrections.decide`          |
+
+What somebody may not see answers as if it did not exist. The rules for grades are on `/admin/policies?tab=grading`.
 
 ## Internal
 

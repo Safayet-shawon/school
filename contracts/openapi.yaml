@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.7.0
+  version: 0.8.0
   description: >
-    Phase 00, 01, 02, 03, 04 and 05 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05 and 06 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -4609,6 +4609,1578 @@ paths:
           content:
             { application/json: { schema: { $ref: '#/components/schemas/ChildDiscipline' } } }
         default: { $ref: '#/components/responses/Problem' }
+  # Phase 06: examinations
+  /examinations/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getExamOverview
+      summary: What waits for the signed-in person, worked out from the records
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/options:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getExamOptions
+      summary: The choices for setting up an examination
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamOptions'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/types:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listExamTypes
+      summary: The kinds of examination this school uses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamType'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createExamType
+      summary: Add a kind of examination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamTypeInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamType'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/types/{typeId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: typeId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateExamType
+      summary: Rename a kind of examination or stop offering it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamTypeInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamType'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listExams
+      summary: Examinations within reach, the newest first
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: stage
+          in: query
+          schema:
+            $ref: '#/components/schemas/ExamStage'
+        - name: typeId
+          in: query
+          schema:
+            type: string
+        - name: yearId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createExam
+      summary: Save a new examination as a draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getExam
+      summary: One examination with its schedule and history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateExam
+      summary: Change the setup of a draft. Once a schedule is published only the name, the dates for marks and the number of invigilators can change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelExam
+      summary: Cancel an examination that has no published results
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/schedule:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: saveExamSchedule
+      summary: Save the schedule that is being prepared
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamScheduleInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/schedule/check:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: checkExamSchedule
+      summary: Look for conflicts without saving
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamScheduleInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamScheduleCheck'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/schedule/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishExamSchedule
+      summary: Publish the prepared schedule as a new version. A change of a published one needs a reason.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamNoteCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/schedule:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listExamSchedule
+      summary: Sessions between two dates
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: examId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: shiftId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamScheduleItem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listMarksRegisters
+      summary: Registers within reach
+      parameters:
+        - name: view
+          in: query
+          schema:
+            type: string
+            enum:
+              - verification
+              - approval
+              - missing
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            $ref: '#/components/schemas/RegisterState'
+        - name: examId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegisterPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getMarksRegister
+      summary: One register with its marks and history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/draft:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: saveMarks
+      summary: Save marks as a draft. A missing mark stays missing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarksDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitMarks
+      summary: Hand in a complete register. Its students are fixed from then on.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/verification:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: verifyMarks
+      summary: Confirm that a submitted register is complete and valid
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamNoteCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/return:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: returnMarks
+      summary: Send a register back for correction
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/approval:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: approveMarks
+      summary: Approve a verified register
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamNoteCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/assignment:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: assignMarksRegister
+      summary: Make another teacher responsible
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterAssignment'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/adjustments:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: proposeAdjustment
+      summary: Propose another mark. The submitted one is never changed.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkAdjustmentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/marks/{registerId}/adjustments/{adjustmentId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: adjustmentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideAdjustment
+      summary: Accept or refuse a proposed mark
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksRegister'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/results:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getExamResults
+      summary: Provisional or published results
+      parameters:
+        - name: version
+          in: query
+          schema:
+            type: integer
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamResults'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/results/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishExamResults
+      summary: Publish the results as a version that never changes
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamNoteCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamResults'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/results/export:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: exportExamResults
+      summary: Result rows. Every export is written to the audit history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultExportInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultExport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/results/corrections:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: requestResultCorrection
+      summary: Ask for a correction of a published result
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultCorrectionInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCorrection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/corrections:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listResultCorrections
+      summary: Corrections within reach
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - requested
+              - approved
+              - rejected
+        - name: examId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCorrectionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/corrections/{correctionId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: correctionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideResultCorrection
+      summary: Decide about a correction. An approved one publishes a new version.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultCorrection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/sessions/{sessionId}/seating:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSeating
+      summary: The seating of one session
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatingPlan'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: saveSeating
+      summary: Save a seating plan as a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatingInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatingPlan'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/sessions/{sessionId}/seating/suggestion:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: suggestSeating
+      summary: A plan by fixed rules. The same request always gives the same seats. Nothing is saved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatingRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatingSuggestion'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/sessions/{sessionId}/seating/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishSeating
+      summary: Publish a seating plan as a new version
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamNoteCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatingPlan'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/duties:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getDutyBoard
+      summary: Rooms, invigilators and open places
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyBoard'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: assignDuty
+      summary: Assign an invigilator as a draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyBoard'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/duties/staff:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listDutyStaff
+      summary: Who could take a duty, and why somebody cannot
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DutyStaff'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/duties/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishDuties
+      summary: Check the drafts again and publish them
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyPublication'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyBoard'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/duties/{dutyId}/replacement:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: dutyId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: replaceDuty
+      summary: Give a duty to somebody else
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyReplacement'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyBoard'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/duties/{dutyId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: dutyId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelDuty
+      summary: Cancel a duty
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyBoard'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/admit-cards:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listAdmitCards
+      summary: Eligible students with their clearance and cards
+      parameters:
+        - name: state
+          in: query
+          schema:
+            type: string
+            enum:
+              - waiting
+              - issued
+              - review
+              - restricted
+              - outdated
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdmitCardList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: issueAdmitCards
+      summary: Issue first cards. All of them or none.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdmitCardIssue'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdmitCardList'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/exams/{examId}/admit-cards/{studentId}/reissue:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reissueAdmitCard
+      summary: Replace a card. The earlier one stays in the history.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdmitCardReissue'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdmitCardList'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/questions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listQuestions
+      summary: Questions for authorized staff only
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/QuestionKind'
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+            enum:
+              - easy
+              - medium
+              - hard
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/QuestionStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createQuestion
+      summary: Write a question
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/questions/{questionId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: questionId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateQuestion
+      summary: Save a new revision of a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/questions/{questionId}/status:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: questionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: setQuestionStatus
+      summary: Offer a question for papers or retire it
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionStatusInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPapers
+      summary: Question papers for authorized staff only
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaperStatus'
+        - name: examId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPaper
+      summary: Start a question paper
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers/{paperId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paperId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPaper
+      summary: One paper, without its answers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updatePaper
+      summary: Change a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers/{paperId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paperId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitPaper
+      summary: Send a paper for review
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers/{paperId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paperId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewPaper
+      summary: Approve a paper or send it back. Never by its author.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers/{paperId}/lock:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paperId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: lockPaper
+      summary: Lock an approved paper for good
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers/{paperId}/revision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paperId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: revisePaper
+      summary: Open a new draft of an approved or locked paper
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Problem'
+  /examinations/question-papers/{paperId}/access:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paperId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: openPaperPrint
+      summary: The paper or its answer key for printing. Every request is written down.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperAccessInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperPrint'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/examinations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getOwnExaminations
+      summary: Own registers, sessions and duties of a member of staff
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnExaminations'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/results:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listOwnResults
+      summary: Published results of the signed-in student
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnExamResult'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/results:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listChildResults
+      summary: Published results of a child, for a guardian whose link is verified
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnExamResult'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     ExpectedContext:
@@ -4762,6 +6334,24 @@ components:
           discipline.export,
           discipline.clearance,
           discipline.override,
+          exams.view,
+          exams.manage,
+          exams.publish,
+          marks.enter,
+          marks.verify,
+          marks.approve,
+          results.view,
+          results.publish,
+          results.export,
+          result_corrections.request,
+          result_corrections.decide,
+          seating.manage,
+          invigilation.manage,
+          invigilation.own,
+          admit_cards.manage,
+          questions.manage,
+          papers.manage,
+          papers.review,
         ]
     PlatformPermission:
       type: string
@@ -5140,7 +6730,8 @@ components:
         kind:
           {
             type: string,
-            enum: [approval, notice, attendance, access, admission, timetable, discipline],
+            enum:
+              [approval, notice, attendance, access, admission, timetable, discipline, examination],
           }
         title: { $ref: '#/components/schemas/LocalizedText' }
         at: { type: string, format: date-time }
@@ -5163,6 +6754,14 @@ components:
                 discipline,
                 discipline_clearance,
                 school_messages,
+                exams,
+                exam_verification,
+                exam_approvals,
+                exam_results,
+                exam_corrections,
+                exam_papers,
+                own_exams,
+                record,
               ],
           }
     MarkRead:
@@ -5283,6 +6882,18 @@ components:
             guardian_meeting,
             clearance_review,
             discipline_export,
+            examination,
+            exam_type,
+            exam_schedule,
+            marks_register,
+            mark_adjustment,
+            exam_result,
+            result_correction,
+            seating_plan,
+            invigilation,
+            admit_card,
+            exam_question,
+            question_paper,
           ],
       }
     RecordBase:
@@ -5989,6 +7600,9 @@ components:
       required: [templates]
       properties:
         templates: { type: array, items: { $ref: '#/components/schemas/GradingTemplate' } }
+        examinations:
+          $ref: '#/components/schemas/ExamRules'
+          description: How examinations are calculated. Revisions saved before Phase 06 have none. A revision sent without them keeps those of the newest one.
     DisciplinePolicy:
       type: object
       required: [countWithinDays, steps]
@@ -10465,3 +12079,3453 @@ components:
                   },
               },
           }
+    # Phase 06: examinations
+    ExamCategory:
+      type: string
+      enum:
+        - class_test
+        - continuous
+        - midterm
+        - half_yearly
+        - annual
+        - practical
+        - subject_specific
+    ExamRules:
+      type: object
+      description: How examinations are calculated and approved. A demonstration until the school saves its own.
+      required:
+        - fractions
+        - absent
+        - allowExempt
+        - marksDecimals
+        - componentPassing
+        - gpaMethod
+        - gpaDecimals
+        - gpaRounding
+        - optionalAbovePoint
+        - failedCompulsory
+        - approvalBy
+      properties:
+        fractions:
+          type: string
+          enum:
+            - down
+            - half_up
+          description: How a percentage between two whole numbers finds its grade. "down" keeps the grade it has reached, so 79.5 counts as 79; "half_up" counts it as 80.
+        absent:
+          type: string
+          enum:
+            - fail
+            - zero
+            - incomplete
+          description: What an absent component does to the subject. Marks that were never entered are always incomplete.
+        allowExempt:
+          type: boolean
+        marksDecimals:
+          type: integer
+          minimum: 0
+          maximum: 2
+        componentPassing:
+          type: boolean
+          description: Every component with passing marks has to be passed on its own
+        gpaMethod:
+          type: string
+          enum:
+            - equal
+            - weighted
+        gpaDecimals:
+          type: integer
+          minimum: 0
+          maximum: 3
+        gpaRounding:
+          type: string
+          enum:
+            - down
+            - half_up
+        optionalAbovePoint:
+          type: number
+          minimum: 0
+          maximum: 10
+          description: An optional subject adds the points it has above this value
+        failedCompulsory:
+          type: string
+          enum:
+            - fails_overall
+            - counts_only
+          description: Whether one failed compulsory subject fails the whole result
+        approvalBy:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RoleId'
+    ExamPolicy:
+      type: object
+      required:
+        - revision
+        - sample
+        - template
+        - rules
+      properties:
+        revision:
+          type: integer
+        sample:
+          type: boolean
+          description: True while these are demonstration values the school has not approved
+        template:
+          $ref: '#/components/schemas/GradingTemplate'
+        rules:
+          $ref: '#/components/schemas/ExamRules'
+    ExamType:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - category
+        - active
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/ExamCategory'
+        active:
+          type: boolean
+    ExamTypeInput:
+      type: object
+      required:
+        - name
+        - category
+        - active
+      properties:
+        version:
+          type: integer
+          description: Needed when an existing type is changed
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        category:
+          $ref: '#/components/schemas/ExamCategory'
+        active:
+          type: boolean
+    ExamComponent:
+      type: object
+      required:
+        - id
+        - name
+        - kind
+        - maxMarks
+        - passMarks
+        - weight
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        kind:
+          type: string
+          enum:
+            - theory
+            - mcq
+            - practical
+            - oral
+            - assignment
+            - other
+        maxMarks:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000
+        passMarks:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          maximum: 1000
+        weight:
+          type: integer
+          minimum: 0
+          maximum: 100
+    ExamSubjectInput:
+      type: object
+      required:
+        - id
+        - subjectId
+        - classId
+        - sectionIds
+        - optional
+        - weight
+        - passPercent
+        - combine
+        - components
+      properties:
+        id:
+          type: string
+          minLength: 1
+        subjectId:
+          type: string
+          minLength: 1
+        classId:
+          type: string
+          minLength: 1
+        sectionIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        optional:
+          type: boolean
+        weight:
+          type: integer
+          minimum: 1
+          maximum: 100
+        passPercent:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 100
+        combine:
+          type: string
+          enum:
+            - marks
+            - weights
+          description: Add the marks as they are, or count each component by its weight
+        components:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/ExamComponent'
+    ExamInput:
+      type: object
+      required:
+        - submissionKey
+        - name
+        - typeId
+        - yearId
+        - termId
+        - gradingRevision
+        - templateId
+        - sectionIds
+        - startsOn
+        - endsOn
+        - marksOpenOn
+        - marksCloseOn
+        - approvalsNeeded
+        - invigilatorsPerRoom
+        - subjects
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        typeId:
+          type: string
+          minLength: 1
+        yearId:
+          type: string
+          minLength: 1
+        termId:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        gradingRevision:
+          type: integer
+          description: The revision of the grading policy this examination is calculated with
+        templateId:
+          type: string
+          minLength: 1
+        sectionIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        marksOpenOn:
+          type: string
+          format: date
+        marksCloseOn:
+          type: string
+          format: date
+        approvalsNeeded:
+          type: integer
+          minimum: 1
+          maximum: 2
+        invigilatorsPerRoom:
+          type: integer
+          minimum: 1
+          maximum: 6
+        subjects:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ExamSubjectInput'
+    ExamUpdate:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - name
+        - typeId
+        - yearId
+        - termId
+        - gradingRevision
+        - templateId
+        - sectionIds
+        - startsOn
+        - endsOn
+        - marksOpenOn
+        - marksCloseOn
+        - approvalsNeeded
+        - invigilatorsPerRoom
+        - subjects
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        typeId:
+          type: string
+          minLength: 1
+        yearId:
+          type: string
+          minLength: 1
+        termId:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        gradingRevision:
+          type: integer
+          description: The revision of the grading policy this examination is calculated with
+        templateId:
+          type: string
+          minLength: 1
+        sectionIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        marksOpenOn:
+          type: string
+          format: date
+        marksCloseOn:
+          type: string
+          format: date
+        approvalsNeeded:
+          type: integer
+          minimum: 1
+          maximum: 2
+        invigilatorsPerRoom:
+          type: integer
+          minimum: 1
+          maximum: 6
+        subjects:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ExamSubjectInput'
+    ExamConfig:
+      type: object
+      required:
+        - name
+        - typeId
+        - yearId
+        - termId
+        - gradingRevision
+        - templateId
+        - sectionIds
+        - startsOn
+        - endsOn
+        - marksOpenOn
+        - marksCloseOn
+        - approvalsNeeded
+        - invigilatorsPerRoom
+        - subjects
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        typeId:
+          type: string
+          minLength: 1
+        yearId:
+          type: string
+          minLength: 1
+        termId:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        gradingRevision:
+          type: integer
+          description: The revision of the grading policy this examination is calculated with
+        templateId:
+          type: string
+          minLength: 1
+        sectionIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        marksOpenOn:
+          type: string
+          format: date
+        marksCloseOn:
+          type: string
+          format: date
+        approvalsNeeded:
+          type: integer
+          minimum: 1
+          maximum: 2
+        invigilatorsPerRoom:
+          type: integer
+          minimum: 1
+          maximum: 6
+        subjects:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ExamSubjectInput'
+    ExamCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    ExamReasonCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ExamNoteCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        note:
+          type: string
+          maxLength: 500
+    ExamDecision:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - decision
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        note:
+          type: string
+          maxLength: 500
+    ExamStage:
+      type: string
+      enum:
+        - draft
+        - scheduled
+        - marks_entry
+        - verification
+        - approval
+        - ready
+        - published
+        - cancelled
+    ExamAction:
+      type: string
+      enum:
+        - publish_schedule
+        - follow_marks
+        - verify_marks
+        - approve_marks
+        - publish_results
+    RegisterCounts:
+      type: object
+      required:
+        - total
+        - notStarted
+        - draft
+        - submitted
+        - verified
+        - approved
+        - published
+      properties:
+        total:
+          type: integer
+        notStarted:
+          type: integer
+        draft:
+          type: integer
+        submitted:
+          type: integer
+        verified:
+          type: integer
+        approved:
+          type: integer
+        published:
+          type: integer
+    ExamSummary:
+      type: object
+      required:
+        - id
+        - version
+        - reference
+        - name
+        - type
+        - category
+        - year
+        - term
+        - stage
+        - startsOn
+        - endsOn
+        - marksOpenOn
+        - marksCloseOn
+        - classes
+        - sections
+        - sessions
+        - registers
+        - scheduleVersion
+        - scheduleChanged
+        - resultVersion
+        - nextAction
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        reference:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        type:
+          $ref: '#/components/schemas/NamedRef'
+        category:
+          $ref: '#/components/schemas/ExamCategory'
+        year:
+          $ref: '#/components/schemas/NamedRef'
+        term:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        stage:
+          $ref: '#/components/schemas/ExamStage'
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        marksOpenOn:
+          type: string
+          format: date
+        marksCloseOn:
+          type: string
+          format: date
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        sections:
+          type: integer
+        sessions:
+          type: integer
+        registers:
+          $ref: '#/components/schemas/RegisterCounts'
+        scheduleVersion:
+          type: integer
+          description: 0 until a schedule is published
+        scheduleChanged:
+          type: boolean
+        resultVersion:
+          type: integer
+        nextAction:
+          oneOf:
+            - $ref: '#/components/schemas/ExamAction'
+            - type: 'null'
+    ExamPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    ExamSessionInput:
+      type: object
+      required:
+        - id
+        - examSubjectId
+        - componentIds
+        - sectionIds
+        - date
+        - startsAt
+        - endsAt
+        - roomIds
+      properties:
+        id:
+          type: string
+          minLength: 1
+        examSubjectId:
+          type: string
+          minLength: 1
+        componentIds:
+          type: array
+          minItems: 1
+          maxItems: 8
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        sectionIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        date:
+          type: string
+          format: date
+        startsAt:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        endsAt:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        roomIds:
+          type: array
+          maxItems: 60
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+    ExamScheduleInput:
+      type: object
+      required:
+        - version
+        - sessions
+      properties:
+        version:
+          type: integer
+        sessions:
+          type: array
+          maxItems: 400
+          items:
+            $ref: '#/components/schemas/ExamSessionInput'
+    ExamConflict:
+      type: object
+      required:
+        - code
+        - severity
+        - sessionId
+        - otherSessionId
+        - about
+      properties:
+        code:
+          type: string
+          enum:
+            - section_twice
+            - room_twice
+            - room_other_exam
+            - section_other_exam
+            - room_too_small
+            - room_unavailable
+            - no_room
+            - time_order
+            - outside_exam
+            - outside_year
+            - closed_day
+            - outside_shift
+            - cross_shift
+            - wrong_subject
+            - wrong_section
+            - duplicate_session
+            - not_scheduled
+        severity:
+          type: string
+          enum:
+            - blocking
+            - warning
+        sessionId:
+          type:
+            - string
+            - 'null'
+        otherSessionId:
+          type:
+            - string
+            - 'null'
+        about:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    ExamScheduleCheck:
+      type: object
+      required:
+        - conflicts
+      properties:
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamConflict'
+    ExamScheduleVersion:
+      type: object
+      required:
+        - version
+        - publishedAt
+        - by
+        - reason
+        - sessions
+      properties:
+        version:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        reason:
+          type: string
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamSessionInput'
+    ExamHistoryEntry:
+      type: object
+      required:
+        - id
+        - at
+        - by
+        - kind
+        - reason
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        kind:
+          type: string
+        reason:
+          type: string
+    ExamDetail:
+      type: object
+      required:
+        - summary
+        - config
+        - policy
+        - names
+        - sessions
+        - conflicts
+        - scheduleVersions
+        - history
+        - may
+      properties:
+        summary:
+          $ref: '#/components/schemas/ExamSummary'
+        config:
+          $ref: '#/components/schemas/ExamConfig'
+        policy:
+          $ref: '#/components/schemas/ExamPolicy'
+        names:
+          type: array
+          description: The names behind the IDs in this answer
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        sessions:
+          type: array
+          description: The schedule as it is being prepared
+          items:
+            $ref: '#/components/schemas/ExamSessionInput'
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamConflict'
+        scheduleVersions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamScheduleVersion'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamHistoryEntry'
+        may:
+          type: object
+          required:
+            - configure
+            - changeDates
+            - schedule
+            - publishSchedule
+            - cancel
+          properties:
+            configure:
+              type: boolean
+            changeDates:
+              type: boolean
+            schedule:
+              type: boolean
+            publishSchedule:
+              type: boolean
+            cancel:
+              type: boolean
+    ExamScheduleItem:
+      type: object
+      required:
+        - exam
+        - sessionId
+        - date
+        - startsAt
+        - endsAt
+        - subject
+        - class
+        - components
+        - sections
+        - rooms
+        - published
+      properties:
+        exam:
+          $ref: '#/components/schemas/NamedRef'
+        sessionId:
+          type: string
+        date:
+          type: string
+          format: date
+        startsAt:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        endsAt:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        published:
+          type: boolean
+    ExamOptions:
+      type: object
+      required:
+        - today
+        - types
+        - years
+        - terms
+        - sections
+        - classes
+        - groups
+        - shifts
+        - campuses
+        - subjects
+        - chapters
+        - rooms
+        - policies
+      properties:
+        today:
+          type: string
+          format: date
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamType'
+        years:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - startsOn
+              - endsOn
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              startsOn:
+                type: string
+                format: date
+              endsOn:
+                type: string
+                format: date
+        terms:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - yearId
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              yearId:
+                type: string
+        sections:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - yearId
+              - classId
+              - groupId
+              - shiftId
+              - campusId
+              - students
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              yearId:
+                type: string
+              classId:
+                type: string
+              groupId:
+                type:
+                  - string
+                  - 'null'
+              shiftId:
+                type: string
+              campusId:
+                type: string
+              students:
+                type: integer
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        shifts:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - startsAt
+              - endsAt
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              startsAt:
+                type: string
+                pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+              endsAt:
+                type: string
+                pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        campuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        subjects:
+          type: array
+          description: Taken from the active subject plans
+          items:
+            type: object
+            required:
+              - yearId
+              - classId
+              - subject
+              - sectionIds
+              - optional
+              - theoryMarks
+              - practicalMarks
+            properties:
+              yearId:
+                type: string
+              classId:
+                type: string
+              subject:
+                $ref: '#/components/schemas/NamedRef'
+              sectionIds:
+                type: array
+                items:
+                  type: string
+              optional:
+                type: boolean
+              theoryMarks:
+                type: integer
+              practicalMarks:
+                type: integer
+        chapters:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - classId
+              - subjectId
+              - name
+            properties:
+              id:
+                type: string
+              classId:
+                type: string
+              subjectId:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+        rooms:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - capacity
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              capacity:
+                type: integer
+        policies:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamPolicy'
+    ExamWorkKind:
+      type: string
+      enum:
+        - configure
+        - schedule
+        - missing_marks
+        - verification
+        - approval
+        - publication
+        - corrections
+        - seating
+        - invigilators
+        - admit_cards
+        - papers
+        - clearance
+    ExamOverview:
+      type: object
+      required:
+        - today
+        - policy
+        - exams
+        - work
+        - upcoming
+        - activity
+        - may
+      properties:
+        today:
+          type: string
+          format: date
+        policy:
+          type:
+            - object
+            - 'null'
+          required:
+            - revision
+            - sample
+          properties:
+            revision:
+              type: integer
+            sample:
+              type: boolean
+        exams:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamSummary'
+        work:
+          type: array
+          description: What still needs a person, the most urgent first
+          items:
+            type: object
+            required:
+              - kind
+              - count
+              - exam
+            properties:
+              kind:
+                $ref: '#/components/schemas/ExamWorkKind'
+              count:
+                type: integer
+              exam:
+                oneOf:
+                  - $ref: '#/components/schemas/NamedRef'
+                  - type: 'null'
+        upcoming:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamScheduleItem'
+        activity:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamHistoryEntry'
+        may:
+          type: object
+          required:
+            - create
+            - verify
+            - approve
+            - publish
+            - seating
+            - duties
+            - admitCards
+            - papers
+          properties:
+            create:
+              type: boolean
+            verify:
+              type: boolean
+            approve:
+              type: boolean
+            publish:
+              type: boolean
+            seating:
+              type: boolean
+            duties:
+              type: boolean
+            admitCards:
+              type: boolean
+            papers:
+              type: boolean
+    MarkState:
+      type: string
+      enum:
+        - not_entered
+        - present
+        - absent
+        - exempt
+    ComponentMark:
+      type: object
+      required:
+        - componentId
+        - state
+        - marks
+      properties:
+        componentId:
+          type: string
+          minLength: 1
+        state:
+          $ref: '#/components/schemas/MarkState'
+        marks:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          maximum: 1000
+    StudentMarksInput:
+      type: object
+      required:
+        - studentId
+        - components
+      properties:
+        studentId:
+          type: string
+          minLength: 1
+        components:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/ComponentMark'
+    MarksDraftInput:
+      type: object
+      required:
+        - version
+        - entries
+      properties:
+        version:
+          type: integer
+        entries:
+          type: array
+          maxItems: 300
+          items:
+            $ref: '#/components/schemas/StudentMarksInput'
+    RegisterState:
+      type: string
+      enum:
+        - not_started
+        - draft
+        - submitted
+        - verified
+        - approved
+        - published
+    MarksBlock:
+      type: string
+      enum:
+        - not_open
+        - closed
+        - cancelled
+        - year_closed
+        - no_teacher
+    MarksRegisterSummary:
+      type: object
+      required:
+        - id
+        - version
+        - state
+        - exam
+        - section
+        - subject
+        - teacher
+        - counts
+        - opensOn
+        - closesOn
+        - blocked
+        - returned
+        - openAdjustments
+        - approvals
+        - approvalsNeeded
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        state:
+          $ref: '#/components/schemas/RegisterState'
+        exam:
+          $ref: '#/components/schemas/NamedRef'
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        teacher:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        counts:
+          type: object
+          required:
+            - students
+            - complete
+            - missing
+            - absent
+            - invalid
+          properties:
+            students:
+              type: integer
+            complete:
+              type: integer
+            missing:
+              type: integer
+            absent:
+              type: integer
+            invalid:
+              type: integer
+        opensOn:
+          type: string
+          format: date
+        closesOn:
+          type: string
+          format: date
+        blocked:
+          oneOf:
+            - $ref: '#/components/schemas/MarksBlock'
+            - type: 'null'
+        returned:
+          type:
+            - string
+            - 'null'
+          description: Why the register came back for correction
+        openAdjustments:
+          type: integer
+        approvals:
+          type: integer
+        approvalsNeeded:
+          type: integer
+        may:
+          type: object
+          required:
+            - enter
+            - submit
+            - verify
+            - return
+            - approve
+            - propose
+            - decide
+            - assign
+          properties:
+            enter:
+              type: boolean
+            submit:
+              type: boolean
+            verify:
+              type: boolean
+            return:
+              type: boolean
+            approve:
+              type: boolean
+            propose:
+              type: boolean
+            decide:
+              type: boolean
+            assign:
+              type: boolean
+    MarksRegisterPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarksRegisterSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    MarksIssue:
+      type: object
+      required:
+        - code
+        - studentId
+        - componentId
+      properties:
+        code:
+          type: string
+          enum:
+            - missing
+            - above_max
+            - negative
+            - precision
+            - not_in_section
+            - roster_changed
+            - exempt_not_allowed
+            - open_adjustment
+            - no_students
+        studentId:
+          type:
+            - string
+            - 'null'
+        componentId:
+          type:
+            - string
+            - 'null'
+    MarkAdjustment:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - studentId
+        - componentId
+        - before
+        - after
+        - reason
+        - by
+        - at
+        - decidedBy
+        - decidedAt
+        - note
+        - mayDecide
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+          enum:
+            - proposed
+            - approved
+            - rejected
+        studentId:
+          type: string
+        componentId:
+          type: string
+        before:
+          $ref: '#/components/schemas/ComponentMark'
+        after:
+          $ref: '#/components/schemas/ComponentMark'
+        reason:
+          type: string
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        at:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        note:
+          type: string
+        mayDecide:
+          type: boolean
+    MarkAdjustmentInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - studentId
+        - componentId
+        - state
+        - marks
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        studentId:
+          type: string
+          minLength: 1
+        componentId:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          enum:
+            - present
+            - absent
+            - exempt
+        marks:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          maximum: 1000
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ComponentResult:
+      type: object
+      required:
+        - componentId
+        - name
+        - state
+        - marks
+        - maxMarks
+        - passed
+      properties:
+        componentId:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        state:
+          $ref: '#/components/schemas/MarkState'
+        marks:
+          type:
+            - number
+            - 'null'
+        maxMarks:
+          type: number
+        passed:
+          type:
+            - boolean
+            - 'null'
+    SubjectResult:
+      type: object
+      required:
+        - examSubjectId
+        - subject
+        - optional
+        - weight
+        - status
+        - total
+        - maxTotal
+        - percent
+        - countedPercent
+        - grade
+        - point
+        - components
+        - notes
+      properties:
+        examSubjectId:
+          type: string
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        optional:
+          type: boolean
+        weight:
+          type: integer
+        status:
+          type: string
+          enum:
+            - incomplete
+            - passed
+            - failed
+            - exempt
+        total:
+          type:
+            - number
+            - 'null'
+        maxTotal:
+          type: number
+        percent:
+          type:
+            - number
+            - 'null'
+          description: Shown with two decimals, rounded down. The grade follows from countedPercent.
+        countedPercent:
+          type:
+            - integer
+            - 'null'
+        grade:
+          type:
+            - string
+            - 'null'
+        point:
+          type:
+            - number
+            - 'null'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentResult'
+        notes:
+          type: array
+          items:
+            type: string
+            enum:
+              - missing_marks
+              - absent_fails
+              - absent_zero
+              - absent_open
+              - component_failed
+              - below_pass
+              - fraction_down
+              - fraction_up
+              - exempt_left_out
+    MarksRegister:
+      type: object
+      required:
+        - summary
+        - components
+        - rules
+        - entries
+        - issues
+        - adjustments
+        - history
+        - teachers
+      properties:
+        summary:
+          $ref: '#/components/schemas/MarksRegisterSummary'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamComponent'
+        rules:
+          type: object
+          required:
+            - decimals
+            - allowExempt
+            - sample
+            - revision
+          properties:
+            decimals:
+              type: integer
+            allowExempt:
+              type: boolean
+            sample:
+              type: boolean
+            revision:
+              type: integer
+        entries:
+          type: array
+          items:
+            type: object
+            required:
+              - student
+              - components
+              - submitted
+              - result
+            properties:
+              student:
+                $ref: '#/components/schemas/AttendanceStudent'
+              components:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComponentMark'
+              submitted:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComponentMark'
+                description: The marks as the teacher submitted them, before any adjustment
+              result:
+                $ref: '#/components/schemas/SubjectResult'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarksIssue'
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkAdjustment'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamHistoryEntry'
+        teachers:
+          type: array
+          description: Who could be made responsible. Empty unless the reader may change that.
+          items:
+            $ref: '#/components/schemas/NamedRef'
+    RegisterAssignment:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - teacherId
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        teacherId:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ResultStep:
+      type: object
+      required:
+        - code
+        - value
+      properties:
+        code:
+          type: string
+          enum:
+            - points_sum
+            - weighted_sum
+            - bonus
+            - divided_by
+            - capped
+            - rounded
+            - failed_compulsory
+            - incomplete
+        value:
+          type:
+            - string
+            - 'null'
+    StudentResult:
+      type: object
+      required:
+        - student
+        - section
+        - status
+        - gpa
+        - grade
+        - total
+        - maxTotal
+        - failedSubjects
+        - subjects
+        - steps
+      properties:
+        student:
+          $ref: '#/components/schemas/AttendanceStudent'
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        status:
+          type: string
+          enum:
+            - incomplete
+            - passed
+            - failed
+        gpa:
+          type:
+            - number
+            - 'null'
+        grade:
+          type:
+            - string
+            - 'null'
+        total:
+          type:
+            - number
+            - 'null'
+        maxTotal:
+          type: number
+        failedSubjects:
+          type: integer
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectResult'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultStep'
+    ResultBlock:
+      type: object
+      required:
+        - code
+        - severity
+        - count
+      properties:
+        code:
+          type: string
+          enum:
+            - no_schedule
+            - not_submitted
+            - not_verified
+            - not_approved
+            - open_adjustments
+            - roster_changed
+            - incomplete_results
+            - already_published
+            - cancelled
+        severity:
+          type: string
+          enum:
+            - blocking
+            - warning
+        count:
+          type: integer
+    ResultVersion:
+      type: object
+      required:
+        - version
+        - publishedAt
+        - by
+        - reason
+        - correctionId
+      properties:
+        version:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        reason:
+          type: string
+        correctionId:
+          type:
+            - string
+            - 'null'
+    ResultFigures:
+      type: object
+      required:
+        - students
+        - complete
+        - passed
+        - failed
+        - incomplete
+        - averageGpa
+      properties:
+        students:
+          type: integer
+        complete:
+          type: integer
+        passed:
+          type: integer
+        failed:
+          type: integer
+        incomplete:
+          type: integer
+        averageGpa:
+          type:
+            - number
+            - 'null'
+    ExamResults:
+      type: object
+      required:
+        - exam
+        - policy
+        - version
+        - versions
+        - ready
+        - blocks
+        - figures
+        - sections
+        - subjects
+        - students
+        - may
+      properties:
+        exam:
+          $ref: '#/components/schemas/ExamSummary'
+        policy:
+          $ref: '#/components/schemas/ExamPolicy'
+        version:
+          type:
+            - integer
+            - 'null'
+          description: The published version shown, or nothing while the figures are provisional
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultVersion'
+        ready:
+          type: boolean
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultBlock'
+        figures:
+          $ref: '#/components/schemas/ResultFigures'
+        sections:
+          type: array
+          items:
+            type: object
+            required:
+              - section
+              - figures
+            properties:
+              section:
+                $ref: '#/components/schemas/NamedRef'
+              figures:
+                $ref: '#/components/schemas/ResultFigures'
+        subjects:
+          type: array
+          items:
+            type: object
+            required:
+              - subject
+              - class
+              - students
+              - passed
+              - failed
+              - incomplete
+              - averagePercent
+              - highest
+              - lowest
+            properties:
+              subject:
+                $ref: '#/components/schemas/NamedRef'
+              class:
+                $ref: '#/components/schemas/NamedRef'
+              students:
+                type: integer
+              passed:
+                type: integer
+              failed:
+                type: integer
+              incomplete:
+                type: integer
+              averagePercent:
+                type:
+                  - number
+                  - 'null'
+              highest:
+                type:
+                  - number
+                  - 'null'
+              lowest:
+                type:
+                  - number
+                  - 'null'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentResult'
+        may:
+          type: object
+          required:
+            - publish
+            - export
+            - correct
+          properties:
+            publish:
+              type: boolean
+            export:
+              type: boolean
+            correct:
+              type: boolean
+    ResultExport:
+      type: object
+      required:
+        - name
+        - headers
+        - rows
+      properties:
+        name:
+          type: string
+        headers:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+    ResultExportInput:
+      type: object
+      required:
+        - version
+        - sectionId
+      properties:
+        version:
+          type:
+            - integer
+            - 'null'
+        sectionId:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+    OwnExamResult:
+      type: object
+      description: A published result as the student and verified guardians read it. Nothing about work in progress.
+      required:
+        - examId
+        - exam
+        - type
+        - year
+        - section
+        - roll
+        - studentName
+        - version
+        - publishedAt
+        - scale
+        - sample
+        - status
+        - gpa
+        - grade
+        - total
+        - maxTotal
+        - subjects
+      properties:
+        examId:
+          type: string
+        exam:
+          $ref: '#/components/schemas/LocalizedText'
+        type:
+          $ref: '#/components/schemas/LocalizedText'
+        year:
+          $ref: '#/components/schemas/LocalizedText'
+        section:
+          $ref: '#/components/schemas/LocalizedText'
+        roll:
+          type: integer
+        studentName:
+          $ref: '#/components/schemas/LocalizedText'
+        version:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+        scale:
+          $ref: '#/components/schemas/LocalizedText'
+        sample:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - incomplete
+            - passed
+            - failed
+        gpa:
+          type:
+            - number
+            - 'null'
+        grade:
+          type:
+            - string
+            - 'null'
+        total:
+          type:
+            - number
+            - 'null'
+        maxTotal:
+          type: number
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectResult'
+    ResultCorrectionInput:
+      type: object
+      required:
+        - submissionKey
+        - resultVersion
+        - studentId
+        - examSubjectId
+        - componentId
+        - state
+        - marks
+        - reason
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        resultVersion:
+          type: integer
+        studentId:
+          type: string
+          minLength: 1
+        examSubjectId:
+          type: string
+          minLength: 1
+        componentId:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          enum:
+            - present
+            - absent
+            - exempt
+        marks:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          maximum: 1000
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    ResultCorrection:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - exam
+        - resultVersion
+        - newVersion
+        - student
+        - section
+        - subject
+        - component
+        - before
+        - after
+        - reason
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - note
+        - effect
+        - mayDecide
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+          enum:
+            - requested
+            - approved
+            - rejected
+        exam:
+          $ref: '#/components/schemas/NamedRef'
+        resultVersion:
+          type: integer
+        newVersion:
+          type:
+            - integer
+            - 'null'
+        student:
+          $ref: '#/components/schemas/AttendanceStudent'
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        component:
+          $ref: '#/components/schemas/LocalizedText'
+        before:
+          $ref: '#/components/schemas/ComponentMark'
+        after:
+          $ref: '#/components/schemas/ComponentMark'
+        reason:
+          type: string
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        note:
+          type: string
+        effect:
+          type:
+            - object
+            - 'null'
+          required:
+            - gpaBefore
+            - gpaAfter
+            - gradeBefore
+            - gradeAfter
+          properties:
+            gpaBefore:
+              type:
+                - number
+                - 'null'
+            gpaAfter:
+              type:
+                - number
+                - 'null'
+            gradeBefore:
+              type:
+                - string
+                - 'null'
+            gradeAfter:
+              type:
+                - string
+                - 'null'
+        mayDecide:
+          type: boolean
+    ResultCorrectionPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultCorrection'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    SeatingRoom:
+      type: object
+      required:
+        - roomId
+        - rows
+        - columns
+      properties:
+        roomId:
+          type: string
+          minLength: 1
+        rows:
+          type: integer
+          minimum: 1
+          maximum: 40
+        columns:
+          type: integer
+          minimum: 1
+          maximum: 30
+    Seat:
+      type: object
+      required:
+        - studentId
+        - roomId
+        - row
+        - column
+      properties:
+        studentId:
+          type: string
+          minLength: 1
+        roomId:
+          type: string
+          minLength: 1
+        row:
+          type: integer
+          minimum: 1
+          maximum: 40
+        column:
+          type: integer
+          minimum: 1
+          maximum: 30
+    SeatingRequest:
+      type: object
+      required:
+        - rooms
+        - order
+      properties:
+        rooms:
+          type: array
+          maxItems: 60
+          items:
+            $ref: '#/components/schemas/SeatingRoom'
+        order:
+          type: string
+          enum:
+            - roll
+            - mixed
+          description: '"mixed" takes the sections in turn, so neighbours come from different ones where possible'
+    SeatingSuggestion:
+      type: object
+      required:
+        - seats
+        - unassigned
+      properties:
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+        unassigned:
+          type: array
+          items:
+            type: string
+    SeatingInput:
+      type: object
+      required:
+        - version
+        - rooms
+        - seats
+      properties:
+        version:
+          type: integer
+        rooms:
+          type: array
+          maxItems: 60
+          items:
+            $ref: '#/components/schemas/SeatingRoom'
+        seats:
+          type: array
+          maxItems: 3000
+          items:
+            $ref: '#/components/schemas/Seat'
+    SeatingProblem:
+      type: object
+      required:
+        - code
+        - severity
+        - studentId
+        - roomId
+        - count
+      properties:
+        code:
+          type: string
+          enum:
+            - unassigned
+            - student_twice
+            - seat_twice
+            - outside_room
+            - over_capacity
+            - room_busy
+            - room_unavailable
+            - not_eligible
+            - no_rooms
+        severity:
+          type: string
+          enum:
+            - blocking
+            - warning
+        studentId:
+          type:
+            - string
+            - 'null'
+        roomId:
+          type:
+            - string
+            - 'null'
+        count:
+          type: integer
+    SeatingPlan:
+      type: object
+      required:
+        - version
+        - state
+        - exam
+        - session
+        - rooms
+        - seats
+        - students
+        - choices
+        - problems
+        - versions
+        - may
+      properties:
+        version:
+          type: integer
+        state:
+          type: string
+          enum:
+            - none
+            - draft
+            - published
+            - changed
+        exam:
+          $ref: '#/components/schemas/NamedRef'
+        session:
+          $ref: '#/components/schemas/ExamScheduleItem'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatingRoom'
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+        students:
+          type: array
+          items:
+            type: object
+            required:
+              - student
+              - section
+            properties:
+              student:
+                $ref: '#/components/schemas/AttendanceStudent'
+              section:
+                $ref: '#/components/schemas/NamedRef'
+        choices:
+          type: array
+          items:
+            type: object
+            required:
+              - room
+              - capacity
+              - busy
+            properties:
+              room:
+                $ref: '#/components/schemas/NamedRef'
+              capacity:
+                type: integer
+              busy:
+                type: boolean
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatingProblem'
+        versions:
+          type: array
+          items:
+            type: object
+            required:
+              - version
+              - publishedAt
+              - by
+              - reason
+              - rooms
+              - seats
+            properties:
+              version:
+                type: integer
+              publishedAt:
+                type: string
+                format: date-time
+              by:
+                $ref: '#/components/schemas/LocalizedText'
+              reason:
+                type: string
+              rooms:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SeatingRoom'
+              seats:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Seat'
+        may:
+          type: object
+          required:
+            - edit
+            - publish
+          properties:
+            edit:
+              type: boolean
+            publish:
+              type: boolean
+    InvigilationDuty:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - session
+        - room
+        - staff
+        - history
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+          enum:
+            - draft
+            - published
+            - replaced
+            - cancelled
+        session:
+          $ref: '#/components/schemas/ExamScheduleItem'
+        room:
+          $ref: '#/components/schemas/NamedRef'
+        staff:
+          $ref: '#/components/schemas/NamedRef'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamHistoryEntry'
+    DutyProblem:
+      type: string
+      enum:
+        - overlapping_duty
+        - lesson
+        - unavailable
+        - inactive
+        - twice
+        - session_gone
+    DutyBoard:
+      type: object
+      required:
+        - exam
+        - needs
+        - problems
+        - past
+        - may
+      properties:
+        exam:
+          $ref: '#/components/schemas/ExamSummary'
+        needs:
+          type: array
+          items:
+            type: object
+            required:
+              - session
+              - room
+              - needed
+              - duties
+            properties:
+              session:
+                $ref: '#/components/schemas/ExamScheduleItem'
+              room:
+                $ref: '#/components/schemas/NamedRef'
+              needed:
+                type: integer
+              duties:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InvigilationDuty'
+        problems:
+          type: array
+          items:
+            type: object
+            required:
+              - dutyId
+              - code
+            properties:
+              dutyId:
+                type: string
+              code:
+                $ref: '#/components/schemas/DutyProblem'
+        past:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvigilationDuty'
+        may:
+          type: object
+          required:
+            - assign
+            - publish
+          properties:
+            assign:
+              type: boolean
+            publish:
+              type: boolean
+    DutyStaff:
+      type: object
+      required:
+        - staff
+        - title
+        - problem
+        - duties
+      properties:
+        staff:
+          $ref: '#/components/schemas/NamedRef'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        problem:
+          oneOf:
+            - $ref: '#/components/schemas/DutyProblem'
+            - type: 'null'
+        duties:
+          type: integer
+    DutyInput:
+      type: object
+      required:
+        - submissionKey
+        - sessionId
+        - roomId
+        - staffId
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        sessionId:
+          type: string
+          minLength: 1
+        roomId:
+          type: string
+          minLength: 1
+        staffId:
+          type: string
+          minLength: 1
+    DutyReplacement:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - staffId
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        staffId:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    DutyPublication:
+      type: object
+      required:
+        - submissionKey
+        - duties
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        duties:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required:
+              - id
+              - version
+            properties:
+              id:
+                type: string
+                minLength: 1
+              version:
+                type: integer
+    OwnExaminations:
+      type: object
+      description: The examination work of the signed-in person, and nobody else's
+      required:
+        - registers
+        - schedule
+        - duties
+      properties:
+        registers:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarksRegisterSummary'
+        schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamScheduleItem'
+        duties:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvigilationDuty'
+    AdmitCard:
+      type: object
+      required:
+        - id
+        - number
+        - issue
+        - issuedAt
+        - by
+        - reason
+        - scheduleVersion
+        - clearance
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        issue:
+          type: integer
+        issuedAt:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        reason:
+          type: string
+        scheduleVersion:
+          type: integer
+        clearance:
+          $ref: '#/components/schemas/ClearanceState'
+    AdmitCardEntry:
+      type: object
+      required:
+        - student
+        - section
+        - clearance
+        - blocked
+        - card
+        - outdated
+        - history
+        - sessions
+      properties:
+        student:
+          $ref: '#/components/schemas/AttendanceStudent'
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        clearance:
+          $ref: '#/components/schemas/ClearanceState'
+        blocked:
+          type:
+            - string
+            - 'null'
+          enum:
+            - restricted
+            - no_schedule
+            - cancelled
+            - null
+        card:
+          oneOf:
+            - $ref: '#/components/schemas/AdmitCard'
+            - type: 'null'
+        outdated:
+          type: boolean
+          description: The schedule changed after the card was issued
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdmitCard'
+        sessions:
+          type: array
+          description: Session IDs of this student
+          items:
+            type: string
+    AdmitCardList:
+      type: object
+      required:
+        - exam
+        - counts
+        - sessions
+        - items
+        - pageInfo
+        - mayIssue
+      properties:
+        exam:
+          $ref: '#/components/schemas/ExamSummary'
+        counts:
+          type: object
+          required:
+            - students
+            - issued
+            - waiting
+            - review
+            - restricted
+            - outdated
+          properties:
+            students:
+              type: integer
+            issued:
+              type: integer
+            waiting:
+              type: integer
+            review:
+              type: integer
+            restricted:
+              type: integer
+            outdated:
+              type: integer
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamScheduleItem'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdmitCardEntry'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        mayIssue:
+          type: boolean
+    AdmitCardIssue:
+      type: object
+      required:
+        - submissionKey
+        - studentIds
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        studentIds:
+          type: array
+          minItems: 1
+          maxItems: 300
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+    AdmitCardReissue:
+      type: object
+      required:
+        - submissionKey
+        - issue
+        - reason
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        issue:
+          type: integer
+          description: The issue that is replaced
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    QuestionKind:
+      type: string
+      enum:
+        - mcq
+        - short
+        - descriptive
+        - creative
+        - practical
+    QuestionInput:
+      type: object
+      required:
+        - submissionKey
+        - subjectId
+        - classId
+        - chapterId
+        - topic
+        - kind
+        - marks
+        - difficulty
+        - text
+        - options
+        - answer
+        - guideline
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        subjectId:
+          type: string
+          minLength: 1
+        classId:
+          type: string
+          minLength: 1
+        chapterId:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 120
+        kind:
+          $ref: '#/components/schemas/QuestionKind'
+        marks:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+        difficulty:
+          type: string
+          enum:
+            - easy
+            - medium
+            - hard
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        options:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required:
+              - text
+              - correct
+            properties:
+              text:
+                type: string
+                minLength: 1
+                maxLength: 300
+              correct:
+                type: boolean
+        answer:
+          type: string
+          maxLength: 2000
+        guideline:
+          type: string
+          maxLength: 1000
+    QuestionStatus:
+      type: string
+      enum:
+        - draft
+        - active
+        - retired
+    QuestionStatusInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - status
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/QuestionStatus'
+    Question:
+      type: object
+      required:
+        - id
+        - version
+        - revision
+        - status
+        - subject
+        - class
+        - chapter
+        - author
+        - updatedAt
+        - usedIn
+        - similar
+        - content
+        - revisions
+        - mayEdit
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        revision:
+          type: integer
+        status:
+          $ref: '#/components/schemas/QuestionStatus'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        chapter:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        author:
+          $ref: '#/components/schemas/LocalizedText'
+        updatedAt:
+          type: string
+          format: date-time
+        usedIn:
+          type:
+            - integer
+            - 'null'
+          description: In how many papers. Only for those who review papers, because it says what may come up.
+        similar:
+          type: integer
+          description: Other questions with the same words
+        content:
+          $ref: '#/components/schemas/QuestionContent'
+        revisions:
+          type: array
+          description: Newest first. Only revisions in a subject and class the caller reaches, so numbers can be missing after a question moved.
+          items:
+            type: object
+            required:
+              - revision
+              - at
+              - by
+              - text
+              - marks
+            properties:
+              revision:
+                type: integer
+              at:
+                type: string
+                format: date-time
+              by:
+                $ref: '#/components/schemas/LocalizedText'
+              text:
+                type: string
+              marks:
+                type: number
+        mayEdit:
+          type: boolean
+    QuestionContent:
+      type: object
+      required:
+        - subjectId
+        - classId
+        - chapterId
+        - topic
+        - kind
+        - marks
+        - difficulty
+        - text
+        - options
+        - answer
+        - guideline
+      properties:
+        subjectId:
+          type: string
+          minLength: 1
+        classId:
+          type: string
+          minLength: 1
+        chapterId:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 120
+        kind:
+          $ref: '#/components/schemas/QuestionKind'
+        marks:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+        difficulty:
+          type: string
+          enum:
+            - easy
+            - medium
+            - hard
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        options:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required:
+              - text
+              - correct
+            properties:
+              text:
+                type: string
+                minLength: 1
+                maxLength: 300
+              correct:
+                type: boolean
+        answer:
+          type: string
+          maxLength: 2000
+        guideline:
+          type: string
+          maxLength: 1000
+    QuestionPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    PaperStatus:
+      type: string
+      enum:
+        - draft
+        - in_review
+        - approved
+        - locked
+    PaperSectionInput:
+      type: object
+      required:
+        - id
+        - title
+        - instructions
+        - items
+      properties:
+        id:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        instructions:
+          type: string
+          maxLength: 500
+        items:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required:
+              - questionId
+              - marks
+            properties:
+              questionId:
+                type: string
+                minLength: 1
+              marks:
+                type: number
+                exclusiveMinimum: 0
+                maximum: 100
+    PaperInput:
+      type: object
+      required:
+        - submissionKey
+        - examId
+        - examSubjectId
+        - title
+        - minutes
+        - instructions
+        - sections
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        examId:
+          type: string
+          minLength: 1
+        examSubjectId:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+        instructions:
+          type: string
+          maxLength: 1000
+        sections:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            $ref: '#/components/schemas/PaperSectionInput'
+    PaperProblem:
+      type: object
+      required:
+        - code
+        - severity
+        - sectionId
+        - questionId
+      properties:
+        code:
+          type: string
+          enum:
+            - marks_differ
+            - question_twice
+            - same_words
+            - question_not_active
+            - wrong_subject
+            - empty_section
+        severity:
+          type: string
+          enum:
+            - blocking
+            - warning
+        sectionId:
+          type:
+            - string
+            - 'null'
+        questionId:
+          type:
+            - string
+            - 'null'
+    PaperSummary:
+      type: object
+      required:
+        - id
+        - reference
+        - version
+        - revision
+        - status
+        - title
+        - exam
+        - subject
+        - class
+        - marks
+        - expectedMarks
+        - questions
+        - author
+        - updatedAt
+        - returned
+      properties:
+        id:
+          type: string
+        reference:
+          type: string
+          description: Names the paper in histories, without its title
+        version:
+          type: integer
+        revision:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PaperStatus'
+        title:
+          type: string
+        exam:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        marks:
+          type: number
+        expectedMarks:
+          type: number
+        questions:
+          type: integer
+        author:
+          $ref: '#/components/schemas/LocalizedText'
+        updatedAt:
+          type: string
+          format: date-time
+        returned:
+          type:
+            - string
+            - 'null'
+    PaperPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaperSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    Paper:
+      type: object
+      required:
+        - summary
+        - content
+        - questions
+        - problems
+        - revisions
+        - access
+        - history
+        - may
+      properties:
+        summary:
+          $ref: '#/components/schemas/PaperSummary'
+        content:
+          type: object
+          required:
+            - examId
+            - examSubjectId
+            - title
+            - minutes
+            - instructions
+            - sections
+          properties:
+            examId:
+              type: string
+              minLength: 1
+            examSubjectId:
+              type: string
+              minLength: 1
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            minutes:
+              type: integer
+              minimum: 5
+              maximum: 480
+            instructions:
+              type: string
+              maxLength: 1000
+            sections:
+              type: array
+              minItems: 1
+              maxItems: 12
+              items:
+                $ref: '#/components/schemas/PaperSectionInput'
+        questions:
+          type: array
+          description: Without answers. The answer key is asked for on its own.
+          items:
+            type: object
+            required:
+              - id
+              - revision
+              - kind
+              - text
+              - topic
+              - options
+            properties:
+              id:
+                type: string
+              revision:
+                type: integer
+              kind:
+                $ref: '#/components/schemas/QuestionKind'
+              text:
+                type: string
+              topic:
+                type: string
+              options:
+                type: array
+                items:
+                  type: string
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaperProblem'
+        revisions:
+          type: array
+          items:
+            type: object
+            required:
+              - revision
+              - status
+              - at
+              - by
+            properties:
+              revision:
+                type: integer
+              status:
+                $ref: '#/components/schemas/PaperStatus'
+              at:
+                type: string
+                format: date-time
+              by:
+                $ref: '#/components/schemas/LocalizedText'
+        access:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamHistoryEntry'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamHistoryEntry'
+        may:
+          type: object
+          required:
+            - edit
+            - submit
+            - review
+            - lock
+            - revise
+            - print
+            - answers
+          properties:
+            edit:
+              type: boolean
+            submit:
+              type: boolean
+            review:
+              type: boolean
+            lock:
+              type: boolean
+            revise:
+              type: boolean
+            print:
+              type: boolean
+            answers:
+              type: boolean
+    PaperAccessInput:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - print
+            - answer_key
+    PaperPrint:
+      type: object
+      required:
+        - title
+        - exam
+        - subject
+        - class
+        - minutes
+        - marks
+        - instructions
+        - revision
+        - status
+        - copy
+        - sections
+      properties:
+        title:
+          type: string
+        exam:
+          $ref: '#/components/schemas/LocalizedText'
+        subject:
+          $ref: '#/components/schemas/LocalizedText'
+        class:
+          $ref: '#/components/schemas/LocalizedText'
+        minutes:
+          type: integer
+        marks:
+          type: number
+        instructions:
+          type: string
+        revision:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PaperStatus'
+        copy:
+          type: string
+          description: Names this copy in the access history
+        sections:
+          type: array
+          items:
+            type: object
+            required:
+              - title
+              - instructions
+              - items
+            properties:
+              title:
+                type: string
+              instructions:
+                type: string
+              items:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - number
+                    - marks
+                    - text
+                    - options
+                    - answer
+                    - guideline
+                  properties:
+                    number:
+                      type: integer
+                    marks:
+                      type: number
+                    text:
+                      type: string
+                    options:
+                      type: array
+                      items:
+                        type: string
+                    answer:
+                      type:
+                        - string
+                        - 'null'
+                    guideline:
+                      type:
+                        - string
+                        - 'null'

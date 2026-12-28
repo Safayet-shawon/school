@@ -20,6 +20,10 @@ const demoOnly = [
   'GRD-60412',
   'routine-c9',
   'syllabus-mathematics',
+  'exm_half',
+  'mrk_exm',
+  'qpr_1',
+  'go to the park every Friday',
   'api/demo/reset',
 ];
 const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(

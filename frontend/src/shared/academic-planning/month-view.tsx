@@ -111,7 +111,7 @@ export function MonthView({ month, days, today, caption, onDay, value }: MonthVi
                 >
                   {name(day.date)}
                 </span>
-                <span className="grid shrink-0 justify-items-end gap-0.5">
+                <span className="grid min-w-0 justify-items-end gap-0.5 text-right">
                   <Facts day={day} />
                 </span>
               </button>

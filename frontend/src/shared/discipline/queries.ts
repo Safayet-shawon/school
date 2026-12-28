@@ -13,14 +13,14 @@ import {
 } from '@/api/services/discipline';
 import { useQueryKeys } from '@/platform/workspace-context';
 
-const useKeys = () => useQueryKeys().admin.discipline;
+export const useDisciplineKeys = () => useQueryKeys().admin.discipline;
 const steady = { placeholderData: keepPreviousData } as const;
 
 /** Whether a review is due changes with the day, so an open page asks again now and then. */
 const refetchInterval = 5 * 60_000;
 
 export function useDisciplineOverview(enabled = true) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.overview,
     queryFn: ({ signal }) => disciplineService.overview(signal),
@@ -30,7 +30,7 @@ export function useDisciplineOverview(enabled = true) {
 }
 
 export function useCases(query: CaseQuery) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.cases(query),
     queryFn: ({ signal }) => disciplineService.cases(query, signal),
@@ -39,7 +39,7 @@ export function useCases(query: CaseQuery) {
 }
 
 export function useCase(id: string) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.case(id),
     queryFn: ({ signal }) => disciplineService.case(id, signal),
@@ -47,7 +47,7 @@ export function useCase(id: string) {
 }
 
 export function useDisciplineCourses() {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.courses,
     queryFn: ({ signal }) => disciplineService.courses(signal),
@@ -55,7 +55,7 @@ export function useDisciplineCourses() {
 }
 
 export function useDisciplineCourse(sectionId: string | undefined, query: CourseQuery) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.course(sectionId ?? '', query),
     queryFn: ({ signal }) => disciplineService.course(sectionId!, query, signal),
@@ -64,7 +64,7 @@ export function useDisciplineCourse(sectionId: string | undefined, query: Course
 }
 
 export function useCorrectiveTasks(query: TaskQuery, enabled = true) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.tasks(query),
     queryFn: ({ signal }) => disciplineService.tasks(query, signal),
@@ -75,7 +75,7 @@ export function useCorrectiveTasks(query: TaskQuery, enabled = true) {
 }
 
 export function useMeetings(query: MeetingQuery) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.meetings(query),
     queryFn: ({ signal }) => disciplineService.meetings(query, signal),
@@ -84,7 +84,7 @@ export function useMeetings(query: MeetingQuery) {
 }
 
 export function useDisciplineReport(query: DisciplineReportQuery) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.report(query),
     queryFn: ({ signal }) => disciplineService.figures(query, signal),
@@ -93,7 +93,7 @@ export function useDisciplineReport(query: DisciplineReportQuery) {
 }
 
 export function useClearance(query: ClearanceQuery) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.clearance(query),
     queryFn: ({ signal }) => disciplineService.clearance(query, signal),
@@ -102,7 +102,7 @@ export function useClearance(query: ClearanceQuery) {
 }
 
 export function useStudentDiscipline(studentId: string) {
-  const keys = useKeys();
+  const keys = useDisciplineKeys();
   return useQuery({
     queryKey: keys.student(studentId),
     queryFn: ({ signal }) => disciplineService.student(studentId, signal),

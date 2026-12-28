@@ -9,6 +9,7 @@ export function PlannedAreas() {
   const t = useTranslations('Shell');
   const areas = useTranslations('Workspaces.areas');
   const { workspace } = useWorkspace();
+  if (workspace.areas.length === 0) return null;
   return (
     <Disclosure
       title={t('planned')}

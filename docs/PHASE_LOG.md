@@ -1,8 +1,157 @@
 # Phase log
 
+## Phase 06: Examination Management, Marks and Results
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/06-examination-management`, started from the merge of Phase 05 at `4dc79e5`. Nothing is merged or deployed, and Phase 07 has not started.
+
+### Completed
+
+| Batch | What it holds                                                                                                                       |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 06-A  | Contract, records, permissions, own kinds of examinations, and rules for examinations as a new part of the versioned grading policy |
+| 06-B  | The workspace of the controller, with what to do next counted from the records                                                      |
+| 06-C  | Set-up, sittings, conflicts, publication, versions, and list, calendar and timetable                                                |
+| 06-D  | Marks entry with the keyboard or one thumb, drafts, the check before handing in                                                     |
+| 06-E  | Checking, sending back, adjustments and approval, each by another person                                                            |
+| 06-F  | The calculation: exact, repeatable and explained                                                                                    |
+| 06-G  | Results, versions, corrections, print, CSV, and the two answers for families                                                        |
+| 06-H  | Seating plans with keyboard and touch, room plans and attendance lists                                                              |
+| 06-I  | Invigilators, replacements, and a teacher's own duties                                                                              |
+| 06-J  | Admit cards with the clearance of Phase 05                                                                                          |
+| 06-K  | Question bank and protected question papers                                                                                         |
+
+The rules are in [API contracts](API_CONTRACTS.md#examinations-the-rules), who may do what in [Permissions](PERMISSIONS.md#examinations), the pages in the [Route map](ROUTE_MAP.md#examinations), and records and transactions in [Architecture](ARCHITECTURE.md#examinations).
+
+The written task ended in the middle of a sentence about the interface, at "Confirmation before irreversible". What may have followed is not covered. Tests, documents and previews follow the earlier phases.
+
+### Decisions
+
+| Decision                                                                            | Reason                                                                  |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Rules for examinations are an optional part of the grading policy                   | Older versions stay valid, and one policy holds everything about grades |
+| An examination keeps the policy revision it was set up with                         | A new policy must not change marks already given                        |
+| Marks are counted in exact fractions and rounded once                               | 0.1 + 0.2 must not decide a grade                                       |
+| No GPA while one subject is open                                                    | A number would look final                                               |
+| An absence is its own state, and the policy says what it means                      | It must never turn into a zero or a fail in silence                     |
+| Published results are copies                                                        | Nothing saved later can change what a family was told                   |
+| The state of an examination is worked out                                           | It cannot disagree with its registers                                   |
+| Clearance is shown, and stops a card only after a decision under an approved policy | A warning is not a punishment                                           |
+| Colleagues of the same subject do not see a paper                                   | Fewer people, fewer leaks                                               |
+| A paper is opened with a `POST`                                                     | It has no address to pass on, and every opening is written down         |
+
+### Changes to approved parts
+
+- The contract adds `/examinations`, `/me/examinations`, `/me/results`, `/me/children/{studentId}/results`, and an optional `examinations` in the grading policy.
+- Policy page: rules for examinations. Saving a grading policy without them keeps the ones in force.
+- Roles: 18 new permissions. The controller, who could only read notices, now has a workspace.
+- Teachers, heads and the office have new menu groups.
+- Helpers for repeated requests and filters moved out of the discipline handler, so both use one.
+- The browser check for wide tables leaves out panels marked `data-scrolls-sideways`: seat plans, the timetable of examinations and the result sheet. They have two directions by nature and scroll inside a panel that a keyboard reaches. Every other table is checked as before.
+- The demo keeps its records under a new version, so saved demo changes start again once.
+
+### Policies the school has to confirm
+
+Every value is a sample and marked as one on screen. None is an official rule.
+
+- Bands, points and pass marks, for each level
+- Fractions of a percentage (now: cut off), decimals and rounding of the GPA (now: 2, cut off)
+- What an absence means (now: the subject is failed), and whether somebody can be exempt (now: no)
+- Whether every part of a paper has to be passed (now: yes)
+- What a failed compulsory subject means (now: the whole result is failed), and what counts of an optional subject (now: points above 2)
+- Who approves marks (now: principal or assistant head), and how many people
+- Who may ask for a correction, for how long, and who decides
+- How long results, marks and openings of papers are kept
+- Whether the assistant head may approve marks at all
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+Run on one Windows computer.
+
+| Check                                    | Result                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Types, lint without warnings, formatting | Pass                                                                                                         |
+| Unit and contract tests                  | 1195 of 1195. Phase 05 had 971                                                                               |
+| Production build with demo data          | Pass                                                                                                         |
+| Live build                               | Pass. 251 browser files without demo data or mock routes                                                     |
+| Browser tests in Chrome                  | 475 of 477 in the full run, desktop and phone. The other two are older tests that ran out of time, see below |
+| Firefox and WebKit                       | Not run on this computer for this phase. They run on GitHub, in the pull request                             |
+| Accessibility and widths                 | 32 page addresses in both languages: Axe, and 360, 390, 768, 1024 and 1440px without overflow                |
+
+**The two that ran out of time** belong to earlier phases:
+
+- "Fills the form from a demo account" passed 3 of 3 when repeated.
+- "Says when there is nothing, when it loads, and when the network fails" passed 1 of 3 when repeated beside other tests. It opens nine pages during an outage and needs 45 seconds alone, with a limit of 60. Its limit is now 120 seconds and its checks are the same. It then passed 3 of 3.
+
+**A fault found by the first full run (472 of 476).** The two journeys of Phase 05 failed now and then. After a change, a page kept the old version of the record until everything had been read again. Somebody who took the next step sooner was refused with "someone changed this record". On a slow connection this happened every time. Now the page keeps the changed record from the answer itself, for cases of discipline and for examinations. A new browser test holds back all reading for ten seconds and takes the next step. The other two failures of that run were the labels of seats, which did not contain the text that is seen. Both are corrected.
+
+### Corrections after the security review
+
+The review of `5a8b326` found two ways to read confidential questions through the mock API. Looking for the same faults elsewhere showed more. `tests/unit/exam-confidentiality.test.ts` has 14 new tests. Ten of them failed before the corrections, and the other four hold what was right already.
+
+| Found                                                                                                                                | Now                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Sending the creation of a question again showed it, with its answer, to somebody who may no longer see it                            | A repeated request shows a record as a normal read would. Otherwise 404                                      |
+| A question that moved to another subject or class showed its old words to the teachers there                                         | Each revision is shown only to those who reach the subject and class it was written in                       |
+| Creations of papers and result corrections had the same fault as questions. So had examinations in the code, without a way to use it | All four use one rule, and no creation can be written without it                                             |
+| A repeated request whose record was gone made a second record                                                                        | 404, and nothing is saved                                                                                    |
+| An open paper showed its author the new words and answers of a question that had moved to another subject                            | They are left out, also in print and in the answer key. A paper that was handed in keeps its fixed revisions |
+| An author who lost the subject could hand in an open paper and so read newer words of its questions                                  | Only somebody who can read all questions of a paper can hand it in                                           |
+
+Every other place that accepts a repeated request was read as well: changes in examinations, discipline, attendance and public applications. They look up what the person may see first, or give back only a receipt.
+
+**Found by the browser tests on GitHub:** the calendar of the examination schedule was 10 pixels too wide at 360 px. Long subject names could not wrap in the month view on a phone. It showed only with the wider letters of the font there. They wrap now, also in the planning calendar and routines, which share this view.
+
+**Kept as it was:** an author can still open their own papers after losing the subject, and whoever asked for a correction still sees that request.
+
+Checked with the corrections: types, lint, formatting, both builds, 1209 of 1209 unit and contract tests, and the 24 browser tests of examinations. The whole browser suite runs on GitHub in pull request 6. The table above belongs to `5a8b326`.
+
+### Performance
+
+`scripts/measure.mjs` on a simulated phone, as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use.
+
+| Page                                 | LCP   | Buttons respond | Tap    | Layout shift | Script |
+| ------------------------------------ | ----- | --------------- | ------ | ------------ | ------ |
+| Workspace of the controller, English | 1.9 s | 4.2 s           | 112 ms | 0.000        | 275 KB |
+| Workspace of the controller, Bangla  | 2.1 s | 4.6 s           | 120 ms | 0.000        | 275 KB |
+| Marks entry, English                 | 2.0 s | 3.8 s           | 72 ms  | 0.000        | 344 KB |
+| Marks entry, Bangla                  | 2.3 s | 4.1 s           | 48 ms  | 0.021        | 344 KB |
+
+As in the phases before, buttons respond about two seconds after the page can be read.
+
+### Known limitations
+
+- **It does not protect anything.** The mock API shows how the rules behave. A backend has to enforce them, with transactions, unique keys and its own audit.
+- **Question papers** are safe only on a real server. In the demo, everything is in the browser's reach.
+- **A printed page** can be photographed or copied. The log says who opened a paper, not where it went.
+- **Pages for students and guardians** come with Phase 07. The API already answers them.
+- **Nothing happens by itself.** Marks that are late are shown when somebody looks. A backend would send reminders.
+- **Messages** appear in the app only.
+- **Questions** are text, without pictures or typeset formulas.
+- **Seating** takes one sitting at a time. Two classes in one room at the same hour are two plans, and the second is refused.
+- WebKit is the engine of Safari, but not Safari itself, and no real phone was used.
+
+### Previews
+
+Synthetic data only. Desktop is 1440px wide and mobile 390px.
+
+| Desktop, English                                                               |                                                                              |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| ![What the controller sees first](previews/phase-06/controller-desktop-en.png) | ![The schedule of an examination](previews/phase-06/schedule-desktop-en.png) |
+| ![Entering marks](previews/phase-06/marks-desktop-en.png)                      | ![Checking marks](previews/phase-06/checking-desktop-en.png)                 |
+| ![Published results](previews/phase-06/results-desktop-en.png)                 | ![Corrections of results](previews/phase-06/corrections-desktop-en.png)      |
+| ![Seating plan](previews/phase-06/seating-desktop-en.png)                      | ![Invigilators](previews/phase-06/invigilators-desktop-en.png)               |
+| ![Admit cards](previews/phase-06/admit-cards-desktop-en.png)                   | ![A question paper](previews/phase-06/paper-desktop-en.png)                  |
+
+| Mobile, Bangla                                                                |                                                                             |                                                          |                                                               |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
+| ![What the controller sees first](previews/phase-06/controller-mobile-bn.png) | ![The schedule of an examination](previews/phase-06/schedule-mobile-bn.png) | ![Entering marks](previews/phase-06/marks-mobile-bn.png) | ![Checking marks](previews/phase-06/checking-mobile-bn.png)   |
+| ![Published results](previews/phase-06/results-mobile-bn.png)                 | ![Corrections of results](previews/phase-06/corrections-mobile-bn.png)      | ![Seating plan](previews/phase-06/seating-mobile-bn.png) | ![Invigilators](previews/phase-06/invigilators-mobile-bn.png) |
+| ![Admit cards](previews/phase-06/admit-cards-mobile-bn.png)                   | ![A question paper](previews/phase-06/paper-mobile-bn.png)                  |                                                          |                                                               |
+
 ## Phase 05: Discipline Management, Corrective Tasks and Guardian Meetings
 
-Status: **implemented and corrected after the first independent review. Waiting for the next review. Not approved.** On branch `phase/05-discipline-management`, started from the merge of Phase 04 at `274f017`. Nothing is merged or deployed, and Phase 06 has not started.
+Status: **approved** and merged into `main` at `4dc79e5`, after the corrections of the first independent review. Nothing is deployed.
 
 ### Completed
 

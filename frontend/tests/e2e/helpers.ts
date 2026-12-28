@@ -23,15 +23,18 @@ export async function horizontalOverflow(page: Page) {
 
 /**
  * Tables that are wider than the panel around them. The margin of the page can hide
- * this from the measurement above, so it is looked at separately.
+ * this from the measurement above, so it is looked at separately. A plan of a room or a
+ * timetable has two directions by nature: its panel says so and scrolls by itself.
  */
 export function tablesTooWide(page: Page) {
   return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLTableElement>('main table')].flatMap((table) => {
-      const over =
-        table.getBoundingClientRect().right - table.parentElement!.getBoundingClientRect().right;
-      return over > 0.5 ? [`${table.caption?.textContent}: ${Math.ceil(over)}px too wide`] : [];
-    }),
+    [...document.querySelectorAll<HTMLTableElement>('main table')]
+      .filter((table) => !table.parentElement!.hasAttribute('data-scrolls-sideways'))
+      .flatMap((table) => {
+        const over =
+          table.getBoundingClientRect().right - table.parentElement!.getBoundingClientRect().right;
+        return over > 0.5 ? [`${table.caption?.textContent}: ${Math.ceil(over)}px too wide`] : [];
+      }),
   );
 }
 

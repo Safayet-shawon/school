@@ -34,4 +34,8 @@ export const limits = {
   correctiveTask: 500,
   /** Where the school keeps a piece of evidence. Never a file or an address. */
   evidenceReference: 60,
+  /** A question or its answer, one choice of it, and the notes for whoever marks it. */
+  question: 2000,
+  option: 300,
+  guideline: 1000,
 } as const;

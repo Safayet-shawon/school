@@ -55,13 +55,13 @@ export const workspaces: readonly WorkspaceDefinition[] = [
     slug: 'teacher',
     phase: '04',
     ready: true,
-    areas: ['exams', 'results'],
+    areas: [],
   },
   {
     slug: 'examinations',
     phase: '06',
-    ready: false,
-    areas: ['exams', 'results'],
+    ready: true,
+    areas: [],
   },
   {
     slug: 'student',

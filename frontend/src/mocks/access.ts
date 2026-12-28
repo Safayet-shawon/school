@@ -74,6 +74,24 @@ export const everything: readonly Permission[] = [
   'discipline.export',
   'discipline.clearance',
   'discipline.override',
+  'exams.view',
+  'exams.manage',
+  'exams.publish',
+  'marks.enter',
+  'marks.verify',
+  'marks.approve',
+  'results.view',
+  'results.publish',
+  'results.export',
+  'result_corrections.request',
+  'result_corrections.decide',
+  'seating.manage',
+  'invigilation.manage',
+  'invigilation.own',
+  'admit_cards.manage',
+  'questions.manage',
+  'papers.manage',
+  'papers.review',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -107,6 +125,9 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'discipline.resolve',
     'discipline.export',
     'discipline.clearance',
+    'exams.view',
+    'marks.approve',
+    'results.view',
   ],
   // A class teacher follows the whole section. Changing plans and progress comes with a subject.
   class_teacher: [
@@ -129,6 +150,11 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'discipline.escalate',
     'discipline.meetings',
     'discipline.resolve',
+    'exams.view',
+    'marks.enter',
+    'results.view',
+    'result_corrections.request',
+    'invigilation.own',
   ],
   // Only the lessons of the subject. The register of another subject stays out of sight.
   subject_teacher: [
@@ -150,8 +176,30 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'discipline.verify',
     'discipline.escalate',
     'discipline.resolve',
+    'exams.view',
+    'marks.enter',
+    'result_corrections.request',
+    'invigilation.own',
+    'questions.manage',
+    'papers.manage',
   ],
-  exam_controller: ['notices.view'],
+  // Runs examinations and checks marks. Entering, approving and correcting them belongs to others.
+  exam_controller: [
+    'notices.view',
+    'exams.view',
+    'exams.manage',
+    'exams.publish',
+    'marks.verify',
+    'results.view',
+    'results.publish',
+    'results.export',
+    'seating.manage',
+    'invigilation.manage',
+    'admit_cards.manage',
+    'questions.manage',
+    'papers.manage',
+    'papers.review',
+  ],
   student: ['notices.view'],
   guardian: ['notices.view', 'discipline.acknowledge'],
   finance: ['notices.view'],
@@ -168,7 +216,7 @@ export type RoleOverrides = Partial<Record<RoleId, Permission[]>>;
  * institution. These are the starting changes; later ones are saved with its records.
  */
 export const institutionPolicies: Record<string, RoleOverrides> = {
-  meghna: { exam_controller: ['notices.view', 'attendance.view'] },
+  meghna: { exam_controller: [...roleTemplates.exam_controller, 'attendance.view'] },
 };
 
 /** Who may read a notice depends on its audience, not on a shift or a section. */

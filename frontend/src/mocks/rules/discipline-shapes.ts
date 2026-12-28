@@ -7,18 +7,12 @@ import {
   nullable,
   oneOf,
   record,
+  submissionKey,
   time,
   version,
   whole,
   words,
-  type Check,
 } from './shape';
-
-const submissionKey: Check = (value, at, fields) => {
-  if (value === undefined || value === null || value === '') fields[at] = 'required';
-  else if (typeof value !== 'string' || value.length < 8) fields[at] = 'malformed';
-  else if (value.length > 64) fields[at] = 'too_long';
-};
 
 export const categories = [
   'punctuality',

@@ -17,10 +17,10 @@ import { missing, open, problem, url, type Context } from '../http';
  * in is being that student, or holding a verified link that is still in force.
  * It is worked out from the saved records on every request.
  */
-const holdsRole = ({ session }: Context, role: RoleId) =>
+export const holdsRole = ({ session }: Context, role: RoleId) =>
   session.membership?.assignments.some((item) => item.role === role) ?? false;
 
-const forbidden = () => problem(403, 'forbidden', 'Only for a student or a linked guardian');
+export const forbidden = () => problem(403, 'forbidden', 'Only for a student or a linked guardian');
 
 function ownView(data: Dataset, student: StudentRow, through?: GuardianLinkRow): OwnRecord {
   const main = mainEnrollment(data, student.id);
@@ -42,7 +42,7 @@ function ownView(data: Dataset, student: StudentRow, through?: GuardianLinkRow):
   };
 }
 
-const linksInForce = (data: Dataset, { session }: Context) =>
+export const linksInForce = (data: Dataset, { session }: Context) =>
   data.guardianLinks.filter(
     (row) => row.memberId === session.membership!.id && row.status === 'verified',
   );

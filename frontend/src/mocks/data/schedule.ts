@@ -276,6 +276,14 @@ export type PlanningPermission =
   | 'discipline.meetings'
   | 'discipline.resolve'
   | 'discipline.export'
+  | 'exams.view'
+  | 'marks.enter'
+  | 'marks.approve'
+  | 'results.view'
+  | 'result_corrections.request'
+  | 'result_corrections.decide'
+  | 'questions.manage'
+  | 'papers.manage'
   | 'discipline.clearance';
 
 /** Whether a permission reaches a section, or one subject of it when that is all someone teaches. */

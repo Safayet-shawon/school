@@ -51,7 +51,12 @@ import {
 import { FormDrawer } from '@/shared/records/form-drawer';
 import { addDays } from '@/shared/school-time';
 import { categories } from './categories';
-import { useDisciplineCourse, useDisciplineOverview, useSubmissionKey } from './queries';
+import {
+  useDisciplineCourse,
+  useDisciplineOverview,
+  useDisciplineKeys,
+  useSubmissionKey,
+} from './queries';
 import { useDisciplineWords } from './use-words';
 
 /** What somebody asked for on the page of a case. Every step has its own few questions. */
@@ -83,8 +88,10 @@ function useCommand<Body extends object>(
 ) {
   const t = useTranslations('Discipline');
   const keyFor = useSubmissionKey();
-  const save = useChange((body: Body & { version: number; submissionKey: string }) =>
-    send(summary.id, body),
+  const keys = useDisciplineKeys();
+  const save = useChange(
+    (body: Body & { version: number; submissionKey: string }) => send(summary.id, body),
+    keys.case(summary.id),
   );
   return async (values: Body) => {
     const body = { version: summary.version, ...values };

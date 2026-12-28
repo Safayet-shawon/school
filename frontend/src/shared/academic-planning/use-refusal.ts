@@ -5,9 +5,9 @@ import { toProblem } from '@/api/problem';
 import { useErrorText } from '@/shared/forms/use-error-text';
 
 /** Says why a change was refused, as exactly as the API explained it. */
-export function useRefusal() {
+export function useRefusal(first?: Parameters<typeof useErrorText>[0]) {
   const problems = useTranslations('Problems');
-  const words = useErrorText();
+  const words = useErrorText(first);
   return (error: unknown) => {
     if (!error) return null;
     const { code, fields } = toProblem(error);

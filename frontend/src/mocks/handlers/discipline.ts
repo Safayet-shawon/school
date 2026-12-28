@@ -109,7 +109,9 @@ import {
 } from '../http';
 import type { Fields } from '../rules/academics';
 import { disciplineShapes as shapes } from '../rules/discipline-shapes';
+import { filtersOf } from '../filters';
 import { bodyAs, type Check } from '../rules/shape';
+import { printOf, sentBefore } from '../sent-requests';
 
 const scoped = { everywhere: false };
 const mostDays = 366;
@@ -127,29 +129,6 @@ const refused = (refusal: Refusal) =>
 const conflict = (field: string, code: string) => refused({ fields: { [field]: code } });
 
 /* ------------------------------------------------- Sending the same twice */
-
-/** One fixed form of a request: keys in order and words trimmed, so only the meaning counts. */
-function canonical(value: unknown): unknown {
-  if (typeof value === 'string') return value.trim();
-  if (Array.isArray(value)) return value.map(canonical);
-  if (typeof value !== 'object' || value === null) return value;
-  return Object.entries(value)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, item]) => [key, canonical(item)]);
-}
-
-/** What was asked for, where and with which words. A saved print never changes afterwards. */
-const printOf = (request: Request, body: unknown) =>
-  JSON.stringify([new URL(request.url).pathname, canonical(body)]);
-
-/** The record an earlier request with this key led to, or a refusal when it said something else. */
-function sentBefore(data: Dataset, session: Session, key: string, print: string) {
-  const sent = data.disciplineRequests.find((row) => row.key === key);
-  if (!sent) return undefined;
-  return sent.byId === session.user.id && sent.print === print
-    ? sent.recordId
-    : conflict('submissionKey', 'used_for_other_content');
-}
 
 const remember = (data: Dataset, session: Session, key: string, print: string, recordId: string) =>
   data.disciplineRequests.push({ key, byId: session.user.id, print, recordId });
@@ -201,7 +180,7 @@ function command<Body extends Command>(
     return context.change((data) => {
       const row = data.disciplineCases.find((item) => item.id === info.params.caseId);
       if (!row || !seesCase(data, session, row)) return missing();
-      const before = sentBefore(data, session, body.submissionKey, print);
+      const before = sentBefore(data.disciplineRequests, session, body.submissionKey, print);
       if (before instanceof Response) return before;
       if (before) return HttpResponse.json(caseView(data, session, row));
       const work = { data, session, row, body, params: info.params as Record<string, string> };
@@ -227,24 +206,6 @@ const words = (en: string, bn: string): LocalizedText => ({ en, bn });
 
 const states = ['open', 'resolved'];
 const levels = ['1', '2', '3', '4'];
-
-function filtersOf(request: Request, choices: Record<string, readonly string[]>, days: string[]) {
-  const params = queryOf(request);
-  const fields: Fields = {};
-  for (const [key, values] of Object.entries(choices)) {
-    const value = params.get(key);
-    if (value !== null && !values.includes(value)) fields[key] = 'malformed';
-  }
-  for (const key of days) {
-    const value = params.get(key);
-    if (value !== null && !isCalendarDay(value)) fields[key] = 'malformed';
-  }
-  for (const key of ['page', 'pageSize']) {
-    const value = params.get(key);
-    if (value !== null && !/^[1-9]\d{0,5}$/.test(value)) fields[key] = 'number';
-  }
-  return Object.keys(fields).length > 0 ? fieldsProblem(fields) : null;
-}
 
 const places = ['yearId', 'campusId', 'shiftId', 'classId', 'sectionId'] as const;
 type Place = Partial<Record<(typeof places)[number], string | null>>;
@@ -497,7 +458,7 @@ const reporting = [
     if (body instanceof Response) return body;
     const { session } = context;
     return context.change((data) => {
-      const before = sentBefore(data, session, body.submissionKey, print);
+      const before = sentBefore(data.disciplineRequests, session, body.submissionKey, print);
       if (before instanceof Response) return before;
       if (before) {
         const row = data.disciplineCases.find((item) => item.id === before);
@@ -889,7 +850,7 @@ const tasks = [
       if (!row || !task) return missing();
       const reviews = reviewsTask(data, session, row, task);
       if (!reviews && !seesCase(data, session, row)) return missing();
-      const before = sentBefore(data, session, body.submissionKey, print);
+      const before = sentBefore(data.disciplineRequests, session, body.submissionKey, print);
       if (before instanceof Response) return before;
       if (before) return HttpResponse.json(taskItem(data, session, row, task));
       const no = verificationRefusal(data, session, row, task);
@@ -1465,7 +1426,7 @@ function clearanceCommand<Body extends Command>(
       ) {
         return missing();
       }
-      const before = sentBefore(data, session, body.submissionKey, print);
+      const before = sentBefore(data.disciplineRequests, session, body.submissionKey, print);
       if (before instanceof Response) return before;
       const view = clearanceView(data, session, studentId);
       if (before) return HttpResponse.json(view);
