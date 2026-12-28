@@ -21,7 +21,7 @@ import { useFormat } from '@/i18n/use-format';
 import { useChange } from '@/shared/academic-planning/queries';
 import { useSubmissionKey } from '@/shared/discipline/queries';
 import { SampleRules } from '@/shared/examinations/badges';
-import { useExam, useExamOptions } from '@/shared/examinations/queries';
+import { useExam, useExamOptions, useExamKeys } from '@/shared/examinations/queries';
 import {
   BothLanguages,
   DateField,
@@ -233,6 +233,7 @@ function Step({
  */
 function ExamForm({ options, exam }: { options: ExamOptions; exam: ExamDetail | null }) {
   const t = useTranslations('Examinations.setup');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const router = useRouter();
@@ -253,12 +254,15 @@ function ExamForm({ options, exam }: { options: ExamOptions; exam: ExamDetail | 
   const { isDirty, isSubmitting, isSubmitSuccessful, errors } = form.formState;
   const values = useWatch({ control: form.control }) as Values;
   const policy = options.policies.find((row) => rulesKey(row) === values.rules) ?? exam?.policy;
-  const save = useChange((config: ExamConfig) => {
-    const body = { ...config, submissionKey: keyFor([exam?.summary.version, config]) };
-    return exam
-      ? examinationService.change(exam.summary.id, { ...body, version: exam.summary.version })
-      : examinationService.create(body);
-  });
+  const save = useChange(
+    (config: ExamConfig) => {
+      const body = { ...config, submissionKey: keyFor([exam?.summary.version, config]) };
+      return exam
+        ? examinationService.change(exam.summary.id, { ...body, version: exam.summary.version })
+        : examinationService.create(body);
+    },
+    ({ summary }) => keys.exam(summary.id),
+  );
   const named = (rows: readonly { id: string; name: Parameters<typeof localized>[0] }[]) =>
     rows.map(({ id, name }) => ({ value: id, label: localized(name) }));
   // Finds the first message at or below a place, so that a closed row opens when it is wrong.

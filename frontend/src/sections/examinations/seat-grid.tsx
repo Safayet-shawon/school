@@ -97,20 +97,21 @@ export function SeatGrid({
                       tabIndex={line === row && place === column ? 0 : -1}
                       disabled={disabled}
                       aria-pressed={studentId !== null && studentId === picked}
-                      aria-label={`${where}: ${person ? `${person.name}, ${person.short}` : t('free')}`}
                       title={person?.name}
                       onFocus={() => setActive({ row: line, column: place })}
                       onClick={() => onPress(line, place, studentId)}
                       className={cn(
-                        'grid h-14 w-32 content-center rounded-control border px-1.5 text-center text-caption transition-colors enabled:hover:border-primary',
+                        'relative grid h-14 w-32 content-center rounded-control border px-1.5 text-center text-caption transition-colors enabled:hover:border-primary',
                         studentId
                           ? 'border-line-strong bg-surface aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white'
                           : 'border-dashed border-line-strong bg-canvas text-ink-muted',
                       )}
                     >
+                      {/* Said, not shown: where in the room this place is. */}
+                      <span className="sr-only">{where}: </span>
                       {person ? (
                         <>
-                          <span className="truncate font-semibold">{person.name}</span>
+                          <span className="truncate font-semibold">{person.name}</span>{' '}
                           <span className="truncate">{person.short}</span>
                         </>
                       ) : (

@@ -21,6 +21,7 @@ import { toast } from '@/design-system/components/toast';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
 import { useChange } from '@/shared/academic-planning/queries';
+import { useExamKeys } from '@/shared/examinations/queries';
 import { useRefusal } from '@/shared/academic-planning/use-refusal';
 import { SessionLine } from '@/shared/examinations/schedule-items';
 import { StepButton } from '@/shared/examinations/step-button';
@@ -64,6 +65,7 @@ function useSessionItems(exam: ExamDetail, options: ExamOptions) {
 /** The draft of the schedule. Every change is checked at once, long before anything is published. */
 export function ScheduleEditor({ exam, options }: { exam: ExamDetail; options: ExamOptions }) {
   const t = useTranslations('Examinations.schedule');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const moment = useMoment();
@@ -81,8 +83,10 @@ export function ScheduleEditor({ exam, options }: { exam: ExamDetail; options: E
   const check = useChange((next: ExamSessionInput[]) =>
     examinationService.checkSchedule(summary.id, { version: summary.version, sessions: next }),
   );
-  const save = useChange((next: ExamSessionInput[]) =>
-    examinationService.saveSchedule(summary.id, { version: summary.version, sessions: next }),
+  const save = useChange(
+    (next: ExamSessionInput[]) =>
+      examinationService.saveSchedule(summary.id, { version: summary.version, sessions: next }),
+    keys.exam(summary.id),
   );
   const change = (next: ExamSessionInput[]) => {
     const sorted = [...next].sort(byTime);
@@ -217,6 +221,7 @@ export function ScheduleEditor({ exam, options }: { exam: ExamDetail; options: E
                 reason={again ? 'required' : 'optional'}
                 facts={['schedule', summary.id, summary.version]}
                 done={t('published')}
+                record={keys.exam(summary.id)}
                 send={(note, submissionKey) =>
                   examinationService.publishSchedule(summary.id, {
                     version: summary.version,

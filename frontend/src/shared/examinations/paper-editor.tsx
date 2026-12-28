@@ -25,7 +25,7 @@ import { LeaveGuard } from '@/shared/forms/leave-guard';
 import { useErrorText } from '@/shared/forms/use-error-text';
 import { useSettled } from '@/shared/records/use-settled';
 import { QueryView } from '@/shared/shell/query-view';
-import { useExam, useExamOverview, useQuestions } from './queries';
+import { useExam, useExamOverview, useQuestions, useExamKeys } from './queries';
 
 type Content = Paper['content'];
 type Known = Record<string, Pick<Question['content'], 'text' | 'kind' | 'topic'>>;
@@ -56,6 +56,7 @@ export function PaperEditor({
   onSaved?: (paper: Paper) => void;
 }) {
   const t = useTranslations('Examinations.papers');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const words = useErrorText('Examinations.errors');
@@ -68,15 +69,18 @@ export function PaperEditor({
   const [picking, setPicking] = useState<string | null>(null);
   const edits = paper === null || paper.may.edit;
   const dirty = edits && JSON.stringify(content) !== JSON.stringify(paper?.content ?? empty);
-  const save = useChange((next: Content) => {
-    const body = { ...next, submissionKey: keyFor([paper?.summary.version, next]) };
-    return paper
-      ? examinationService.changePaper(paper.summary.id, {
-          ...body,
-          version: paper.summary.version,
-        })
-      : examinationService.addPaper(body);
-  });
+  const save = useChange(
+    (next: Content) => {
+      const body = { ...next, submissionKey: keyFor([paper?.summary.version, next]) };
+      return paper
+        ? examinationService.changePaper(paper.summary.id, {
+            ...body,
+            version: paper.summary.version,
+          })
+        : examinationService.addPaper(body);
+    },
+    ({ summary }) => keys.paper(summary.id),
+  );
   const fields = save.error ? toProblem(save.error).fields : {};
   const set = (change: Partial<Content>) => setContent((now) => ({ ...now, ...change }));
   const setSection = (id: string, change: Partial<PaperSectionInput>) =>

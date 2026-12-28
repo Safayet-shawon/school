@@ -1,5 +1,6 @@
 'use client';
 
+import type { QueryKey } from '@tanstack/react-query';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -27,6 +28,8 @@ interface StepButtonProps<T> {
   /** What the request depends on. The same step with the same facts is only counted once. */
   facts: unknown;
   send: (reason: string, submissionKey: string) => Promise<T>;
+  /** Where the page keeps the record, when the answer is the changed record itself. */
+  record?: QueryKey;
   done?: string;
   onDone?: (result: T) => void;
 }
@@ -47,6 +50,7 @@ export function StepButton<T>({
   disabled,
   facts,
   send,
+  record,
   done,
   onDone,
 }: StepButtonProps<T>) {
@@ -55,7 +59,7 @@ export function StepButton<T>({
   const keyFor = useSubmissionKey();
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);
-  const change = useChange((text: string) => send(text, keyFor([facts, text])));
+  const change = useChange((text: string) => send(text, keyFor([facts, text])), record);
   return (
     <>
       <Button

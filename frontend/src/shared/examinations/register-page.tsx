@@ -23,7 +23,7 @@ import { ExamHistory } from './history';
 import { MarkChangeForm } from './mark-change-form';
 import { MarksEntryCard } from './marks-entry';
 import { MarksSheet, useMarkText } from './marks-sheet';
-import { useMarksRegister } from './queries';
+import { useMarksRegister, useExamKeys } from './queries';
 import { StepButton } from './step-button';
 
 /** One subject of one section. What can be done here follows from the state and the person. */
@@ -57,6 +57,7 @@ export function RegisterPage({ registerId, back }: { registerId: string; back: s
 
 function Register({ register }: { register: MarksRegister }) {
   const t = useTranslations('Examinations.marks');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const dates = useDates();
@@ -67,8 +68,10 @@ function Register({ register }: { register: MarksRegister }) {
     open: boolean;
     entry: MarksRegister['entries'][number] | null;
   }>({ key: 0, open: false, entry: null });
-  const propose = useChange((change: Parameters<typeof examinationService.proposeMark>[1]) =>
-    examinationService.proposeMark(summary.id, change),
+  const propose = useChange(
+    (change: Parameters<typeof examinationService.proposeMark>[1]) =>
+      examinationService.proposeMark(summary.id, change),
+    keys.register(summary.id),
   );
   const facts = [summary.id, summary.version];
   const subject = `${localized(summary.subject.name)}, ${localized(summary.section.name)}`;
@@ -146,6 +149,7 @@ function Register({ register }: { register: MarksRegister }) {
                 description={t('verifyBody')}
                 reason="optional"
                 facts={['verify', facts]}
+                record={keys.register(summary.id)}
                 send={(note, submissionKey) =>
                   examinationService.verifyMarks(summary.id, {
                     version: summary.version,
@@ -166,6 +170,7 @@ function Register({ register }: { register: MarksRegister }) {
                 })}
                 reason="optional"
                 facts={['approve', facts]}
+                record={keys.register(summary.id)}
                 send={(note, submissionKey) =>
                   examinationService.approveMarks(summary.id, {
                     version: summary.version,
@@ -184,6 +189,7 @@ function Register({ register }: { register: MarksRegister }) {
                 description={t('returnBody')}
                 reason="required"
                 facts={['return', facts]}
+                record={keys.register(summary.id)}
                 send={(reason, submissionKey) =>
                   examinationService.returnMarks(summary.id, {
                     version: summary.version,
@@ -263,6 +269,7 @@ function Issues({ register }: { register: MarksRegister }) {
 /** Proposed changes next to what was handed in. The original is never replaced. */
 function Adjustments({ register }: { register: MarksRegister }) {
   const t = useTranslations('Examinations.marks');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const mark = useMarkText();
   return (
@@ -283,6 +290,7 @@ function Adjustments({ register }: { register: MarksRegister }) {
               description={t('acceptBody', { before: mark(item.before), after: mark(item.after) })}
               reason={decision === 'approved' ? 'optional' : 'required'}
               facts={[item.id, item.version, decision]}
+              record={keys.register(register.summary.id)}
               send={(note, submissionKey) =>
                 examinationService.decideMark(register.summary.id, item.id, {
                   version: item.version,

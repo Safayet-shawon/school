@@ -29,7 +29,7 @@ import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
 import { useChange } from '@/shared/academic-planning/queries';
 import { useRefusal } from '@/shared/academic-planning/use-refusal';
-import { useExamSchedule, useSeating } from '@/shared/examinations/queries';
+import { useExamSchedule, useSeating, useExamKeys } from '@/shared/examinations/queries';
 import { SessionLine } from '@/shared/examinations/schedule-items';
 import { StepButton } from '@/shared/examinations/step-button';
 import { LeaveGuard } from '@/shared/forms/leave-guard';
@@ -149,6 +149,7 @@ const firstShape = (roomId: string, capacity: number, students: number): Seating
 
 function Editor({ plan, onPrint }: { plan: SeatingPlan; onPrint: () => void }) {
   const t = useTranslations('Examinations.seating');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const moment = useMoment();
@@ -181,8 +182,10 @@ function Editor({ plan, onPrint }: { plan: SeatingPlan; onPrint: () => void }) {
   const suggest = useChange(() =>
     examinationService.suggestSeating(examId, sessionId, { rooms, order }),
   );
-  const save = useChange(() =>
-    examinationService.saveSeating(examId, sessionId, { version: plan.version, rooms, seats }),
+  const save = useChange(
+    () =>
+      examinationService.saveSeating(examId, sessionId, { version: plan.version, rooms, seats }),
+    keys.seating(examId, sessionId),
   );
   const people = new Map<string, SeatPerson>(
     plan.students.map(({ student, section }) => [
@@ -354,6 +357,7 @@ function Editor({ plan, onPrint }: { plan: SeatingPlan; onPrint: () => void }) {
               reason={plan.versions.length > 0 ? 'required' : 'optional'}
               facts={['seating', examId, sessionId, plan.version]}
               done={t('published')}
+              record={keys.seating(examId, sessionId)}
               send={(note, submissionKey) =>
                 examinationService.publishSeating(examId, sessionId, {
                   version: plan.version,

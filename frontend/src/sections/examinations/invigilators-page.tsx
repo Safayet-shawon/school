@@ -22,7 +22,7 @@ import { limits } from '@/shared/academic-planning/limits';
 import { useChange } from '@/shared/academic-planning/queries';
 import { useSubmissionKey } from '@/shared/discipline/queries';
 import { ExamHistory } from '@/shared/examinations/history';
-import { useDuties, useDutyStaff } from '@/shared/examinations/queries';
+import { useDuties, useDutyStaff, useExamKeys } from '@/shared/examinations/queries';
 import { SessionLine } from '@/shared/examinations/schedule-items';
 import { StepButton } from '@/shared/examinations/step-button';
 import { TextAreaField } from '@/shared/forms/fields';
@@ -69,6 +69,7 @@ function Board({ examId }: { examId: string }) {
 
 function Duties({ board }: { board: DutyBoard }) {
   const t = useTranslations('Examinations.duties');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const [only, setOnly] = useState<'all' | 'open'>('all');
@@ -117,6 +118,7 @@ function Duties({ board }: { board: DutyBoard }) {
               description={t('publishBody', { count: drafts.length })}
               facts={drafts.map(({ id, version }) => [id, version])}
               done={t('published')}
+              record={keys.duties(examId)}
               send={(_, submissionKey) =>
                 examinationService.publishDuties(examId, {
                   submissionKey,
@@ -195,6 +197,7 @@ function Duties({ board }: { board: DutyBoard }) {
                                   description={t('cancelBody')}
                                   reason="required"
                                   facts={['cancel', duty.id, duty.version]}
+                                  record={keys.duties(examId)}
                                   send={(reason, submissionKey) =>
                                     examinationService.cancelDuty(examId, duty.id, {
                                       version: duty.version,
@@ -279,6 +282,7 @@ function StaffForm({
   work: Work;
 }) {
   const t = useTranslations('Examinations.duties');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const keyFor = useSubmissionKey();
   const save = useChange(({ staffId, reason }: Values) => {
@@ -296,7 +300,7 @@ function StaffForm({
           roomId: room.id,
           staffId,
         });
-  });
+  }, keys.duties(examId));
   return (
     <FormDrawer<Values>
       open={open}

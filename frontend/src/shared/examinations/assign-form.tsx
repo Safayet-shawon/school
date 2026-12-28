@@ -9,6 +9,7 @@ import { useLocalized } from '@/i18n/localized';
 import { limits } from '@/shared/academic-planning/limits';
 import { useChange } from '@/shared/academic-planning/queries';
 import { useSubmissionKey } from '@/shared/discipline/queries';
+import { useExamKeys } from './queries';
 import { SelectField, TextAreaField } from '@/shared/forms/fields';
 import { choice, text } from '@/shared/forms/schemas';
 import { FormDrawer } from '@/shared/records/form-drawer';
@@ -26,14 +27,17 @@ export function AssignForm({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('Examinations.marks');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const keyFor = useSubmissionKey();
-  const assign = useChange((values: z.infer<typeof schema>) =>
-    examinationService.assignTeacher(summary.id, {
-      ...values,
-      version: summary.version,
-      submissionKey: keyFor([summary.version, values]),
-    }),
+  const assign = useChange(
+    (values: z.infer<typeof schema>) =>
+      examinationService.assignTeacher(summary.id, {
+        ...values,
+        version: summary.version,
+        submissionKey: keyFor([summary.version, values]),
+      }),
+    keys.register(summary.id),
   );
   return (
     <FormDrawer<z.infer<typeof schema>>

@@ -14,7 +14,7 @@ import { useFormat } from '@/i18n/use-format';
 import { ExamBadge, SampleRules } from '@/shared/examinations/badges';
 import { MarksProgress } from '@/shared/examinations/exam-progress';
 import { ExamHistory } from '@/shared/examinations/history';
-import { useExam, useExamOptions } from '@/shared/examinations/queries';
+import { useExam, useExamOptions, useExamKeys } from '@/shared/examinations/queries';
 import { StepButton } from '@/shared/examinations/step-button';
 import { Facts } from '@/shared/forms/facts';
 import { useDates } from '@/shared/forms/use-dates';
@@ -61,6 +61,7 @@ const nextPaths: Record<ExamAction, (id: string) => string> = {
 
 function View({ exam }: { exam: ExamDetail }) {
   const t = useTranslations('Examinations.examPage');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const { summary, may } = exam;
   const next = summary.nextAction;
@@ -91,6 +92,7 @@ function View({ exam }: { exam: ExamDetail }) {
                 reason="required"
                 facts={['cancel', summary.id, summary.version]}
                 done={t('cancelled')}
+                record={keys.exam(summary.id)}
                 send={(reason, submissionKey) =>
                   examinationService.cancel(summary.id, {
                     version: summary.version,

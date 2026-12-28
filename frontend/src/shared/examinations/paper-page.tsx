@@ -31,7 +31,7 @@ import { ExamBadge } from './badges';
 import { ExamHistory } from './history';
 import { PaperEditor } from './paper-editor';
 import { PaperPrintView } from './paper-print';
-import { usePaper } from './queries';
+import { usePaper, useExamKeys } from './queries';
 import type { ExamBase } from './query';
 import { StepButton } from './step-button';
 
@@ -88,6 +88,7 @@ export function PaperPage({ paperId, base }: { paperId: string; base: ExamBase }
 
 function View({ paper, onOpen }: { paper: Paper; onOpen: (print: PaperPrint) => void }) {
   const t = useTranslations('Examinations.papers');
+  const keys = useExamKeys();
   const localized = useLocalized();
   const format = useFormat();
   const moment = useMoment();
@@ -152,6 +153,7 @@ function View({ paper, onOpen }: { paper: Paper; onOpen: (print: PaperPrint) => 
                 title={t('submitTitle')}
                 description={t('submitBody')}
                 facts={['submit', facts]}
+                record={keys.paper(summary.id)}
                 send={(_, key) => examinationService.submitPaper(summary.id, command(key))}
               />
             ) : null}
@@ -164,6 +166,7 @@ function View({ paper, onOpen }: { paper: Paper; onOpen: (print: PaperPrint) => 
                   description={t('approveBody')}
                   reason="optional"
                   facts={['approved', facts]}
+                  record={keys.paper(summary.id)}
                   send={(note, key) =>
                     examinationService.reviewPaper(summary.id, {
                       ...command(key),
@@ -180,6 +183,7 @@ function View({ paper, onOpen }: { paper: Paper; onOpen: (print: PaperPrint) => 
                   description={t('returnBody')}
                   reason="required"
                   facts={['rejected', facts]}
+                  record={keys.paper(summary.id)}
                   send={(note, key) =>
                     examinationService.reviewPaper(summary.id, {
                       ...command(key),
@@ -197,6 +201,7 @@ function View({ paper, onOpen }: { paper: Paper; onOpen: (print: PaperPrint) => 
                 title={t('lockTitle')}
                 description={t('lockBody')}
                 facts={['lock', facts]}
+                record={keys.paper(summary.id)}
                 send={(_, key) => examinationService.lockPaper(summary.id, command(key))}
               />
             ) : null}
@@ -209,6 +214,7 @@ function View({ paper, onOpen }: { paper: Paper; onOpen: (print: PaperPrint) => 
                 description={t('reviseBody')}
                 reason="required"
                 facts={['revise', facts]}
+                record={keys.paper(summary.id)}
                 send={(reason, key) =>
                   examinationService.revisePaper(summary.id, { ...command(key), reason })
                 }

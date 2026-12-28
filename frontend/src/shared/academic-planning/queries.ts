@@ -5,6 +5,8 @@ import {
   useMutation,
   useQuery,
   type UseQueryOptions,
+  useQueryClient,
+  type QueryKey,
 } from '@tanstack/react-query';
 import {
   academicOverviewService,
@@ -205,12 +207,25 @@ export function useHomework(query: HomeworkQuery) {
   });
 }
 
-/** Sends one change. Everything that may follow from it is read again afterwards. */
-export function useChange<Value, Result>(send: (value: Value) => Promise<Result>) {
+/**
+ * Sends one change. Everything that may follow from it is read again afterwards. When the answer
+ * is the changed record itself, `record` says where the page keeps it: the next step then starts
+ * from the new version, also when reading everything again takes a while.
+ */
+export function useChange<Value, Result>(
+  send: (value: Value) => Promise<Result>,
+  record?: QueryKey | ((result: Result) => QueryKey),
+) {
   const refresh = useRefreshAdmin();
+  const client = useQueryClient();
   return useMutation({
     mutationFn: send,
     // Not awaited: the answer of the change itself is enough to go on with.
-    onSuccess: () => void refresh(),
+    onSuccess: (result) => {
+      if (record) {
+        client.setQueryData(typeof record === 'function' ? record(result) : record, result);
+      }
+      void refresh();
+    },
   });
 }

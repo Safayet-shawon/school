@@ -14,26 +14,26 @@ import {
 } from '@/api/services/examinations';
 import { useQueryKeys } from '@/platform/workspace-context';
 
-const useKeys = () => useQueryKeys().admin.examinations;
+export const useExamKeys = () => useQueryKeys().admin.examinations;
 const steady = { placeholderData: keepPreviousData } as const;
 
 export function useExamOverview() {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({ queryKey: keys.overview, queryFn: ({ signal }) => service.overview(signal) });
 }
 
 export function useExamOptions() {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({ queryKey: keys.options, queryFn: ({ signal }) => service.options(signal) });
 }
 
 export function useExamTypes() {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({ queryKey: keys.types, queryFn: ({ signal }) => service.types(signal) });
 }
 
 export function useExams(query: ExamQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.exams(query),
     queryFn: ({ signal }) => service.exams(query, signal),
@@ -42,12 +42,12 @@ export function useExams(query: ExamQuery) {
 }
 
 export function useExam(id: string) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({ queryKey: keys.exam(id), queryFn: ({ signal }) => service.exam(id, signal) });
 }
 
 export function useExamSchedule(query: ExamScheduleQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.schedule(query),
     queryFn: ({ signal }) => service.schedule(query, signal),
@@ -56,7 +56,7 @@ export function useExamSchedule(query: ExamScheduleQuery) {
 }
 
 export function useRegisters(query: RegisterListQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.registers(query),
     queryFn: ({ signal }) => service.registers(query, signal),
@@ -65,7 +65,7 @@ export function useRegisters(query: RegisterListQuery) {
 }
 
 export function useMarksRegister(id: string) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.register(id),
     queryFn: ({ signal }) => service.register(id, signal),
@@ -73,7 +73,7 @@ export function useMarksRegister(id: string) {
 }
 
 export function useResults(id: string, query: ResultQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.results(id, query),
     queryFn: ({ signal }) => service.results(id, query, signal),
@@ -82,7 +82,7 @@ export function useResults(id: string, query: ResultQuery) {
 }
 
 export function useResultCorrections(query: ResultCorrectionQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.corrections(query),
     queryFn: ({ signal }) => service.corrections(query, signal),
@@ -91,7 +91,7 @@ export function useResultCorrections(query: ResultCorrectionQuery) {
 }
 
 export function useSeating(examId: string, sessionId: string) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.seating(examId, sessionId),
     queryFn: ({ signal }) => service.seating(examId, sessionId, signal),
@@ -99,7 +99,7 @@ export function useSeating(examId: string, sessionId: string) {
 }
 
 export function useDuties(id: string) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.duties(id),
     queryFn: ({ signal }) => service.duties(id, signal),
@@ -107,7 +107,7 @@ export function useDuties(id: string) {
 }
 
 export function useDutyStaff(id: string, sessionId: string, enabled: boolean) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.dutyStaff(id, sessionId),
     queryFn: ({ signal }) => service.dutyStaff(id, sessionId, signal),
@@ -116,7 +116,7 @@ export function useDutyStaff(id: string, sessionId: string, enabled: boolean) {
 }
 
 export function useAdmitCards(id: string, query: AdmitCardQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.admitCards(id, query),
     queryFn: ({ signal }) => service.admitCards(id, query, signal),
@@ -125,7 +125,7 @@ export function useAdmitCards(id: string, query: AdmitCardQuery) {
 }
 
 export function useQuestions(query: QuestionQuery, enabled = true) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.questions(query),
     queryFn: ({ signal }) => service.questions(query, signal),
@@ -135,7 +135,7 @@ export function useQuestions(query: QuestionQuery, enabled = true) {
 }
 
 export function usePapers(query: PaperQuery) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({
     queryKey: keys.papers(query),
     queryFn: ({ signal }) => service.papers(query, signal),
@@ -144,11 +144,11 @@ export function usePapers(query: PaperQuery) {
 }
 
 export function usePaper(id: string) {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({ queryKey: keys.paper(id), queryFn: ({ signal }) => service.paper(id, signal) });
 }
 
 export function useOwnExaminations() {
-  const keys = useKeys();
+  const keys = useExamKeys();
   return useQuery({ queryKey: keys.own, queryFn: ({ signal }) => service.own(signal) });
 }
