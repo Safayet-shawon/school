@@ -349,6 +349,7 @@ Paper       draft → in review → approved → locked     (a revision begins a
 - **Who asks** comes from the session. The student ID in an address is only looked up among the caller's own record and verified children. Anything else is 404, the same answer as for a student who does not exist.
 - **Every request is checked again**, also a repeated one. After a link is revoked, sending the same request with the same key is refused.
 - **Nothing early.** Drafts of schedules, unpublished results and seats, and cards that were not issued are left out, and nothing says that they exist.
+- **Dates for the staff**, such as "question papers due" (`important_date`), are left out of `/me/calendar`, `/me/school-day` and `/me/students/{studentId}/routine`. Staff calendars keep them.
 - **One figure.** Percentages come from the same functions the staff pages use.
 - **Sending twice** with one `Idempotency-Key` makes one request.
 - **The activity history** says that a guardian wrote, never what.

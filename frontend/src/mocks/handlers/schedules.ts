@@ -29,6 +29,7 @@ import {
   periodOf,
   personRef,
   reachesCourse,
+  forFamilies,
   scheduleBetween,
   sectionBy,
   sectionRef,
@@ -227,9 +228,16 @@ const own = [
     if (!student) return missing();
     const main = mainEnrollment(data, student.id);
     const sectionId = main && sectionOf(data, main).id;
-    return HttpResponse.json(
-      scheduleBetween(data, range.from, range.to, (lesson) => lesson.section.id === sectionId),
+    const schedule = scheduleBetween(
+      data,
+      range.from,
+      range.to,
+      (lesson) => lesson.section.id === sectionId,
     );
+    return HttpResponse.json({
+      ...schedule,
+      days: schedule.days.map((day) => ({ ...day, events: day.events.filter(forFamilies) })),
+    });
   }),
 
   http.get(url('/me/students/:studentId/homework'), async (info) => {

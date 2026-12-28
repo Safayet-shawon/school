@@ -39,6 +39,7 @@ import { attendancePolicyOn, rosterOn } from './registers';
 import {
   calendarOn,
   eventView,
+  forFamilies,
   personRef,
   roomRef,
   routineOn,
@@ -60,18 +61,15 @@ const sectionNow = (data: Dataset, studentId: string) => {
 
 export function schoolDayFor(data: Dataset) {
   const { events, open } = calendarOn(data, today());
-  return { date: today(), now: clock.now, open, events: events.map(eventView) };
+  return { date: today(), now: clock.now, open, events: events.filter(forFamilies).map(eventView) };
 }
 
-/** Events for families. Dates such as "question papers due" are about the work of the staff. */
+/** The published calendar, as far as it is for families. */
 export const familyEvents = (data: Dataset, from: string, to: string): OwnCalendarEvent[] =>
   data.events
     .filter(
       (row) =>
-        row.status === 'scheduled' &&
-        row.category !== 'important_date' &&
-        row.startsOn <= to &&
-        row.endsOn >= from,
+        row.status === 'scheduled' && forFamilies(row) && row.startsOn <= to && row.endsOn >= from,
     )
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
     .map((row) => ({ ...eventView(row), startsOn: row.startsOn, endsOn: row.endsOn }));

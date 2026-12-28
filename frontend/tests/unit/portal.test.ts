@@ -58,6 +58,60 @@ describe('what the portals answer', () => {
     }
   });
 
+  describe('dates that are only for the staff', () => {
+    type WithEvents = { events: { title: { en: string } }[] };
+    const titles = (rows: WithEvents[]) =>
+      rows.flatMap(({ events }) => events.map(({ title }) => title.en));
+    const deadline = 'Question papers due';
+    const families = [
+      ['a student', student, [tahmid, 'self']],
+      ['a guardian', guardian, [tahmid, rakib]],
+    ] as const;
+    /** Moves the deadline and an open event to today, so that every answer could carry both. */
+    const today = () =>
+      change((draft) => {
+        for (const row of draft.events) {
+          if ([deadline, 'Guardian meeting for Class 10'].includes(row.title.en)) {
+            row.startsOn = row.endsOn = '2026-11-17';
+          }
+        }
+      });
+
+    it.each(families)('are not in the routine of %s', async (_, caller, ids) => {
+      for (const id of ids) {
+        const week = await get(about(id, 'routine?from=2026-11-15&to=2026-11-21'), caller);
+        expect(week.status).toBe(200);
+        expect(week.body.days).toHaveLength(7);
+        expect(titles(week.body.days)).toEqual(['Guardian meeting for Class 10']);
+        const day = await get(about(id, 'routine?from=2026-11-19&to=2026-11-19'), caller);
+        expect(titles(day.body.days)).toEqual([]);
+        expect(JSON.stringify([week.body, day.body])).not.toContain('important_date');
+      }
+    });
+
+    it.each(families)('are not in the day of the school of %s', async (_, caller) => {
+      today();
+      const day = await get('/me/school-day', caller);
+      expect(day.status).toBe(200);
+      expect(titles([day.body])).toEqual(['Guardian meeting for Class 10']);
+    });
+
+    it.each(families)('are not in the calendar of %s', async (_, caller) => {
+      const calendar = await get('/me/calendar?from=2026-11-19&to=2026-11-21', caller);
+      expect(titles([calendar.body])).toEqual(['Guardian meeting for Class 10']);
+    });
+
+    it('stay in what the staff read', async () => {
+      const range = 'from=2026-11-19&to=2026-11-19';
+      expect(titles((await get(`/me/routine?${range}`, nasrin)).body.days)).toContain(deadline);
+      expect(titles((await get(`/schedule?${range}`, admin)).body.days)).toContain(deadline);
+      today();
+      expect(titles([(await get('/me/teaching-day', nasrin)).body])).toContain(deadline);
+      const daily = await get('/attendance/daily?date=2026-11-17', admin);
+      expect(titles([daily.body])).toContain(deadline);
+    });
+  });
+
   it('gives the date of the school and a calendar without the deadlines of the staff', async () => {
     const day = await get('/me/school-day', guardian);
     expectToMatch(day.body, '/me/school-day', 'get', 200);
