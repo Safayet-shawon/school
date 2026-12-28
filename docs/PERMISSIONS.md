@@ -216,6 +216,7 @@ Each is checked on its own. The name of a role never opens anything.
 - **Four eyes.** Whoever handed marks in can neither check nor approve them, whoever checked them cannot approve them, whoever approved marks does not publish the results, whoever proposed an adjustment does not decide about it, and whoever asked for a correction does not decide about that. One person with two roles does not get past this.
 - **Being named.** A teacher sees only registers that name them. Teaching the subject is not enough.
 - **Question papers** are for their author and the reviewers. A colleague of the same subject gets 404, as if the paper did not exist. An answer key comes only when it is asked for, and every opening is written down with the person and the time.
+- **Questions that move.** When the controller moves a question to another subject or class, its teachers see only the revisions written there. The old ones stay with those who reach the old subject. An open paper leaves out a question that went to a subject its author does not reach. A paper that was handed in keeps its fixed revisions.
 - **Families** read `/me/results` and `/me/children/{studentId}/results`: the newest published version, for verified children only. Nothing about marks in progress, adjustments or the people involved.
 - **Notifications** say that something waits. They never carry a mark, a child's name or a word of a question. **Global search** finds pages, never papers or students.
 

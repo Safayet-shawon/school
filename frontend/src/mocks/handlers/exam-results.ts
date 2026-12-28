@@ -195,7 +195,8 @@ export const examResultHandlers = [
     path: '/examinations/exams/:examId/results/corrections',
     permission: 'result_corrections.request',
     shape: shapes.correction,
-    find: (data, id) => data.resultCorrections.find((row) => row.id === id),
+    find: (data, session, id) =>
+      data.resultCorrections.find((row) => row.id === id && seesCorrection(data, session, row)),
     create: ({ data, session, body, params }) => {
       const exam = examBy(data, params.examId!);
       const version = exam?.results.at(-1);

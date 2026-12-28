@@ -82,12 +82,16 @@ export function questionView(data: Dataset, session: Session, row: QuestionRow):
       : null,
     similar: similarTo(data, content, row.id).length,
     content,
-    revisions: row.revisions.map(({ byId, content: { text, marks }, ...rest }) => ({
-      ...rest,
-      by: actorName(data, byId),
-      text,
-      marks,
-    })),
+    // A question can move to another subject or class. What it said there stays with those who
+    // reach that place.
+    revisions: row.revisions
+      .filter((item) => reachesQuestions(data, session, item.content))
+      .map(({ byId, content: { text, marks }, ...rest }) => ({
+        ...rest,
+        by: actorName(data, byId),
+        text,
+        marks,
+      })),
     mayEdit: editsQuestion(data, session, row),
   };
 }
@@ -110,6 +114,19 @@ export function questionIn(data: Dataset, row: PaperRow, questionId: string) {
     question?.revisions.find((item) => item.revision === pinned?.revision) ??
     question?.revisions[0];
   return question && revision ? { question, ...revision } : undefined;
+}
+
+/**
+ * The words of a question in a paper, for this person. A paper that was handed in has its own
+ * fixed revisions. In a draft the newest one counts, and that may have moved to a subject the
+ * author does not reach. Then it is left out, and the paper only says that something is wrong.
+ */
+function shownIn(data: Dataset, session: Session, row: PaperRow, questionId: string) {
+  const used = questionIn(data, row, questionId);
+  const fixed = row.pinned.some((item) => item.questionId === questionId);
+  return used && (fixed || reviews(session) || reachesQuestions(data, session, used.content))
+    ? used
+    : undefined;
 }
 
 export function paperProblems(data: Dataset, row: PaperRow): PaperProblem[] {
@@ -192,7 +209,7 @@ export function paperView(data: Dataset, session: Session, row: PaperRow): Paper
     summary: paperSummary(data, row),
     content: row.content,
     questions: [...new Set(idsIn(row))].flatMap((id) => {
-      const used = questionIn(data, row, id);
+      const used = shownIn(data, session, row, id);
       if (!used) return [];
       const { kind, text, topic, options } = used.content;
       return {
@@ -215,7 +232,13 @@ export function paperView(data: Dataset, session: Session, row: PaperRow): Paper
     history: historyOf(data, row.events),
     may: {
       edit: open && row.status === 'draft' && wrote(session, row),
-      submit: open && row.status === 'draft' && wrote(session, row) && sound,
+      // Handing in fixes the newest words for good, so the author has to be able to read them.
+      submit:
+        open &&
+        row.status === 'draft' &&
+        wrote(session, row) &&
+        sound &&
+        idsIn(row).every((id) => shownIn(data, session, row, id)),
       review:
         open && row.status === 'in_review' && reviews(session) && row.authorId !== session.user.id,
       lock: open && row.status === 'approved' && reviews(session),
@@ -232,6 +255,7 @@ export function paperView(data: Dataset, session: Session, row: PaperRow): Paper
 /** The words of a paper. The answers come along only when they were asked for by name. */
 export function printOfPaper(
   data: Dataset,
+  session: Session,
   row: PaperRow,
   copy: string,
   withAnswers: boolean,
@@ -253,7 +277,7 @@ export function printOfPaper(
       title,
       instructions,
       items: items.flatMap(({ questionId, marks }) => {
-        const used = questionIn(data, row, questionId);
+        const used = shownIn(data, session, row, questionId);
         if (!used) return [];
         const { text, options, answer, guideline } = used.content;
         const right = options.filter((item) => item.correct).map((item) => item.text);

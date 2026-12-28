@@ -268,7 +268,7 @@ export const examPaperHandlers = [
     path: '/examinations/questions',
     permission: 'questions.manage',
     shape: shapes.question,
-    find: (data, id) => data.questions.find((row) => row.id === id),
+    find: (data, session, questionId) => questionWork.find(data, session, { questionId }),
     create: ({ data, session, body }) => {
       const content = contentFrom(body);
       const wrong = questionProblems(data, content);
@@ -377,7 +377,7 @@ export const examPaperHandlers = [
     path: '/examinations/question-papers',
     permission: 'papers.manage',
     shape: shapes.paper,
-    find: (data, id) => data.papers.find((row) => row.id === id),
+    find: (data, session, paperId) => paperWork.find(data, session, { paperId }),
     create: ({ data, session, body }) => {
       const content = paperFrom(body);
       const wrong = paperRefusal(data, session, content);
@@ -533,7 +533,7 @@ export const examPaperHandlers = [
       addExamEvent(data, session, row.access, `opened_${body.kind}`);
       paperAudit(data, session, row, 'updated', `opened_${body.kind}`);
     },
-    view: ({ data, row, body }) =>
-      printOfPaper(data, row, row.access.at(-1)!.id, body.kind === 'answer_key'),
+    view: ({ data, session, row, body }) =>
+      printOfPaper(data, session, row, row.access.at(-1)!.id, body.kind === 'answer_key'),
   }),
 ];

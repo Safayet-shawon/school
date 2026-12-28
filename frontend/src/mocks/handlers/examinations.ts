@@ -25,7 +25,6 @@ import {
   addExamEvent,
   bySessionTime,
   configProblems,
-  examBy,
   examDetail,
   examPolicy,
   examSummary,
@@ -502,7 +501,7 @@ export const examinationHandlers = [
     path: '/examinations/exams',
     permission: 'exams.manage',
     shape: shapes.exam,
-    find: examBy,
+    find: (data, session, examId) => visibleExam(data, session, { examId }),
     create: ({ data, session, body }) => {
       const config = configOf(body);
       const fields = configProblems(data, config);

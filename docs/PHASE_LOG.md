@@ -85,6 +85,25 @@ Run on one Windows computer.
 
 **A fault found by the first full run (472 of 476).** The two journeys of Phase 05 failed now and then. After a change, a page kept the old version of the record until everything had been read again. Somebody who took the next step sooner was refused with "someone changed this record". On a slow connection this happened every time. Now the page keeps the changed record from the answer itself, for cases of discipline and for examinations. A new browser test holds back all reading for ten seconds and takes the next step. The other two failures of that run were the labels of seats, which did not contain the text that is seen. Both are corrected.
 
+### Corrections after the security review
+
+The review of `5a8b326` found two ways to read confidential questions through the mock API. Looking for the same faults elsewhere showed more. `tests/unit/exam-confidentiality.test.ts` has 14 new tests. Ten of them failed before the corrections, and the other four hold what was right already.
+
+| Found                                                                                                                                | Now                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Sending the creation of a question again showed it, with its answer, to somebody who may no longer see it                            | A repeated request shows a record as a normal read would. Otherwise 404                                      |
+| A question that moved to another subject or class showed its old words to the teachers there                                         | Each revision is shown only to those who reach the subject and class it was written in                       |
+| Creations of papers and result corrections had the same fault as questions. So had examinations in the code, without a way to use it | All four use one rule, and no creation can be written without it                                             |
+| A repeated request whose record was gone made a second record                                                                        | 404, and nothing is saved                                                                                    |
+| An open paper showed its author the new words and answers of a question that had moved to another subject                            | They are left out, also in print and in the answer key. A paper that was handed in keeps its fixed revisions |
+| An author who lost the subject could hand in an open paper and so read newer words of its questions                                  | Only somebody who can read all questions of a paper can hand it in                                           |
+
+Every other place that accepts a repeated request was read as well: changes in examinations, discipline, attendance and public applications. They look up what the person may see first, or give back only a receipt.
+
+**Kept as it was:** an author can still open their own papers after losing the subject, and whoever asked for a correction still sees that request.
+
+Checked with the corrections: types, lint, formatting, both builds, 1209 of 1209 unit and contract tests, and the 24 browser tests of examinations. The whole browser suite runs on GitHub in pull request 6. The table above belongs to `5a8b326`.
+
 ### Performance
 
 `scripts/measure.mjs` on a simulated phone, as before: median of three visits, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Lab figures from one computer in use.

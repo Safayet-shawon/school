@@ -87,11 +87,15 @@ interface Creation<Body, Row> {
   permission: Permission;
   shape: Record<string, Check>;
   create: (work: Omit<Work<Body, Row>, 'row' | 'request'>) => (Row & { id: string }) | Response;
-  find: (data: Dataset, id: string) => Row | undefined;
+  /** Only what this person may see now. It answers a repeated request, so it guards that too. */
+  find: (data: Dataset, session: Session, id: string) => Row | undefined;
   view: (work: Pick<Work<Body, Row>, 'data' | 'session' | 'row'>) => DefaultBodyType;
 }
 
-/** Adds one record. Sent twice, it is still one record. */
+/**
+ * Adds one record. Sent twice, it is still one record. A repeated request shows it as a normal
+ * read would: whoever may no longer see the record gets 404, as if it did not exist.
+ */
 export function creation<Body extends { submissionKey: string }, Row>(setup: Creation<Body, Row>) {
   const { path, permission, shape, create, find, view } = setup;
   return http.post(url(path), async (info) => {
@@ -104,18 +108,21 @@ export function creation<Body extends { submissionKey: string }, Row>(setup: Cre
     return context.change((data) => {
       const before = sentBefore(data.examRequests, session, body.submissionKey, print);
       if (before instanceof Response) return before;
-      const known = before ? find(data, before) : undefined;
-      const row =
-        known ?? create({ data, session, body, params: info.params as Record<string, string> });
-      if (row instanceof Response) return row;
-      if (!known) {
-        data.examRequests.push({
-          key: body.submissionKey,
-          byId: session.user.id,
-          print,
-          recordId: (row as Row & { id: string }).id,
-        });
+      if (before) {
+        const known = find(data, session, before);
+        return known === undefined
+          ? missing()
+          : HttpResponse.json(view({ data, session, row: known }), { status: 201 });
       }
+      const params = info.params as Record<string, string>;
+      const row = create({ data, session, body, params });
+      if (row instanceof Response) return row;
+      data.examRequests.push({
+        key: body.submissionKey,
+        byId: session.user.id,
+        print,
+        recordId: row.id,
+      });
       return HttpResponse.json(view({ data, session, row }), { status: 201 });
     });
   });

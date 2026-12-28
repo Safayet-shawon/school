@@ -9952,6 +9952,7 @@ export interface components {
             /** @description Other questions with the same words */
             similar: number;
             content: components["schemas"]["QuestionContent"];
+            /** @description Newest first. Only revisions in a subject and class the caller reaches, so numbers can be missing after a question moved. */
             revisions: {
                 revision: number;
                 /** Format: date-time */

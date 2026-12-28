@@ -15032,6 +15032,7 @@ components:
           $ref: '#/components/schemas/QuestionContent'
         revisions:
           type: array
+          description: Newest first. Only revisions in a subject and class the caller reaches, so numbers can be missing after a question moved.
           items:
             type: object
             required:

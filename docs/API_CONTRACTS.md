@@ -328,7 +328,7 @@ Paper       draft → in review → approved → locked     (a revision begins a
 - **Duties** are checked when they are given and again when they are published: own lessons, cover lessons, other duties, and hours somebody cannot come.
 - **Admit cards** are held back only by a restriction that a person decided with a reason, that an approved policy allows, and that still fits the present cases. A warning, `review_required` and `decision_pending` never do that. A card says when it is out of date after a new schedule.
 - **Papers** keep the revision of each question from the review on. A locked paper does not change any more. Opening one is a `POST`, so that it is written down and has no address to pass on.
-- **Sending again** works as for discipline: the same `submissionKey` and content gives the first answer again. Every change also names the `version` it was made for.
+- **Sending again** works as for discipline: the same `submissionKey` and content finds the first record again. It is shown as a normal read would show it now: whoever may no longer see it gets 404, and no second record is made. Every change also names the `version` it was made for.
 
 ## Imports
 
