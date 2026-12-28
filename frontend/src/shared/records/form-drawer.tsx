@@ -132,9 +132,9 @@ export function ProblemAlert({
   const problems = useTranslations('Problems');
   const words = useTranslations();
   // A refusal of the whole step names no field of the form, so its reason stands here.
-  const why = Object.values(problem.fields).find((code) =>
-    words.has(`Discipline.errors.${code}` as 'Discipline.errors.resolved'),
-  );
+  const why = Object.values(problem.fields)
+    .flatMap((code) => [`Discipline.errors.${code}`, `Examinations.errors.${code}`])
+    .find((key) => words.has(key as 'Discipline.errors.resolved'));
   const marked =
     Object.keys(problem.fields).length > 0 &&
     (problem.code === 'validation_failed' || problem.code === 'duplicate');
@@ -144,7 +144,7 @@ export function ProblemAlert({
       tone={problem.code === 'stale_record' ? 'warning' : 'danger'}
       title={marked ? t('fixTitle') : problems(problem.code)}
     >
-      {!marked && why ? words(`Discipline.errors.${why}` as 'Discipline.errors.resolved') : null}
+      {!marked && why ? words(why as 'Discipline.errors.resolved') : null}
       {problem.code === 'stale_record' && onReload ? (
         <Button variant="secondary" size="sm" className="mt-2" onClick={onReload}>
           {t('loadLatest')}

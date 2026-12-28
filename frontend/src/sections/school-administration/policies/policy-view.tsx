@@ -6,6 +6,7 @@ import type {
   AttendancePolicy,
   CorrectionPolicy,
   DisciplinePolicy,
+  ExamRules,
   GradingTemplate,
   PolicyRevision,
   RoleId,
@@ -28,6 +29,9 @@ export function PolicyView({ revision }: { revision: PolicyRevision }) {
         {revision.grading.templates.map((template) => (
           <Grading key={template.id} template={template} />
         ))}
+        {revision.grading.examinations ? (
+          <Examinations rules={revision.grading.examinations} />
+        ) : null}
       </div>
     );
   }
@@ -132,6 +136,31 @@ function Grading({ template }: { template: GradingTemplate }) {
           [t('passPercent'), percent(template.passPercent)],
           [t('maxPoint'), format.number(template.maxPoint, { minimumFractionDigits: 2 })],
           [t('optionalSubjectBonus'), yes(template.optionalSubjectBonus)],
+        ]}
+      />
+    </section>
+  );
+}
+
+function Examinations({ rules }: { rules: ExamRules }) {
+  const { t, yes, roles, format } = useWords();
+  return (
+    <section>
+      <h3 className="text-lead font-semibold">{t('examRules')}</h3>
+      <p className="mt-1 mb-3 text-label text-ink-secondary">{t('examRulesAbout')}</p>
+      <Facts
+        items={[
+          [t('exam_fractions'), t(`exam_fractions_${rules.fractions}`)],
+          [t('exam_marksDecimals'), format.number(rules.marksDecimals)],
+          [t('exam_absent'), t(`exam_absent_${rules.absent}`)],
+          [t('exam_allowExempt'), yes(rules.allowExempt)],
+          [t('exam_componentPassing'), yes(rules.componentPassing)],
+          [t('exam_failedCompulsory'), t(`exam_failedCompulsory_${rules.failedCompulsory}`)],
+          [t('exam_gpaMethod'), t(`exam_gpaMethod_${rules.gpaMethod}`)],
+          [t('exam_gpaRounding'), t(`exam_gpaRounding_${rules.gpaRounding}`)],
+          [t('exam_gpaDecimals'), format.number(rules.gpaDecimals)],
+          [t('exam_optionalAbovePoint'), format.number(rules.optionalAbovePoint)],
+          [t('exam_approvalBy'), roles(rules.approvalBy)],
         ]}
       />
     </section>

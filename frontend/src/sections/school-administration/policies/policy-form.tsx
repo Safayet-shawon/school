@@ -9,6 +9,7 @@ import { ApiProblem, toProblem } from '@/api/problem';
 import { policiesService } from '@/api/services/administration';
 import type {
   ApprovalPolicy,
+  ExamRules,
   GradingTemplate,
   Policy,
   PolicyKind,
@@ -22,7 +23,7 @@ import { FieldError } from '@/design-system/components/field';
 import { Input } from '@/design-system/components/input';
 import { toast } from '@/design-system/components/toast';
 import { useFormat } from '@/i18n/use-format';
-import { policyProblems, type PolicyBody } from '@/platform/policies/rules';
+import { markApprovers, policyProblems, type PolicyBody } from '@/platform/policies/rules';
 import {
   BothLanguages,
   CheckField,
@@ -37,6 +38,7 @@ import { FormDrawer } from '../kit/form-drawer';
 import { useReferenceQuery, useRefreshAdmin } from '../kit/queries';
 import { day, text } from '../kit/schemas';
 import { useErrorText } from '../kit/use-error-text';
+import { examChoices } from './exam-choices';
 import { GradeScale, ScaleCheck } from './grade-scale';
 
 type Values = Omit<PolicyUpdate, 'expectedRevision'>;
@@ -276,7 +278,105 @@ function GradingFields() {
         <Plus aria-hidden />
         {t('addScale')}
       </Button>
+      <ExamRuleFields />
     </div>
+  );
+}
+
+const rules = 'grading.examinations';
+
+/** What a school without rules for examinations starts from. Each value is shown before saving. */
+const firstExamRules: ExamRules = {
+  fractions: 'down',
+  marksDecimals: 0,
+  absent: 'incomplete',
+  allowExempt: false,
+  componentPassing: true,
+  gpaMethod: 'equal',
+  gpaDecimals: 2,
+  gpaRounding: 'half_up',
+  failedCompulsory: 'fails_overall',
+  optionalAbovePoint: 2,
+  approvalBy: ['principal'],
+};
+
+/** How marks of an examination become a result, and who approves them. */
+function ExamRuleFields() {
+  const t = useTranslations('Admin.policies');
+  const names = useTranslations('Admin.roles.names');
+  const { control, setValue } = useFormContext<Values>();
+  const current = useWatch({ control, name: rules });
+  const select = (
+    key: 'fractions' | 'absent' | 'gpaMethod' | 'gpaRounding' | 'failedCompulsory',
+  ) => (
+    <SelectField
+      name={`${rules}.${key}`}
+      label={t(`exam_${key}`)}
+      required
+      options={examChoices[key].map((value) => ({
+        value,
+        label: t(`exam_${key}_${value}` as 'exam_fractions_down'),
+      }))}
+    />
+  );
+  return (
+    <section aria-labelledby="exam-rules" className="grid gap-5 border-t border-line pt-5">
+      <div className="grid gap-1">
+        <h3 id="exam-rules" className="text-lead font-semibold">
+          {t('examRules')}
+        </h3>
+        <p className="text-label text-ink-secondary">{t('examRulesAbout')}</p>
+      </div>
+      {current ? (
+        <>
+          <TwoColumns>
+            {select('fractions')}
+            <NumberField
+              name={`${rules}.marksDecimals`}
+              label={t('exam_marksDecimals')}
+              hint={t('exam_decimalsHint', { most: 2 })}
+              min={0}
+              max={2}
+            />
+            {select('absent')}
+            {select('failedCompulsory')}
+            {select('gpaMethod')}
+            {select('gpaRounding')}
+            <NumberField
+              name={`${rules}.gpaDecimals`}
+              label={t('exam_gpaDecimals')}
+              hint={t('exam_decimalsHint', { most: 3 })}
+              min={0}
+              max={3}
+            />
+            <NumberField
+              name={`${rules}.optionalAbovePoint`}
+              label={t('exam_optionalAbovePoint')}
+              hint={t('exam_optionalHint')}
+              step="0.01"
+              min={0}
+              max={10}
+            />
+          </TwoColumns>
+          <CheckField name={`${rules}.componentPassing`} label={t('exam_componentPassing')} />
+          <CheckField name={`${rules}.allowExempt`} label={t('exam_allowExempt')} />
+          <ChecksField
+            name={`${rules}.approvalBy`}
+            label={t('exam_approvalBy')}
+            options={markApprovers.map((value) => ({ value, label: names(value) }))}
+          />
+        </>
+      ) : (
+        <Button
+          variant="secondary"
+          className="justify-self-start"
+          onClick={() => setValue(rules, firstExamRules, { shouldDirty: true })}
+        >
+          <Plus aria-hidden />
+          {t('addExamRules')}
+        </Button>
+      )}
+    </section>
   );
 }
 

@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   CalendarClock,
   ClipboardList,
+  FileCheck,
   Inbox,
   KeyRound,
   LifeBuoy,
@@ -37,6 +38,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   admission: ClipboardList,
   discipline: LifeBuoy,
   timetable: CalendarClock,
+  examination: FileCheck,
 };
 
 export function NotificationCenter() {

@@ -14,6 +14,10 @@ import {
   ClipboardList,
   Clock,
   DoorOpen,
+  FileCheck,
+  FileLock,
+  FilePen,
+  FileQuestion,
   FileUp,
   Gauge,
   GraduationCap,
@@ -61,6 +65,21 @@ export type NavKey =
   | 'discipline_meetings'
   | 'discipline_reports'
   | 'discipline_clearance'
+  | 'exams'
+  | 'exam_list'
+  | 'exam_schedule'
+  | 'exam_marks'
+  | 'exam_verification'
+  | 'exam_approvals'
+  | 'exam_results'
+  | 'exam_corrections'
+  | 'exam_seating'
+  | 'exam_invigilators'
+  | 'exam_admit_cards'
+  | 'exam_questions'
+  | 'exam_papers'
+  | 'own_exams'
+  | 'own_duties'
   | 'admission'
   | 'applications'
   | 'admission_settings'
@@ -99,6 +118,10 @@ export type NavGroupKey =
   | 'students'
   | 'attendance'
   | 'discipline'
+  | 'exams'
+  | 'exam_work'
+  | 'exam_day'
+  | 'exam_papers'
   | 'teaching'
   | 'institution'
   | 'academics'
@@ -133,6 +156,8 @@ interface NavRule {
 const admin = { slugs: ['admin'] } as const;
 const teacher = { slugs: ['teacher'], anywhere: true } as const;
 const office = { slugs: ['admin', 'leadership'], anywhere: true } as const;
+const controller = { slugs: ['examinations'] } as const;
+const heads = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
 
 const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly NavRule[] }[] = [
@@ -306,6 +331,174 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         icon: BarChart3,
         permission: 'discipline.export',
         ...office,
+      },
+    ],
+  },
+  {
+    key: 'exams',
+    icon: FileCheck,
+    rules: [
+      {
+        key: 'own_exams',
+        path: '/examinations',
+        icon: FilePen,
+        permission: 'exams.view',
+        ...teacher,
+      },
+      {
+        key: 'own_duties',
+        path: '/examinations/duties',
+        icon: UserRoundCheck,
+        permission: 'invigilation.own',
+        ...teacher,
+      },
+      { key: 'exams', path: '/examinations', icon: Gauge, permission: 'exams.view', ...heads },
+      {
+        key: 'exam_list',
+        path: '/exams',
+        icon: FileCheck,
+        permission: 'exams.view',
+        ...controller,
+      },
+      {
+        key: 'exam_schedule',
+        path: '/schedule',
+        icon: CalendarRange,
+        permission: 'exams.view',
+        ...controller,
+      },
+    ],
+  },
+  {
+    key: 'exam_work',
+    icon: FilePen,
+    rules: [
+      {
+        key: 'exam_marks',
+        path: '/marks',
+        icon: ClipboardList,
+        permission: 'marks.verify',
+        ...controller,
+      },
+      {
+        key: 'exam_verification',
+        path: '/verification',
+        icon: ListChecks,
+        permission: 'marks.verify',
+        ...controller,
+      },
+      {
+        key: 'exam_approvals',
+        path: '/approvals',
+        icon: BadgeCheck,
+        permission: 'marks.verify',
+        ...controller,
+      },
+      {
+        key: 'exam_approvals',
+        path: '/examinations/approvals',
+        icon: BadgeCheck,
+        permission: 'marks.approve',
+        ...heads,
+      },
+      {
+        key: 'exam_results',
+        path: '/results',
+        icon: BarChart3,
+        permission: 'results.view',
+        ...controller,
+      },
+      {
+        key: 'exam_results',
+        path: '/examinations/results',
+        icon: BarChart3,
+        permission: 'results.view',
+        anywhere: true,
+        slugs: ['teacher', 'admin', 'leadership'],
+      },
+      {
+        key: 'exam_corrections',
+        path: '/corrections',
+        icon: ListRestart,
+        permission: 'results.publish',
+        ...controller,
+      },
+      {
+        key: 'exam_corrections',
+        path: '/examinations/corrections',
+        icon: ListRestart,
+        permission: 'result_corrections.decide',
+        ...heads,
+      },
+      {
+        key: 'exam_corrections',
+        path: '/examinations/corrections',
+        icon: ListRestart,
+        permission: 'result_corrections.request',
+        ...teacher,
+      },
+    ],
+  },
+  {
+    key: 'exam_day',
+    icon: Armchair,
+    rules: [
+      {
+        key: 'exam_seating',
+        path: '/seating',
+        icon: Armchair,
+        permission: 'seating.manage',
+        ...controller,
+      },
+      {
+        key: 'exam_invigilators',
+        path: '/invigilators',
+        icon: UserRoundCheck,
+        permission: 'invigilation.manage',
+        ...controller,
+      },
+      {
+        key: 'exam_admit_cards',
+        path: '/admit-cards',
+        icon: IdCard,
+        permission: 'admit_cards.manage',
+        ...controller,
+      },
+    ],
+  },
+  {
+    key: 'exam_papers',
+    icon: FileLock,
+    rules: [
+      {
+        key: 'exam_questions',
+        path: '/questions',
+        icon: FileQuestion,
+        permission: 'questions.manage',
+        anywhere: true,
+        ...controller,
+      },
+      {
+        key: 'exam_questions',
+        path: '/examinations/questions',
+        icon: FileQuestion,
+        permission: 'questions.manage',
+        ...teacher,
+      },
+      {
+        key: 'exam_papers',
+        path: '/question-papers',
+        icon: FileLock,
+        permission: 'papers.manage',
+        anywhere: true,
+        ...controller,
+      },
+      {
+        key: 'exam_papers',
+        path: '/examinations/question-papers',
+        icon: FileLock,
+        permission: 'papers.manage',
+        ...teacher,
       },
     ],
   },

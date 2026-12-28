@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { MoreMessages } from '@/i18n/more-messages';
 import { WorkspaceLayout } from '@/shared/shell/workspace-layout';
 
-/** Phase 13 builds the dashboard. Until then this holds the cases that wait for a decision. */
+/** Phase 13 builds the dashboard. Until then this holds the cases and marks that wait for a decision. */
 export default async function LeadershipLayout({ children }: { children: ReactNode }) {
-  const { Planning, Admin, Discipline } = await getMessages();
+  const { Planning, Admin, Discipline, Examinations } = await getMessages();
   const { routines, schedule } = Planning;
   const { common, status, errors } = Admin;
   return (
@@ -15,6 +15,7 @@ export default async function LeadershipLayout({ children }: { children: ReactNo
           Planning: { routines, schedule },
           Admin: { common, status, errors },
           Discipline,
+          Examinations,
         }}
       >
         {children}

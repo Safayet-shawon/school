@@ -9,6 +9,7 @@ Parts that every section uses.
 | `notices/`           | Notices, which every role can read                             |
 | `academic-planning/` | Routines, syllabus, lesson plans and homework                  |
 | `attendance/`        | Taking attendance, corrections and reports                     |
+| `examinations/`      | Marks registers, results, corrections, questions and papers    |
 | `teaching/`          | Reads for a teacher's pages, and homework follow-up            |
 | `school-day.ts`      | Today's periods and the school's date                          |
 | `planned-workspace/` | The introduction page of a section that is not built yet       |
