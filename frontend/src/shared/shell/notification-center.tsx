@@ -13,6 +13,7 @@ import {
   LifeBuoy,
   Megaphone,
   Wallet,
+  MessageSquareText,
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
@@ -27,7 +28,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/design-system/compone
 import { SkeletonRows, StateMessage } from '@/design-system/components/states';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
-import { pathForTarget } from '@/platform/navigation/nav-items';
+import { pathForNotification } from '@/platform/navigation/nav-items';
 import { useQueryKeys, useWorkspace } from '@/platform/workspace-context';
 import { useOwnWorkspaces } from './workspace-switcher';
 
@@ -41,23 +42,21 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   timetable: CalendarClock,
   examination: FileCheck,
   finance: Wallet,
+  guardian_request: MessageSquareText,
 };
 
-export function NotificationCenter() {
-  const t = useTranslations('Shell');
-  const common = useTranslations('Common');
-  const problems = useTranslations('Problems');
-  const states = useTranslations('States');
-  const client = useQueryClient();
+export function useNotifications() {
   const keys = useQueryKeys();
-  const [open, setOpen] = useState(false);
-  const { data, error, isPending, refetch } = useQuery({
+  return useQuery({
     queryKey: keys.notifications,
     queryFn: ({ signal }) => notificationsService.list(signal),
   });
-  const unread = data?.filter((item) => !item.read) ?? [];
+}
 
-  const markRead = useMutation({
+export function useMarkRead() {
+  const client = useQueryClient();
+  const keys = useQueryKeys();
+  return useMutation({
     mutationFn: notificationsService.markRead,
     onMutate: (ids) => {
       client.setQueryData<AppNotification[]>(keys.notifications, (current) =>
@@ -66,6 +65,17 @@ export function NotificationCenter() {
     },
     onError: () => client.invalidateQueries({ queryKey: keys.notifications }),
   });
+}
+
+export function NotificationCenter() {
+  const t = useTranslations('Shell');
+  const common = useTranslations('Common');
+  const problems = useTranslations('Problems');
+  const states = useTranslations('States');
+  const [open, setOpen] = useState(false);
+  const { data, error, isPending, refetch } = useNotifications();
+  const unread = data?.filter((item) => !item.read) ?? [];
+  const markRead = useMarkRead();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -140,7 +150,7 @@ export function NotificationCenter() {
   );
 }
 
-function NotificationRow({ item, onOpen }: { item: AppNotification; onOpen: () => void }) {
+export function NotificationRow({ item, onOpen }: { item: AppNotification; onOpen: () => void }) {
   const t = useTranslations('Shell');
   const format = useFormat();
   const localized = useLocalized();
@@ -150,7 +160,7 @@ function NotificationRow({ item, onOpen }: { item: AppNotification; onOpen: () =
   return (
     <li>
       <Link
-        href={pathForTarget(item.target, workspace, own, session)}
+        href={pathForNotification(item, workspace, own, session)}
         onClick={onOpen}
         className="flex gap-3 px-5 py-3.5 transition-colors hover:bg-canvas focus-visible:-outline-offset-2"
       >

@@ -137,4 +137,5 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   settlement: { en: 'settlement', bn: 'নিষ্পত্তি' },
   finance_exception: { en: 'transaction to check', bn: 'যাচাইযোগ্য লেনদেন' },
   finance_export: { en: 'finance export', bn: 'আর্থিক তথ্য এক্সপোর্ট' },
+  guardian_request: { en: 'request of a guardian', bn: 'অভিভাবকের অনুরোধ' },
 };

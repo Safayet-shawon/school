@@ -6,6 +6,7 @@ import type { FamilyFees } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Card, CardHeader } from '@/design-system/components/card';
 import { SkeletonRows } from '@/design-system/components/states';
+import { cn } from '@/design-system/lib/cn';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
 import { useDates } from '@/shared/forms/use-dates';
@@ -14,7 +15,7 @@ import { useMoment } from '@/shared/records/use-moment';
 import { QueryView } from '@/shared/shell/query-view';
 import { PaymentBadge } from './badges';
 import { FeeInvoices, FeeReceipts } from './fee-invoices';
-import { BackLink, Figure } from './parts';
+import { Figure } from './parts';
 import { useFamilyFees } from './queries';
 import { useMoney } from './use-money';
 
@@ -23,18 +24,14 @@ export const feesPath = (studentId?: string) =>
   studentId ? `/guardian/children/${studentId}/fees` : '/student/fees';
 
 /**
- * The fees of the signed-in student, or of one linked child. Phase 07 can place this page, or
- * only `FeeSummary`, inside its own dashboards.
+ * The fees of the signed-in student, or of one linked child. The dashboards of families show
+ * only `FeeSummary`, through `FeeSlot`.
  */
 export function FamilyFeesPage({ studentId }: { studentId?: string }) {
-  const t = useTranslations('Finance.family');
   const common = useTranslations('Common');
   const query = useFamilyFees(studentId);
   return (
     <>
-      {studentId ? (
-        <BackLink href={`/guardian/children/${studentId}`}>{t('backToChild')}</BackLink>
-      ) : null}
       <QueryView
         page
         query={query}
@@ -124,16 +121,18 @@ function Fees({ fees, studentId }: { fees: FamilyFees; studentId?: string }) {
   );
 }
 
-/** Billed, paid and due in one row. Also meant for the family dashboards of Phase 07. */
+/** Billed, paid and due. In a narrow place, such as a card of a dashboard, two stand side by side. */
 export function FeeSummary({
   fees,
+  narrow,
 }: {
+  narrow?: boolean;
   fees: Pick<FamilyFees, 'billedMinor' | 'paidMinor' | 'dueMinor' | 'overdueMinor'>;
 }) {
   const t = useTranslations('Finance.family');
   const money = useMoney();
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className={cn('grid grid-cols-2 gap-3', !narrow && 'xl:grid-cols-4')}>
       <Figure label={t('due')} value={money(fees.dueMinor)} />
       <Figure
         label={t('overdue')}

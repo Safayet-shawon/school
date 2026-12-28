@@ -2,7 +2,7 @@
 
 ## Phase 08: Finance and Accounting
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. Phase 07 is developed beside it, and Phase 09 has not started.
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. The portals of Phase 07 are merged into the branch and connected. Phase 09 has not started.
 
 Everything is a frontend on fictional records. No payment provider is connected and no money moves.
 
@@ -40,19 +40,20 @@ The rules are in [API contracts](API_CONTRACTS.md#finance-the-rules), who may do
 - The principal and the administrator have a page for approvals in their menus.
 - Forms and drawers also look for the problem words of finance, after those of the other modules.
 - The demo keeps its records under a new version, so saved demo changes start again once.
+- Mock records are copied and saved list by list, when a list is first used. The records of finance would otherwise have doubled the time of every request.
+- Older tests expect the new permissions of the accounts officer, "Fees" in the menu of students, and figures where the portals had a placeholder.
 
-### For Phase 07
+### Together with Phase 07
 
-Finished here and independent of the portals: the routes `/student/fees` and `/guardian/children/[studentId]/fees` with their receipts and the simulated payment. They bring their own words in their own layouts. No page, menu, layout, message or fixture of Phase 07 was touched.
+`main` with the portals (`a6f7608`) is merged into this branch, and both parts are connected.
 
-After Phase 07 is merged, on this branch:
+- The first pages of students and guardians show what is due, overdue, paid and billed. The placeholder and its words are gone. `FeeSlot` asks for the chosen child, so another child brings other figures.
+- Students have "Fees" in their menu. Guardians find it among the pages of each child, like every other page about a child, and the child selector keeps them on the fees.
+- Invoices, payments, receipts and the simulated payment open from there. Only a guardian sees the way to pay.
+- A note about money opens the fees of the child it is about.
+- The contract is 0.10.0 and holds every path, schema and value of both phases. The demo records have version 11.
 
-1. Merge `main`. Both phases add to the contract, `query-keys.ts`, `types.ts`, the message areas in `i18n`, the seed of the demo and the documents. Keep both sides, then run `pnpm api:types`.
-2. Fill `src/shared/portal/fee-slot.tsx`: read with `useFamilyFees(studentId)` and show `FeeSummary` from `src/shared/finance/family-fees.tsx`, with a link to `feesPath(studentId)`. The slot needs the ID of the chosen child from the dashboard of the guardian, and none for a student.
-3. Supply the `Finance` words where the slot is shown.
-4. Add "Fees" to the menu of students, and to the pages of a child for guardians.
-5. The browser tests of the portals expect "Fee information not yet available". They change with the slot.
-6. Give the demo records one new version, and run the whole check again.
+**Corrected: notes about money outlived the link of a guardian.** Receipts, refunds and fee reminders were addressed to the guardian alone, so `GET /notifications` still showed amounts and numbers after the link to the child was revoked. They now name the child as well, like the other notes of the portals, and every reading asks whether the link is in force. Records saved with the old address are dropped with the new version of the demo. `tests/unit/finance-notifications.test.ts` holds it for all three kinds.
 
 ### Policies the school has to confirm
 
@@ -78,9 +79,98 @@ Every amount, account and rule is a sample.
 - An advance payment is not possible: money is taken only for an invoice.
 - Receipts and reports are printed by the browser. No PDF is made or kept.
 
+## Phase 07: Student and Guardian Portals
+
+Status: **approved and merged** into `main` at `a6f7608`. The branch `phase/07-student-guardian-portals` started from `1b05328`. Nothing is deployed.
+
+### Completed
+
+- **Student portal**: the day at a glance, routine, subjects and teachers, homework, attendance with filters and an explanation of the figure, exams, admit cards, results, support and tasks, weekly and monthly report, calendar and notifications.
+- **Guardian portal**: the same for each linked child, a child selector, messages and meetings of Phase 05, and appointments and complaints with their history.
+- **Office**: one compact page to answer appointments and complaints.
+- **Place for fees**: a card without figures, ready for Phase 08.
+- **Contract 0.9.0** with authorised mock handlers.
+
+The pages are in the [Route map](ROUTE_MAP.md#student-and-guardian-portals), the rules in [API contracts](API_CONTRACTS.md#student-and-guardian-portals-the-rules), who may see what in [Permissions](PERMISSIONS.md#students-and-guardians).
+
+### Decisions
+
+| Decision                                                   | Reason                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| Both portals use the same pages                            | A guardian and a child who talk about a figure see the same figure |
+| A child is part of the address, never a hidden choice      | A link, a reload and the back button always show the right child   |
+| Records are cached for each person and each student        | Switching cannot show the other child for a moment                 |
+| Whoever is not linked gets "not found"                     | "Not allowed" would say that the student exists                    |
+| Finished exams are folded, and say nothing about seats     | Families look for what comes next                                  |
+| Two open requests of one kind about one matter are refused | A second tap or a second worry goes to the first request           |
+
+### Changes to approved parts
+
+- Student and guardian menus have new pages. The bar at the foot of a phone shows a short name for messages, and marks only the page that is open.
+- The narrow side menu on a tablet no longer cuts off long names.
+- The page of guardians in administration has a button to their requests.
+- The two introduction pages of these workspaces are gone.
+
+### For Phase 08
+
+Done in Phase 08, see [Together with Phase 07](#together-with-phase-07).
+
+**What to connect**
+
+1. Put `GET /me/fees` and `GET /me/children/{studentId}/fees` into the contract. Amounts in BDT as whole poisha. Student, invoice and receipt IDs from the canonical records.
+2. Decide who may ask as the other handlers under `/me` do: the session's own student, or a verified and active link. Everything else is 404.
+3. Fill `src/shared/portal/fee-slot.tsx`. Both first pages show it already. It takes no student yet: `src/sections/guardian/dashboard.tsx` knows the chosen child.
+4. Add the pages `/student/fees` and `/guardian/children/[studentId]/fees`. The layout of a child checks the link already.
+5. Add the entries to `nav-items.ts` and to the child's sections in `src/sections/guardian/child-frame.tsx`.
+6. Keep the records under `keys.own.portal(studentId)`.
+
+The browser tests of the portals expect "Fee information not yet available" and have to change with it.
+
+**Files both phases are likely to change:** `contracts/openapi.yaml`, `src/api/schema.gen.ts` (generate it again, never merge it by hand), `src/api/types.ts`, `src/api/query-keys.ts`, `src/platform/navigation/nav-items.ts`, `src/mocks/handlers.ts`, the seed and types of the mock data, `src/i18n`, `messages/en.json`, `messages/bn.json`, `tests/unit/access.test.ts`, `tests/e2e/quality.spec.ts`, and all files in `docs`.
+
+### Test results
+
+The first run on GitHub was at `a7c6113`. The pull request holds the result of the newest commit.
+
+| Check                                    | Result                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Types, lint without warnings, formatting | Pass                                                                                |
+| Unit and contract tests                  | 1260 of 1260. Phase 06 had 1209                                                     |
+| Live build                               | Pass. 287 browser files without demo data or mock routes                            |
+| Firefox and WebKit                       | Pass                                                                                |
+| Browser tests in Chromium                | 552 of 556. The other four were one fault of this phase, see below. It is corrected |
+
+The full browser suite did not finish on the Windows computer of this phase. It ran out of memory, because another phase was tested there at the same time. One older test, about creating a class and its subjects, needs longer than its 60 seconds there and passes on GitHub.
+
+**Found by the tests and corrected**
+
+- The table of marks had to be moved sideways on a phone, for students and guardians in both languages. On a phone, the marks by part now stand under the bar of each subject. The table stays on wide screens and in print.
+- The page of a result was 108 pixels too wide on a phone in Bangla, because a grid grew with that table. Every grid of the portals has a fixed column now.
+
+### Known limitations
+
+- **It does not protect anything.** The mock API shows how the rules behave. A backend has to enforce them.
+- **No notification is sent** when an admit card is issued, a schedule is published or a corrective task is given. The first page shows them.
+- **Files of homework** are names only, and nothing is handed in through the app.
+- **Appointments** do not check the diary of the person at the school.
+- **All Bangla text** needs a native reader's review. Room numbers keep the digits the school entered.
+- No real phone was used.
+
+### Previews
+
+Synthetic data only. Desktop is 1440px wide and mobile 390px.
+
+| Desktop, English                                                                   | Phone, Bangla                                                                   |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![First page of a student, desktop](previews/phase-07/student-desktop-en.png)      | ![First page of a student, phone](previews/phase-07/student-mobile-bn.png)      |
+| ![First page of a guardian, desktop](previews/phase-07/guardian-desktop-en.png)    | ![First page of a guardian, phone](previews/phase-07/guardian-mobile-bn.png)    |
+| ![Attendance, desktop](previews/phase-07/attendance-desktop-en.png)                | ![Attendance, phone](previews/phase-07/attendance-mobile-bn.png)                |
+| ![A published result, desktop](previews/phase-07/result-desktop-en.png)            | ![A published result, phone](previews/phase-07/result-mobile-bn.png)            |
+| ![Appointments and complaints, desktop](previews/phase-07/requests-desktop-en.png) | ![Appointments and complaints, phone](previews/phase-07/requests-mobile-bn.png) |
+
 ## Phase 06: Examination Management, Marks and Results
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/06-examination-management`, started from the merge of Phase 05 at `4dc79e5`. Nothing is merged or deployed, and Phase 07 has not started.
+Status: **approved and merged** into `main` at `1b05328`. The branch `phase/06-examination-management` started from `4dc79e5`. Nothing is deployed.
 
 ### Completed
 

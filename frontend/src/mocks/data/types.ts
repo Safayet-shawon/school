@@ -78,6 +78,7 @@ import type {
   User,
   WeeklyNeedUpdate,
 } from '@/api/types';
+import type { GuardianRequest } from '@/api/types';
 import type { ExaminationData } from './exam-types';
 import type { FinanceData } from './finance-types';
 import type { SectionFacts } from '@/platform/access/scopes';
@@ -659,6 +660,21 @@ export interface StudentData {
   promotions: PromotionRow[];
 }
 
+/** An appointment or a complaint. Its history only ever grows, and who answered stays inside. */
+export interface GuardianRequestRow extends Omit<
+  GuardianRequest,
+  'child' | 'history' | 'mayWithdraw'
+> {
+  studentId: string;
+  byId: string;
+  history: (GuardianRequest['history'][number] & { byId: string })[];
+}
+
+export interface PortalData {
+  guardianRequests: GuardianRequestRow[];
+  familyRequests: SentRequestRow[];
+}
+
 export interface Dataset
   extends
     AcademicData,
@@ -667,7 +683,8 @@ export interface Dataset
     TeachingData,
     DisciplineData,
     ExaminationData,
-    FinanceData {
+    FinanceData,
+    PortalData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;

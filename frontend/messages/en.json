@@ -246,7 +246,22 @@
     "nav_finance_ledger": "Accounts and ledger",
     "nav_finance_reconciliation": "Reconciliation",
     "nav_finance_reports": "Finance reports",
-    "nav_finance_approvals": "Fee approvals"
+    "nav_finance_approvals": "Fee approvals",
+    "group_studies": "Studies",
+    "group_progress": "Progress",
+    "nav_own_routine": "Routine",
+    "nav_own_homework": "Homework",
+    "nav_own_subjects": "Subjects and teachers",
+    "nav_own_attendance": "Attendance",
+    "nav_own_exam_schedule": "Exams and admit cards",
+    "nav_own_results": "Results",
+    "nav_own_reports": "Weekly and monthly report",
+    "nav_own_support": "Support and tasks",
+    "nav_own_requests": "My requests",
+    "short_school_messages": "Messages",
+    "nav_own_fees": "Fees",
+    "nav_own_calendar": "School calendar",
+    "nav_own_notifications": "Notifications"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

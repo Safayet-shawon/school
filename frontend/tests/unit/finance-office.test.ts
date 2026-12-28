@@ -75,7 +75,9 @@ describe('billing', () => {
       studentId: tahmid,
       yearId: 'year-2026',
       period: { schedule: 'once', month: null, termId: null },
-      lines: [{ categoryId: 'fee_rajarbag_laboratory', amountMinor: 50000, note: 'Broken microscope' }],
+      lines: [
+        { categoryId: 'fee_rajarbag_laboratory', amountMinor: 50000, note: 'Broken microscope' },
+      ],
       dueOn: '2026-12-01',
       submissionKey: key(),
       ...more,
@@ -456,7 +458,10 @@ describe('reminders', () => {
       (await changesNothing(() => post('/finance/reminders/dispatch', body, jahangir))).status,
     ).toBe(200);
     const notes = records().notifications.filter((row) => row.kind === 'finance');
-    expect(notes.some((row) => 'userId' in row.to && row.to.userId === 'usr_shirin')).toBe(true);
+    expect(notes.map((row) => row.to)).toContainEqual({
+      childId: tahmid,
+      guardianId: 'usr_shirin',
+    });
   });
 });
 

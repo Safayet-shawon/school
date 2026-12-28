@@ -91,6 +91,16 @@ function paymentProblem(
     : conflict('amountMinor', 'above_due');
 }
 
+/**
+ * Tells every guardian of one student. The note belongs to the child as well as to the guardian,
+ * so it goes away together with the link: each reading of the notifications asks for it again.
+ */
+export function tellGuardians(data: Dataset, studentId: string, title: LocalizedText) {
+  for (const guardianId of guardiansOf(data, studentId)) {
+    tellAboutMoney(data, title, { childId: studentId, guardianId }, 'children');
+  }
+}
+
 /** Writes the history and tells the family, once, when a payment came to its end. */
 function finished(data: Dataset, actor: Pick<Context['session'], 'user'>, row: PaymentRow) {
   audit(data, actor, {
@@ -113,17 +123,10 @@ function finished(data: Dataset, actor: Pick<Context['session'], 'user'>, row: P
   });
   if (row.status !== 'confirmed') return;
   const money = (language: 'en' | 'bn') => formatMinor(row.amountMinor, language);
-  for (const userId of guardiansOf(data, row.studentId)) {
-    tellAboutMoney(
-      data,
-      {
-        en: `Payment received: ${money('en')}. Receipt ${row.receipt!.number}`,
-        bn: `${money('bn')} পাওয়া গেছে। রসিদ ${row.receipt!.number}`,
-      },
-      { userId },
-      'children',
-    );
-  }
+  tellGuardians(data, row.studentId, {
+    en: `Payment received: ${money('en')}. Receipt ${row.receipt!.number}`,
+    bn: `${money('bn')} পাওয়া গেছে। রসিদ ${row.receipt!.number}`,
+  });
 }
 
 /** The provider has no account at this school, so its answer is written down under its own name. */

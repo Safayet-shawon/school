@@ -1,6 +1,7 @@
 import {
   Armchair,
   ArrowLeftRight,
+  Bell,
   Baby,
   Backpack,
   BadgeCheck,
@@ -36,6 +37,7 @@ import {
   ListRestart,
   MapPin,
   MailOpen,
+  MessageSquareText,
   Megaphone,
   NotebookPen,
   Palette,
@@ -64,6 +66,18 @@ export type NavKey =
   | 'children'
   | 'own_classes'
   | 'school_messages'
+  | 'own_routine'
+  | 'own_homework'
+  | 'own_subjects'
+  | 'own_attendance'
+  | 'own_exam_schedule'
+  | 'own_results'
+  | 'own_reports'
+  | 'own_support'
+  | 'own_requests'
+  | 'own_calendar'
+  | 'own_fees'
+  | 'own_notifications'
   | 'registers'
   | 'register_history'
   | 'corrections'
@@ -131,6 +145,8 @@ export type NavKey =
 
 export type NavGroupKey =
   | 'main'
+  | 'studies'
+  | 'progress'
   | 'admission'
   | 'students'
   | 'attendance'
@@ -178,6 +194,8 @@ const office = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const controller = { slugs: ['examinations'] } as const;
 const heads = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const finance = { slugs: ['finance'] } as const;
+const student = { slugs: ['student'] } as const;
+const family = { slugs: ['student', 'guardian'] } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
 
 const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly NavRule[] }[] = [
@@ -204,9 +222,35 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         permission: 'discipline.acknowledge',
         slugs: ['guardian'],
       },
+      // Like the messages: the page belongs to the role, and every request names its child again.
+      { key: 'own_requests', path: '/requests', icon: MessageSquareText, slugs: ['guardian'] },
+      { key: 'own_fees', path: '/fees', icon: ReceiptText, ...student },
+      { key: 'own_notifications', path: '/notifications', icon: Bell, ...family },
       // Shows only the sections of somebody's own work, so there is nothing to ask for.
       { key: 'own_classes', path: '/classes', icon: UsersRound, slugs: ['teacher'] },
       { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
+      { key: 'own_calendar', path: '/calendar', icon: CalendarDays, ...family },
+    ],
+  },
+  // A guardian finds the same pages under each child, never under a menu that names no child.
+  {
+    key: 'studies',
+    icon: BookOpen,
+    rules: [
+      { key: 'own_routine', path: '/routine', icon: CalendarClock, ...student },
+      { key: 'own_homework', path: '/homework', icon: NotebookPen, ...student },
+      { key: 'own_subjects', path: '/subjects', icon: BookOpen, ...student },
+    ],
+  },
+  {
+    key: 'progress',
+    icon: TrendingUp,
+    rules: [
+      { key: 'own_attendance', path: '/attendance', icon: ClipboardCheck, ...student },
+      { key: 'own_exam_schedule', path: '/exams', icon: CalendarRange, ...student },
+      { key: 'own_results', path: '/results', icon: BarChart3, ...student },
+      { key: 'own_reports', path: '/reports', icon: Gauge, ...student },
+      { key: 'own_support', path: '/support', icon: LifeBuoy, ...student },
     ],
   },
   {
@@ -759,6 +803,8 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
 /** What people reach for on a phone many times a day. Elsewhere it is the first group. */
 const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
   teacher: ['overview', 'registers', 'own_classes'],
+  student: ['overview', 'own_routine', 'own_homework'],
+  guardian: ['overview', 'children', 'school_messages'],
 };
 
 export const isEveryday = (workspace: WorkspaceDefinition, group: NavGroupKey, key: NavKey) =>
@@ -799,4 +845,34 @@ export function pathForTarget(
     if (item) return item.href;
   }
   return `/${current.slug}`;
+}
+
+/** The part of a student's own pages that a kind of notification is about. */
+const familyPart: Partial<Record<AppNotification['kind'], string>> = {
+  attendance: '/attendance',
+  examination: '/results',
+  finance: '/fees',
+};
+
+/**
+ * Where a notification leads. A family goes straight to the attendance, the result or the fees, and a
+ * guardian to the child it is about. The page asks the API again who may read it.
+ */
+export function pathForNotification(
+  item: Pick<AppNotification, 'kind' | 'target' | 'studentId'>,
+  current: WorkspaceDefinition,
+  own: readonly WorkspaceDefinition[],
+  session: Session,
+): string {
+  const part = familyPart[item.kind];
+  const has = (slug: WorkspaceSlug) => own.some((workspace) => workspace.slug === slug);
+  if (part && item.target === 'record' && has('student')) return `/student${part}`;
+  if (part && item.target === 'children' && item.studentId && has('guardian')) {
+    return `/guardian/children/${item.studentId}${part}`;
+  }
+  const path = pathForTarget(item.target, current, own, session);
+  // The requests of guardians have no menu entry of their own. They lie under the links.
+  return item.kind === 'guardian_request' && item.target === 'guardian_links'
+    ? `${path}/requests`
+    : path;
 }

@@ -87,7 +87,15 @@ describe('agreed scope', () => {
     expect(everything).not.toMatch(
       /transport|librar|transfer|testimonial|certificate|student leave/i,
     );
-    const bangla = JSON.stringify([bn, adminBn, recordsBn, planningBn, teachingBn, financeBn, records]);
+    const bangla = JSON.stringify([
+      bn,
+      adminBn,
+      recordsBn,
+      planningBn,
+      teachingBn,
+      financeBn,
+      records,
+    ]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);
   });
 });

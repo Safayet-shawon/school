@@ -31,7 +31,6 @@ import {
   reminderView,
 } from '../data/finance-views';
 import { balanceOf, moneyAccountOf, nextDocument } from '../data/ledger';
-import { guardiansOf } from '../data/registers';
 import type { Dataset } from '../data/types';
 import { filtersOf } from '../filters';
 import { fieldsProblem, paginate, queryOf } from '../http';
@@ -40,7 +39,7 @@ import * as shape from '../rules/shape';
 import { conflict } from './exam-commands';
 import { amount, monthFilter, nameOf } from './finance-billing';
 import { change, creation, doing, reading } from './finance-commands';
-import { tellAboutMoney } from './finance-payments';
+import { tellAboutMoney, tellGuardians } from './finance-payments';
 
 const decision = {
   version: shape.version,
@@ -399,17 +398,10 @@ export const financeDecisionHandlers = [
         resourceName: nameOf(data, studentId, row.reference),
         changes: [{ field: 'status', before: null, after: { en: 'paid', bn: 'paid' } }],
       });
-      for (const userId of guardiansOf(data, studentId)) {
-        tellAboutMoney(
-          data,
-          {
-            en: `Refund paid: ${formatMinor(row.amountMinor, 'en')}, ${row.reference}`,
-            bn: `${formatMinor(row.amountMinor, 'bn')} ফেরত দেওয়া হয়েছে, ${row.reference}`,
-          },
-          { userId },
-          'children',
-        );
-      }
+      tellGuardians(data, studentId, {
+        en: `Refund paid: ${formatMinor(row.amountMinor, 'en')}, ${row.reference}`,
+        bn: `${formatMinor(row.amountMinor, 'bn')} ফেরত দেওয়া হয়েছে, ${row.reference}`,
+      });
     },
     view: ({ context, data, row }) => refundView(deskOf(data), row, context.session),
   }),
@@ -496,17 +488,10 @@ export const financeDecisionHandlers = [
         reminder.dueMinor = due.dueMinor;
         reminder.overdueMinor = due.overdueMinor;
         row.count += 1;
-        for (const userId of guardiansOf(data, reminder.studentId)) {
-          tellAboutMoney(
-            data,
-            {
-              en: `Fees due for ${due.student.name.en}: ${formatMinor(due.dueMinor, 'en')}`,
-              bn: `${due.student.name.bn}-এর বকেয়া ফি: ${formatMinor(due.dueMinor, 'bn')}`,
-            },
-            { userId },
-            'children',
-          );
-        }
+        tellGuardians(data, reminder.studentId, {
+          en: `Fees due for ${due.student.name.en}: ${formatMinor(due.dueMinor, 'en')}`,
+          bn: `${due.student.name.bn}-এর বকেয়া ফি: ${formatMinor(due.dueMinor, 'bn')}`,
+        });
         audit(data, context.session, {
           action: 'submitted',
           resource: 'fee_reminder',

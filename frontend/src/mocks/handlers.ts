@@ -42,7 +42,9 @@ import { examPaperHandlers } from './handlers/exam-papers';
 import { examResultHandlers } from './handlers/exam-results';
 import { examRoomHandlers } from './handlers/exam-rooms';
 import { examinationHandlers } from './handlers/examinations';
+import { guardianRequestHandlers } from './handlers/guardian-requests';
 import { guardianHandlers } from './handlers/guardians';
+import { portalHandlers } from './handlers/portal';
 import { institutionHandlers } from './handlers/institution';
 import { financeBillingHandlers } from './handlers/finance-billing';
 import { financeBooksHandlers } from './handlers/finance-books';
@@ -356,4 +358,6 @@ export const handlers = [
   ...financePaymentHandlers,
   ...financeDecisionHandlers,
   ...financeBooksHandlers,
+  ...portalHandlers,
+  ...guardianRequestHandlers,
 ];

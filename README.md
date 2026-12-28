@@ -1,6 +1,6 @@
 # Zerosoft26 School OS
 
-A multi-tenant, white-label school operating system. It is at **Phase 08: Finance and Accounting**, waiting for independent review. Phase 07, the portals for students and guardians, is developed beside it. The frontend runs today on fictional data. The backend has not been started.
+A multi-tenant, white-label school operating system. It is at **Phase 08: Finance and Accounting**, waiting for independent review. The frontend runs today on fictional data. The backend has not been started.
 
 ## What is where
 

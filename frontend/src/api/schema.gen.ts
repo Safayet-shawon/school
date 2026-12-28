@@ -2784,7 +2784,7 @@ export interface paths {
         };
         /**
          * The published routine of a student's own section, for that student or a linked guardian
-         * @description Prepared for the portals of Phase 07. No screen uses it yet.
+         * @description The student ID may be "self" for the signed-in student. At most 42 days.
          */
         get: operations["getOwnClassRoutine"];
         put?: never;
@@ -2809,7 +2809,7 @@ export interface paths {
         };
         /**
          * Published homework and classwork of a student's own section
-         * @description Prepared for the portals of Phase 07. No screen uses it yet.
+         * @description The student ID may be "self" for the signed-in student. What a teacher noted beside a mark is left out.
          */
         get: operations["getOwnHomework"];
         put?: never;
@@ -6530,6 +6530,315 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/school-day": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Today and the time at the school, for a student or a guardian */
+        get: operations["getOwnSchoolDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/calendar": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Holidays, events and examinations of the school calendar
+         * @description Dates that only concern the work of the staff are left out. At most 400 days.
+         */
+        get: operations["getOwnCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/subjects": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The subjects of a student with their teachers
+         * @description The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found.
+         */
+        get: operations["listOwnSubjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/attendance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Submitted attendance of one student
+         * @description The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. At most 93 days. Notes of the staff are left out.
+         */
+        get: operations["getOwnAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/examinations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Published examination schedules of one student
+         * @description The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. A draft, a cancelled examination or an unpublished seating plan never appears.
+         */
+        get: operations["listOwnExamSchedules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/examinations/{examId}/admit-card": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The admit card in force, ready to print
+         * @description Not found while no card is issued, while a card is out of date and while the school holds it back.
+         */
+        get: operations["getOwnAdmitCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/support": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Warnings and corrective tasks, without the words of the report
+         * @description The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. A guardian reads only about cases the school wrote to them about.
+         */
+        get: operations["getOwnSupport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/students/{studentId}/report": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A weekly or monthly performance report
+         * @description The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. It is worked out from the saved records each time.
+         */
+        get: operations["getOwnReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Appointments and complaints a guardian sent
+         * @description Only their own, and only about children whose link is in force.
+         */
+        get: operations["listOwnRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for an appointment or send a complaint
+         * @description The same key with the same words is the same request. A second open request about one child and topic is refused.
+         */
+        post: operations["sendGuardianRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/requests/{requestId}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a request that is still open */
+        post: operations["withdrawGuardianRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardian-requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests of guardians inside the caller’s part of the school */
+        get: operations["listGuardianRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardian-requests/{requestId}/answer": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say what becomes of a request
+         * @description The guardian reads the answer and the appointment.
+         */
+        post: operations["answerGuardianRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6847,13 +7156,15 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "guardian_request";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests";
+            /** @description The child a guardian reads about. Left out when the link is no longer in force. */
+            studentId?: string;
         };
         MarkRead: {
             ids: string[];
@@ -6887,7 +7198,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "guardian_request";
         RecordBase: {
             id: string;
             version: number;
@@ -8959,6 +9270,7 @@ export interface components {
         /** @description What a family may read. Drafts and the history of changes are left out. */
         OwnHomework: {
             id: string;
+            mark: components["schemas"]["HomeworkMark"];
             kind: components["schemas"]["HomeworkKind"];
             title: string;
             instructions: string;
@@ -12113,6 +12425,294 @@ export interface components {
             invoices: components["schemas"]["Invoice"][];
             receipts: components["schemas"]["Receipt"][];
             payments: components["schemas"]["Payment"][];
+        };
+        OwnSchoolDay: {
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            now: string;
+            open: boolean;
+            events: {
+                id: string;
+                title: components["schemas"]["LocalizedText"];
+                category: components["schemas"]["EventCategory"];
+            }[];
+        };
+        OwnCalendar: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            events: components["schemas"]["OwnCalendarEvent"][];
+        };
+        OwnCalendarEvent: {
+            id: string;
+            title: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["EventCategory"];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        OwnSubject: {
+            subject: components["schemas"]["NamedRef"];
+            category: components["schemas"]["SubjectCategory"];
+            /** @enum {string} */
+            requirement: "compulsory" | "optional";
+            teachers: components["schemas"]["NamedRef"][];
+            lessonsPerWeek: number;
+        };
+        OwnAttendance: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            basis: components["schemas"]["AttendanceBasis"];
+            tally: components["schemas"]["AttendanceTally"];
+            rules: components["schemas"]["OwnAttendanceRules"];
+            /** @description Subjects with a register in this range */
+            subjects: components["schemas"]["NamedRef"][];
+            records: components["schemas"]["OwnAttendanceRecord"][];
+        };
+        OwnAttendanceRules: {
+            lateCountsAsPresent: boolean;
+            /** @enum {string} */
+            excused: "left_out" | "absent";
+            targetPercent: number;
+            minimumPercent: number;
+            /** @description The rules are an example until the school saves its own */
+            sample: boolean;
+        };
+        OwnAttendanceRecord: {
+            id: string;
+            /** Format: date */
+            date: string;
+            subject: components["schemas"]["NamedRef"];
+            period: components["schemas"]["LocalizedText"];
+            startsAt: string;
+            endsAt: string;
+            checkpoint: components["schemas"]["AttendanceCheckpoint"];
+            status: components["schemas"]["AttendanceStatus"];
+            minutesLate: number | null;
+            leftAt: string | null;
+            /** @description Whether the percentage includes this register */
+            counted: boolean;
+        };
+        /**
+         * @description ask_office gives no reason. The office explains it in person.
+         * @enum {string}
+         */
+        OwnAdmitCardState: "available" | "being_updated" | "not_ready" | "ask_office";
+        OwnExam: {
+            examId: string;
+            exam: components["schemas"]["LocalizedText"];
+            type: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            scheduleVersion: number;
+            /** Format: date-time */
+            publishedAt: string;
+            over: boolean;
+            admitCard: components["schemas"]["OwnAdmitCardState"];
+            sessions: components["schemas"]["OwnExamSession"][];
+        };
+        OwnExamSession: {
+            sessionId: string;
+            /** Format: date */
+            date: string;
+            startsAt: string;
+            endsAt: string;
+            subject: components["schemas"]["NamedRef"];
+            components: components["schemas"]["LocalizedText"][];
+            rooms: components["schemas"]["NamedRef"][];
+            /** @description Only from a published seating plan */
+            seat: {
+                room: components["schemas"]["NamedRef"];
+                row: number;
+                column: number;
+            } | null;
+        };
+        OwnAdmitCard: {
+            number: string;
+            issue: number;
+            /** Format: date-time */
+            issuedAt: string;
+            exam: components["schemas"]["LocalizedText"];
+            type: components["schemas"]["LocalizedText"];
+            studentName: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            section: components["schemas"]["LocalizedText"];
+            roll: number;
+            sessions: components["schemas"]["OwnExamSession"][];
+        };
+        /** @description Neutral facts and next steps. Never the report, who wrote it, evidence or internal notes. */
+        OwnSupport: {
+            warning: {
+                level: number;
+                name: components["schemas"]["LocalizedText"] | null;
+                /** Format: date */
+                endsOn: string | null;
+            };
+            cases: components["schemas"]["OwnSupportCase"][];
+        };
+        OwnSupportCase: {
+            id: string;
+            category: components["schemas"]["DisciplineCategory"];
+            subject: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            occurredOn: string;
+            status: components["schemas"]["CaseStatus"];
+            level: number;
+            tasks: components["schemas"]["OwnCorrectiveTask"][];
+            history: components["schemas"]["OwnSupportStep"][];
+        };
+        OwnCorrectiveTask: {
+            id: string;
+            state: components["schemas"]["CorrectiveTaskState"];
+            level: number;
+            instructions: string;
+            /** Format: date */
+            assignedOn: string;
+            /** Format: date */
+            dueOn: string;
+            /** Format: date */
+            reviewOn: string;
+        };
+        OwnSupportStep: {
+            /** Format: date */
+            on: string;
+            /** @enum {string} */
+            kind: "recorded" | "task_assigned" | "task_completed" | "task_incomplete" | "task_deferred" | "resolved" | "reopened";
+        };
+        /** @enum {string} */
+        ReportPeriod: "week" | "month";
+        OwnReport: {
+            student: {
+                name: components["schemas"]["LocalizedText"];
+                institutionalId: string;
+                section: components["schemas"]["LocalizedText"] | null;
+                roll: number | null;
+            };
+            period: components["schemas"]["ReportPeriod"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @description False while the period still runs */
+            finished: boolean;
+            attendance: components["schemas"]["OwnReportAttendance"];
+            homework: {
+                due: number;
+                done: number;
+                notDone: number;
+                excused: number;
+                pending: number;
+            };
+            results: components["schemas"]["OwnExamResult"][];
+            tasks: components["schemas"]["OwnCorrectiveTask"][];
+            achievements: components["schemas"]["Achievement"][];
+        };
+        OwnReportAttendance: {
+            basis: components["schemas"]["AttendanceBasis"];
+            tally: components["schemas"]["AttendanceTally"];
+            previous: components["schemas"]["AttendanceTally"];
+            rules: components["schemas"]["OwnAttendanceRules"];
+            subjects: {
+                subject: components["schemas"]["NamedRef"];
+                tally: components["schemas"]["AttendanceTally"];
+            }[];
+        };
+        /** @enum {string} */
+        GuardianRequestKind: "appointment" | "complaint";
+        /**
+         * @description Money is not among them. That belongs to the accounts office.
+         * @enum {string}
+         */
+        GuardianRequestTopic: "studies" | "attendance" | "behaviour" | "wellbeing" | "safety" | "facilities" | "other";
+        /** @enum {string} */
+        GuardianRequestStatus: "submitted" | "in_progress" | "scheduled" | "closed" | "declined" | "withdrawn";
+        /** @enum {string} */
+        PreferredTime: "morning" | "midday" | "afternoon";
+        GuardianAppointment: {
+            /** Format: date */
+            date: string;
+            startsAt: string;
+            place: string;
+        };
+        /** @description What a guardian asked for and what the school answered */
+        GuardianRequest: {
+            id: string;
+            version: number;
+            kind: components["schemas"]["GuardianRequestKind"];
+            topic: components["schemas"]["GuardianRequestTopic"];
+            status: components["schemas"]["GuardianRequestStatus"];
+            child: components["schemas"]["NamedRef"];
+            message: string;
+            /** Format: date */
+            preferredOn: string | null;
+            preferredTime: components["schemas"]["PreferredTime"] | null;
+            /** Format: date-time */
+            sentAt: string;
+            appointment: components["schemas"]["GuardianAppointment"] | null;
+            history: {
+                /** Format: date-time */
+                at: string;
+                status: components["schemas"]["GuardianRequestStatus"];
+                note: string;
+            }[];
+            mayWithdraw: boolean;
+        };
+        GuardianRequestInput: {
+            submissionKey: string;
+            kind: components["schemas"]["GuardianRequestKind"];
+            topic: components["schemas"]["GuardianRequestTopic"];
+            message: string;
+            /** Format: date */
+            preferredOn: string | null;
+            preferredTime: components["schemas"]["PreferredTime"] | null;
+        };
+        StaffGuardianRequest: {
+            id: string;
+            version: number;
+            kind: components["schemas"]["GuardianRequestKind"];
+            topic: components["schemas"]["GuardianRequestTopic"];
+            status: components["schemas"]["GuardianRequestStatus"];
+            child: components["schemas"]["NamedRef"];
+            message: string;
+            /** Format: date */
+            preferredOn: string | null;
+            preferredTime: components["schemas"]["PreferredTime"] | null;
+            /** Format: date-time */
+            sentAt: string;
+            appointment: components["schemas"]["GuardianAppointment"] | null;
+            history: {
+                /** Format: date-time */
+                at: string;
+                status: components["schemas"]["GuardianRequestStatus"];
+                note: string;
+            }[];
+            mayWithdraw: boolean;
+            guardian: components["schemas"]["NamedRef"];
+            section: components["schemas"]["LocalizedText"] | null;
+            mayAnswer: boolean;
+        };
+        StaffGuardianRequestPage: {
+            items: components["schemas"]["StaffGuardianRequest"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        GuardianRequestAnswer: {
+            version: number;
+            /** @enum {string} */
+            status: "in_progress" | "scheduled" | "closed" | "declined";
+            note: string;
+            appointment: {
+                /** Format: date */
+                date: string;
+                startsAt: string;
+                place: string;
+            } | null;
         };
     };
     responses: {
@@ -23159,6 +23759,364 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderCallbackAnswer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnSchoolDay: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnSchoolDay"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnCalendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnCalendar"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnSubjects: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnSubject"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnAttendance: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                subjectId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAttendance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnExamSchedules: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnExam"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnAdmitCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAdmitCard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnSupport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnSupport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnReport: {
+        parameters: {
+            query: {
+                period: components["schemas"]["ReportPeriod"];
+                on: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnRequests: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianRequest"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendGuardianRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardianRequestInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawGuardianRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionOnly"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listGuardianRequests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["GuardianRequestStatus"];
+                kind?: components["schemas"]["GuardianRequestKind"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuardianRequestPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerGuardianRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardianRequestAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffGuardianRequest"];
                 };
             };
             default: components["responses"]["Problem"];

@@ -155,7 +155,6 @@
     "title": "My fees",
     "childTitle": "Fees of {name}",
     "about": "As of {date}",
-    "backToChild": "Back to the child",
     "backToFees": "Back to the fees",
     "due": "Still due",
     "overdue": "Overdue",

@@ -182,6 +182,43 @@ export function studentAttendance(
   };
 }
 
+/**
+ * The submitted registers one student stands in, whichever section that was then. Counted by the
+ * same rules as the reports of the staff, so a family never reads another percentage.
+ */
+export function attendanceOfStudent(
+  data: Dataset,
+  studentId: string,
+  { from, to, subjectId }: Omit<Wanted, 'sectionId'>,
+) {
+  const holds = ({ entries }: { entries: readonly { studentId: string }[] }) =>
+    entries.some((entry) => entry.studentId === studentId);
+  // Only days with a register of this student are looked up, so a long range stays quick.
+  const days = [
+    ...new Set(
+      data.registers
+        .filter((row) => row.state === 'submitted' && row.date >= from && row.date <= to)
+        .filter(holds)
+        .map((row) => row.date),
+    ),
+  ].sort();
+  const own = days.flatMap((day) =>
+    factsOn(data, day).filter((facts) => submitted(facts) && holds(facts.row!)),
+  );
+  const wanted = own.filter((facts) => !subjectId || facts.subjectId === subjectId);
+  const counted = wanted.filter((facts) => counts(data, facts, subjectId));
+  return {
+    basis: subjectId ? ('lesson' as const) : basisOf(rulesOf(data, counted, to)),
+    tally: tallyOf(sumOf(data, counted, studentId)),
+    subjectIds: [...new Set(own.map((facts) => facts.subjectId))],
+    records: wanted.map((facts) => ({
+      facts,
+      entry: facts.row!.entries.find((entry) => entry.studentId === studentId)!,
+      counted: counted.includes(facts),
+    })),
+  };
+}
+
 /** How often someone was absent on the last official days, counted back from the newest. */
 export function absentInARow(data: Dataset, sectionId: string, studentId: string, from: string) {
   const days = factsBetween(data, { sectionId, from, to: today() })

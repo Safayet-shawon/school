@@ -181,6 +181,13 @@ export function lessonView(data: Dataset, lesson: DatedLesson): ScheduledLesson 
 export const lessonOver = ({ date, endsAt }: { date: string; endsAt: string }) =>
   `${date}T${endsAt}` <= clock.now.slice(0, 16);
 
+/**
+ * Whether families may read about an event. Dates such as "question papers due" are about the
+ * work of the staff. Every answer to a student or a guardian that carries events goes through this.
+ */
+export const forFamilies = ({ category }: Pick<CalendarEvent, 'category'>) =>
+  category !== 'important_date';
+
 export const eventView = ({ id, title, category }: Saved<CalendarEvent>) => ({
   id,
   title,

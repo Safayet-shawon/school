@@ -17,7 +17,7 @@ import { WorkspaceSwitcher } from './workspace-switcher';
 const wideOnly = 'hidden lg:group-data-[collapsed=false]/shell:block';
 
 const itemStyles =
-  'flex min-h-15 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-caption font-medium text-ink-secondary transition-colors duration-(--dur-fast) hover:bg-canvas hover:text-ink aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary data-active:font-semibold data-active:text-primary lg:group-data-[collapsed=false]/shell:min-h-10 lg:group-data-[collapsed=false]/shell:flex-row lg:group-data-[collapsed=false]/shell:justify-start lg:group-data-[collapsed=false]/shell:gap-3 lg:group-data-[collapsed=false]/shell:px-3 lg:group-data-[collapsed=false]/shell:text-label lg:group-data-[collapsed=false]/shell:data-active:text-ink max-lg:data-active:bg-primary-soft group-data-[collapsed=true]/shell:data-active:bg-primary-soft';
+  'flex min-h-15 flex-col items-center justify-center gap-1 rounded-control px-0.5 text-center text-caption font-medium text-ink-secondary transition-colors duration-(--dur-fast) hover:bg-canvas hover:text-ink aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary data-active:font-semibold data-active:text-primary lg:group-data-[collapsed=false]/shell:min-h-10 lg:group-data-[collapsed=false]/shell:flex-row lg:group-data-[collapsed=false]/shell:justify-start lg:group-data-[collapsed=false]/shell:gap-3 lg:group-data-[collapsed=false]/shell:px-3 lg:group-data-[collapsed=false]/shell:text-label lg:group-data-[collapsed=false]/shell:data-active:text-ink max-lg:data-active:bg-primary-soft group-data-[collapsed=true]/shell:data-active:bg-primary-soft';
 
 /** Opens the first page of a section. The open section lists its other pages below. */
 function SidebarGroup({ group }: { group: NavGroupView }) {
@@ -74,12 +74,12 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         </span>
       </Link>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 py-4 lg:group-data-[collapsed=false]/shell:px-3">
         <div className={cn(wideOnly, 'mb-4')}>
           <WorkspaceSwitcher />
         </div>
         <nav aria-label={t('mainNav')}>
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-1 gap-1">
             {nav.map((group) =>
               group.key === 'main' || group.items.length === 1 ? (
                 group.items.map((item) => (

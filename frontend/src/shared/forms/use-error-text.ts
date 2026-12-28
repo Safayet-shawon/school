@@ -13,6 +13,7 @@ const places = [
   'Discipline.errors',
   'Examinations.errors',
   'Finance.errors',
+  'Portal.errors',
 ] as const;
 type Place = (typeof places)[number];
 
