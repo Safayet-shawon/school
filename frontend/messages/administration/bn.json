@@ -275,7 +275,8 @@
     "invigilation": "পরিদর্শনের দায়িত্ব",
     "admit_card": "প্রবেশপত্র",
     "exam_question": "পরীক্ষার প্রশ্ন",
-    "question_paper": "প্রশ্নপত্র"
+    "question_paper": "প্রশ্নপত্র",
+    "guardian_request": "অভিভাবকের অনুরোধ"
   },
   "profile": {
     "description": "স্কুলের দাপ্তরিক তথ্য। প্রতিটি পাতা ও কাগজে এগুলো ব্যবহার হয়।",

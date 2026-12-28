@@ -18,7 +18,13 @@ export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
     group.items.map((item) => {
       const near = isEveryday(workspace, group.key, item.key);
       // A page next to this one is open, for example the history of attendance.
-      return { ...item, near, beside: near && group.key !== 'main' && group.current };
+      const first = group.items.find(({ key }) => isEveryday(workspace, group.key, key));
+      const beside =
+        first?.key === item.key &&
+        group.key !== 'main' &&
+        group.current &&
+        !group.items.some(({ key, current }) => current && isEveryday(workspace, group.key, key));
+      return { ...item, near, beside };
     }),
   );
   const items = all.filter((item) => item.near);
@@ -39,7 +45,7 @@ export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
               className={itemStyles}
             >
               <Icon className="size-5.5" strokeWidth={1.75} aria-hidden />
-              {t(`nav_${key}`)}
+              {t(key === 'school_messages' ? 'short_school_messages' : `nav_${key}`)}
             </Link>
           </li>
         ))}

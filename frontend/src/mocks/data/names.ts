@@ -115,4 +115,5 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   admit_card: { en: 'admit card', bn: 'প্রবেশপত্র' },
   exam_question: { en: 'examination question', bn: 'পরীক্ষার প্রশ্ন' },
   question_paper: { en: 'question paper', bn: 'প্রশ্নপত্র' },
+  guardian_request: { en: 'request of a guardian', bn: 'অভিভাবকের অনুরোধ' },
 };

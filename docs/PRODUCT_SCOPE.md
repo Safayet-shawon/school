@@ -12,8 +12,8 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 | 03    | Academic management                     | Approved                       |
 | 04    | Teacher panel                           | Approved                       |
 | 05    | Discipline management                   | Approved                       |
-| 06    | Examination management                  | Waiting for independent review |
-| 07    | Student and guardian portals            | Not started                    |
+| 06    | Examination management                  | Approved                       |
+| 07    | Student and guardian portals            | Waiting for independent review |
 | 08    | Finance and accounting                  | Not started                    |
 | 09    | Inventory, procurement and POS          | Not started                    |
 | 10    | HR and staff management                 | Not started                    |
@@ -41,6 +41,18 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 07 contains
+
+| Part            | What works                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Student portal  | Own day, routine, subjects and teachers, homework, attendance, exams, admit cards, results, support and tasks, reports, calendar, notifications |
+| Guardian portal | The same pages for each linked child, with a child selector, and a first page about what needs an answer                                        |
+| Requests        | A guardian asks for an appointment or complains, follows the answer, and can take it back. The office answers on one compact page               |
+| Printing        | Admit card, marksheet and the weekly or monthly report                                                                                          |
+| Place for fees  | A card that says fee information is not available yet. Phase 08 fills it                                                                        |
+
+It stops there on purpose. All records come from Phases 02 to 06, and nothing is stored twice. There are no balances, invoices or receipts, no transport, library, certificates or testimonials, and no applications for leave. Homework is not handed in through the app, and files of homework are names only.
 
 ## What Phase 06 contains
 

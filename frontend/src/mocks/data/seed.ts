@@ -5,6 +5,7 @@ import { curriculumSeeds } from '../fixtures/curriculum';
 import { addDiscipline, noDiscipline } from '../fixtures/discipline';
 import { addExaminations, noExaminations } from '../fixtures/examinations';
 import { activitySeeds, approvalSeeds, noticeSeeds, notificationSeeds } from '../fixtures/feeds';
+import { addGuardianRequests } from '../fixtures/guardian-requests';
 import { memberSeeds, type MemberSeed } from '../fixtures/members';
 import { peopleBySchool, personId, type PersonKey } from '../fixtures/people';
 import { scheduleSeeds } from '../fixtures/schedule';
@@ -16,7 +17,7 @@ import { addTeaching, noTeaching } from '../fixtures/teaching';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 9;
+export const datasetVersion = 10;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -169,11 +170,14 @@ export function createDataset(slug: string): Dataset {
     ...noTeaching(),
     ...noDiscipline(),
     ...noExaminations(),
+    guardianRequests: [],
+    familyRequests: [],
     failedLogins: {},
     created: 0,
   });
   addTeaching(dataset, (key) => id(key as PersonKey));
   addDiscipline(dataset, id);
   addExaminations(dataset, id);
+  addGuardianRequests(dataset, id);
   return dataset;
 }

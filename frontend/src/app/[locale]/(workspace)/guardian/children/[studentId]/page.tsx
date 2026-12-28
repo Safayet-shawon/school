@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({ params }: { params: Promise<{ studentId: string }> }) {
   const [session, { studentId }] = await Promise.all([requireSession(), params]);
   return (
-    <Prefetched reads={[ownReads(session).child(studentId)]}>
+    <Prefetched reads={[ownReads(session).children, ownReads(session).child(studentId)]}>
       <ChildPage studentId={studentId} />
     </Prefetched>
   );

@@ -6,6 +6,7 @@ import { serverGet } from '@/api/server-client';
 import type { ImportSubject } from '@/api/services/administration';
 import type { ApplicationQuery } from '@/api/services/admissions';
 import { recordPaths, type RecordKey, type RecordQuery } from '@/api/services/records';
+import type { GuardianRequestQuery } from '@/api/services/portal';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from '@/api/services/students';
 import type { AcademicReference, Session } from '@/api/types';
 import { cacheContext } from '@/platform/access/context';
@@ -89,6 +90,10 @@ export function adminReads(session: Session) {
     guardianLinks: (query: GuardianQuery): ServerRead => ({
       queryKey: keys.guardianLinks(query),
       queryFn: () => serverGet('/guardian-links', { query }),
+    }),
+    guardianRequests: (query: GuardianRequestQuery): ServerRead => ({
+      queryKey: keys.guardianRequests(query),
+      queryFn: () => serverGet('/guardian-requests', { query }),
     }),
     promotions: (query: PromotionQuery): ServerRead => ({
       queryKey: keys.promotions(query),

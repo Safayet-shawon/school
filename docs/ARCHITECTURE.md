@@ -213,6 +213,14 @@ For a future PostgreSQL schema, each with `institution_id`: `exam_type`, `exam`,
 
 Unique keys: one register for an examination, subject and section; one seat for a sitting, room, row and column; one seat for a sitting and student; one submission key for an institution. Rooms and invigilators need an exclusion constraint on the time as well, because two examinations can be published at the same moment. Question papers belong in their own schema with a database role of its own, encrypted where they are kept.
 
+## Student and guardian portals
+
+- Both portals share the pages in `src/shared/portal`. `src/sections/student` and `src/sections/guardian` add only what differs: whose record it is, the first page, and requests.
+- Every record of a student is cached under the session **and** the student, so two children never share an entry. Nothing is written to the browser's storage.
+- The guardian's frame shows the child selector only for a linked child. The layout checks the link before any page is drawn.
+- `FeeSlot` in `src/shared/portal/fee-slot.tsx` is the only place that mentions fees. It has no data and calls nothing.
+- For a future PostgreSQL schema, one new table with `institution_id`: `guardian_request`, with an append-only `guardian_request_event`.
+
 ## Boundaries prepared for the backend
 
 | Concern           | Where it connects                                                                       |

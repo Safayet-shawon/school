@@ -9,8 +9,8 @@ One folder for each part of the software. A section's screens, dialogs and data 
 | [Teacher](./teacher)                                            | 04                 | In development |
 | [Examination controller](./examinations)                        | 06                 | In development |
 | [Public admission](./public-admission)                          | 02                 | Built          |
-| [Student](./student)                                            | 07                 | Own record     |
-| [Guardian](./guardian)                                          | 07                 | Own record     |
+| [Student](./student)                                            | 07                 | Working pages  |
+| [Guardian](./guardian)                                          | 07                 | Working pages  |
 | [Finance and accounting](./finance)                             | 08                 | Not started    |
 | [Inventory, procurement and POS](./inventory)                   | 09                 | Not started    |
 | [HR and staff](./hr)                                            | 10                 | Not started    |

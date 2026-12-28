@@ -34,6 +34,7 @@ import type {
   ResultCorrectionQuery,
   ResultQuery,
 } from './services/examinations';
+import type { GuardianRequestQuery, OwnAttendanceQuery, OwnReportQuery } from './services/portal';
 import type { RecordKey, RecordQuery } from './services/records';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { AttendanceQuery, CorrectionQuery, RegisterQuery } from './services/teaching';
@@ -94,6 +95,8 @@ export const queryKeys = (context: string) => {
         [...admin, 'student', id, 'history', page] as const,
       registration: (id: string) => [...admin, 'student', id, 'registration'] as const,
       guardianLinks: (query: GuardianQuery) => [...admin, 'guardian-links', query] as const,
+      guardianRequests: (query: GuardianRequestQuery) =>
+        [...admin, 'guardian-requests', query] as const,
       promotions: (query: PromotionQuery) => [...admin, 'promotions', query] as const,
       promotion: (id: string) => [...admin, 'promotion', id] as const,
       candidates: (sectionId: string, toYearId: string) =>
@@ -199,6 +202,24 @@ export const queryKeys = (context: string) => {
       messages: [context, 'own', 'messages'] as const,
       results: [context, 'own', 'results'] as const,
       childResults: (id: string) => [context, 'own', 'child', id, 'results'] as const,
+      schoolDay: [context, 'own', 'school-day'] as const,
+      calendar: (range: DayRange) => [context, 'own', 'calendar', range] as const,
+      requests: [context, 'own', 'requests'] as const,
+      /** Everything about one student stands under their own id, so children never share a record. */
+      portal: (id: string) => {
+        const about = [context, 'own', 'portal', id] as const;
+        return {
+          all: about,
+          routine: (range: DayRange) => [...about, 'routine', range] as const,
+          homework: [...about, 'homework'] as const,
+          subjects: [...about, 'subjects'] as const,
+          attendance: (query: OwnAttendanceQuery) => [...about, 'attendance', query] as const,
+          exams: [...about, 'exams'] as const,
+          admitCard: (examId: string) => [...about, 'exams', examId, 'admit-card'] as const,
+          support: [...about, 'support'] as const,
+          report: (query: OwnReportQuery) => [...about, 'report', query] as const,
+        };
+      },
     },
     notifications: [context, 'notifications'] as const,
   };

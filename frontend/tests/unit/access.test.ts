@@ -253,12 +253,29 @@ describe('navigation', () => {
       'planning',
     ]);
     // Their own record, and nothing that belongs to staff.
-    expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual(['overview', 'record', 'notices']);
+    expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual([
+      'overview',
+      'record',
+      'own_notifications',
+      'notices',
+      'own_calendar',
+      'own_routine',
+      'own_homework',
+      'own_subjects',
+      'own_attendance',
+      'own_exam_schedule',
+      'own_results',
+      'own_reports',
+      'own_support',
+    ]);
     expect(keys(at('rajarbag', 'usr_shirin'))).toEqual([
       'overview',
       'children',
       'school_messages',
+      'own_requests',
+      'own_notifications',
       'notices',
+      'own_calendar',
     ]);
   });
 

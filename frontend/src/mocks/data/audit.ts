@@ -69,6 +69,7 @@ export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource
   'mark_adjustment',
   'result_correction',
   'admit_card',
+  'guardian_request',
   // Not about a child, but nobody outside the work on a paper may learn what is in it.
   'exam_question',
   'question_paper',
