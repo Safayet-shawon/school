@@ -3,6 +3,7 @@ import type administration from '../../messages/administration/en.json';
 import type discipline from '../../messages/discipline/en.json';
 import type examinations from '../../messages/examinations/en.json';
 import type finance from '../../messages/finance/en.json';
+import type inventory from '../../messages/inventory/en.json';
 import type messages from '../../messages/en.json';
 import type portal from '../../messages/portal/en.json';
 import type records from '../../messages/student-records/en.json';
@@ -21,6 +22,7 @@ declare module 'next-intl' {
         Discipline: typeof discipline;
         Examinations: typeof examinations;
         Finance: typeof finance;
+        Inventory: typeof inventory;
         Portal: typeof portal;
       };
     Formats: typeof formats;

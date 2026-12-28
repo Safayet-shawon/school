@@ -145,6 +145,8 @@ interface MoneyStepProps<T> {
   record?: QueryKey;
   done: string;
   onDone?: (result: T) => void;
+  /** Where the words for a refusal stand, when the step is not about fees. */
+  errors?: Parameters<typeof useRefusal>[0];
 }
 
 /** One step with money: it says what will happen, asks once more, and reports back. */
@@ -164,8 +166,9 @@ export function MoneyStep<T>({
   record,
   done,
   onDone,
+  errors = 'Finance.errors',
 }: MoneyStepProps<T>) {
-  const refusal = useRefusal('Finance.errors');
+  const refusal = useRefusal(errors);
   const keyFor = useSubmissionKey();
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);

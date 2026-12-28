@@ -27,6 +27,9 @@ const demoOnly = [
   'fee_rajarbag',
   'acc_rajarbag',
   'usr_jahangir',
+  'usr_selina',
+  'Demo Paper House',
+  'itm_rajarbag',
   'api/demo/reset',
 ];
 const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(

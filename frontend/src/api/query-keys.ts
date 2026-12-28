@@ -239,6 +239,11 @@ export const queryKeys = (context: string) => {
         concessionReport: (query: PeriodQuery) =>
           [...admin, 'finance', 'concession-report', query] as const,
       },
+      /** Goods, purchases and the shop. One change usually touches several of them. */
+      inventory: {
+        list: (name: string, query: object) => [...admin, 'inventory', name, query] as const,
+        one: (name: string, id: string) => [...admin, 'inventory', name, 'one', id] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {
