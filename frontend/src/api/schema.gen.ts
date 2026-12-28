@@ -5447,6 +5447,1089 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/finance/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Totals, trend and work waiting, counted from the records */
+        get: operations["getFinanceOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The years, classes and fee categories to choose from */
+        get: operations["getFinanceOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/categories": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Fee categories */
+        get: operations["listFeeCategories"];
+        put?: never;
+        /** Add a fee category */
+        post: operations["createFeeCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a fee category */
+        put: operations["updateFeeCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/categories/{categoryId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive or restore a fee category */
+        post: operations["setFeeCategoryStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/structures": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Fee structures of a year */
+        get: operations["listFeeStructures"];
+        put?: never;
+        /** Add a fee structure as a draft */
+        post: operations["createFeeStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/structures/{structureId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a draft
+         * @description An active structure is archived and replaced, so that what was billed with it stays explained.
+         */
+        put: operations["updateFeeStructure"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/structures/{structureId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate or archive a fee structure
+         * @description Two active structures can never ask the same student for the same category.
+         */
+        post: operations["setFeeStructureStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/invoice-batches/preview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a batch would issue, without saving anything */
+        post: operations["previewInvoiceBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/invoice-batches": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Issue invoices for one or more classes
+         * @description A student who already has a charge for the same category and period is skipped and named.
+         */
+        post: operations["createInvoiceBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/invoices": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoices, with totals over everything that matches */
+        get: operations["listInvoices"];
+        put?: never;
+        /** Issue one invoice */
+        post: operations["createInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        /** One invoice with lines, adjustments and payments */
+        get: operations["getInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/invoices/{invoiceId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw an invoice nothing was paid on */
+        post: operations["cancelInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/students": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a student account by ID or name */
+        get: operations["searchFinanceStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/students/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /** The account of one student */
+        get: operations["getStudentAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments, with totals over everything that matches */
+        get: operations["listPayments"];
+        put?: never;
+        /**
+         * Take a payment at the desk
+         * @description Cash is confirmed at once and gets a receipt. Every other method starts as `initiated` and is confirmed only by the provider.
+         */
+        post: operations["collectPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        /** One payment with its history */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payments/{paymentId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand a payment to the demonstration provider */
+        post: operations["submitPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payments/{paymentId}/check": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the provider about a payment without an answer */
+        post: operations["checkPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payments/{paymentId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up a payment that was not handed to the provider yet */
+        post: operations["cancelPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/receipts": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipts */
+        get: operations["listReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/receipts/{receiptId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        /** One receipt */
+        get: operations["getReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/concessions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Discounts, scholarships and corrections */
+        get: operations["listConcessions"];
+        put?: never;
+        /** Ask for a discount, a scholarship or a correction */
+        post: operations["requestConcession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/concessions/{concessionId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decideConcession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/concessions/{concessionId}/reversal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take an approved concession back, with a reason */
+        post: operations["reverseConcession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/refunds": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Refunds */
+        get: operations["listRefunds"];
+        put?: never;
+        /** Ask for a refund of a confirmed payment */
+        post: operations["requestRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/refunds/{refundId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decideRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/refunds/{refundId}/payout": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand an approved refund out and write it to the ledger */
+        post: operations["payRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/dues": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Students with something to pay, and for how long */
+        get: operations["listDues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/reminders": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The reminder queue and what was sent */
+        get: operations["listReminders"];
+        put?: never;
+        /** Put reminders in the queue */
+        post: operations["queueReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/reminders/dispatch": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the queue as notifications inside the system */
+        post: operations["sendReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Chart of accounts with balances */
+        get: operations["listLedgerAccounts"];
+        put?: never;
+        /** Add an account */
+        post: operations["createLedgerAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/entries": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Income and expenses beside fees */
+        get: operations["listMoneyEntries"];
+        put?: never;
+        /** Write down an income or an expense */
+        post: operations["createMoneyEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/journals": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The ledger, newest first */
+        get: operations["listJournals"];
+        put?: never;
+        /** Post a balanced entry by hand */
+        post: operations["createJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/journals/{journalId}/reversal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                journalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn a posted entry round with a second one
+         * @description Entries of invoices, payments, concessions and refunds have their own way back and are refused here.
+         */
+        post: operations["reverseJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/settlements": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Settlements that were compared */
+        get: operations["listSettlements"];
+        put?: never;
+        /** Fetch the statement of a demonstration provider and compare it */
+        post: operations["runSettlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/exceptions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Transactions that do not fit */
+        get: operations["listFinanceExceptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/exceptions/{exceptionId}/resolution": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                exceptionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle an exception with a note */
+        post: operations["resolveFinanceException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/reports/daily": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Collection of one day */
+        get: operations["getDailyCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/reports/statement": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Income and expenses of a month or a year */
+        get: operations["getIncomeStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/reports/concessions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Adjustments and refunds between two days */
+        get: operations["getConcessionReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/exports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The rows of a report for a file */
+        post: operations["createFinanceExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/fees": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Fees of the signed-in student */
+        get: operations["getOwnFees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/fees": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /** Fees of a child, for a guardian whose link is verified */
+        get: operations["getChildFees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/payments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a demonstration payment for a child */
+        post: operations["startChildPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        /** A payment this guardian started */
+        get: operations["getChildPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/payments/{paymentId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand the payment to the demonstration provider
+         * @description Coming back from a provider is no proof of anything. Only a verified answer of the provider confirms a payment.
+         */
+        post: operations["submitChildPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/payments/{paymentId}/check": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the provider again */
+        post: operations["checkChildPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/payments/{paymentId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up a payment that was not handed over yet */
+        post: operations["cancelChildPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-callbacks/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["schemas"]["PaymentProvider"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The answer of a demonstration provider
+         * @description Called by the provider, not by a browser. The transaction is verified with the provider before anything is changed. The same answer twice changes nothing the second time. Another amount than expected is held for the school to look at.
+         */
+        post: operations["receivePaymentCallback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/school-day": {
         parameters: {
             query?: never;
@@ -5786,7 +6869,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -6073,13 +7156,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "guardian_request";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "guardian_request";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "own_requests";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests";
             /** @description The child a guardian reads about. Left out when the link is no longer in force. */
             studentId?: string;
         };
@@ -6115,7 +7198,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "guardian_request";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "guardian_request";
         RecordBase: {
             id: string;
             version: number;
@@ -10415,6 +11498,933 @@ export interface components {
                     guideline: string | null;
                 }[];
             }[];
+        };
+        /** @description An amount of BDT in poisha. 100 poisha are one taka. Never a fraction and never a decimal number. */
+        Minor: number;
+        /** @description An amount of BDT in poisha that can be below zero, such as a net result */
+        SignedMinor: number;
+        /** @description An amount of BDT in poisha that somebody enters. Zero and less are refused. */
+        PositiveMinor: number;
+        /** @enum {string} */
+        Currency: "BDT";
+        /** @enum {string} */
+        FeeCategoryKind: "admission" | "tuition" | "examination" | "other";
+        /** @enum {string} */
+        FeeCategoryStatus: "active" | "archived";
+        /** @enum {string} */
+        BillingSchedule: "monthly" | "term" | "once";
+        /** @enum {string} */
+        FeeStructureStatus: "draft" | "active" | "archived";
+        /**
+         * @description Worked out, never set by hand. `unpaid`: nothing paid and not past the due date. `partially_paid`: something paid, something still due, not past the due date. `paid`: nothing is due any more. `overdue`: something is due and the due date has passed, whether or not a part was paid. `cancelled`: withdrawn with a reason; it asks for nothing and stays on record.
+         * @enum {string}
+         */
+        InvoiceStatus: "unpaid" | "partially_paid" | "paid" | "overdue" | "cancelled";
+        /**
+         * @description `initiated`: written down, not handed to the provider yet. `pending`: with the provider, no verified answer yet. `confirmed`: the money is there, and only now a receipt exists. Cash is confirmed by the cashier, everything else only by a verified answer of the provider. `failed`: final, nothing was collected; paying again is a new payment. `refunded`: all of a confirmed payment went back. After a partial refund it stays `confirmed` and `refundedMinor` names the part.
+         * @enum {string}
+         */
+        PaymentStatus: "initiated" | "pending" | "confirmed" | "failed" | "refunded";
+        /** @enum {string} */
+        PaymentMethod: "cash" | "bkash" | "nagad" | "bank";
+        /**
+         * @description Demonstration adapters. None of them reaches a real provider.
+         * @enum {string}
+         */
+        PaymentProvider: "bkash" | "nagad" | "bank";
+        /** @enum {string} */
+        PaymentChannel: "desk" | "online";
+        /** @enum {string} */
+        PaymentFailure: "declined" | "cancelled" | "amount_mismatch";
+        /**
+         * @description What the demonstration provider does next. Exists only for the demonstration.
+         * @enum {string}
+         */
+        MockScenario: "success" | "failure" | "timeout" | "duplicate" | "mismatch";
+        /** @enum {string} */
+        ConcessionKind: "discount" | "scholarship" | "correction";
+        /** @enum {string} */
+        ConcessionScope: "invoice" | "category";
+        /** @enum {string} */
+        ConcessionStatus: "requested" | "approved" | "rejected" | "reversed";
+        /** @enum {string} */
+        RefundStatus: "requested" | "approved" | "rejected" | "paid";
+        /**
+         * @description `due_again`: the money goes back and the invoice asks for it again. `written_off`: the money goes back and the school gives up the claim, so an adjustment of the same amount is written with it and nothing new is due.
+         * @enum {string}
+         */
+        RefundTreatment: "due_again" | "written_off";
+        /** @enum {string} */
+        AccountType: "asset" | "liability" | "equity" | "income" | "expense";
+        /**
+         * @description Where money is kept. Clearing holds what a provider has confirmed and not yet settled.
+         * @enum {string}
+         */
+        MoneyKind: "cash" | "bank" | "clearing";
+        /**
+         * @description What a journal entry was written for. `supplier_payment` and `payroll` are kept for Phase 09 and Phase 10, and nothing writes them yet.
+         * @enum {string}
+         */
+        LedgerSource: "opening" | "invoice" | "invoice_cancellation" | "concession" | "concession_reversal" | "payment" | "refund" | "settlement" | "entry" | "manual" | "reversal" | "supplier_payment" | "payroll";
+        /** @enum {string} */
+        ExceptionKind: "missing_confirmation" | "missing_settlement" | "duplicate_confirmation" | "amount_mismatch" | "unknown_transaction";
+        /** @enum {string} */
+        ExceptionStatus: "open" | "resolved";
+        /** @enum {string} */
+        ExceptionAction: "confirm_payment" | "fail_payment" | "note_only";
+        /** @enum {string} */
+        ReminderStatus: "queued" | "sent";
+        /** @description A student as the student directory knows them. Finance keeps no second identity. */
+        FinanceStudent: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            institutionalId: string;
+            status: components["schemas"]["StudentStatus"];
+            placement: components["schemas"]["Placement"] | null;
+            roll: number | null;
+        };
+        FinanceCommand: {
+            version: number;
+            submissionKey: string;
+        };
+        FinanceReasonCommand: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        FinanceDecision: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            note: string;
+        };
+        FeeCategoryInput: {
+            name: components["schemas"]["LocalizedName"];
+            code: string;
+            kind: components["schemas"]["FeeCategoryKind"];
+            incomeAccountId: string;
+        };
+        FeeCategoryUpdate: components["schemas"]["FeeCategoryInput"] & {
+            version: number;
+        };
+        FeeCategory: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            code: string;
+            kind: components["schemas"]["FeeCategoryKind"];
+            incomeAccount: components["schemas"]["NamedRef"];
+            status: components["schemas"]["FeeCategoryStatus"];
+            uses: number;
+        };
+        FeeCategoryStatusInput: {
+            version: number;
+            status: components["schemas"]["FeeCategoryStatus"];
+        };
+        FeeStructureItemInput: {
+            categoryId: string;
+            amountMinor: components["schemas"]["PositiveMinor"];
+            schedule: components["schemas"]["BillingSchedule"];
+            dueDay: number;
+        };
+        FeeStructureInput: {
+            name: components["schemas"]["LocalizedName"];
+            yearId: string;
+            classId: string;
+            campusId: string | null;
+            groupId: string | null;
+            items: components["schemas"]["FeeStructureItemInput"][];
+        };
+        FeeStructureUpdate: components["schemas"]["FeeStructureInput"] & {
+            version: number;
+        };
+        FeeStructureItem: {
+            category: components["schemas"]["NamedRef"];
+            kind: components["schemas"]["FeeCategoryKind"];
+            amountMinor: components["schemas"]["Minor"];
+            schedule: components["schemas"]["BillingSchedule"];
+            dueDay: number;
+        };
+        FeeStructure: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            year: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            campus: components["schemas"]["NamedRef"] | null;
+            group: components["schemas"]["NamedRef"] | null;
+            status: components["schemas"]["FeeStructureStatus"];
+            items: components["schemas"]["FeeStructureItem"][];
+            yearlyMinor: components["schemas"]["Minor"];
+            students: number;
+        };
+        FeeStructureStatusInput: {
+            version: number;
+            status: components["schemas"]["FeeStructureStatus"];
+        };
+        /** @description A month for monthly fees, a term for term fees, and neither for fees that are due once a year */
+        BillingPeriodInput: {
+            schedule: components["schemas"]["BillingSchedule"];
+            month: string | null;
+            termId: string | null;
+        };
+        BillingPeriod: {
+            schedule: components["schemas"]["BillingSchedule"];
+            month: string | null;
+            termId: string | null;
+            name: components["schemas"]["LocalizedText"];
+        };
+        InvoiceBatchPlan: {
+            yearId: string;
+            classIds: string[];
+            sectionId: string | null;
+            categoryIds: string[];
+            period: components["schemas"]["BillingPeriodInput"];
+            /** Format: date */
+            dueOn: string;
+        };
+        InvoiceBatchInput: {
+            yearId: string;
+            classIds: string[];
+            sectionId: string | null;
+            categoryIds: string[];
+            period: components["schemas"]["BillingPeriodInput"];
+            /** Format: date */
+            dueOn: string;
+            submissionKey: string;
+        };
+        InvoiceBatchLine: {
+            student: components["schemas"]["FinanceStudent"];
+            grossMinor: components["schemas"]["Minor"];
+            adjustedMinor: components["schemas"]["Minor"];
+            billedMinor: components["schemas"]["Minor"];
+        };
+        InvoiceBatchSkip: {
+            student: components["schemas"]["FinanceStudent"];
+            /** @enum {string} */
+            reason: "already_billed" | "no_structure" | "not_applicable";
+        };
+        /** @description What a batch would issue. Nothing is saved. */
+        InvoiceBatchPreview: {
+            ready: components["schemas"]["InvoiceBatchLine"][];
+            skipped: components["schemas"]["InvoiceBatchSkip"][];
+            grossMinor: components["schemas"]["Minor"];
+            adjustedMinor: components["schemas"]["Minor"];
+            billedMinor: components["schemas"]["Minor"];
+        };
+        InvoiceBatch: {
+            id: string;
+            created: number;
+            skipped: number;
+            billedMinor: components["schemas"]["Minor"];
+            invoiceIds: string[];
+        };
+        InvoiceLineInput: {
+            categoryId: string;
+            amountMinor: components["schemas"]["PositiveMinor"];
+            note: string;
+        };
+        InvoiceInput: {
+            studentId: string;
+            yearId: string;
+            period: components["schemas"]["BillingPeriodInput"];
+            lines: components["schemas"]["InvoiceLineInput"][];
+            /** Format: date */
+            dueOn: string;
+            submissionKey: string;
+        };
+        InvoiceLine: {
+            id: string;
+            category: components["schemas"]["NamedRef"];
+            kind: components["schemas"]["FeeCategoryKind"];
+            note: string;
+            amountMinor: components["schemas"]["Minor"];
+            adjustedMinor: components["schemas"]["Minor"];
+            paidMinor: components["schemas"]["Minor"];
+        };
+        /** @description An approved change of what an invoice asks for. It stands beside the amount that was billed and never replaces it. A reversal keeps the line and marks it. */
+        InvoiceAdjustment: {
+            id: string;
+            /** @enum {string} */
+            kind: "discount" | "scholarship" | "correction" | "refund_write_off";
+            amountMinor: components["schemas"]["Minor"];
+            reason: string;
+            /** Format: date-time */
+            at: string;
+            reversed: boolean;
+        };
+        InvoicePayment: {
+            paymentId: string;
+            receiptId: string;
+            receiptNumber: string;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date-time */
+            at: string;
+            amountMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+        };
+        /** @description `billedMinor` is `grossMinor` less `adjustedMinor`. `paidMinor` counts confirmed payments less what was refunded. `dueMinor` is `billedMinor` less `paidMinor`, always. `pendingMinor` is with a provider and counts as neither paid nor free to pay again. */
+        InvoiceSummary: {
+            id: string;
+            version: number;
+            number: string;
+            student: components["schemas"]["FinanceStudent"];
+            year: components["schemas"]["NamedRef"];
+            period: components["schemas"]["BillingPeriod"];
+            categories: components["schemas"]["NamedRef"][];
+            /** Format: date */
+            issuedOn: string;
+            /** Format: date */
+            dueOn: string;
+            status: components["schemas"]["InvoiceStatus"];
+            grossMinor: components["schemas"]["Minor"];
+            adjustedMinor: components["schemas"]["Minor"];
+            billedMinor: components["schemas"]["Minor"];
+            paidMinor: components["schemas"]["Minor"];
+            dueMinor: components["schemas"]["Minor"];
+            pendingMinor: components["schemas"]["Minor"];
+        };
+        Invoice: {
+            id: string;
+            version: number;
+            number: string;
+            student: components["schemas"]["FinanceStudent"];
+            year: components["schemas"]["NamedRef"];
+            period: components["schemas"]["BillingPeriod"];
+            categories: components["schemas"]["NamedRef"][];
+            /** Format: date */
+            issuedOn: string;
+            /** Format: date */
+            dueOn: string;
+            status: components["schemas"]["InvoiceStatus"];
+            grossMinor: components["schemas"]["Minor"];
+            adjustedMinor: components["schemas"]["Minor"];
+            billedMinor: components["schemas"]["Minor"];
+            paidMinor: components["schemas"]["Minor"];
+            dueMinor: components["schemas"]["Minor"];
+            pendingMinor: components["schemas"]["Minor"];
+            lines: components["schemas"]["InvoiceLine"][];
+            adjustments: components["schemas"]["InvoiceAdjustment"][];
+            payments: components["schemas"]["InvoicePayment"][];
+            issuedBy: components["schemas"]["LocalizedText"];
+            cancelledReason: string | null;
+        };
+        InvoiceTotals: {
+            count: number;
+            billedMinor: components["schemas"]["Minor"];
+            paidMinor: components["schemas"]["Minor"];
+            dueMinor: components["schemas"]["Minor"];
+            overdueMinor: components["schemas"]["Minor"];
+        };
+        InvoicePage: {
+            items: components["schemas"]["InvoiceSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: components["schemas"]["InvoiceTotals"];
+        };
+        /** @description One student account */
+        FinanceAccountSummary: {
+            student: components["schemas"]["FinanceStudent"];
+            billedMinor: components["schemas"]["Minor"];
+            paidMinor: components["schemas"]["Minor"];
+            dueMinor: components["schemas"]["Minor"];
+            overdueMinor: components["schemas"]["Minor"];
+            openInvoices: number;
+        };
+        FinanceAccountPage: {
+            items: components["schemas"]["FinanceAccountSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PaymentAllocation: {
+            invoiceId: string;
+            invoiceNumber: string;
+            period: components["schemas"]["BillingPeriod"];
+            amountMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+        };
+        PaymentEvent: {
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            kind: "initiated" | "submitted" | "confirmed" | "failed" | "no_answer" | "duplicate_ignored" | "amount_held" | "refunded";
+        };
+        /** @description The amount is spread over the chosen invoices by one fixed rule: the oldest due date first, then the invoice number. It can never be more than they still ask for. */
+        CollectionInput: {
+            studentId: string;
+            invoiceIds: string[];
+            amountMinor: components["schemas"]["PositiveMinor"];
+            method: components["schemas"]["PaymentMethod"];
+            payerName: string;
+            note: string;
+            submissionKey: string;
+        };
+        /** @description Spread over the chosen invoices like a payment at the desk. No number, PIN or password of an account is ever asked for. */
+        OnlinePaymentInput: {
+            invoiceIds: string[];
+            amountMinor: components["schemas"]["PositiveMinor"];
+            provider: components["schemas"]["PaymentProvider"];
+            submissionKey: string;
+        };
+        /** @description Hands a payment to the demonstration provider and says how it will behave. A real provider would have no such field. */
+        PaymentHandOver: {
+            version: number;
+            submissionKey: string;
+            scenario: components["schemas"]["MockScenario"];
+        };
+        Payment: {
+            id: string;
+            version: number;
+            reference: string;
+            student: components["schemas"]["FinanceStudent"];
+            channel: components["schemas"]["PaymentChannel"];
+            method: components["schemas"]["PaymentMethod"];
+            status: components["schemas"]["PaymentStatus"];
+            amountMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+            refundableMinor: components["schemas"]["Minor"];
+            failure: components["schemas"]["PaymentFailure"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            payerName: string;
+            note: string;
+            providerReference: string | null;
+            receiptId: string | null;
+            receiptNumber: string | null;
+            collectedBy: components["schemas"]["LocalizedText"];
+            simulated: boolean;
+            allocations: components["schemas"]["PaymentAllocation"][];
+            events: components["schemas"]["PaymentEvent"][];
+        };
+        PaymentTotals: {
+            count: number;
+            confirmedMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+            netMinor: components["schemas"]["Minor"];
+        };
+        PaymentPage: {
+            items: components["schemas"]["Payment"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: components["schemas"]["PaymentTotals"];
+        };
+        ReceiptLine: {
+            invoiceId: string;
+            invoiceNumber: string;
+            period: components["schemas"]["BillingPeriod"];
+            categories: components["schemas"]["NamedRef"][];
+            amountMinor: components["schemas"]["Minor"];
+            dueAfterMinor: components["schemas"]["Minor"];
+        };
+        /** @description Written once, when a payment is confirmed. A later refund is named beside it and changes none of its lines. */
+        Receipt: {
+            id: string;
+            number: string;
+            paymentId: string;
+            paymentReference: string;
+            student: components["schemas"]["FinanceStudent"];
+            method: components["schemas"]["PaymentMethod"];
+            channel: components["schemas"]["PaymentChannel"];
+            providerReference: string | null;
+            /** Format: date-time */
+            issuedAt: string;
+            payerName: string;
+            collectedBy: components["schemas"]["LocalizedText"];
+            amountMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+            lines: components["schemas"]["ReceiptLine"][];
+            simulated: boolean;
+        };
+        ReceiptPage: {
+            items: components["schemas"]["Receipt"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description What a provider reports. The report alone proves nothing: the transaction is looked up with the provider before anything is confirmed. */
+        ProviderCallback: {
+            eventId: string;
+            transactionId: string;
+            paymentReference: string;
+            /** @enum {string} */
+            status: "succeeded" | "failed";
+            amountMinor: components["schemas"]["Minor"];
+        };
+        ProviderCallbackAnswer: {
+            /** @enum {string} */
+            outcome: "confirmed" | "failed" | "already_processed" | "held";
+        };
+        /** @description For one invoice, or for one category of a whole year. Either an amount or a percentage, never both. */
+        ConcessionInput: {
+            kind: components["schemas"]["ConcessionKind"];
+            scope: components["schemas"]["ConcessionScope"];
+            studentId: string;
+            invoiceId: string | null;
+            categoryId: string | null;
+            yearId: string | null;
+            amountMinor: components["schemas"]["PositiveMinor"] | null;
+            percent: number | null;
+            reason: string;
+            submissionKey: string;
+        };
+        Concession: {
+            id: string;
+            version: number;
+            reference: string;
+            kind: components["schemas"]["ConcessionKind"];
+            status: components["schemas"]["ConcessionStatus"];
+            scope: components["schemas"]["ConcessionScope"];
+            student: components["schemas"]["FinanceStudent"];
+            invoiceId: string | null;
+            invoiceNumber: string | null;
+            category: components["schemas"]["NamedRef"] | null;
+            year: components["schemas"]["NamedRef"] | null;
+            amountMinor: components["schemas"]["Minor"] | null;
+            percent: number | null;
+            appliedMinor: components["schemas"]["Minor"];
+            reason: string;
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string;
+            /** @description The reader asked for it and can therefore not decide it */
+            own: boolean;
+        };
+        ConcessionPage: {
+            items: components["schemas"]["Concession"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        RefundInput: {
+            paymentId: string;
+            amountMinor: components["schemas"]["PositiveMinor"];
+            treatment: components["schemas"]["RefundTreatment"];
+            reason: string;
+            submissionKey: string;
+        };
+        Refund: {
+            id: string;
+            version: number;
+            reference: string;
+            status: components["schemas"]["RefundStatus"];
+            treatment: components["schemas"]["RefundTreatment"];
+            student: components["schemas"]["FinanceStudent"];
+            paymentId: string;
+            paymentReference: string;
+            receiptNumber: string;
+            method: components["schemas"]["PaymentMethod"];
+            amountMinor: components["schemas"]["Minor"];
+            reason: string;
+            /** Format: date-time */
+            paidAt: string | null;
+            paidBy: components["schemas"]["LocalizedText"] | null;
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string;
+            /** @description The reader asked for it and can therefore not decide it */
+            own: boolean;
+        };
+        RefundPage: {
+            items: components["schemas"]["Refund"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        DuesAges: {
+            currentMinor: components["schemas"]["Minor"];
+            upTo30Minor: components["schemas"]["Minor"];
+            upTo60Minor: components["schemas"]["Minor"];
+            olderMinor: components["schemas"]["Minor"];
+        };
+        DuesRow: {
+            student: components["schemas"]["FinanceStudent"];
+            invoices: number;
+            dueMinor: components["schemas"]["Minor"];
+            overdueMinor: components["schemas"]["Minor"];
+            /** Format: date */
+            oldestDueOn: string;
+            ages: components["schemas"]["DuesAges"];
+            guardians: number;
+            /** Format: date-time */
+            lastReminderAt: string | null;
+            queued: boolean;
+        };
+        DuesTotals: {
+            students: number;
+            dueMinor: components["schemas"]["Minor"];
+            overdueMinor: components["schemas"]["Minor"];
+            ages: components["schemas"]["DuesAges"];
+        };
+        DuesPage: {
+            items: components["schemas"]["DuesRow"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: components["schemas"]["DuesTotals"];
+        };
+        ReminderInput: {
+            studentIds: string[];
+            submissionKey: string;
+        };
+        ReminderDispatch: {
+            submissionKey: string;
+        };
+        ReminderResult: {
+            count: number;
+        };
+        Reminder: {
+            id: string;
+            student: components["schemas"]["FinanceStudent"];
+            dueMinor: components["schemas"]["Minor"];
+            overdueMinor: components["schemas"]["Minor"];
+            status: components["schemas"]["ReminderStatus"];
+            guardians: number;
+            /** Format: date-time */
+            queuedAt: string;
+            queuedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            sentAt: string | null;
+        };
+        ReminderPage: {
+            items: components["schemas"]["Reminder"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        LedgerAccountInput: {
+            code: string;
+            name: components["schemas"]["LocalizedName"];
+            type: components["schemas"]["AccountType"];
+            money: ("cash" | "bank") | null;
+        };
+        LedgerAccount: {
+            id: string;
+            code: string;
+            name: components["schemas"]["LocalizedText"];
+            type: components["schemas"]["AccountType"];
+            money: components["schemas"]["MoneyKind"] | null;
+            /** @description Written only by the system, never by hand */
+            system: boolean;
+            debitMinor: components["schemas"]["Minor"];
+            creditMinor: components["schemas"]["Minor"];
+            balanceMinor: components["schemas"]["SignedMinor"];
+        };
+        LedgerAccountList: {
+            accounts: components["schemas"]["LedgerAccount"][];
+            debitMinor: components["schemas"]["Minor"];
+            creditMinor: components["schemas"]["Minor"];
+        };
+        MoneyEntryInput: {
+            /** @enum {string} */
+            kind: "income" | "expense";
+            accountId: string;
+            moneyAccountId: string;
+            amountMinor: components["schemas"]["PositiveMinor"];
+            /** Format: date */
+            on: string;
+            reference: string;
+            party: string;
+            note: string;
+            submissionKey: string;
+        };
+        MoneyEntry: {
+            id: string;
+            number: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            account: components["schemas"]["NamedRef"];
+            moneyAccount: components["schemas"]["NamedRef"];
+            amountMinor: components["schemas"]["Minor"];
+            /** Format: date */
+            on: string;
+            reference: string;
+            party: string;
+            note: string;
+            journalId: string;
+            reversed: boolean;
+            createdBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MoneyEntryTotals: {
+            count: number;
+            incomeMinor: components["schemas"]["Minor"];
+            expenseMinor: components["schemas"]["Minor"];
+        };
+        MoneyEntryPage: {
+            items: components["schemas"]["MoneyEntry"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: components["schemas"]["MoneyEntryTotals"];
+        };
+        JournalLineInput: {
+            accountId: string;
+            debitMinor: components["schemas"]["Minor"];
+            creditMinor: components["schemas"]["Minor"];
+        };
+        /** @description Debits and credits have to be equal. Accounts the system keeps cannot be written by hand. */
+        JournalInput: {
+            /** Format: date */
+            on: string;
+            narration: string;
+            lines: components["schemas"]["JournalLineInput"][];
+            submissionKey: string;
+        };
+        JournalReversal: {
+            reason: string;
+            submissionKey: string;
+        };
+        JournalLine: {
+            accountId: string;
+            code: string;
+            name: components["schemas"]["LocalizedText"];
+            debitMinor: components["schemas"]["Minor"];
+            creditMinor: components["schemas"]["Minor"];
+        };
+        /** @description Never edited and never removed. A mistake is put right by a second entry that turns it round. */
+        JournalEntry: {
+            id: string;
+            number: string;
+            /** Format: date */
+            on: string;
+            /** Format: date-time */
+            at: string;
+            source: components["schemas"]["LedgerSource"];
+            sourceId: string;
+            narration: components["schemas"]["LocalizedText"];
+            lines: components["schemas"]["JournalLine"][];
+            totalMinor: components["schemas"]["Minor"];
+            reversalOfId: string | null;
+            reversedById: string | null;
+            reversible: boolean;
+            createdBy: components["schemas"]["LocalizedText"];
+        };
+        JournalPage: {
+            items: components["schemas"]["JournalEntry"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        SettlementInput: {
+            provider: components["schemas"]["PaymentProvider"];
+            submissionKey: string;
+        };
+        SettlementLine: {
+            transactionId: string;
+            paymentReference: string | null;
+            expectedMinor: components["schemas"]["Minor"] | null;
+            amountMinor: components["schemas"]["Minor"];
+            /** @enum {string} */
+            result: "matched" | "mismatched" | "duplicate" | "unconfirmed" | "unknown";
+        };
+        Settlement: {
+            id: string;
+            number: string;
+            provider: components["schemas"]["PaymentProvider"];
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            lines: components["schemas"]["SettlementLine"][];
+            statementMinor: components["schemas"]["Minor"];
+            matchedMinor: components["schemas"]["Minor"];
+            missing: number;
+            journalId: string | null;
+        };
+        SettlementPage: {
+            items: components["schemas"]["Settlement"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        FinanceException: {
+            id: string;
+            version: number;
+            kind: components["schemas"]["ExceptionKind"];
+            status: components["schemas"]["ExceptionStatus"];
+            provider: components["schemas"]["PaymentProvider"];
+            transactionId: string | null;
+            paymentId: string | null;
+            paymentReference: string | null;
+            paymentStatus: components["schemas"]["PaymentStatus"] | null;
+            student: components["schemas"]["FinanceStudent"] | null;
+            expectedMinor: components["schemas"]["Minor"] | null;
+            receivedMinor: components["schemas"]["Minor"] | null;
+            /** Format: date-time */
+            openedAt: string;
+            actions: components["schemas"]["ExceptionAction"][];
+            action: components["schemas"]["ExceptionAction"] | null;
+            note: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            resolvedBy: components["schemas"]["LocalizedText"] | null;
+        };
+        FinanceExceptionPage: {
+            items: components["schemas"]["FinanceException"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        ExceptionResolution: {
+            version: number;
+            submissionKey: string;
+            action: components["schemas"]["ExceptionAction"];
+            note: string;
+        };
+        MethodTotal: {
+            method: components["schemas"]["PaymentMethod"];
+            count: number;
+            amountMinor: components["schemas"]["Minor"];
+        };
+        CollectorTotal: {
+            name: components["schemas"]["LocalizedText"];
+            count: number;
+            amountMinor: components["schemas"]["Minor"];
+        };
+        DailyCollection: {
+            /** Format: date */
+            on: string;
+            methods: components["schemas"]["MethodTotal"][];
+            collectors: components["schemas"]["CollectorTotal"][];
+            receipts: components["schemas"]["Receipt"][];
+            collectedMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+            netMinor: components["schemas"]["SignedMinor"];
+        };
+        StatementLine: {
+            account: components["schemas"]["NamedRef"];
+            code: string;
+            amountMinor: components["schemas"]["SignedMinor"];
+        };
+        StatementMonth: {
+            month: string;
+            incomeMinor: components["schemas"]["SignedMinor"];
+            expenseMinor: components["schemas"]["SignedMinor"];
+            netMinor: components["schemas"]["SignedMinor"];
+        };
+        IncomeStatement: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            income: components["schemas"]["StatementLine"][];
+            expenses: components["schemas"]["StatementLine"][];
+            incomeMinor: components["schemas"]["SignedMinor"];
+            expenseMinor: components["schemas"]["SignedMinor"];
+            netMinor: components["schemas"]["SignedMinor"];
+            months: components["schemas"]["StatementMonth"][];
+        };
+        ConcessionTotal: {
+            /** @enum {string} */
+            kind: "discount" | "scholarship" | "correction" | "refund_write_off";
+            count: number;
+            amountMinor: components["schemas"]["Minor"];
+        };
+        RefundTotal: {
+            treatment: components["schemas"]["RefundTreatment"];
+            count: number;
+            amountMinor: components["schemas"]["Minor"];
+        };
+        ConcessionReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            concessions: components["schemas"]["ConcessionTotal"][];
+            refunds: components["schemas"]["RefundTotal"][];
+            adjustedMinor: components["schemas"]["Minor"];
+            refundedMinor: components["schemas"]["Minor"];
+        };
+        /** @enum {string} */
+        FinanceReportKind: "invoices" | "payments" | "dues" | "daily" | "statement" | "concessions" | "refunds" | "ledger";
+        /** @description The same filters as the page. The export is written to the history of the school. */
+        FinanceExportInput: {
+            report: components["schemas"]["FinanceReportKind"];
+            filters: {
+                [key: string]: string;
+            };
+        };
+        FinanceExport: {
+            fileName: string;
+            columns: components["schemas"]["LocalizedText"][];
+            rows: string[][];
+        };
+        FinanceToday: {
+            /** Format: date */
+            on: string;
+            cashMinor: components["schemas"]["Minor"];
+            onlineMinor: components["schemas"]["Minor"];
+            receipts: number;
+        };
+        FinanceMonth: {
+            month: string;
+            collectedMinor: components["schemas"]["SignedMinor"];
+            incomeMinor: components["schemas"]["SignedMinor"] | null;
+            expenseMinor: components["schemas"]["SignedMinor"] | null;
+        };
+        FinanceLedgerTotals: {
+            incomeMinor: components["schemas"]["SignedMinor"];
+            expenseMinor: components["schemas"]["SignedMinor"];
+            netMinor: components["schemas"]["SignedMinor"];
+        };
+        FinancePending: {
+            discounts: number;
+            scholarships: number;
+            corrections: number;
+            refunds: number;
+            refundsToPay: number;
+            exceptions: number;
+        };
+        /** @description Counted from the records on every request, with the same filters as the lists behind it. `ledger` is null while a filter names a part of the school, because the ledger is kept for the school as a whole. */
+        FinanceOverview: {
+            collectedMinor: components["schemas"]["SignedMinor"];
+            refundedMinor: components["schemas"]["Minor"];
+            billedMinor: components["schemas"]["Minor"];
+            outstandingMinor: components["schemas"]["Minor"];
+            outstandingCount: number;
+            overdueMinor: components["schemas"]["Minor"];
+            overdueCount: number;
+            today: components["schemas"]["FinanceToday"];
+            ledger: components["schemas"]["FinanceLedgerTotals"] | null;
+            months: components["schemas"]["FinanceMonth"][];
+            pending: components["schemas"]["FinancePending"];
+            recent: components["schemas"]["Payment"][];
+        };
+        FinanceClassOption: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            sections: components["schemas"]["NamedRef"][];
+        };
+        FinanceTermOption: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            yearId: string;
+        };
+        FinanceYearOption: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            status: components["schemas"]["YearStatus"];
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        FinanceOptions: {
+            /** Format: date */
+            today: string;
+            years: components["schemas"]["FinanceYearOption"][];
+            campuses: components["schemas"]["NamedRef"][];
+            classes: components["schemas"]["FinanceClassOption"][];
+            groups: components["schemas"]["NamedRef"][];
+            terms: components["schemas"]["FinanceTermOption"][];
+            categories: components["schemas"]["FeeCategory"][];
+        };
+        /** @description What one student owes and has paid. The same shape for the student and for a guardian with a verified link. Every total is the sum of the invoices listed, without the cancelled ones: `billedMinor` is always `paidMinor` plus `dueMinor`. An adjustment lowers `billedMinor`. A refund lowers `paidMinor`, and either raises `dueMinor` again or comes with an adjustment. */
+        FamilyFees: {
+            student: components["schemas"]["FinanceStudent"];
+            studentId: string;
+            currency: components["schemas"]["Currency"];
+            /** Format: date-time */
+            asOf: string;
+            billedMinor: components["schemas"]["Minor"];
+            paidMinor: components["schemas"]["Minor"];
+            dueMinor: components["schemas"]["Minor"];
+            overdueMinor: components["schemas"]["Minor"];
+            pendingMinor: components["schemas"]["Minor"];
+            canPay: boolean;
+            invoices: components["schemas"]["Invoice"][];
+            receipts: components["schemas"]["Receipt"][];
+            payments: components["schemas"]["Payment"][];
         };
         OwnSchoolDay: {
             /** Format: date */
@@ -19993,6 +22003,1762 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnExamResult"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getFinanceOverview: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                month?: string;
+                campusId?: string;
+                classId?: string;
+                categoryId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getFinanceOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFeeCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCategory"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createFeeCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateFeeCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setFeeCategoryStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCategoryStatusInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFeeStructures: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                classId?: string;
+                status?: components["schemas"]["FeeStructureStatus"];
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructure"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeStructureInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructure"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeStructureUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructure"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setFeeStructureStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeStructureStatusInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructure"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    previewInvoiceBatch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceBatchPlan"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceBatchPreview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createInvoiceBatch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceBatchInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceBatch"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listInvoices: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "open" | "unpaid" | "partially_paid" | "paid" | "overdue" | "cancelled";
+                yearId?: string;
+                month?: string;
+                campusId?: string;
+                classId?: string;
+                categoryId?: string;
+                studentId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    searchFinanceStudents: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceAccountPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStudentAccount: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyFees"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayments: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["PaymentStatus"];
+                method?: components["schemas"]["PaymentMethod"];
+                channel?: components["schemas"]["PaymentChannel"];
+                from?: string;
+                to?: string;
+                yearId?: string;
+                month?: string;
+                campusId?: string;
+                classId?: string;
+                categoryId?: string;
+                studentId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    collectPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentHandOver"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReceipts: {
+        parameters: {
+            query?: {
+                q?: string;
+                studentId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getReceipt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listConcessions: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ConcessionStatus"];
+                kind?: components["schemas"]["ConcessionKind"];
+                studentId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcessionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestConcession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcessionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Concession"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideConcession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Concession"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reverseConcession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Concession"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRefunds: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RefundStatus"];
+                studentId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestRefund: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refund"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideRefund: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refund"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payRefund: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refund"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDues: {
+        parameters: {
+            query?: {
+                q?: string;
+                overdue?: "true" | "false";
+                yearId?: string;
+                month?: string;
+                campusId?: string;
+                classId?: string;
+                categoryId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuesPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReminders: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ReminderStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    queueReminders: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendReminders: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderDispatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerAccounts: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccountList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createLedgerAccount: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerAccountInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccount"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMoneyEntries: {
+        parameters: {
+            query?: {
+                q?: string;
+                kind?: "income" | "expense";
+                accountId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoneyEntryPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createMoneyEntry: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoneyEntryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoneyEntry"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listJournals: {
+        parameters: {
+            query?: {
+                q?: string;
+                accountId?: string;
+                source?: components["schemas"]["LedgerSource"];
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createJournal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntry"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reverseJournal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                journalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalReversal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntry"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSettlements: {
+        parameters: {
+            query?: {
+                provider?: components["schemas"]["PaymentProvider"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    runSettlement: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettlementInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settlement"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFinanceExceptions: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ExceptionStatus"];
+                kind?: components["schemas"]["ExceptionKind"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceExceptionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    resolveFinanceException: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                exceptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExceptionResolution"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceException"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDailyCollection: {
+        parameters: {
+            query?: {
+                on?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyCollection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getIncomeStatement: {
+        parameters: {
+            query?: {
+                month?: string;
+                yearId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeStatement"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getConcessionReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcessionReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createFinanceExport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceExportInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceExport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnFees: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyFees"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getChildFees: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyFees"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startChildPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlinePaymentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getChildPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitChildPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentHandOver"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkChildPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelChildPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    receivePaymentCallback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["schemas"]["PaymentProvider"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderCallback"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderCallbackAnswer"];
                 };
             };
             default: components["responses"]["Problem"];

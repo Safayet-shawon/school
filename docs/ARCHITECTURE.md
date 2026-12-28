@@ -218,8 +218,39 @@ Unique keys: one register for an examination, subject and section; one seat for 
 - Both portals share the pages in `src/shared/portal`. `src/sections/student` and `src/sections/guardian` add only what differs: whose record it is, the first page, and requests.
 - Every record of a student is cached under the session **and** the student, so two children never share an entry. Nothing is written to the browser's storage.
 - The guardian's frame shows the child selector only for a linked child. The layout checks the link before any page is drawn.
-- `FeeSlot` in `src/shared/portal/fee-slot.tsx` is the only place that mentions fees. It has no data and calls nothing.
+- `FeeSlot` in `src/shared/portal/fee-slot.tsx` shows the fees of the reader or of the chosen child, with `useFamilyFees` and `FeeSummary` of `src/shared/finance`. A note about money is addressed to a guardian **and** a child, so it goes away with the link.
 - For a future PostgreSQL schema, one new table with `institution_id`: `guardian_request`, with an append-only `guardian_request_event`.
+
+## Finance
+
+```
+Category ── Structure ── Invoice ── lines, adjustments
+                            └── allocations ── Payment ── events, receipt ── Refund
+Concession ── invoice, or a category for a year
+Everything that moves money ── Journal ── lines ── Account
+Provider statement ── Settlement ── Exception
+```
+
+- **`platform/finance`** holds money and rules: reading and writing taka digit by digit, allocation, states and balance. It knows nothing of screens or records, so the backend can be tested against the same examples.
+- **One way into the ledger.** `src/mocks/data/ledger.ts` has the only function that adds an entry. It refuses what does not balance, and the source and its ID name the entry, so the same event is never posted twice.
+- **One order for every change** in `src/mocks/handlers/finance-commands.ts`: who asks, the form of the request, may this person see it, was it sent before, is it possible now, the version, and only then the change.
+- **Providers** are in `src/mocks/data/provider.ts`. They keep their own record, and a payment is confirmed by asking there. A real provider would take the place of this file on the server and never reach the browser.
+- **Sums are worked out** from invoices, allocations and the ledger. None is saved, so a dashboard cannot disagree with the list it leads to.
+- **`shared/finance`** holds what the office, leadership and families share. The rest is in `sections/finance`.
+
+**For Phase 09 and Phase 10.** `platform/finance/ledger-boundary.ts` names the way in for payments to suppliers and for salaries: a balanced posting with the source `supplier_payment` or `payroll` and the ID of the record there. Accounts 2000 and 2010 are ready for them. Handing over the same payment twice gives back the first entry. Those phases keep their own records and approvals.
+
+For a future PostgreSQL schema, each with `institution_id`: `fee_category`, `fee_structure`, `fee_structure_item`, `invoice`, `invoice_line`, `invoice_adjustment`, `payment`, `payment_allocation`, `payment_event`, `receipt`, `concession`, `refund`, `fee_reminder`, `ledger_account`, `journal`, `journal_line`, `money_entry`, `settlement`, `settlement_line`, `finance_exception`, `sent_request`. Amounts are `bigint` in poisha. The database user may only add to journals, their lines, receipts and events. A deferred constraint checks that every journal balances.
+
+| One transaction        | What it holds                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| Issuing invoices       | Unique charge for each student, the invoices, the ledger entries, the audit record         |
+| Confirming a payment   | Lock on the payment and its invoices, allocation, receipt number, ledger entry, event      |
+| Approving a concession | Lock on the request and the invoice, the person compared, the adjustment, the ledger entry |
+| Paying a refund out    | Lock on the refund and the payment, what is left to refund, the ledger entry               |
+| Settling a statement   | Lock on the payments of that provider, the lines, the exceptions, the ledger entry         |
+
+Unique keys: one charge for a student, category and period; one receipt for a payment; one transaction number for a provider; one entry for a source and its ID; one reversal for an entry; one submission key for a person.
 
 ## Boundaries prepared for the backend
 

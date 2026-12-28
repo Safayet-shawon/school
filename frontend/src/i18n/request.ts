@@ -15,6 +15,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     { default: Teaching },
     { default: Discipline },
     { default: Examinations },
+    { default: Finance },
     { default: Portal },
     { timeZone },
   ] = await Promise.all([
@@ -25,6 +26,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`../../messages/teaching/${locale}.json`),
     import(`../../messages/discipline/${locale}.json`),
     import(`../../messages/examinations/${locale}.json`),
+    import(`../../messages/finance/${locale}.json`),
     import(`../../messages/portal/${locale}.json`),
     getInstitution(),
   ]);
@@ -35,6 +37,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     Teaching,
     Discipline,
     Examinations,
+    Finance,
     Portal,
     ...records,
   };

@@ -46,6 +46,10 @@ import { guardianRequestHandlers } from './handlers/guardian-requests';
 import { guardianHandlers } from './handlers/guardians';
 import { portalHandlers } from './handlers/portal';
 import { institutionHandlers } from './handlers/institution';
+import { financeBillingHandlers } from './handlers/finance-billing';
+import { financeBooksHandlers } from './handlers/finance-books';
+import { financeDecisionHandlers } from './handlers/finance-decisions';
+import { financePaymentHandlers } from './handlers/finance-payments';
 import { ownRecordHandlers } from './handlers/own-records';
 import { peopleHandlers } from './handlers/people';
 import { planningHandlers } from './handlers/planning';
@@ -350,6 +354,10 @@ export const handlers = [
   ...examResultHandlers,
   ...examRoomHandlers,
   ...examPaperHandlers,
+  ...financeBillingHandlers,
+  ...financePaymentHandlers,
+  ...financeDecisionHandlers,
+  ...financeBooksHandlers,
   ...portalHandlers,
   ...guardianRequestHandlers,
 ];

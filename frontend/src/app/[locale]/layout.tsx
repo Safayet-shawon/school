@@ -62,6 +62,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     Planning: undefined,
     Teaching: undefined,
     Examinations: undefined,
+    Finance: undefined,
   };
 
   return (

@@ -17,6 +17,8 @@ import recordsBn from '@messages/student-records/bn.json';
 import recordsEn from '@messages/student-records/en.json';
 import planningBn from '@messages/academic-planning/bn.json';
 import planningEn from '@messages/academic-planning/en.json';
+import financeBn from '@messages/finance/bn.json';
+import financeEn from '@messages/finance/en.json';
 import teachingBn from '@messages/teaching/bn.json';
 import teachingEn from '@messages/teaching/en.json';
 
@@ -79,12 +81,21 @@ describe('agreed scope', () => {
       recordsEn,
       planningEn,
       teachingEn,
+      financeEn,
       records,
     ]);
     expect(everything).not.toMatch(
       /transport|librar|transfer|testimonial|certificate|student leave/i,
     );
-    const bangla = JSON.stringify([bn, adminBn, recordsBn, planningBn, teachingBn, records]);
+    const bangla = JSON.stringify([
+      bn,
+      adminBn,
+      recordsBn,
+      planningBn,
+      teachingBn,
+      financeBn,
+      records,
+    ]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);
   });
 });

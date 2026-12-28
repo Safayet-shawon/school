@@ -9,9 +9,7 @@
     "ask": "Ask for an appointment or complain"
   },
   "fees": {
-    "title": "Fees",
-    "notYet": "Fee information not yet available",
-    "notYetBody": "Fees and receipts will appear here once the school's accounts office offers them online."
+    "title": "Fees"
   },
   "next": {
     "running": "Now",
@@ -217,6 +215,7 @@
     "attendance": "Attendance",
     "exams": "Examinations",
     "results": "Results",
+    "fees": "Fees",
     "reports": "Reports",
     "subjects": "Subjects",
     "support": "Support"

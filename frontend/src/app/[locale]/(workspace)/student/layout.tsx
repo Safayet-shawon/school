@@ -5,7 +5,7 @@ import { WorkspaceLayout } from '@/shared/shell/workspace-layout';
 
 /** The student's own pages, with only the words they use. */
 export default async function StudentLayout({ children }: { children: ReactNode }) {
-  const { Records, Own, Portal, Planning, Teaching, Discipline, Examinations } =
+  const { Records, Own, Portal, Planning, Teaching, Discipline, Examinations, Finance } =
     await getMessages();
   return (
     <WorkspaceLayout slug="student">
@@ -26,6 +26,8 @@ export default async function StudentLayout({ children }: { children: ReactNode 
           },
           Discipline,
           Examinations: { results: Examinations.results },
+          // For the summary on the first page. The pages of fees bring the rest.
+          Finance: { family: Finance.family },
         }}
       >
         {children}

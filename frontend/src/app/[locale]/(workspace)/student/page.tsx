@@ -5,6 +5,7 @@ import { canEverywhere } from '@/platform/access/permissions';
 import { requireSession } from '@/platform/session/server';
 import { getInstitution } from '@/platform/tenancy/server';
 import { StudentDashboard } from '@/sections/student/dashboard';
+import { financeReads } from '@/shared/finance/reads';
 import { noticesRead } from '@/shared/notices/reads';
 import { portalReads, readSchoolDay } from '@/shared/portal/reads';
 
@@ -28,6 +29,7 @@ export default async function StudentStartPage() {
         read.exams,
         read.support,
         read.results,
+        financeReads(session).ownFees,
         at?.day,
         at?.nextLessons,
         at?.lately,

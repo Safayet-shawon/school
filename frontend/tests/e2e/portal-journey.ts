@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { choose, dialog, main, openAs } from './discipline-journey';
+import { money, type Family } from './finance-journey';
 import { answerOf, openReady, ownRecords } from './helpers';
 
 export const tahmid = 'std_rajarbag_tahmid';
@@ -19,10 +20,16 @@ export async function studentJourney(page: Page) {
   ).toBeVisible();
   await expect(home).toContainText('STU-60412');
   await expect(home.getByRole('heading', { name: /^(Next lesson|Now)$/ })).toBeVisible();
-  await expect(home.getByRole('region', { name: 'Fees' })).toContainText(
-    'Fee information not yet available',
-  );
-  await expect(home.getByRole('region', { name: 'Fees' }).getByRole('link')).toHaveCount(0);
+  // A student reads the fees and never pays them.
+  const own = (await answerOf<Family>(page, '/me/fees')).body;
+  const fees = home.getByRole('region', { name: 'Fees' });
+  await expect(fees).toContainText(money(own.dueMinor));
+  await expect(fees).toContainText(money(own.paidMinor));
+  await expect(fees.getByRole('link')).toHaveCount(1);
+  await fees.getByRole('link', { name: 'View all: Fees' }).click();
+  await expect(page).toHaveURL(`${about}/fees`);
+  await expect(page.getByRole('heading', { level: 1, name: 'My fees' })).toBeVisible();
+  await openReady(page, about);
 
   await home.getByRole('link', { name: 'Open routine' }).click();
   await expect(page).toHaveURL(`${about}/routine`);
@@ -69,13 +76,22 @@ export async function guardianJourney(page: Page) {
   const home = main(page);
   const choice = page.getByRole('navigation', { name: 'Choose a child' });
   await expect(home.getByRole('region', { name: 'Tahmid Rahman' })).toBeVisible();
-  await expect(home.getByRole('region', { name: 'Fees' })).toContainText(
-    'Fee information not yet available',
+  const feesOf = async (id: string) =>
+    (await answerOf<Family>(page, `/me/children/${id}/fees`)).body;
+  const [first, second] = [await feesOf(tahmid), await feesOf(rakib)];
+  expect(first.dueMinor).not.toBe(second.dueMinor);
+  const fees = home.getByRole('region', { name: 'Fees' });
+  await expect(fees).toContainText(money(first.dueMinor));
+  await expect(fees.getByRole('link', { name: 'Pay online' })).toHaveAttribute(
+    'href',
+    `/en/guardian/children/${tahmid}/fees/pay`,
   );
 
   await choice.getByRole('link', { name: /Rakib/ }).click();
   await expect(home.getByRole('region', { name: /Rakib/ })).toBeVisible();
   await expect(home.getByRole('region', { name: 'Tahmid Rahman' })).toHaveCount(0);
+  await expect(fees).toContainText(money(second.dueMinor));
+  await expect(fees).not.toContainText(money(first.dueMinor));
   await choice.getByRole('link', { name: /Tahmid/ }).click();
 
   await home.getByRole('link', { name: 'All about Tahmid Rahman' }).click();
@@ -88,6 +104,14 @@ export async function guardianJourney(page: Page) {
   await choice.getByRole('link', { name: /Rakib/ }).click();
   await expect(page).toHaveURL(`/en/guardian/children/${rakib}/results`);
   await expect(home.getByRole('link', { name: /October/ })).toHaveCount(0);
+
+  await parts.getByRole('link', { name: 'Fees' }).click();
+  await expect(page).toHaveURL(`/en/guardian/children/${rakib}/fees`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Rakib');
+  await choice.getByRole('link', { name: /Tahmid/ }).click();
+  await expect(page).toHaveURL(`/en/guardian/children/${tahmid}/fees`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tahmid');
+  await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Rakib');
 
   await openReady(page, `/en/guardian/requests/new?child=${tahmid}`);
   await choose(page, 'What is it about?', 'Studies');

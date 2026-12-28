@@ -233,8 +233,17 @@ describe('roles', () => {
     expect((await change('finance', ['notices.view', 'audit.view'])).status).toBe(200);
     expect((await call('/audit', finance)).status).toBe(200);
     const away = await read('/access/roles', { ...admin, tenant: 'shapla' });
+    // Phase 08 gave this role its work. The other school keeps exactly that.
     expect(away.find((role: { id: string }) => role.id === 'finance').permissions).toEqual([
       'notices.view',
+      'finance.view',
+      'finance.configure',
+      'finance.bill',
+      'finance.collect',
+      'finance.adjust',
+      'finance.account',
+      'finance.reconcile',
+      'finance.export',
     ]);
   });
 

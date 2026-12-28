@@ -12,6 +12,7 @@ import {
   KeyRound,
   LifeBuoy,
   Megaphone,
+  Wallet,
   MessageSquareText,
   TriangleAlert,
   type LucideIcon,
@@ -40,6 +41,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   discipline: LifeBuoy,
   timetable: CalendarClock,
   examination: FileCheck,
+  finance: Wallet,
   guardian_request: MessageSquareText,
 };
 

@@ -1,10 +1,13 @@
 import {
   Armchair,
+  ArrowLeftRight,
   Bell,
   Baby,
   Backpack,
   BadgeCheck,
+  BadgePercent,
   BarChart3,
+  BellRing,
   BookOpen,
   BookOpenCheck,
   Building2,
@@ -22,6 +25,7 @@ import {
   FileUp,
   Gauge,
   GraduationCap,
+  HandCoins,
   HeartHandshake,
   History,
   IdCard,
@@ -37,6 +41,7 @@ import {
   Megaphone,
   NotebookPen,
   Palette,
+  ReceiptText,
   Scale,
   ShieldCheck,
   SlidersHorizontal,
@@ -46,6 +51,7 @@ import {
   UserRoundCheck,
   Users,
   UsersRound,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import type { AppNotification, Permission, Session } from '@/api/types';
@@ -70,6 +76,7 @@ export type NavKey =
   | 'own_support'
   | 'own_requests'
   | 'own_calendar'
+  | 'own_fees'
   | 'own_notifications'
   | 'registers'
   | 'register_history'
@@ -123,7 +130,18 @@ export type NavKey =
   | 'access'
   | 'policies'
   | 'imports'
-  | 'activity';
+  | 'activity'
+  | 'finance_collect'
+  | 'finance_invoices'
+  | 'finance_payments'
+  | 'finance_dues'
+  | 'finance_requests'
+  | 'finance_setup'
+  | 'finance_entries'
+  | 'finance_ledger'
+  | 'finance_reconciliation'
+  | 'finance_reports'
+  | 'finance_approvals';
 
 export type NavGroupKey =
   | 'main'
@@ -143,7 +161,9 @@ export type NavGroupKey =
   | 'people'
   | 'policies'
   | 'imports'
-  | 'activity';
+  | 'activity'
+  | 'finance_fees'
+  | 'finance_books';
 
 export interface NavItem {
   key: NavKey;
@@ -173,6 +193,7 @@ const teacher = { slugs: ['teacher'], anywhere: true } as const;
 const office = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const controller = { slugs: ['examinations'] } as const;
 const heads = { slugs: ['admin', 'leadership'], anywhere: true } as const;
+const finance = { slugs: ['finance'] } as const;
 const student = { slugs: ['student'] } as const;
 const family = { slugs: ['student', 'guardian'] } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
@@ -203,6 +224,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       },
       // Like the messages: the page belongs to the role, and every request names its child again.
       { key: 'own_requests', path: '/requests', icon: MessageSquareText, slugs: ['guardian'] },
+      { key: 'own_fees', path: '/fees', icon: ReceiptText, ...student },
       { key: 'own_notifications', path: '/notifications', icon: Bell, ...family },
       // Shows only the sections of somebody's own work, so there is nothing to ask for.
       { key: 'own_classes', path: '/classes', icon: UsersRound, slugs: ['teacher'] },
@@ -545,6 +567,95 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     ],
   },
   {
+    key: 'finance_fees',
+    icon: HandCoins,
+    rules: [
+      {
+        key: 'finance_collect',
+        path: '/collect',
+        icon: HandCoins,
+        permission: 'finance.collect',
+        ...finance,
+      },
+      {
+        key: 'finance_invoices',
+        path: '/invoices',
+        icon: ReceiptText,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_payments',
+        path: '/payments',
+        icon: Wallet,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_dues',
+        path: '/dues',
+        icon: BellRing,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_requests',
+        path: '/requests',
+        icon: BadgePercent,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_setup',
+        path: '/fee-setup',
+        icon: SlidersHorizontal,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_approvals',
+        path: '/finance',
+        icon: BadgePercent,
+        permission: 'finance.approve',
+        slugs: ['admin', 'leadership'],
+      },
+    ],
+  },
+  {
+    key: 'finance_books',
+    icon: BookOpen,
+    rules: [
+      {
+        key: 'finance_entries',
+        path: '/entries',
+        icon: ArrowLeftRight,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_ledger',
+        path: '/ledger',
+        icon: BookOpen,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_reconciliation',
+        path: '/reconciliation',
+        icon: Scale,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
+        key: 'finance_reports',
+        path: '/reports',
+        icon: BarChart3,
+        permission: 'finance.view',
+        ...finance,
+      },
+    ],
+  },
+  {
     key: 'teaching',
     icon: CalendarClock,
     rules: [
@@ -740,10 +851,11 @@ export function pathForTarget(
 const familyPart: Partial<Record<AppNotification['kind'], string>> = {
   attendance: '/attendance',
   examination: '/results',
+  finance: '/fees',
 };
 
 /**
- * Where a notification leads. A family goes straight to the attendance or the result, and a
+ * Where a notification leads. A family goes straight to the attendance, the result or the fees, and a
  * guardian to the child it is about. The page asks the API again who may read it.
  */
 export function pathForNotification(

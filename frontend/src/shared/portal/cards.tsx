@@ -29,7 +29,7 @@ import { ResultBadge, ResultFigures } from './result-parts';
 import { useWho } from './who';
 
 /** A card of the start page: a title, the way to everything, and its own loading and failure. */
-function PortalCard<T>({
+export function PortalCard<T>({
   title,
   href,
   query,

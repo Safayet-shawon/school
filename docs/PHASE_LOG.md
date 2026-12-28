@@ -1,8 +1,87 @@
 # Phase log
 
+## Phase 08: Finance and Accounting
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. The portals of Phase 07 are merged into the branch and connected. Phase 09 has not started.
+
+Everything is a frontend on fictional records. No payment provider is connected and no money moves.
+
+### Completed
+
+| Part        | What it holds                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| Contract    | `/finance`, `/me/fees`, `/me/children/{studentId}/fees` and the simulated payment of a guardian          |
+| Records     | Fees, invoices, payments, receipts, concessions, refunds, a double-entry ledger, settlements, exceptions |
+| Office      | Dashboard, fee set-up, billing, desk, dues and reminders, requests, books, reconciliation, reports       |
+| Leadership  | Discounts and refunds to decide about, also for the school administrator                                 |
+| Families    | Fees and receipts for students. Guardians can also pay in the simulation                                 |
+| Next phases | One prepared way into the ledger for suppliers and for salaries                                          |
+
+The rules are in [API contracts](API_CONTRACTS.md#finance-the-rules), who may do what in [Permissions](PERMISSIONS.md#finance), the pages in the [Route map](ROUTE_MAP.md#finance), and records and transactions in [Architecture](ARCHITECTURE.md#finance).
+
+### Decisions
+
+| Decision                                                       | Reason                                      |
+| -------------------------------------------------------------- | ------------------------------------------- |
+| Money is a whole number of poisha everywhere                   | Fractions of a computer are not exact       |
+| The state of an invoice is worked out                          | It cannot disagree with what was paid       |
+| Only the provider's own record confirms an online payment      | A browser can claim anything                |
+| What is on its way counts neither as paid nor as free          | Nobody pays the same twice                  |
+| The oldest due date is paid first                              | One rule, shown before the money is taken   |
+| Fees are income on the day they are billed                     | The ledger then shows what families owe     |
+| A mistake gets a second entry, never a correction of the first | The history stays whole                     |
+| A refund says whether the family owes the amount again         | Both happen, and they mean different things |
+| Nobody decides about their own request, whatever their role    | Separation of duties                        |
+| Families never see the reasons and notes of staff              | They are written for colleagues             |
+
+### Changes to approved parts
+
+- Roles: 9 new permissions. The accounts officer, who could only read notices, now has a workspace.
+- The principal and the administrator have a page for approvals in their menus.
+- Forms and drawers also look for the problem words of finance, after those of the other modules.
+- The demo keeps its records under a new version, so saved demo changes start again once.
+- Mock records are copied and saved list by list, when a list is first used. The records of finance would otherwise have doubled the time of every request.
+- Older tests expect the new permissions of the accounts officer, "Fees" in the menu of students, and figures where the portals had a placeholder.
+
+### Together with Phase 07
+
+`main` with the portals (`a6f7608`) is merged into this branch, and both parts are connected.
+
+- The first pages of students and guardians show what is due, overdue, paid and billed. The placeholder and its words are gone. `FeeSlot` asks for the chosen child, so another child brings other figures.
+- Students have "Fees" in their menu. Guardians find it among the pages of each child, like every other page about a child, and the child selector keeps them on the fees.
+- Invoices, payments, receipts and the simulated payment open from there. Only a guardian sees the way to pay.
+- A note about money opens the fees of the child it is about.
+- The contract is 0.10.0 and holds every path, schema and value of both phases. The demo records have version 11.
+
+**Corrected: notes about money outlived the link of a guardian.** Receipts, refunds and fee reminders were addressed to the guardian alone, so `GET /notifications` still showed amounts and numbers after the link to the child was revoked. They now name the child as well, like the other notes of the portals, and every reading asks whether the link is in force. Records saved with the old address are dropped with the new version of the demo. `tests/unit/finance-notifications.test.ts` holds it for all three kinds.
+
+### Policies the school has to confirm
+
+Every amount, account and rule is a sample.
+
+- Fees, due dates, and which fees exist
+- Who approves discounts and refunds, and up to which amount
+- Whether part of an invoice may be paid, and which invoice is paid first
+- Whether fees count as income when they are billed or when they are paid
+- The chart of accounts, and how long records are kept
+- Whether a late fee exists. None is charged now
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+@@RESULTS@@
+
+### Known limitations
+
+- The rules run in the mock API. The backend has to enforce every one of them again, in transactions.
+- Reminders reach guardians inside the app only.
+- There is no closing of a month or year. An entry can be dated back.
+- An advance payment is not possible: money is taken only for an invoice.
+- Receipts and reports are printed by the browser. No PDF is made or kept.
+
 ## Phase 07: Student and Guardian Portals
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/07-student-guardian-portals`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. Phase 08 is built in parallel by somebody else.
+Status: **approved and merged** into `main` at `a6f7608`. The branch `phase/07-student-guardian-portals` started from `1b05328`. Nothing is deployed.
 
 ### Completed
 
@@ -33,6 +112,8 @@ The pages are in the [Route map](ROUTE_MAP.md#student-and-guardian-portals), the
 - The two introduction pages of these workspaces are gone.
 
 ### For Phase 08
+
+Done in Phase 08, see [Together with Phase 07](#together-with-phase-07).
 
 **What to connect**
 

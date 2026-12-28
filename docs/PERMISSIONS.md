@@ -220,6 +220,27 @@ Each is checked on its own. The name of a role never opens anything.
 - **Families** read `/me/results` and `/me/children/{studentId}/results`: the newest published version, for verified children only. Nothing about marks in progress, adjustments or the people involved.
 - **Notifications** say that something waits. They never carry a mark, a child's name or a word of a question. **Global search** finds pages, never papers or students.
 
+### Finance
+
+| Permission          | Allows                                                           | Administrator, principal | Accounts officer |
+| ------------------- | ---------------------------------------------------------------- | ------------------------ | ---------------- |
+| `finance.view`      | Every page of the office, invoices, payments, ledger and reports | Yes                      | Yes              |
+| `finance.configure` | Kinds of fees and fee structures                                 | Yes                      | Yes              |
+| `finance.bill`      | Issue and cancel invoices, queue and send reminders              | Yes                      | Yes              |
+| `finance.collect`   | Take payments, pay approved refunds out                          | Yes                      | Yes              |
+| `finance.adjust`    | Ask for a discount, scholarship, correction or refund            | Yes                      | Yes              |
+| `finance.approve`   | Decide about them, reverse a concession                          | Yes                      | No               |
+| `finance.account`   | Income and expenses, journal entries, reversals, new accounts    | Yes                      | Yes              |
+| `finance.reconcile` | Statements of providers, settling exceptions                     | Yes                      | Yes              |
+| `finance.export`    | Download as CSV                                                  | Yes                      | Yes              |
+
+- **Four eyes.** Nobody decides about their own request, not even the principal. The API checks the person, not the role.
+- **Nobody else** has any of these: teachers, heads of a shift, the controller, students and guardians get 403.
+- **Families** reach only `/me/fees` and `/me/children/{studentId}/fees`. A student reads. A guardian with a verified link can also start a simulated payment. Neither can change an invoice, a receipt or the ledger.
+- **A link that ended** closes the fees, the payments and the receipts at the next request, also when an earlier request is sent again.
+- **Payments of others.** One guardian does not see an online payment that another guardian started. Both see the receipt.
+- **Reasons and notes** of staff never reach a family. An invoice shows what was taken off, not why.
+
 ### Students and guardians
 
 Ownership is separate from the permissions above, and no staff permission is involved.

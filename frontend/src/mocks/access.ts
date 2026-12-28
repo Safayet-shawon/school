@@ -92,6 +92,15 @@ export const everything: readonly Permission[] = [
   'questions.manage',
   'papers.manage',
   'papers.review',
+  'finance.view',
+  'finance.configure',
+  'finance.bill',
+  'finance.collect',
+  'finance.adjust',
+  'finance.approve',
+  'finance.account',
+  'finance.reconcile',
+  'finance.export',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -202,7 +211,18 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   student: ['notices.view'],
   guardian: ['notices.view', 'discipline.acknowledge'],
-  finance: ['notices.view'],
+  // Does the daily work. Approving a discount or a refund belongs to somebody else.
+  finance: [
+    'notices.view',
+    'finance.view',
+    'finance.configure',
+    'finance.bill',
+    'finance.collect',
+    'finance.adjust',
+    'finance.account',
+    'finance.reconcile',
+    'finance.export',
+  ],
   inventory: ['notices.view'],
   hr: ['notices.view'],
   campus_services: ['notices.view'],

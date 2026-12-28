@@ -24,6 +24,9 @@ const demoOnly = [
   'mrk_exm',
   'qpr_1',
   'go to the park every Friday',
+  'fee_rajarbag',
+  'acc_rajarbag',
+  'usr_jahangir',
   'api/demo/reset',
 ];
 const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(

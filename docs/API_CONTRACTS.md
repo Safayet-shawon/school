@@ -116,6 +116,27 @@ All paths are under `/api/v1`.
 
 Outside of it: `GET /me/examinations` for a teacher, and `GET /me/results` and `/me/children/{studentId}/results` for families.
 
+### Finance
+
+| Path, below `/finance`                                                              | Purpose                                                    |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `GET /overview`, `/options`                                                         | Figures worked out from the records, and choices for forms |
+| `/categories`, `/structures`, each with `/{id}` and `…/status`                      | What the school charges for, and how much each class pays  |
+| `POST /invoice-batches/preview`, `/invoice-batches`                                 | Bill whole classes, after showing every invoice            |
+| `/invoices`, `/invoices/{invoiceId}`, `…/cancellation`                              | Invoices                                                   |
+| `GET /students`, `/students/{studentId}`                                            | The account of a student                                   |
+| `/payments`, `/payments/{paymentId}`, `…/submission`, `…/check`, `…/cancellation`   | The desk, and simulated providers                          |
+| `GET /receipts`, `/receipts/{receiptId}`                                            | Receipts, made only from confirmed payments                |
+| `/concessions`, `…/{concessionId}/decision`, `…/reversal`                           | Discounts, scholarships and corrections                    |
+| `/refunds`, `…/{refundId}/decision`, `…/payout`                                     | Refunds                                                    |
+| `GET /dues`, `/reminders`, `POST /reminders/dispatch`                               | What is owed, and the queue of reminders                   |
+| `/accounts`, `/journals`, `/journals/{journalId}/reversal`                          | Chart of accounts and ledger                               |
+| `/entries`                                                                          | Income and expenses that are not fees                      |
+| `/settlements`, `/exceptions`, `/exceptions/{exceptionId}/resolution`               | Statements of providers, and what does not fit             |
+| `GET /reports/daily`, `/reports/statement`, `/reports/concessions`, `POST /exports` | Reports and CSV                                            |
+
+Outside of it, for families: `GET /me/fees` for a student, `GET /me/children/{studentId}/fees` for a guardian, and `/me/children/{studentId}/payments` with `/{paymentId}`, `…/submission`, `…/check` and `…/cancellation` for a payment of a guardian.
+
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
 
 ### Student and guardian portals
@@ -350,9 +371,57 @@ Paper       draft → in review → approved → locked     (a revision begins a
 - **Every request is checked again**, also a repeated one. After a link is revoked, sending the same request with the same key is refused.
 - **Nothing early.** Drafts of schedules, unpublished results and seats, and cards that were not issued are left out, and nothing says that they exist.
 - **Dates for the staff**, such as "question papers due" (`important_date`), are left out of `/me/calendar`, `/me/school-day` and `/me/students/{studentId}/routine`. Staff calendars keep them.
+- **Notes about a child**, such as a result, a receipt, a refund or a fee reminder, are addressed to a guardian and a child. `GET /notifications` leaves them out as soon as the link is not in force.
 - **One figure.** Percentages come from the same functions the staff pages use.
 - **Sending twice** with one `Idempotency-Key` makes one request.
 - **The activity history** says that a guardian wrote, never what.
+
+## Finance: the rules
+
+**Money** is a whole number of poisha, in fields that end in `Minor`. 1,500.50 taka is `150050`. No amount is ever a number with a decimal point, in the contract, in the ledger or on the way to the screen.
+
+**An invoice.** `grossMinor` is what the lines add up to. `adjustedMinor` is what approved concessions take off, and `billedMinor = grossMinor − adjustedMinor`. `paidMinor` counts confirmed payments, less what a refund made due again. `dueMinor = billedMinor − paidMinor`. `pendingMinor` is on its way with a provider: it is not paid, and it cannot be paid a second time. The lines of an invoice never change.
+
+| Invoice          | When                                                      |
+| ---------------- | --------------------------------------------------------- |
+| `unpaid`         | Nothing is paid, and the due date has not passed          |
+| `partially_paid` | Something is paid, and the due date has not passed        |
+| `overdue`        | Something is due, and the due date has passed             |
+| `paid`           | Nothing is due                                            |
+| `cancelled`      | Taken back before anything was paid. It stays in the list |
+
+```
+Payment     initiated → pending → confirmed | failed       refunded: confirmed, and all of it paid back
+Concession  requested → approved | rejected                approved → reversed
+Refund      requested → approved → paid | rejected
+```
+
+Every other step answers 409. States of invoices are worked out and never saved.
+
+- **Confirmation.** Cash at the desk is confirmed at once. Every other payment is confirmed only by an answer that is checked against the provider's own record: the same payment, the same amount. No request of a browser can say "paid", and coming back to a page changes nothing.
+- **A second confirmation** of the same transaction is written down and ignored. **Another amount** confirms nothing and becomes an exception for the office. **No answer** leaves the payment `pending` until it is checked again.
+- **Allocation.** A payment fills the chosen invoices by due date, the oldest first, then by number. The page shows the result before anything is sent. More than is due answers 422.
+- **One receipt** belongs to one confirmed payment, with a number of its own. It keeps saying what it said; `refundedMinor` is added beside it.
+- **Billing.** One student is billed once for a category and period. A batch leaves out who already has the invoice and says how many. Concessions for a category apply to new invoices only.
+- **Concessions** never take off more than is still due. Reversing one makes the amount due again.
+- **Refunds** belong to a confirmed payment, and together never exceed it, waiting ones included. `due_again` makes the invoice due again. `written_off` lowers what was billed, so the family owes nothing more; it appears as `refund_write_off` among the adjustments. The money leaves with the payout, not with the approval.
+- **Four eyes.** Whoever asked for a concession or a refund never decides about it, whatever their role.
+- **Ledger.** Fees are income on the day they are billed. Every entry balances, and none is changed or removed. Entries and postings by hand can be reversed once, with a second entry. Everything else is put right where it began, for example with a refund.
+- **Settlements** compare a provider's statement with the payments: matched, mismatched, twice, unconfirmed or unknown. Only matched money moves to the bank account. The rest waits as an exception until a person settles it with a note.
+- **Sending again** with the same `submissionKey` and content finds the first record, writes no second receipt or entry, and shows it only to somebody who may still see it. The same key with other content answers 409. Changes also name the `version`.
+- **A refusal saves nothing.** Every check comes before the first change.
+
+**For families.** `/me/fees` and `/me/children/{studentId}/fees` return the same shape:
+
+| Field                                                  | Meaning                                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------- |
+| `studentId`, `student`, `currency`, `asOf`             | The student whose record it is, `BDT`, and the day it was worked out |
+| `billedMinor`, `paidMinor`, `dueMinor`, `overdueMinor` | Sums of the invoices below. Cancelled ones do not count              |
+| `pendingMinor`                                         | On its way with a provider                                           |
+| `invoices`                                             | The same invoices and IDs as in the office, without staff notes      |
+| `receipts`                                             | Confirmed payments only, with the IDs and numbers of the office      |
+| `payments`                                             | Only online payments the reader started. Empty for students          |
+| `canPay`                                               | True for a guardian with a verified link. Students only read         |
 
 ## Imports
 

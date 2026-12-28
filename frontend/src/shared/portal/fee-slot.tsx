@@ -1,29 +1,46 @@
 'use client';
 
-import { ReceiptText } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Card, CardHeader } from '@/design-system/components/card';
+import { Button } from '@/design-system/components/button';
+import { Link } from '@/i18n/navigation';
+import { FeeSummary, feesPath } from '@/shared/finance/family-fees';
+import { useFamilyFees } from '@/shared/finance/queries';
+import { useMoney } from '@/shared/finance/use-money';
+import { PortalCard } from './cards';
+import { useWho } from './who';
 
 /**
- * The place for the fee summary, which Phase 08 fills. Until then it says that there is nothing
- * to read yet. It asks no API, knows no amount and links to no page.
- *
- * Phase 08 replaces the body with the answer of GET /me/fees or
- * GET /me/children/{studentId}/fees and links to the page of fees.
- * See docs/PHASE_LOG.md.
+ * What is billed, paid and due, for the student or for the child the dashboard is about. The API
+ * checks the link to that child with every reading, and says who may pay.
  */
 export function FeeSlot() {
   const t = useTranslations('Portal.fees');
+  const words = useTranslations('Finance.family');
+  const money = useMoney();
+  const { own, studentId } = useWho();
+  const child = own ? undefined : studentId;
+  const href = feesPath(child);
   return (
-    <Card aria-labelledby="fees-title" data-slot="fee-summary">
-      <CardHeader title={t('title')} titleId="fees-title" />
-      <div className="flex items-start gap-3 border-t border-line px-4 py-4 md:px-6">
-        <ReceiptText className="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden />
-        <div>
-          <p className="font-semibold">{t('notYet')}</p>
-          <p className="text-label text-ink-secondary">{t('notYetBody')}</p>
+    <PortalCard title={t('title')} href={href} query={useFamilyFees(child)}>
+      {(fees) => (
+        <div className="grid gap-3 border-t border-line px-4 py-4 md:px-6">
+          <FeeSummary fees={fees} narrow />
+          {fees.pendingMinor > 0 ? (
+            <p className="text-label text-ink-secondary">
+              {words('pending', { amount: money(fees.pendingMinor) })}
+            </p>
+          ) : null}
+          {fees.canPay && fees.dueMinor > fees.pendingMinor ? (
+            <Button asChild variant="secondary" className="w-full sm:w-fit">
+              <Link href={`${href}/pay`}>
+                <CreditCard aria-hidden />
+                {words('pay')}
+              </Link>
+            </Button>
+          ) : null}
         </div>
-      </div>
-    </Card>
+      )}
+    </PortalCard>
   );
 }

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { choose, dialog, main, openAs } from './discipline-journey';
 import { step } from './examinations-journey';
+import { family, providerAnswers, startPayment } from './finance-journey';
 import { answerOf, openReady, ownRecords, setDemo, signInAs } from './helpers';
 import { guardianJourney, rakib, stranger, studentJourney, tahmid } from './portal-journey';
 
@@ -49,7 +50,7 @@ test('an admit card appears once the office issues it, and only for its student'
 test('no address opens the pages of a child who is not linked', async ({ page, context }) => {
   test.setTimeout(120_000);
   await signInAs(context, 'usr_shirin');
-  for (const part of ['', '/routine', '/attendance', '/results', '/support', '/reports']) {
+  for (const part of ['', '/routine', '/attendance', '/results', '/support', '/reports', '/fees']) {
     await page.goto(`/en/guardian/children/${stranger}${part}`);
     await expect(main(page)).toContainText(/not available/i);
     await expect(main(page)).not.toContainText(/Anika|Ahmed|STU-/);
@@ -88,6 +89,40 @@ test('a link that ends closes the child at once, also in an open page', async ({
   await page.goto(`${child}/attendance`);
   await expect(main(page)).toContainText(/not available/i);
   await expect(main(page)).not.toContainText('How this is counted');
+});
+
+test('a revoked link takes the fees and the notes about money with it', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(150_000);
+  await ownRecords(page);
+  await openAs(page, 'usr_shirin', `${child}/fees/pay`);
+  const open = (await family(page)).invoices.find((row) => row.dueMinor > row.pendingMinor)!;
+  await startPayment(page, open, '100');
+  await providerAnswers(page, 'Payment confirmed');
+  await expect(main(page).getByText('Payment confirmed', { exact: true })).toBeVisible();
+  await openReady(page, '/en/guardian/notifications');
+  const note = main(page).getByRole('link', { name: /Payment received/ });
+  await expect(note).toHaveAttribute('href', `${child}/fees`);
+  await note.click();
+  await expect(page).toHaveURL(`${child}/fees`);
+
+  await signInAs(context, 'usr_farhana');
+  await openReady(page, `/en/admin/students/${tahmid}?tab=guardians`);
+  await page.getByRole('button', { name: 'End access' }).first().click();
+  await dialog(page).getByRole('radio', { name: 'Wrong person' }).click();
+  await dialog(page).getByLabel('Explain').fill('Papers belong to another family');
+  await dialog(page).getByRole('button', { name: 'End access' }).click();
+  await expect(dialog(page)).toBeHidden();
+
+  await openAs(page, 'usr_shirin', '/en/guardian/notifications');
+  await expect(main(page).getByRole('link', { name: /Payment received/ })).toHaveCount(0);
+  const { body } = await answerOf<{ kind: string }[]>(page, '/notifications');
+  expect(body.filter(({ kind }) => kind === 'finance')).toEqual([]);
+  expect((await answerOf(page, `/me/children/${tahmid}/fees`)).status).toBe(404);
+  await page.goto(`${child}/fees`);
+  await expect(main(page)).toContainText(/not available/i);
 });
 
 test('another person in the same tab sees nothing of the last one', async ({ page, context }) => {

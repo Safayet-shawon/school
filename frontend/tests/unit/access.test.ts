@@ -8,7 +8,7 @@ import { accountsAt, sessionAt, suspendedAt } from '@/mocks/fixtures/accounts';
 import { institutions } from '@/mocks/fixtures/institutions';
 import { contextKey } from '@/platform/access/context';
 import { canEverywhere, canOnPlatform, reachesShift } from '@/platform/access/permissions';
-import { navItemsFor, pathForTarget } from '@/platform/navigation/nav-items';
+import { navItemsFor, pathForNotification, pathForTarget } from '@/platform/navigation/nav-items';
 import {
   workspaceBySlug,
   workspaceOfRole,
@@ -207,6 +207,7 @@ describe('navigation', () => {
       'exam_approvals',
       'exam_results',
       'exam_corrections',
+      'finance_approvals',
       'academics',
       'timetables',
       'routines',
@@ -256,6 +257,7 @@ describe('navigation', () => {
     expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual([
       'overview',
       'record',
+      'own_fees',
       'own_notifications',
       'notices',
       'own_calendar',
@@ -289,6 +291,15 @@ describe('navigation', () => {
       '/admin/admission/applications',
     );
     expect(pathForTarget('guardian_links', own[0]!, own, principal)).toBe('/admin/guardians');
+  });
+
+  it('opens a note about fees at the fees of that child', () => {
+    const shirin = at('rajarbag', 'usr_shirin');
+    const own = workspacesFor(shirin);
+    const open = (studentId?: string) =>
+      pathForNotification({ kind: 'finance', target: 'children', studentId }, own[0]!, own, shirin);
+    expect(open('std_rajarbag_s001')).toBe('/guardian/children/std_rajarbag_s001/fees');
+    expect(open()).toBe('/guardian/children');
   });
 });
 

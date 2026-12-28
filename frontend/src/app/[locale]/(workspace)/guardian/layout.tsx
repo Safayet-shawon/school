@@ -5,7 +5,7 @@ import { WorkspaceLayout } from '@/shared/shell/workspace-layout';
 
 /** The pages about linked children, with only the words they use. */
 export default async function GuardianLayout({ children }: { children: ReactNode }) {
-  const { Records, Own, Portal, Planning, Teaching, Discipline, Examinations, Admin } =
+  const { Records, Own, Portal, Planning, Teaching, Discipline, Examinations, Finance, Admin } =
     await getMessages();
   return (
     <WorkspaceLayout slug="guardian">
@@ -26,6 +26,8 @@ export default async function GuardianLayout({ children }: { children: ReactNode
           },
           Discipline,
           Examinations: { results: Examinations.results },
+          // For the summary on the first page. The pages of fees bring the rest.
+          Finance: { family: Finance.family },
           Admin: { errors: Admin.errors },
         }}
       >

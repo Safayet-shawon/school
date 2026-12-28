@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.9.0
+  version: 0.10.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06 and 07 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07 and 08 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -6181,8 +6181,1648 @@ paths:
                   $ref: '#/components/schemas/OwnExamResult'
         default:
           $ref: '#/components/responses/Problem'
-  # Phase 07: student and guardian portals. GET /me/fees and GET /me/children/{studentId}/fees are
-  # reserved for Phase 08 and are not part of this contract yet.
+  /finance/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getFinanceOverview
+      summary: Totals, trend and work waiting, counted from the records
+      parameters:
+        - name: yearId
+          in: query
+          schema:
+            type: string
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        - name: campusId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/options:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getFinanceOptions
+      summary: The years, classes and fee categories to choose from
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceOptions'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/categories:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listFeeCategories
+      summary: Fee categories
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeeCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createFeeCategory
+      summary: Add a fee category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeCategoryInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateFeeCategory
+      summary: Change a fee category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeCategoryUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/categories/{categoryId}/status:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: setFeeCategoryStatus
+      summary: Archive or restore a fee category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeCategoryStatusInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/structures:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listFeeStructures
+      summary: Fee structures of a year
+      parameters:
+        - name: yearId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/FeeStructureStatus'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeeStructure'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createFeeStructure
+      summary: Add a fee structure as a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeStructure'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/structures/{structureId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: structureId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateFeeStructure
+      summary: Change a draft
+      description: An active structure is archived and replaced, so that what was billed with it stays explained.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeStructure'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/structures/{structureId}/status:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: structureId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: setFeeStructureStatus
+      summary: Activate or archive a fee structure
+      description: Two active structures can never ask the same student for the same category.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureStatusInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeStructure'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/invoice-batches/preview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: previewInvoiceBatch
+      summary: What a batch would issue, without saving anything
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceBatchPlan'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceBatchPreview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/invoice-batches:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createInvoiceBatch
+      summary: Issue invoices for one or more classes
+      description: A student who already has a charge for the same category and period is skipped and named.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceBatchInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceBatch'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/invoices:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listInvoices
+      summary: Invoices, with totals over everything that matches
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - unpaid
+              - partially_paid
+              - paid
+              - overdue
+              - cancelled
+        - name: yearId
+          in: query
+          schema:
+            type: string
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        - name: campusId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoicePage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createInvoice
+      summary: Issue one invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/invoices/{invoiceId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getInvoice
+      summary: One invoice with lines, adjustments and payments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/invoices/{invoiceId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelInvoice
+      summary: Withdraw an invoice nothing was paid on
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/students:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: searchFinanceStudents
+      summary: Find a student account by ID or name
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceAccountPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/students/{studentId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getStudentAccount
+      summary: The account of one student
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyFees'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/payments:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPayments
+      summary: Payments, with totals over everything that matches
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - name: method
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentMethod'
+        - name: channel
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentChannel'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: yearId
+          in: query
+          schema:
+            type: string
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        - name: campusId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: collectPayment
+      summary: Take a payment at the desk
+      description: 'Cash is confirmed at once and gets a receipt. Every other method starts as `initiated` and is confirmed only by the provider.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/payments/{paymentId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPayment
+      summary: One payment with its history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/payments/{paymentId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitPayment
+      summary: Hand a payment to the demonstration provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentHandOver'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/payments/{paymentId}/check:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: checkPayment
+      summary: Ask the provider about a payment without an answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/payments/{paymentId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelPayment
+      summary: Give up a payment that was not handed to the provider yet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/receipts:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listReceipts
+      summary: Receipts
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/receipts/{receiptId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: receiptId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getReceipt
+      summary: One receipt
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/concessions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listConcessions
+      summary: Discounts, scholarships and corrections
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ConcessionStatus'
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/ConcessionKind'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConcessionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestConcession
+      summary: Ask for a discount, a scholarship or a correction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConcessionInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Concession'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/concessions/{concessionId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: concessionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideConcession
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Concession'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/concessions/{concessionId}/reversal:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: concessionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reverseConcession
+      summary: Take an approved concession back, with a reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Concession'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/refunds:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listRefunds
+      summary: Refunds
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RefundStatus'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestRefund
+      summary: Ask for a refund of a confirmed payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/refunds/{refundId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideRefund
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/refunds/{refundId}/payout:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: payRefund
+      summary: Hand an approved refund out and write it to the ledger
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/dues:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listDues
+      summary: Students with something to pay, and for how long
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: overdue
+          in: query
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        - name: campusId
+          in: query
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuesPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/reminders:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listReminders
+      summary: The reminder queue and what was sent
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ReminderStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReminderPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: queueReminders
+      summary: Put reminders in the queue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReminderResult'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/reminders/dispatch:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: sendReminders
+      summary: Send the queue as notifications inside the system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderDispatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReminderResult'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/accounts:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listLedgerAccounts
+      summary: Chart of accounts with balances
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerAccountList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createLedgerAccount
+      summary: Add an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerAccountInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerAccount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/entries:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listMoneyEntries
+      summary: Income and expenses beside fees
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - income
+              - expense
+        - name: accountId
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoneyEntryPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createMoneyEntry
+      summary: Write down an income or an expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoneyEntryInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoneyEntry'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/journals:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listJournals
+      summary: The ledger, newest first
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          schema:
+            type: string
+        - name: source
+          in: query
+          schema:
+            $ref: '#/components/schemas/LedgerSource'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createJournal
+      summary: Post a balanced entry by hand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JournalInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalEntry'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/journals/{journalId}/reversal:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: journalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reverseJournal
+      summary: Turn a posted entry round with a second one
+      description: Entries of invoices, payments, concessions and refunds have their own way back and are refused here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JournalReversal'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalEntry'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/settlements:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listSettlements
+      summary: Settlements that were compared
+      parameters:
+        - name: provider
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentProvider'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: runSettlement
+      summary: Fetch the statement of a demonstration provider and compare it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettlementInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/exceptions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listFinanceExceptions
+      summary: Transactions that do not fit
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ExceptionStatus'
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/ExceptionKind'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceExceptionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/exceptions/{exceptionId}/resolution:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: exceptionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: resolveFinanceException
+      summary: Settle an exception with a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExceptionResolution'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceException'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/reports/daily:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getDailyCollection
+      summary: Collection of one day
+      parameters:
+        - name: 'on'
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyCollection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/reports/statement:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getIncomeStatement
+      summary: Income and expenses of a month or a year
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncomeStatement'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/reports/concessions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getConcessionReport
+      summary: Adjustments and refunds between two days
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConcessionReport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /finance/exports:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createFinanceExport
+      summary: The rows of a report for a file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceExportInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceExport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/fees:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getOwnFees
+      summary: Fees of the signed-in student
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyFees'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/fees:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getChildFees
+      summary: Fees of a child, for a guardian whose link is verified
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyFees'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/payments:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: startChildPayment
+      summary: Start a demonstration payment for a child
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnlinePaymentInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/payments/{paymentId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getChildPayment
+      summary: A payment this guardian started
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/payments/{paymentId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitChildPayment
+      summary: Hand the payment to the demonstration provider
+      description: Coming back from a provider is no proof of anything. Only a verified answer of the provider confirms a payment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentHandOver'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/payments/{paymentId}/check:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: checkChildPayment
+      summary: Ask the provider again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/payments/{paymentId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelChildPayment
+      summary: Give up a payment that was not handed over yet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payment-callbacks/{provider}:
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/PaymentProvider'
+    post:
+      operationId: receivePaymentCallback
+      summary: The answer of a demonstration provider
+      description: Called by the provider, not by a browser. The transaction is verified with the provider before anything is changed. The same answer twice changes nothing the second time. Another amount than expected is held for the school to look at.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCallback'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderCallbackAnswer'
+        default:
+          $ref: '#/components/responses/Problem'
+  # Phase 07: student and guardian portals. The fees of a family are
+  # with Phase 08.
   /me/school-day:
     parameters:
       - { $ref: '#/components/parameters/ExpectedContext' }
@@ -6579,6 +8219,15 @@ components:
           questions.manage,
           papers.manage,
           papers.review,
+          finance.view,
+          finance.configure,
+          finance.bill,
+          finance.collect,
+          finance.adjust,
+          finance.approve,
+          finance.account,
+          finance.reconcile,
+          finance.export,
         ]
     PlatformPermission:
       type: string
@@ -6967,6 +8616,7 @@ components:
                 timetable,
                 discipline,
                 examination,
+                finance,
                 guardian_request,
               ],
           }
@@ -6999,6 +8649,9 @@ components:
                 exam_papers,
                 own_exams,
                 record,
+                finance_approvals,
+                finance_requests,
+                finance_reconciliation,
                 own_requests,
               ],
           }
@@ -7137,6 +8790,20 @@ components:
             admit_card,
             exam_question,
             question_paper,
+            fee_category,
+            fee_structure,
+            invoice_batch,
+            invoice,
+            payment,
+            concession,
+            refund,
+            fee_reminder,
+            ledger_account,
+            money_entry,
+            journal_entry,
+            settlement,
+            finance_exception,
+            finance_export,
             guardian_request,
           ],
       }
@@ -15774,6 +17441,2765 @@ components:
                       type:
                         - string
                         - 'null'
+    Minor:
+      type: integer
+      minimum: 0
+      description: An amount of BDT in poisha. 100 poisha are one taka. Never a fraction and never a decimal number.
+    SignedMinor:
+      type: integer
+      description: An amount of BDT in poisha that can be below zero, such as a net result
+    PositiveMinor:
+      type: integer
+      minimum: 1
+      maximum: 100000000000
+      description: An amount of BDT in poisha that somebody enters. Zero and less are refused.
+    Currency:
+      type: string
+      enum:
+        - BDT
+    FeeCategoryKind:
+      type: string
+      enum:
+        - admission
+        - tuition
+        - examination
+        - other
+    FeeCategoryStatus:
+      type: string
+      enum:
+        - active
+        - archived
+    BillingSchedule:
+      type: string
+      enum:
+        - monthly
+        - term
+        - once
+    FeeStructureStatus:
+      type: string
+      enum:
+        - draft
+        - active
+        - archived
+    InvoiceStatus:
+      type: string
+      description: 'Worked out, never set by hand. `unpaid`: nothing paid and not past the due date. `partially_paid`: something paid, something still due, not past the due date. `paid`: nothing is due any more. `overdue`: something is due and the due date has passed, whether or not a part was paid. `cancelled`: withdrawn with a reason; it asks for nothing and stays on record.'
+      enum:
+        - unpaid
+        - partially_paid
+        - paid
+        - overdue
+        - cancelled
+    PaymentStatus:
+      type: string
+      description: '`initiated`: written down, not handed to the provider yet. `pending`: with the provider, no verified answer yet. `confirmed`: the money is there, and only now a receipt exists. Cash is confirmed by the cashier, everything else only by a verified answer of the provider. `failed`: final, nothing was collected; paying again is a new payment. `refunded`: all of a confirmed payment went back. After a partial refund it stays `confirmed` and `refundedMinor` names the part.'
+      enum:
+        - initiated
+        - pending
+        - confirmed
+        - failed
+        - refunded
+    PaymentMethod:
+      type: string
+      enum:
+        - cash
+        - bkash
+        - nagad
+        - bank
+    PaymentProvider:
+      type: string
+      description: Demonstration adapters. None of them reaches a real provider.
+      enum:
+        - bkash
+        - nagad
+        - bank
+    PaymentChannel:
+      type: string
+      enum:
+        - desk
+        - online
+    PaymentFailure:
+      type: string
+      enum:
+        - declined
+        - cancelled
+        - amount_mismatch
+    MockScenario:
+      type: string
+      description: What the demonstration provider does next. Exists only for the demonstration.
+      enum:
+        - success
+        - failure
+        - timeout
+        - duplicate
+        - mismatch
+    ConcessionKind:
+      type: string
+      enum:
+        - discount
+        - scholarship
+        - correction
+    ConcessionScope:
+      type: string
+      enum:
+        - invoice
+        - category
+    ConcessionStatus:
+      type: string
+      enum:
+        - requested
+        - approved
+        - rejected
+        - reversed
+    RefundStatus:
+      type: string
+      enum:
+        - requested
+        - approved
+        - rejected
+        - paid
+    RefundTreatment:
+      type: string
+      description: '`due_again`: the money goes back and the invoice asks for it again. `written_off`: the money goes back and the school gives up the claim, so an adjustment of the same amount is written with it and nothing new is due.'
+      enum:
+        - due_again
+        - written_off
+    AccountType:
+      type: string
+      enum:
+        - asset
+        - liability
+        - equity
+        - income
+        - expense
+    MoneyKind:
+      type: string
+      description: Where money is kept. Clearing holds what a provider has confirmed and not yet settled.
+      enum:
+        - cash
+        - bank
+        - clearing
+    LedgerSource:
+      type: string
+      description: 'What a journal entry was written for. `supplier_payment` and `payroll` are kept for Phase 09 and Phase 10, and nothing writes them yet.'
+      enum:
+        - opening
+        - invoice
+        - invoice_cancellation
+        - concession
+        - concession_reversal
+        - payment
+        - refund
+        - settlement
+        - entry
+        - manual
+        - reversal
+        - supplier_payment
+        - payroll
+    ExceptionKind:
+      type: string
+      enum:
+        - missing_confirmation
+        - missing_settlement
+        - duplicate_confirmation
+        - amount_mismatch
+        - unknown_transaction
+    ExceptionStatus:
+      type: string
+      enum:
+        - open
+        - resolved
+    ExceptionAction:
+      type: string
+      enum:
+        - confirm_payment
+        - fail_payment
+        - note_only
+    ReminderStatus:
+      type: string
+      enum:
+        - queued
+        - sent
+    FinanceStudent:
+      type: object
+      description: A student as the student directory knows them. Finance keeps no second identity.
+      required:
+        - id
+        - name
+        - institutionalId
+        - status
+        - placement
+        - roll
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        institutionalId:
+          type: string
+        status:
+          $ref: '#/components/schemas/StudentStatus'
+        placement:
+          oneOf:
+            - $ref: '#/components/schemas/Placement'
+            - type: 'null'
+        roll:
+          type:
+            - integer
+            - 'null'
+    FinanceCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    FinanceReasonCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    FinanceDecision:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - decision
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        note:
+          type: string
+          maxLength: 500
+    FeeCategoryInput:
+      type: object
+      required:
+        - name
+        - code
+        - kind
+        - incomeAccountId
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+        kind:
+          $ref: '#/components/schemas/FeeCategoryKind'
+        incomeAccountId:
+          type: string
+    FeeCategoryUpdate:
+      allOf:
+        - $ref: '#/components/schemas/FeeCategoryInput'
+        - type: object
+          required:
+            - version
+          properties:
+            version:
+              type: integer
+    FeeCategory:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - code
+        - kind
+        - incomeAccount
+        - status
+        - uses
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        code:
+          type: string
+        kind:
+          $ref: '#/components/schemas/FeeCategoryKind'
+        incomeAccount:
+          $ref: '#/components/schemas/NamedRef'
+        status:
+          $ref: '#/components/schemas/FeeCategoryStatus'
+        uses:
+          type: integer
+    FeeCategoryStatusInput:
+      type: object
+      required:
+        - version
+        - status
+      properties:
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/FeeCategoryStatus'
+    FeeStructureItemInput:
+      type: object
+      required:
+        - categoryId
+        - amountMinor
+        - schedule
+        - dueDay
+      properties:
+        categoryId:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        schedule:
+          $ref: '#/components/schemas/BillingSchedule'
+        dueDay:
+          type: integer
+          minimum: 1
+          maximum: 28
+    FeeStructureInput:
+      type: object
+      required:
+        - name
+        - yearId
+        - classId
+        - campusId
+        - groupId
+        - items
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        yearId:
+          type: string
+        classId:
+          type: string
+        campusId:
+          type:
+            - string
+            - 'null'
+        groupId:
+          type:
+            - string
+            - 'null'
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/FeeStructureItemInput'
+    FeeStructureUpdate:
+      allOf:
+        - $ref: '#/components/schemas/FeeStructureInput'
+        - type: object
+          required:
+            - version
+          properties:
+            version:
+              type: integer
+    FeeStructureItem:
+      type: object
+      required:
+        - category
+        - kind
+        - amountMinor
+        - schedule
+        - dueDay
+      properties:
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        kind:
+          $ref: '#/components/schemas/FeeCategoryKind'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        schedule:
+          $ref: '#/components/schemas/BillingSchedule'
+        dueDay:
+          type: integer
+    FeeStructure:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - year
+        - class
+        - campus
+        - group
+        - status
+        - items
+        - yearlyMinor
+        - students
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        year:
+          $ref: '#/components/schemas/NamedRef'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        campus:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        group:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/FeeStructureStatus'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeStructureItem'
+        yearlyMinor:
+          $ref: '#/components/schemas/Minor'
+        students:
+          type: integer
+    FeeStructureStatusInput:
+      type: object
+      required:
+        - version
+        - status
+      properties:
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/FeeStructureStatus'
+    BillingPeriodInput:
+      type: object
+      description: A month for monthly fees, a term for term fees, and neither for fees that are due once a year
+      required:
+        - schedule
+        - month
+        - termId
+      properties:
+        schedule:
+          $ref: '#/components/schemas/BillingSchedule'
+        month:
+          type:
+            - string
+            - 'null'
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        termId:
+          type:
+            - string
+            - 'null'
+    BillingPeriod:
+      type: object
+      required:
+        - schedule
+        - month
+        - termId
+        - name
+      properties:
+        schedule:
+          $ref: '#/components/schemas/BillingSchedule'
+        month:
+          type:
+            - string
+            - 'null'
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        termId:
+          type:
+            - string
+            - 'null'
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+    InvoiceBatchPlan:
+      type: object
+      required:
+        - yearId
+        - classIds
+        - sectionId
+        - categoryIds
+        - period
+        - dueOn
+      properties:
+        yearId:
+          type: string
+        classIds:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+        sectionId:
+          type:
+            - string
+            - 'null'
+        categoryIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+        period:
+          $ref: '#/components/schemas/BillingPeriodInput'
+        dueOn:
+          type: string
+          format: date
+    InvoiceBatchInput:
+      type: object
+      required:
+        - yearId
+        - classIds
+        - sectionId
+        - categoryIds
+        - period
+        - dueOn
+        - submissionKey
+      properties:
+        yearId:
+          type: string
+        classIds:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+        sectionId:
+          type:
+            - string
+            - 'null'
+        categoryIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+        period:
+          $ref: '#/components/schemas/BillingPeriodInput'
+        dueOn:
+          type: string
+          format: date
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    InvoiceBatchLine:
+      type: object
+      required:
+        - student
+        - grossMinor
+        - adjustedMinor
+        - billedMinor
+      properties:
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        adjustedMinor:
+          $ref: '#/components/schemas/Minor'
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+    InvoiceBatchSkip:
+      type: object
+      required:
+        - student
+        - reason
+      properties:
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        reason:
+          type: string
+          enum:
+            - already_billed
+            - no_structure
+            - not_applicable
+    InvoiceBatchPreview:
+      type: object
+      description: What a batch would issue. Nothing is saved.
+      required:
+        - ready
+        - skipped
+        - grossMinor
+        - adjustedMinor
+        - billedMinor
+      properties:
+        ready:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceBatchLine'
+        skipped:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceBatchSkip'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        adjustedMinor:
+          $ref: '#/components/schemas/Minor'
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+    InvoiceBatch:
+      type: object
+      required:
+        - id
+        - created
+        - skipped
+        - billedMinor
+        - invoiceIds
+      properties:
+        id:
+          type: string
+        created:
+          type: integer
+        skipped:
+          type: integer
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        invoiceIds:
+          type: array
+          items:
+            type: string
+    InvoiceLineInput:
+      type: object
+      required:
+        - categoryId
+        - amountMinor
+        - note
+      properties:
+        categoryId:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        note:
+          type: string
+          maxLength: 120
+    InvoiceInput:
+      type: object
+      required:
+        - studentId
+        - yearId
+        - period
+        - lines
+        - dueOn
+        - submissionKey
+      properties:
+        studentId:
+          type: string
+        yearId:
+          type: string
+        period:
+          $ref: '#/components/schemas/BillingPeriodInput'
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/InvoiceLineInput'
+        dueOn:
+          type: string
+          format: date
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    InvoiceLine:
+      type: object
+      required:
+        - id
+        - category
+        - kind
+        - note
+        - amountMinor
+        - adjustedMinor
+        - paidMinor
+      properties:
+        id:
+          type: string
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        kind:
+          $ref: '#/components/schemas/FeeCategoryKind'
+        note:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        adjustedMinor:
+          $ref: '#/components/schemas/Minor'
+        paidMinor:
+          $ref: '#/components/schemas/Minor'
+    InvoiceAdjustment:
+      type: object
+      description: An approved change of what an invoice asks for. It stands beside the amount that was billed and never replaces it. A reversal keeps the line and marks it.
+      required:
+        - id
+        - kind
+        - amountMinor
+        - reason
+        - at
+        - reversed
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - discount
+            - scholarship
+            - correction
+            - refund_write_off
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        reason:
+          type: string
+        at:
+          type: string
+          format: date-time
+        reversed:
+          type: boolean
+    InvoicePayment:
+      type: object
+      required:
+        - paymentId
+        - receiptId
+        - receiptNumber
+        - method
+        - at
+        - amountMinor
+        - refundedMinor
+      properties:
+        paymentId:
+          type: string
+        receiptId:
+          type: string
+        receiptNumber:
+          type: string
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        at:
+          type: string
+          format: date-time
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+    InvoiceSummary:
+      type: object
+      description: '`billedMinor` is `grossMinor` less `adjustedMinor`. `paidMinor` counts confirmed payments less what was refunded. `dueMinor` is `billedMinor` less `paidMinor`, always. `pendingMinor` is with a provider and counts as neither paid nor free to pay again.'
+      required:
+        - id
+        - version
+        - number
+        - student
+        - year
+        - period
+        - categories
+        - issuedOn
+        - dueOn
+        - status
+        - grossMinor
+        - adjustedMinor
+        - billedMinor
+        - paidMinor
+        - dueMinor
+        - pendingMinor
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        year:
+          $ref: '#/components/schemas/NamedRef'
+        period:
+          $ref: '#/components/schemas/BillingPeriod'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        issuedOn:
+          type: string
+          format: date
+        dueOn:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        adjustedMinor:
+          $ref: '#/components/schemas/Minor'
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        paidMinor:
+          $ref: '#/components/schemas/Minor'
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        pendingMinor:
+          $ref: '#/components/schemas/Minor'
+    Invoice:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - student
+        - year
+        - period
+        - categories
+        - issuedOn
+        - dueOn
+        - status
+        - grossMinor
+        - adjustedMinor
+        - billedMinor
+        - paidMinor
+        - dueMinor
+        - pendingMinor
+        - lines
+        - adjustments
+        - payments
+        - issuedBy
+        - cancelledReason
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        year:
+          $ref: '#/components/schemas/NamedRef'
+        period:
+          $ref: '#/components/schemas/BillingPeriod'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        issuedOn:
+          type: string
+          format: date
+        dueOn:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        adjustedMinor:
+          $ref: '#/components/schemas/Minor'
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        paidMinor:
+          $ref: '#/components/schemas/Minor'
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        pendingMinor:
+          $ref: '#/components/schemas/Minor'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLine'
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceAdjustment'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoicePayment'
+        issuedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        cancelledReason:
+          type:
+            - string
+            - 'null'
+    InvoiceTotals:
+      type: object
+      required:
+        - count
+        - billedMinor
+        - paidMinor
+        - dueMinor
+        - overdueMinor
+      properties:
+        count:
+          type: integer
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        paidMinor:
+          $ref: '#/components/schemas/Minor'
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+    InvoicePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          $ref: '#/components/schemas/InvoiceTotals'
+    FinanceAccountSummary:
+      type: object
+      description: One student account
+      required:
+        - student
+        - billedMinor
+        - paidMinor
+        - dueMinor
+        - overdueMinor
+        - openInvoices
+      properties:
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        paidMinor:
+          $ref: '#/components/schemas/Minor'
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+        openInvoices:
+          type: integer
+    FinanceAccountPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceAccountSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    PaymentAllocation:
+      type: object
+      required:
+        - invoiceId
+        - invoiceNumber
+        - period
+        - amountMinor
+        - refundedMinor
+      properties:
+        invoiceId:
+          type: string
+        invoiceNumber:
+          type: string
+        period:
+          $ref: '#/components/schemas/BillingPeriod'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+    PaymentEvent:
+      type: object
+      required:
+        - at
+        - kind
+      properties:
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum:
+            - initiated
+            - submitted
+            - confirmed
+            - failed
+            - no_answer
+            - duplicate_ignored
+            - amount_held
+            - refunded
+    CollectionInput:
+      type: object
+      description: 'The amount is spread over the chosen invoices by one fixed rule: the oldest due date first, then the invoice number. It can never be more than they still ask for.'
+      required:
+        - studentId
+        - invoiceIds
+        - amountMinor
+        - method
+        - payerName
+        - note
+        - submissionKey
+      properties:
+        studentId:
+          type: string
+        invoiceIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        payerName:
+          type: string
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    OnlinePaymentInput:
+      type: object
+      description: Spread over the chosen invoices like a payment at the desk. No number, PIN or password of an account is ever asked for.
+      required:
+        - invoiceIds
+        - amountMinor
+        - provider
+        - submissionKey
+      properties:
+        invoiceIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PaymentHandOver:
+      type: object
+      description: Hands a payment to the demonstration provider and says how it will behave. A real provider would have no such field.
+      required:
+        - version
+        - submissionKey
+        - scenario
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        scenario:
+          $ref: '#/components/schemas/MockScenario'
+    Payment:
+      type: object
+      required:
+        - id
+        - version
+        - reference
+        - student
+        - channel
+        - method
+        - status
+        - amountMinor
+        - refundedMinor
+        - refundableMinor
+        - failure
+        - startedAt
+        - confirmedAt
+        - payerName
+        - note
+        - providerReference
+        - receiptId
+        - receiptNumber
+        - collectedBy
+        - simulated
+        - allocations
+        - events
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        reference:
+          type: string
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        channel:
+          $ref: '#/components/schemas/PaymentChannel'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+        refundableMinor:
+          $ref: '#/components/schemas/Minor'
+        failure:
+          oneOf:
+            - $ref: '#/components/schemas/PaymentFailure'
+            - type: 'null'
+        startedAt:
+          type: string
+          format: date-time
+        confirmedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        payerName:
+          type: string
+        note:
+          type: string
+        providerReference:
+          type:
+            - string
+            - 'null'
+        receiptId:
+          type:
+            - string
+            - 'null'
+        receiptNumber:
+          type:
+            - string
+            - 'null'
+        collectedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        simulated:
+          type: boolean
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentAllocation'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentEvent'
+    PaymentTotals:
+      type: object
+      required:
+        - count
+        - confirmedMinor
+        - refundedMinor
+        - netMinor
+      properties:
+        count:
+          type: integer
+        confirmedMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+        netMinor:
+          $ref: '#/components/schemas/Minor'
+    PaymentPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          $ref: '#/components/schemas/PaymentTotals'
+    ReceiptLine:
+      type: object
+      required:
+        - invoiceId
+        - invoiceNumber
+        - period
+        - categories
+        - amountMinor
+        - dueAfterMinor
+      properties:
+        invoiceId:
+          type: string
+        invoiceNumber:
+          type: string
+        period:
+          $ref: '#/components/schemas/BillingPeriod'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        dueAfterMinor:
+          $ref: '#/components/schemas/Minor'
+    Receipt:
+      type: object
+      description: Written once, when a payment is confirmed. A later refund is named beside it and changes none of its lines.
+      required:
+        - id
+        - number
+        - paymentId
+        - paymentReference
+        - student
+        - method
+        - channel
+        - providerReference
+        - issuedAt
+        - payerName
+        - collectedBy
+        - amountMinor
+        - refundedMinor
+        - lines
+        - simulated
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        paymentId:
+          type: string
+        paymentReference:
+          type: string
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        channel:
+          $ref: '#/components/schemas/PaymentChannel'
+        providerReference:
+          type:
+            - string
+            - 'null'
+        issuedAt:
+          type: string
+          format: date-time
+        payerName:
+          type: string
+        collectedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+        simulated:
+          type: boolean
+    ReceiptPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Receipt'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    ProviderCallback:
+      type: object
+      description: 'What a provider reports. The report alone proves nothing: the transaction is looked up with the provider before anything is confirmed.'
+      required:
+        - eventId
+        - transactionId
+        - paymentReference
+        - status
+        - amountMinor
+      properties:
+        eventId:
+          type: string
+          minLength: 8
+          maxLength: 64
+        transactionId:
+          type: string
+        paymentReference:
+          type: string
+        status:
+          type: string
+          enum:
+            - succeeded
+            - failed
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    ProviderCallbackAnswer:
+      type: object
+      required:
+        - outcome
+      properties:
+        outcome:
+          type: string
+          enum:
+            - confirmed
+            - failed
+            - already_processed
+            - held
+    ConcessionInput:
+      type: object
+      description: For one invoice, or for one category of a whole year. Either an amount or a percentage, never both.
+      required:
+        - kind
+        - scope
+        - studentId
+        - invoiceId
+        - categoryId
+        - yearId
+        - amountMinor
+        - percent
+        - reason
+        - submissionKey
+      properties:
+        kind:
+          $ref: '#/components/schemas/ConcessionKind'
+        scope:
+          $ref: '#/components/schemas/ConcessionScope'
+        studentId:
+          type: string
+        invoiceId:
+          type:
+            - string
+            - 'null'
+        categoryId:
+          type:
+            - string
+            - 'null'
+        yearId:
+          type:
+            - string
+            - 'null'
+        amountMinor:
+          oneOf:
+            - $ref: '#/components/schemas/PositiveMinor'
+            - type: 'null'
+        percent:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 100
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    Concession:
+      type: object
+      required:
+        - id
+        - version
+        - reference
+        - kind
+        - status
+        - scope
+        - student
+        - invoiceId
+        - invoiceNumber
+        - category
+        - year
+        - amountMinor
+        - percent
+        - appliedMinor
+        - reason
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        reference:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ConcessionKind'
+        status:
+          $ref: '#/components/schemas/ConcessionStatus'
+        scope:
+          $ref: '#/components/schemas/ConcessionScope'
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        invoiceId:
+          type:
+            - string
+            - 'null'
+        invoiceNumber:
+          type:
+            - string
+            - 'null'
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        year:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        amountMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        percent:
+          type:
+            - integer
+            - 'null'
+        appliedMinor:
+          $ref: '#/components/schemas/Minor'
+        reason:
+          type: string
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+          description: The reader asked for it and can therefore not decide it
+    ConcessionPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Concession'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    RefundInput:
+      type: object
+      required:
+        - paymentId
+        - amountMinor
+        - treatment
+        - reason
+        - submissionKey
+      properties:
+        paymentId:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        treatment:
+          $ref: '#/components/schemas/RefundTreatment'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    Refund:
+      type: object
+      required:
+        - id
+        - version
+        - reference
+        - status
+        - treatment
+        - student
+        - paymentId
+        - paymentReference
+        - receiptNumber
+        - method
+        - amountMinor
+        - reason
+        - paidAt
+        - paidBy
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        reference:
+          type: string
+        status:
+          $ref: '#/components/schemas/RefundStatus'
+        treatment:
+          $ref: '#/components/schemas/RefundTreatment'
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        paymentId:
+          type: string
+        paymentReference:
+          type: string
+        receiptNumber:
+          type: string
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        reason:
+          type: string
+        paidAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        paidBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+          description: The reader asked for it and can therefore not decide it
+    RefundPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Refund'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    DuesAges:
+      type: object
+      required:
+        - currentMinor
+        - upTo30Minor
+        - upTo60Minor
+        - olderMinor
+      properties:
+        currentMinor:
+          $ref: '#/components/schemas/Minor'
+        upTo30Minor:
+          $ref: '#/components/schemas/Minor'
+        upTo60Minor:
+          $ref: '#/components/schemas/Minor'
+        olderMinor:
+          $ref: '#/components/schemas/Minor'
+    DuesRow:
+      type: object
+      required:
+        - student
+        - invoices
+        - dueMinor
+        - overdueMinor
+        - oldestDueOn
+        - ages
+        - guardians
+        - lastReminderAt
+        - queued
+      properties:
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        invoices:
+          type: integer
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+        oldestDueOn:
+          type: string
+          format: date
+        ages:
+          $ref: '#/components/schemas/DuesAges'
+        guardians:
+          type: integer
+        lastReminderAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        queued:
+          type: boolean
+    DuesTotals:
+      type: object
+      required:
+        - students
+        - dueMinor
+        - overdueMinor
+        - ages
+      properties:
+        students:
+          type: integer
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+        ages:
+          $ref: '#/components/schemas/DuesAges'
+    DuesPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DuesRow'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          $ref: '#/components/schemas/DuesTotals'
+    ReminderInput:
+      type: object
+      required:
+        - studentIds
+        - submissionKey
+      properties:
+        studentIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    ReminderDispatch:
+      type: object
+      required:
+        - submissionKey
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    ReminderResult:
+      type: object
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+    Reminder:
+      type: object
+      required:
+        - id
+        - student
+        - dueMinor
+        - overdueMinor
+        - status
+        - guardians
+        - queuedAt
+        - queuedBy
+        - sentAt
+      properties:
+        id:
+          type: string
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+        status:
+          $ref: '#/components/schemas/ReminderStatus'
+        guardians:
+          type: integer
+        queuedAt:
+          type: string
+          format: date-time
+        queuedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        sentAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ReminderPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reminder'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    LedgerAccountInput:
+      type: object
+      required:
+        - code
+        - name
+        - type
+        - money
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{4}$'
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        type:
+          $ref: '#/components/schemas/AccountType'
+        money:
+          oneOf:
+            - type: string
+              enum:
+                - cash
+                - bank
+            - type: 'null'
+    LedgerAccount:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - type
+        - money
+        - system
+        - debitMinor
+        - creditMinor
+        - balanceMinor
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        type:
+          $ref: '#/components/schemas/AccountType'
+        money:
+          oneOf:
+            - $ref: '#/components/schemas/MoneyKind'
+            - type: 'null'
+        system:
+          type: boolean
+          description: Written only by the system, never by hand
+        debitMinor:
+          $ref: '#/components/schemas/Minor'
+        creditMinor:
+          $ref: '#/components/schemas/Minor'
+        balanceMinor:
+          $ref: '#/components/schemas/SignedMinor'
+    LedgerAccountList:
+      type: object
+      required:
+        - accounts
+        - debitMinor
+        - creditMinor
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerAccount'
+        debitMinor:
+          $ref: '#/components/schemas/Minor'
+        creditMinor:
+          $ref: '#/components/schemas/Minor'
+    MoneyEntryInput:
+      type: object
+      required:
+        - kind
+        - accountId
+        - moneyAccountId
+        - amountMinor
+        - 'on'
+        - reference
+        - party
+        - note
+        - submissionKey
+      properties:
+        kind:
+          type: string
+          enum:
+            - income
+            - expense
+        accountId:
+          type: string
+        moneyAccountId:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        'on':
+          type: string
+          format: date
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 120
+        party:
+          type: string
+          minLength: 1
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    MoneyEntry:
+      type: object
+      required:
+        - id
+        - number
+        - kind
+        - account
+        - moneyAccount
+        - amountMinor
+        - 'on'
+        - reference
+        - party
+        - note
+        - journalId
+        - reversed
+        - createdBy
+        - createdAt
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        kind:
+          type: string
+          enum:
+            - income
+            - expense
+        account:
+          $ref: '#/components/schemas/NamedRef'
+        moneyAccount:
+          $ref: '#/components/schemas/NamedRef'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        'on':
+          type: string
+          format: date
+        reference:
+          type: string
+        party:
+          type: string
+        note:
+          type: string
+        journalId:
+          type: string
+        reversed:
+          type: boolean
+        createdBy:
+          $ref: '#/components/schemas/LocalizedText'
+        createdAt:
+          type: string
+          format: date-time
+    MoneyEntryTotals:
+      type: object
+      required:
+        - count
+        - incomeMinor
+        - expenseMinor
+      properties:
+        count:
+          type: integer
+        incomeMinor:
+          $ref: '#/components/schemas/Minor'
+        expenseMinor:
+          $ref: '#/components/schemas/Minor'
+    MoneyEntryPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - totals
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoneyEntry'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          $ref: '#/components/schemas/MoneyEntryTotals'
+    JournalLineInput:
+      type: object
+      required:
+        - accountId
+        - debitMinor
+        - creditMinor
+      properties:
+        accountId:
+          type: string
+        debitMinor:
+          $ref: '#/components/schemas/Minor'
+        creditMinor:
+          $ref: '#/components/schemas/Minor'
+    JournalInput:
+      type: object
+      description: Debits and credits have to be equal. Accounts the system keeps cannot be written by hand.
+      required:
+        - 'on'
+        - narration
+        - lines
+        - submissionKey
+      properties:
+        'on':
+          type: string
+          format: date
+        narration:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 2
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/JournalLineInput'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    JournalReversal:
+      type: object
+      required:
+        - reason
+        - submissionKey
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    JournalLine:
+      type: object
+      required:
+        - accountId
+        - code
+        - name
+        - debitMinor
+        - creditMinor
+      properties:
+        accountId:
+          type: string
+        code:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        debitMinor:
+          $ref: '#/components/schemas/Minor'
+        creditMinor:
+          $ref: '#/components/schemas/Minor'
+    JournalEntry:
+      type: object
+      description: Never edited and never removed. A mistake is put right by a second entry that turns it round.
+      required:
+        - id
+        - number
+        - 'on'
+        - at
+        - source
+        - sourceId
+        - narration
+        - lines
+        - totalMinor
+        - reversalOfId
+        - reversedById
+        - reversible
+        - createdBy
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        'on':
+          type: string
+          format: date
+        at:
+          type: string
+          format: date-time
+        source:
+          $ref: '#/components/schemas/LedgerSource'
+        sourceId:
+          type: string
+        narration:
+          $ref: '#/components/schemas/LocalizedText'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalLine'
+        totalMinor:
+          $ref: '#/components/schemas/Minor'
+        reversalOfId:
+          type:
+            - string
+            - 'null'
+        reversedById:
+          type:
+            - string
+            - 'null'
+        reversible:
+          type: boolean
+        createdBy:
+          $ref: '#/components/schemas/LocalizedText'
+    JournalPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalEntry'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    SettlementInput:
+      type: object
+      required:
+        - provider
+        - submissionKey
+      properties:
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    SettlementLine:
+      type: object
+      required:
+        - transactionId
+        - paymentReference
+        - expectedMinor
+        - amountMinor
+        - result
+      properties:
+        transactionId:
+          type: string
+        paymentReference:
+          type:
+            - string
+            - 'null'
+        expectedMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        result:
+          type: string
+          enum:
+            - matched
+            - mismatched
+            - duplicate
+            - unconfirmed
+            - unknown
+    Settlement:
+      type: object
+      required:
+        - id
+        - number
+        - provider
+        - at
+        - by
+        - lines
+        - statementMinor
+        - matchedMinor
+        - missing
+        - journalId
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SettlementLine'
+        statementMinor:
+          $ref: '#/components/schemas/Minor'
+        matchedMinor:
+          $ref: '#/components/schemas/Minor'
+        missing:
+          type: integer
+        journalId:
+          type:
+            - string
+            - 'null'
+    SettlementPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Settlement'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    FinanceException:
+      type: object
+      required:
+        - id
+        - version
+        - kind
+        - status
+        - provider
+        - transactionId
+        - paymentId
+        - paymentReference
+        - paymentStatus
+        - student
+        - expectedMinor
+        - receivedMinor
+        - openedAt
+        - actions
+        - action
+        - note
+        - resolvedAt
+        - resolvedBy
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/ExceptionKind'
+        status:
+          $ref: '#/components/schemas/ExceptionStatus'
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+        transactionId:
+          type:
+            - string
+            - 'null'
+        paymentId:
+          type:
+            - string
+            - 'null'
+        paymentReference:
+          type:
+            - string
+            - 'null'
+        paymentStatus:
+          oneOf:
+            - $ref: '#/components/schemas/PaymentStatus'
+            - type: 'null'
+        student:
+          oneOf:
+            - $ref: '#/components/schemas/FinanceStudent'
+            - type: 'null'
+        expectedMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        receivedMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        openedAt:
+          type: string
+          format: date-time
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExceptionAction'
+        action:
+          oneOf:
+            - $ref: '#/components/schemas/ExceptionAction'
+            - type: 'null'
+        note:
+          type: string
+        resolvedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        resolvedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    FinanceExceptionPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceException'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    ExceptionResolution:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - action
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        action:
+          $ref: '#/components/schemas/ExceptionAction'
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    MethodTotal:
+      type: object
+      required:
+        - method
+        - count
+        - amountMinor
+      properties:
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        count:
+          type: integer
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    CollectorTotal:
+      type: object
+      required:
+        - name
+        - count
+        - amountMinor
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        count:
+          type: integer
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    DailyCollection:
+      type: object
+      required:
+        - 'on'
+        - methods
+        - collectors
+        - receipts
+        - collectedMinor
+        - refundedMinor
+        - netMinor
+      properties:
+        'on':
+          type: string
+          format: date
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/MethodTotal'
+        collectors:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectorTotal'
+        receipts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Receipt'
+        collectedMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+    StatementLine:
+      type: object
+      required:
+        - account
+        - code
+        - amountMinor
+      properties:
+        account:
+          $ref: '#/components/schemas/NamedRef'
+        code:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/SignedMinor'
+    StatementMonth:
+      type: object
+      required:
+        - month
+        - incomeMinor
+        - expenseMinor
+        - netMinor
+      properties:
+        month:
+          type: string
+        incomeMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        expenseMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+    IncomeStatement:
+      type: object
+      required:
+        - from
+        - to
+        - income
+        - expenses
+        - incomeMinor
+        - expenseMinor
+        - netMinor
+        - months
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        income:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementLine'
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementLine'
+        incomeMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        expenseMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementMonth'
+    ConcessionTotal:
+      type: object
+      required:
+        - kind
+        - count
+        - amountMinor
+      properties:
+        kind:
+          type: string
+          enum:
+            - discount
+            - scholarship
+            - correction
+            - refund_write_off
+        count:
+          type: integer
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    RefundTotal:
+      type: object
+      required:
+        - treatment
+        - count
+        - amountMinor
+      properties:
+        treatment:
+          $ref: '#/components/schemas/RefundTreatment'
+        count:
+          type: integer
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    ConcessionReport:
+      type: object
+      required:
+        - from
+        - to
+        - concessions
+        - refunds
+        - adjustedMinor
+        - refundedMinor
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        concessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConcessionTotal'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefundTotal'
+        adjustedMinor:
+          $ref: '#/components/schemas/Minor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+    FinanceReportKind:
+      type: string
+      enum:
+        - invoices
+        - payments
+        - dues
+        - daily
+        - statement
+        - concessions
+        - refunds
+        - ledger
+    FinanceExportInput:
+      type: object
+      description: The same filters as the page. The export is written to the history of the school.
+      required:
+        - report
+        - filters
+      properties:
+        report:
+          $ref: '#/components/schemas/FinanceReportKind'
+        filters:
+          type: object
+          additionalProperties:
+            type: string
+    FinanceExport:
+      type: object
+      required:
+        - fileName
+        - columns
+        - rows
+      properties:
+        fileName:
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+    FinanceToday:
+      type: object
+      required:
+        - 'on'
+        - cashMinor
+        - onlineMinor
+        - receipts
+      properties:
+        'on':
+          type: string
+          format: date
+        cashMinor:
+          $ref: '#/components/schemas/Minor'
+        onlineMinor:
+          $ref: '#/components/schemas/Minor'
+        receipts:
+          type: integer
+    FinanceMonth:
+      type: object
+      required:
+        - month
+        - collectedMinor
+        - incomeMinor
+        - expenseMinor
+      properties:
+        month:
+          type: string
+        collectedMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        incomeMinor:
+          oneOf:
+            - $ref: '#/components/schemas/SignedMinor'
+            - type: 'null'
+        expenseMinor:
+          oneOf:
+            - $ref: '#/components/schemas/SignedMinor'
+            - type: 'null'
+    FinanceLedgerTotals:
+      type: object
+      required:
+        - incomeMinor
+        - expenseMinor
+        - netMinor
+      properties:
+        incomeMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        expenseMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+    FinancePending:
+      type: object
+      required:
+        - discounts
+        - scholarships
+        - corrections
+        - refunds
+        - refundsToPay
+        - exceptions
+      properties:
+        discounts:
+          type: integer
+        scholarships:
+          type: integer
+        corrections:
+          type: integer
+        refunds:
+          type: integer
+        refundsToPay:
+          type: integer
+        exceptions:
+          type: integer
+    FinanceOverview:
+      type: object
+      description: 'Counted from the records on every request, with the same filters as the lists behind it. `ledger` is null while a filter names a part of the school, because the ledger is kept for the school as a whole.'
+      required:
+        - collectedMinor
+        - refundedMinor
+        - billedMinor
+        - outstandingMinor
+        - outstandingCount
+        - overdueMinor
+        - overdueCount
+        - today
+        - ledger
+        - months
+        - pending
+        - recent
+      properties:
+        collectedMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        refundedMinor:
+          $ref: '#/components/schemas/Minor'
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        outstandingMinor:
+          $ref: '#/components/schemas/Minor'
+        outstandingCount:
+          type: integer
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueCount:
+          type: integer
+        today:
+          $ref: '#/components/schemas/FinanceToday'
+        ledger:
+          oneOf:
+            - $ref: '#/components/schemas/FinanceLedgerTotals'
+            - type: 'null'
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceMonth'
+        pending:
+          $ref: '#/components/schemas/FinancePending'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+    FinanceClassOption:
+      type: object
+      required:
+        - id
+        - name
+        - sections
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+    FinanceTermOption:
+      type: object
+      required:
+        - id
+        - name
+        - yearId
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        yearId:
+          type: string
+    FinanceYearOption:
+      type: object
+      required:
+        - id
+        - name
+        - status
+        - startsOn
+        - endsOn
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        status:
+          $ref: '#/components/schemas/YearStatus'
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+    FinanceOptions:
+      type: object
+      required:
+        - today
+        - years
+        - campuses
+        - classes
+        - groups
+        - terms
+        - categories
+      properties:
+        today:
+          type: string
+          format: date
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceYearOption'
+        campuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceClassOption'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceTermOption'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeCategory'
+    FamilyFees:
+      type: object
+      description: 'What one student owes and has paid. The same shape for the student and for a guardian with a verified link. Every total is the sum of the invoices listed, without the cancelled ones: `billedMinor` is always `paidMinor` plus `dueMinor`. An adjustment lowers `billedMinor`. A refund lowers `paidMinor`, and either raises `dueMinor` again or comes with an adjustment.'
+      required:
+        - student
+        - studentId
+        - currency
+        - asOf
+        - billedMinor
+        - paidMinor
+        - dueMinor
+        - overdueMinor
+        - pendingMinor
+        - canPay
+        - invoices
+        - receipts
+        - payments
+      properties:
+        student:
+          $ref: '#/components/schemas/FinanceStudent'
+        studentId:
+          type: string
+        currency:
+          $ref: '#/components/schemas/Currency'
+        asOf:
+          type: string
+          format: date-time
+        billedMinor:
+          $ref: '#/components/schemas/Minor'
+        paidMinor:
+          $ref: '#/components/schemas/Minor'
+        dueMinor:
+          $ref: '#/components/schemas/Minor'
+        overdueMinor:
+          $ref: '#/components/schemas/Minor'
+        pendingMinor:
+          $ref: '#/components/schemas/Minor'
+        canPay:
+          type: boolean
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+        receipts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Receipt'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
     # Phase 07: student and guardian portals
     OwnSchoolDay:
       type: object

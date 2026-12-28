@@ -14,6 +14,7 @@ const parts = [
   ['/attendance', 'attendance'],
   ['/exams', 'exams'],
   ['/results', 'results'],
+  ['/fees', 'fees'],
   ['/reports', 'reports'],
   ['/subjects', 'subjects'],
   ['/support', 'support'],
