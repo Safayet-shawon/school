@@ -56,7 +56,7 @@ function Attendance({ day: { date: today } }: { day: OwnSchoolDay }) {
     options.push({ value: subjectId, label: names[subjectId] ?? t('chosenSubject') });
   }
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Segmented<Span>
           label={routines('view')}
@@ -101,7 +101,7 @@ function Answer({ attendance }: { attendance: OwnAttendance }) {
   const rows = show === 'all' ? records : missed;
   const days = Map.groupBy(rows, (row) => row.date);
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Card className="grid gap-5 px-4 py-5 md:px-6">
         <AttendanceFigure tally={tally} basis={basis} rules={rules} />
         {tally.counted > 0 ? <TallyCounts tally={tally} /> : null}

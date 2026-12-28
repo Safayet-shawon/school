@@ -1,8 +1,92 @@
 # Phase log
 
+## Phase 07: Student and Guardian Portals
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/07-student-guardian-portals`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. Phase 08 is built in parallel by somebody else.
+
+### Completed
+
+- **Student portal**: the day at a glance, routine, subjects and teachers, homework, attendance with filters and an explanation of the figure, exams, admit cards, results, support and tasks, weekly and monthly report, calendar and notifications.
+- **Guardian portal**: the same for each linked child, a child selector, messages and meetings of Phase 05, and appointments and complaints with their history.
+- **Office**: one compact page to answer appointments and complaints.
+- **Place for fees**: a card without figures, ready for Phase 08.
+- **Contract 0.9.0** with authorised mock handlers.
+
+The pages are in the [Route map](ROUTE_MAP.md#student-and-guardian-portals), the rules in [API contracts](API_CONTRACTS.md#student-and-guardian-portals-the-rules), who may see what in [Permissions](PERMISSIONS.md#students-and-guardians).
+
+### Decisions
+
+| Decision                                                   | Reason                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| Both portals use the same pages                            | A guardian and a child who talk about a figure see the same figure |
+| A child is part of the address, never a hidden choice      | A link, a reload and the back button always show the right child   |
+| Records are cached for each person and each student        | Switching cannot show the other child for a moment                 |
+| Whoever is not linked gets "not found"                     | "Not allowed" would say that the student exists                    |
+| Finished exams are folded, and say nothing about seats     | Families look for what comes next                                  |
+| Two open requests of one kind about one matter are refused | A second tap or a second worry goes to the first request           |
+
+### Changes to approved parts
+
+- Student and guardian menus have new pages. The bar at the foot of a phone shows a short name for messages, and marks only the page that is open.
+- The narrow side menu on a tablet no longer cuts off long names.
+- The page of guardians in administration has a button to their requests.
+- The two introduction pages of these workspaces are gone.
+
+### For Phase 08
+
+**What to connect**
+
+1. Put `GET /me/fees` and `GET /me/children/{studentId}/fees` into the contract. Amounts in BDT as whole poisha. Student, invoice and receipt IDs from the canonical records.
+2. Decide who may ask as the other handlers under `/me` do: the session's own student, or a verified and active link. Everything else is 404.
+3. Fill `src/shared/portal/fee-slot.tsx`. Both first pages show it already. It takes no student yet: `src/sections/guardian/dashboard.tsx` knows the chosen child.
+4. Add the pages `/student/fees` and `/guardian/children/[studentId]/fees`. The layout of a child checks the link already.
+5. Add the entries to `nav-items.ts` and to the child's sections in `src/sections/guardian/child-frame.tsx`.
+6. Keep the records under `keys.own.portal(studentId)`.
+
+The browser tests of the portals expect "Fee information not yet available" and have to change with it.
+
+**Files both phases are likely to change:** `contracts/openapi.yaml`, `src/api/schema.gen.ts` (generate it again, never merge it by hand), `src/api/types.ts`, `src/api/query-keys.ts`, `src/platform/navigation/nav-items.ts`, `src/mocks/handlers.ts`, the seed and types of the mock data, `src/i18n`, `messages/en.json`, `messages/bn.json`, `tests/unit/access.test.ts`, `tests/e2e/quality.spec.ts`, and all files in `docs`.
+
+### Test results
+
+Run on one Windows computer that another phase was using at the same time.
+
+| Check                                    | Result                                                                                                                                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types, lint without warnings, formatting | Pass                                                                                                                                                                                                       |
+| Unit and contract tests                  | 1260 of 1260. Phase 06 had 1209                                                                                                                                                                            |
+| Live build                               | Pass. 287 browser files without demo data or mock routes                                                                                                                                                   |
+| Production build with demo data          | Pass                                                                                                                                                                                                       |
+| Browser tests                            | The whole suite runs on GitHub, in the pull request, which holds the result. Here the computer ran out of memory during the full run, so it was stopped, and only the tests of this phase were run in full |
+
+The full unit run had 1259 of 1260. The other one expected two menu entries in the wrong order. The test was corrected and passed on its own.
+
+**Found on the way:** the result page was 108 pixels too wide on a phone in Bangla, because a grid grew with the table of marks. Every grid of the portals has a fixed column now.
+
+### Known limitations
+
+- **It does not protect anything.** The mock API shows how the rules behave. A backend has to enforce them.
+- **No notification is sent** when an admit card is issued, a schedule is published or a corrective task is given. The first page shows them.
+- **Files of homework** are names only, and nothing is handed in through the app.
+- **Appointments** do not check the diary of the person at the school.
+- **All Bangla text** needs a native reader's review. Room numbers keep the digits the school entered.
+- No real phone was used.
+
+### Previews
+
+Synthetic data only. Desktop is 1440px wide and mobile 390px.
+
+| Desktop, English                                                                   | Phone, Bangla                                                                   |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![First page of a student, desktop](previews/phase-07/student-desktop-en.png)      | ![First page of a student, phone](previews/phase-07/student-mobile-bn.png)      |
+| ![First page of a guardian, desktop](previews/phase-07/guardian-desktop-en.png)    | ![First page of a guardian, phone](previews/phase-07/guardian-mobile-bn.png)    |
+| ![Attendance, desktop](previews/phase-07/attendance-desktop-en.png)                | ![Attendance, phone](previews/phase-07/attendance-mobile-bn.png)                |
+| ![A published result, desktop](previews/phase-07/result-desktop-en.png)            | ![A published result, phone](previews/phase-07/result-mobile-bn.png)            |
+| ![Appointments and complaints, desktop](previews/phase-07/requests-desktop-en.png) | ![Appointments and complaints, phone](previews/phase-07/requests-mobile-bn.png) |
+
 ## Phase 06: Examination Management, Marks and Results
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/06-examination-management`, started from the merge of Phase 05 at `4dc79e5`. Nothing is merged or deployed, and Phase 07 has not started.
+Status: **approved and merged** into `main` at `1b05328`. The branch `phase/06-examination-management` started from `4dc79e5`. Nothing is deployed.
 
 ### Completed
 

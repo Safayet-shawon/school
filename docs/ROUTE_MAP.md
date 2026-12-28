@@ -38,10 +38,8 @@ The answers of a form are never part of an address and are not kept in the brows
 | `/teacher/*`                       | Class or subject teacher          | Phase 04 | Working pages         |
 | `/examinations`, `/examinations/*` | Examination controller            | Phase 06 | Working pages         |
 | `/leadership/examinations/*`       | Principal, assistant head         | Phase 06 | Working pages         |
-| `/student`                         | Student                           | Phase 07 | Introduction          |
-| `/student/record`                  | Student                           | Phase 07 | Own record            |
-| `/guardian`                        | Guardian                          | Phase 07 | Introduction          |
-| `/guardian/children`               | Guardian                          | Phase 07 | Linked children       |
+| `/student`, `/student/*`           | Student                           | Phase 07 | Working pages         |
+| `/guardian`, `/guardian/*`         | Guardian                          | Phase 07 | Working pages         |
 | `/guardian/messages`               | Guardian                          | Phase 05 | Messages and meetings |
 | `/finance`                         | Accounts officer                  | Phase 08 | Introduction          |
 | `/inventory`                       | Inventory officer                 | Phase 09 | Introduction          |
@@ -194,6 +192,31 @@ Filters, tabs, the chosen examination and the chosen sitting are in the address.
 | `…/corrections`                                                 | Corrections to decide about                           | `result_corrections.decide`          |
 
 What somebody may not see answers as if it did not exist. The rules for grades are on `/admin/policies?tab=grading`.
+
+## Student and guardian portals
+
+| Student                               | Guardian, for one linked child                         | Purpose                                           |
+| ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- |
+| `/student`                            | `/guardian?child=`                                     | Today, what to do next, and the newest records    |
+| `/student/record`                     | `/guardian/children`, `/guardian/children/[studentId]` | Official profile, read only                       |
+| `/student/routine`                    | `…/routine`                                            | Lessons of a day or a week                        |
+| `/student/subjects`                   | `…/subjects`                                           | Subjects and their teachers                       |
+| `/student/homework`                   | `…/homework`                                           | Homework and class work                           |
+| `/student/attendance`                 | `…/attendance`                                         | Percentage, how it is counted, and every register |
+| `/student/exams`                      | `…/exams`                                              | Published schedules and seats                     |
+| `/student/exams/admit-cards/[examId]` | `…/exams/admit-cards/[examId]`                         | An issued admit card, to print                    |
+| `/student/results`, `/[examId]`       | `…/results`, `/[examId]`                               | Published results and the marksheet, to print     |
+| `/student/support`                    | `…/support`                                            | Corrective tasks, warnings and history            |
+| `/student/reports`                    | `…/reports`                                            | One week or month, to print                       |
+| `/student/calendar`                   | `/guardian/calendar`                                   | Published school calendar                         |
+| `/student/notifications`              | `/guardian/notifications`                              | Own notifications                                 |
+| `/student/notices`                    | `/guardian/notices`                                    | School notices                                    |
+|                                       | `/guardian/messages`                                   | Messages and meetings of Phase 05                 |
+|                                       | `/guardian/requests`, `/new`                           | Appointments and complaints                       |
+
+The office answers requests at `/admin/guardians/requests`, with `guardians.manage`. The address of a child who is not linked says that the page was not found, whether that student exists or not.
+
+**Reserved for Phase 08**, without a page today: `/student/fees` and `/guardian/children/[studentId]/fees`.
 
 ## Internal
 

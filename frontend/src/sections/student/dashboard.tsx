@@ -47,20 +47,20 @@ export function StudentDashboard() {
       </div>
       <WithDay>
         {(school, readAt) => (
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <NextLesson day={school} readAt={readAt} />
-            <div className="grid items-start gap-4 lg:grid-cols-2">
-              <div className="grid gap-4">
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4">
                 <NextSteps today={school.date} />
                 <TodayCard today={school.date} />
                 <HomeworkCard today={school.date} />
+                {can('notices.view') ? <NoticesCard /> : null}
                 <FeeSlot />
               </div>
-              <div className="grid gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <AttendanceCard today={school.date} />
                 <ExamsCard today={school.date} />
                 <ResultCard />
-                {can('notices.view') ? <NoticesCard /> : null}
                 <CalendarCard today={school.date} />
               </div>
             </div>

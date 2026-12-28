@@ -74,7 +74,7 @@ All paths are under `/api/v1`.
 | `POST /timetables/publications`                                     | Publish one or several sections from a date                           |
 | `GET /schedule`                                                     | Lessons on real dates, at most 42 days                                |
 | `GET /me/routine`                                                   | A teacher's own days, subjects and workload                           |
-| `GET /me/students/{studentId}/routine`, `/homework`                 | Prepared for the portals of Phase 07                                  |
+| `GET /me/students/{studentId}/routine`, `/homework`                 | Read by the portals of Phase 07                                       |
 | `/cover-assignments`, `/day`, `/options`, `/{coverId}/cancellation` | Substitutes                                                           |
 | `/curriculums`, `/{curriculumId}`, `/approval`, `/progress`         | Syllabus versions and progress                                        |
 | `/lesson-plans`, `/homework`, each with `/{id}` and `/status`       | Plans                                                                 |
@@ -117,6 +117,20 @@ All paths are under `/api/v1`.
 Outside of it: `GET /me/examinations` for a teacher, and `GET /me/results` and `/me/children/{studentId}/results` for families.
 
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
+
+### Student and guardian portals
+
+| Path                                                                                           | Purpose                                              |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `GET /me/school-day`                                                                           | The school's date and time                           |
+| `GET /me/calendar`                                                                             | Published events of a range of days                  |
+| `GET /me/students/{studentId}/subjects`, `/attendance`, `/examinations`, `/support`, `/report` | One student, for that student and verified guardians |
+| `GET /me/students/{studentId}/examinations/{examId}/admit-card`                                | An issued admit card. 404 until it is issued         |
+| `GET /me/requests`, `POST /me/children/{studentId}/requests`                                   | A guardian's own requests, and a new one             |
+| `POST /me/requests/{requestId}/withdrawal`                                                     | Take one back                                        |
+| `GET /guardian-requests`, `POST /guardian-requests/{requestId}/answer`                         | The office reads and answers                         |
+
+**Reserved for Phase 08**, not in the contract yet: `GET /me/fees` and `GET /me/children/{studentId}/fees`. Amounts are in BDT as whole poisha.
 
 ## Rules
 
@@ -329,6 +343,15 @@ Paper       draft → in review → approved → locked     (a revision begins a
 - **Admit cards** are held back only by a restriction that a person decided with a reason, that an approved policy allows, and that still fits the present cases. A warning, `review_required` and `decision_pending` never do that. A card says when it is out of date after a new schedule.
 - **Papers** keep the revision of each question from the review on. A locked paper does not change any more. Opening one is a `POST`, so that it is written down and has no address to pass on.
 - **Sending again** works as for discipline: the same `submissionKey` and content finds the first record again. It is shown as a normal read would show it now: whoever may no longer see it gets 404, and no second record is made. Every change also names the `version` it was made for.
+
+## Student and guardian portals: the rules
+
+- **Who asks** comes from the session. The student ID in an address is only looked up among the caller's own record and verified children. Anything else is 404, the same answer as for a student who does not exist.
+- **Every request is checked again**, also a repeated one. After a link is revoked, sending the same request with the same key is refused.
+- **Nothing early.** Drafts of schedules, unpublished results and seats, and cards that were not issued are left out, and nothing says that they exist.
+- **One figure.** Percentages come from the same functions the staff pages use.
+- **Sending twice** with one `Idempotency-Key` makes one request.
+- **The activity history** says that a guardian wrote, never what.
 
 ## Imports
 

@@ -90,7 +90,7 @@ function Sheet({ report, today }: { report: OwnReport; today: string }) {
     student.institutionalId,
   ].filter(Boolean);
   return (
-    <div className="grid max-w-5xl gap-4 print:gap-2">
+    <div className="grid max-w-5xl grid-cols-1 gap-4 print:gap-2">
       <PrintHead
         title={`${t(report.period === 'week' ? 'weekTitle' : 'monthTitle')}: ${localized(student.name)}`}
         facts={[...place, dates.range(report.from, report.to)]}
@@ -118,7 +118,7 @@ function Sheet({ report, today }: { report: OwnReport; today: string }) {
           {attendance.subjects.length > 0 ? <Subjects report={report} /> : null}
         </div>
       </Card>
-      <div className="grid items-start gap-4 md:grid-cols-2 print:gap-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 print:gap-2">
         <Card aria-labelledby="report-homework" className={paper}>
           <CardHeader title={t('homework')} titleId="report-homework" />
           {homework.due === 0 ? (

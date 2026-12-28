@@ -234,6 +234,8 @@ Ownership is separate from the permissions above, and no staff permission is inv
 | Ending access                          | Needs a cause and an explanation, and counts from the next request. The last link that ends also ends the role         |
 | What they do not see                   | Staff notes, reasons, decisions, documents, and who else asked to be linked                                            |
 
+The portals of Phase 07 add no permission. Every address under `/me` checks ownership in the handler, and the page checks it again. A student cannot change, hide or delete an official record. A guardian writes only three things: an answer to a message or a meeting, a request, and its withdrawal. Requests are answered with `guardians.manage`.
+
 All of these are assumptions for the prototype. The school has to confirm its own rules. An import also needs the permission for the records it adds: `members.manage` for accounts, `academics.manage` for school setup, and those named above for students.
 
 ## Notices and notifications

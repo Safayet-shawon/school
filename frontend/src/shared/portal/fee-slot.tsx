@@ -9,7 +9,8 @@ import { Card, CardHeader } from '@/design-system/components/card';
  * to read yet. It asks no API, knows no amount and links to no page.
  *
  * Phase 08 replaces the body with the answer of GET /me/fees or
- * GET /me/children/{studentId}/fees and links to `feesPath`. See docs/PHASE_LOG.md.
+ * GET /me/children/{studentId}/fees and links to the page of fees.
+ * See docs/PHASE_LOG.md.
  */
 export function FeeSlot() {
   const t = useTranslations('Portal.fees');

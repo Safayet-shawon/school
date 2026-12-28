@@ -137,8 +137,8 @@ function Result({ result }: { result: NonNullable<ReturnType<typeof useOwnResult
         {localized(result.studentName)} · {localized(result.section)} ·{' '}
         {words('roll', { roll: format.number(result.roll) })}
       </p>
-      <div className="grid gap-4">
-        <Card className="grid gap-4 px-4 py-5 md:px-6 print:border-0 print:p-0 print:shadow-none">
+      <div className="grid grid-cols-1 gap-4">
+        <Card className="grid grid-cols-1 gap-4 px-4 py-5 md:px-6 print:border-0 print:p-0 print:shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <ResultFigures result={result} />
             <ResultBadge status={result.status} />

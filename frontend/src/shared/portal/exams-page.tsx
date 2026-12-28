@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarRange } from 'lucide-react';
+import { CalendarRange, ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { OwnExam } from '@/api/types';
 import { Badge } from '@/design-system/components/badge';
@@ -30,7 +30,7 @@ export function ExamsPage() {
               <StateMessage icon={CalendarRange} title={t('none')} description={t('noneBody')} />
             </Card>
           ) : (
-            <div className="grid max-w-4xl gap-4">
+            <div className="grid max-w-4xl grid-cols-1 gap-4">
               {exams.map((exam) => (
                 <Exam key={exam.examId} exam={exam} />
               ))}
@@ -48,6 +48,15 @@ function Exam({ exam }: { exam: OwnExam }) {
   const dates = useDates();
   const moment = useMoment();
   const id = `exam-${exam.examId}`;
+  const sittings = (
+    <ul className="divide-y divide-line border-t border-line">
+      {exam.sessions.map((row) => (
+        <li key={row.sessionId} className="px-4 py-3.5 md:px-6">
+          <SittingLine row={row} over={exam.over} />
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <Card aria-labelledby={id}>
       <CardHeader
@@ -63,13 +72,20 @@ function Exam({ exam }: { exam: OwnExam }) {
       <div className="px-4 pb-4 empty:hidden md:px-6">
         <AdmitCardState exam={exam} />
       </div>
-      <ul className="divide-y divide-line border-t border-line">
-        {exam.sessions.map((row) => (
-          <li key={row.sessionId} className="px-4 py-3.5 md:px-6">
-            <SittingLine row={row} />
-          </li>
-        ))}
-      </ul>
+      {exam.over ? (
+        <details className="group border-t border-line">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2 text-label font-semibold text-primary focus-visible:-outline-offset-2 md:px-6">
+            <ChevronDown
+              className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden
+            />
+            {t('sittings', { count: exam.sessions.length })}
+          </summary>
+          {sittings}
+        </details>
+      ) : (
+        sittings
+      )}
       <p className="border-t border-line px-4 py-3 text-label text-ink-muted md:px-6">
         {t('published', { at: moment(exam.publishedAt) })}
       </p>

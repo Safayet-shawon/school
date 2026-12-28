@@ -27,7 +27,8 @@ export function useSeatText() {
         : t('noRoom');
 }
 
-export function SittingLine({ row }: { row: OwnExamSession }) {
+/** After the examination nobody looks for a seat any more, so an unpublished one is not mentioned. */
+export function SittingLine({ row, over = false }: { row: OwnExamSession; over?: boolean }) {
   const localized = useLocalized();
   const dates = useDates();
   const seat = useSeatText();
@@ -44,10 +45,12 @@ export function SittingLine({ row }: { row: OwnExamSession }) {
           <Clock aria-hidden />
           {dates.hours(row.startsAt, row.endsAt)}
         </span>
-        <span>
-          <Armchair aria-hidden />
-          {seat(row)}
-        </span>
+        {over && !row.seat ? null : (
+          <span>
+            <Armchair aria-hidden />
+            {seat(row)}
+          </span>
+        )}
       </p>
     </div>
   );

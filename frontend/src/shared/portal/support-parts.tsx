@@ -31,9 +31,13 @@ export function TaskItem({ task, today }: { task: OwnCorrectiveTask; today: stri
       </div>
       <p className="text-label text-ink-secondary">
         {isOpenTask(task) ? (
-          <span className="font-semibold text-ink">{due(task.dueOn)} · </span>
-        ) : null}
-        {t('reviewOn', { date: dates.date(task.reviewOn) })}
+          <>
+            <span className="font-semibold text-ink">{due(task.dueOn)}</span> ·{' '}
+            {t('reviewOn', { date: dates.date(task.reviewOn) })}
+          </>
+        ) : (
+          due(task.dueOn)
+        )}
       </p>
     </div>
   );

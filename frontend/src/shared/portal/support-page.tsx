@@ -45,7 +45,7 @@ function Support({ support, today }: { support: OwnSupport; today: string }) {
   const { warning, cases } = support;
   const open = openTasks(support);
   return (
-    <div className="grid max-w-5xl items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid max-w-5xl grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <Card aria-labelledby="open-tasks">
         <CardHeader title={t('tasks')} titleId="open-tasks" />
         {open.length === 0 ? (

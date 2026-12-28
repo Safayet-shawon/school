@@ -144,26 +144,26 @@ function Child({ child, day }: { child: OwnRecord; day: OwnSchoolDay }) {
   const { steps, queries } = useGuardianSteps(child.id, today);
   const name = localized(child.name);
   return (
-    <section aria-label={name} className="grid items-start gap-4 lg:grid-cols-2">
-      <div className="grid gap-4">
+    <section aria-label={name} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap gap-2 lg:col-span-2">
+        <Button asChild className="max-sm:w-full">
+          <Link href={base}>{t('openChild', { name })}</Link>
+        </Button>
+        <Button asChild variant="secondary" className="max-sm:w-full">
+          <Link href={`/guardian/requests/new?child=${child.id}`}>{t('ask')}</Link>
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 gap-4">
         <NextSteps today={today} extra={steps} also={queries} />
         <AttendanceCard today={today} />
         <HomeworkCard today={today} />
         <TodayCard today={today} />
+        {can('notices.view') ? <NoticesCard /> : null}
       </div>
-      <div className="grid gap-4">
-        <Card className="flex flex-wrap gap-2 px-4 py-4 md:px-6">
-          <Button asChild className="max-sm:w-full">
-            <Link href={base}>{t('openChild', { name })}</Link>
-          </Button>
-          <Button asChild variant="secondary" className="max-sm:w-full">
-            <Link href={`/guardian/requests/new?child=${child.id}`}>{t('ask')}</Link>
-          </Button>
-        </Card>
+      <div className="grid grid-cols-1 gap-4">
         <ExamsCard today={today} />
         <ResultCard />
         <FeeSlot />
-        {can('notices.view') ? <NoticesCard /> : null}
         <CalendarCard today={today} />
       </div>
     </section>

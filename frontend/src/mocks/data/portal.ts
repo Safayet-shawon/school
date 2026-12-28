@@ -42,7 +42,6 @@ import {
   personRef,
   roomRef,
   routineOn,
-  sectionBy,
   sectionRef,
   subjectRef,
 } from './schedule';
@@ -438,8 +437,3 @@ export function reportOf(
     ),
   };
 }
-
-export const sectionOfStudent = (data: Dataset, studentId: string) => {
-  const section = sectionNow(data, studentId);
-  return section && sectionBy(data, section.id);
-};

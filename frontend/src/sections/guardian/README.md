@@ -2,5 +2,6 @@
 
 - **Address:** `/guardian`
 - **Delivered in:** Phase 07
-- **Status:** The linked children, read only, since Phase 02. The rest shows a short introduction page.
-- **Covers:** Attendance, results, fees and communication
+- **Status:** Working pages. Fees wait for Phase 08.
+- **Covers:** Linked children and all their published records, messages, meetings, appointments and complaints
+- **Shared with students:** the pages in `src/shared/portal`
