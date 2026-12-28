@@ -64,7 +64,7 @@ import {
 } from './board';
 import { ConflictList } from './conflict-panel';
 import { DayEditor } from './day-editor';
-import { LeaveGuard } from './leave-guard';
+import { LeaveGuard } from '@/shared/forms/leave-guard';
 import { LessonDrawer } from './lesson-drawer';
 import { PublishDialog } from './publish-dialog';
 import { SubjectStrip } from './subject-strip';

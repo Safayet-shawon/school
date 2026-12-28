@@ -4,6 +4,8 @@ import { MoreMessages } from '@/i18n/more-messages';
 
 /** Admission and student records. Their words travel only with these pages. */
 export default async function RecordsLayout({ children }: { children: ReactNode }) {
-  const { Records, Admission, Students } = await getMessages();
-  return <MoreMessages messages={{ Records, Admission, Students }}>{children}</MoreMessages>;
+  const { Records, Admission, Students, Discipline } = await getMessages();
+  return (
+    <MoreMessages messages={{ Records, Admission, Students, Discipline }}>{children}</MoreMessages>
+  );
 }

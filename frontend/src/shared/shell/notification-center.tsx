@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Inbox,
   KeyRound,
+  LifeBuoy,
   Megaphone,
   TriangleAlert,
   type LucideIcon,
@@ -34,6 +35,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   attendance: CalendarCheck,
   access: KeyRound,
   admission: ClipboardList,
+  discipline: LifeBuoy,
   timetable: CalendarClock,
 };
 

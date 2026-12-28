@@ -208,7 +208,13 @@
     "nav_own_classes": "My classes",
     "nav_registers": "Attendance",
     "nav_register_history": "Attendance history",
-    "nav_corrections": "Corrections"
+    "nav_corrections": "Corrections",
+    "group_discipline": "Student support",
+    "nav_discipline": "Support cases",
+    "nav_discipline_meetings": "Guardian meetings",
+    "nav_discipline_reports": "Discipline reports",
+    "nav_discipline_clearance": "Clearance review",
+    "nav_school_messages": "Messages and meetings"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

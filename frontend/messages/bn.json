@@ -208,7 +208,13 @@
     "nav_own_classes": "আমার ক্লাস",
     "nav_registers": "হাজিরা",
     "nav_register_history": "আগের হাজিরা",
-    "nav_corrections": "সংশোধন"
+    "nav_corrections": "সংশোধন",
+    "group_discipline": "শিক্ষার্থী সহায়তা",
+    "nav_discipline": "সহায়তা কেস",
+    "nav_discipline_meetings": "অভিভাবক সভা",
+    "nav_discipline_reports": "শৃঙ্খলা প্রতিবেদন",
+    "nav_discipline_clearance": "অনাপত্তি পর্যালোচনা",
+    "nav_school_messages": "বার্তা ও সভা"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",
