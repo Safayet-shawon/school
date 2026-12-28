@@ -36,3 +36,15 @@ test('attendance is taken by touch', async ({ page, context }) => {
   await expect(main.locator('[data-status]')).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 });
+
+test('corrective work is reviewed by touch', async ({ page, context }) => {
+  await setDemo(context, { account: 'usr_nasrin' });
+  await openReady(page, '/bn/teacher/classroom/2026-11-17~routine-c9-b-2~c9-b-2-5');
+  const open = page.getByRole('main').getByRole('button', { name: 'কাজ যাচাই করুন' });
+  await open.tap();
+  const form = page.getByRole('dialog');
+  await form.getByRole('radio').first().tap();
+  await form.locator('button[type=submit]').tap();
+  await expect(form).toBeHidden();
+  await expect(open).toHaveCount(0);
+});
