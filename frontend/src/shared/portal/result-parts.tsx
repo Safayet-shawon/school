@@ -6,6 +6,7 @@ import type { OwnExamResult } from '@/api/types';
 import { Badge } from '@/design-system/components/badge';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
+import { useMarkText } from '../examinations/marks-sheet';
 import { useResultNumber } from '../examinations/result-parts';
 import { Bar } from './parts';
 
@@ -52,11 +53,16 @@ export function ResultFigures({ result }: { result: OwnExamResult }) {
   );
 }
 
-/** One bar for each subject, all against the same whole, so that they compare at a glance. */
+/**
+ * One bar for each subject, all against the same whole, so that they compare at a glance.
+ * On a phone each bar also carries what the table beside it says on a wide screen.
+ */
 export function SubjectBars({ result }: { result: OwnExamResult }) {
   const t = useTranslations('Examinations.results');
   const localized = useLocalized();
   const format = useFormat();
+  const mark = useMarkText();
+  const number = useResultNumber();
   return (
     <ul className="grid gap-3">
       {result.subjects.map((row) => (
@@ -73,6 +79,23 @@ export function SubjectBars({ result }: { result: OwnExamResult }) {
           {row.total === null ? null : (
             <Bar percent={(row.total / row.maxTotal) * 100} className="mt-1" />
           )}
+          <ul className="mt-1.5 text-label text-ink-secondary md:hidden">
+            {row.optional ? <li>{t('optional')}</li> : null}
+            {row.components.map((part) => (
+              <li key={part.componentId}>
+                {localized(part.name)}: {mark(part)} / {format.number(part.maxMarks)}
+                {part.passed === false ? (
+                  <span className="text-danger"> · {t('partFailed')}</span>
+                ) : null}
+              </li>
+            ))}
+            {row.point === null ? null : (
+              <li>
+                {t('point')}: {number(row.point, 2)}
+              </li>
+            )}
+            {row.status === 'failed' ? <li className="text-danger">{t('failed')}</li> : null}
+          </ul>
         </li>
       ))}
     </ul>

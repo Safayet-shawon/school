@@ -153,7 +153,7 @@ function Result({ result }: { result: NonNullable<ReturnType<typeof useOwnResult
           </h2>
           <SubjectBars result={result} />
         </Card>
-        <Card className="px-4 py-3 md:px-6 print:border-0 print:p-0 print:shadow-none">
+        <Card className="hidden px-4 py-3 md:block md:px-6 print:block print:border-0 print:p-0 print:shadow-none">
           <SubjectLines subjects={result.subjects} />
         </Card>
       </div>

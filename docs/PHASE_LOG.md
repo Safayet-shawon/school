@@ -49,19 +49,22 @@ The browser tests of the portals expect "Fee information not yet available" and 
 
 ### Test results
 
-Run on one Windows computer that another phase was using at the same time.
+The first run on GitHub was at `a7c6113`. The pull request holds the result of the newest commit.
 
-| Check                                    | Result                                                                                                                                                                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Types, lint without warnings, formatting | Pass                                                                                                                                                                                                       |
-| Unit and contract tests                  | 1260 of 1260. Phase 06 had 1209                                                                                                                                                                            |
-| Live build                               | Pass. 287 browser files without demo data or mock routes                                                                                                                                                   |
-| Production build with demo data          | Pass                                                                                                                                                                                                       |
-| Browser tests                            | The whole suite runs on GitHub, in the pull request, which holds the result. Here the computer ran out of memory during the full run, so it was stopped, and only the tests of this phase were run in full |
+| Check                                    | Result                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Types, lint without warnings, formatting | Pass                                                                                |
+| Unit and contract tests                  | 1260 of 1260. Phase 06 had 1209                                                     |
+| Live build                               | Pass. 287 browser files without demo data or mock routes                            |
+| Firefox and WebKit                       | Pass                                                                                |
+| Browser tests in Chromium                | 552 of 556. The other four were one fault of this phase, see below. It is corrected |
 
-The full unit run had 1259 of 1260. The other one expected two menu entries in the wrong order. The test was corrected and passed on its own.
+The full browser suite did not finish on the Windows computer of this phase. It ran out of memory, because another phase was tested there at the same time. One older test, about creating a class and its subjects, needs longer than its 60 seconds there and passes on GitHub.
 
-**Found on the way:** the result page was 108 pixels too wide on a phone in Bangla, because a grid grew with the table of marks. Every grid of the portals has a fixed column now.
+**Found by the tests and corrected**
+
+- The table of marks had to be moved sideways on a phone, for students and guardians in both languages. On a phone, the marks by part now stand under the bar of each subject. The table stays on wide screens and in print.
+- The page of a result was 108 pixels too wide on a phone in Bangla, because a grid grew with that table. Every grid of the portals has a fixed column now.
 
 ### Known limitations
 
