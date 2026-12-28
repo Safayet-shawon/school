@@ -416,6 +416,8 @@ function Accounts() {
     {
       key: 'type',
       header: t('type'),
+      // A tablet has no room for it, and the number of the account says the same.
+      className: 'md:max-lg:hidden',
       cell: (row) => (
         <span className="flex flex-wrap gap-1.5">
           {t(`types.${row.type}`)}

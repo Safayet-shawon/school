@@ -54,6 +54,8 @@ export function PaymentsPage() {
       key: 'when',
       header: t('when'),
       cell: (row) => moment(row.confirmedAt ?? row.startedAt),
+      // A tablet has no room for it. The payment itself says when it was.
+      className: 'md:max-lg:hidden',
     },
     {
       key: 'method',

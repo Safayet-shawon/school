@@ -116,8 +116,8 @@ export function MonthChart({ months }: { months: readonly Month[] }) {
               </span>
             ))}
           </div>
-          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-label">
-            <div className="w-full font-semibold">{monthName(shown.month)}</div>
+          <p className="mt-3 text-label font-semibold">{monthName(shown.month)}</p>
+          <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-label">
             {keys.map((key) => (
               <div key={key} className="flex gap-1.5">
                 <dt className="text-ink-secondary">{t(looks[key].name)}</dt>
