@@ -15022,6 +15022,7 @@ export interface components {
             lowCount: number;
             low: components["schemas"]["StockItem"][];
             notValued: number;
+            /** @description Corrections of the stock that somebody still has to decide. */
             waiting: number;
             toReceive: components["schemas"]["InventoryDelivery"][];
             toMatch: number;

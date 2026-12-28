@@ -158,3 +158,65 @@ describe('roles', () => {
     ]);
   });
 });
+
+describe('the forms', () => {
+  it('take no longer text than the server does', () => {
+    const limit = (path: string, field: string, call: string) => {
+      const found = new RegExp(`\\b${field}: ${call}\\((\\d+)`).exec(readFileSync(path, 'utf8'));
+      return [field, found?.[1]];
+    };
+    const form = (file: string, field: string) =>
+      limit(`src/sections/inventory/${file}.tsx`, field, '(?:text|optionalText)');
+    const server = (file: string, field: string) =>
+      limit(
+        `src/mocks/handlers/inventory-${file}.ts`,
+        field,
+        '(?:shape\\.nullable\\()?shape\\.words',
+      );
+    for (const [page, handlers, field] of [
+      ['item-form', 'stock', 'sku'],
+      ['item-form', 'stock', 'barcode'],
+      ['issues-page', 'stock', 'recipient'],
+      ['requisition-form', 'purchasing', 'costCentre'],
+      ['quotation-page', 'purchasing', 'reference'],
+      ['quotation-page', 'purchasing', 'terms'],
+      ['order-forms', 'purchasing', 'deliveryNote'],
+      ['order-forms', 'payables', 'supplierNumber'],
+      ['invoice-page', 'payables', 'reference'],
+      ['supplier-forms', 'payables', 'contactPerson'],
+      ['supplier-forms', 'payables', 'phone'],
+      ['supplier-forms', 'payables', 'email'],
+      ['supplier-forms', 'payables', 'address'],
+      ['supplier-forms', 'payables', 'bankName'],
+      ['supplier-forms', 'payables', 'accountNumber'],
+    ] as const) {
+      expect(form(page, field)[1]).toBeDefined();
+      expect(form(page, field)).toEqual(server(handlers, field));
+    }
+  });
+});
+
+describe('the way into the ledger', () => {
+  const read = (path: string) => readFileSync(path, 'utf8');
+
+  it('is the prepared door, in one place', () => {
+    const files = [
+      ...['stock', 'procurement', 'stock-work', 'inventory-views'].map(
+        (name) => `src/mocks/data/${name}.ts`,
+      ),
+      ...['commands', 'stock', 'purchasing', 'payables', 'store', 'reports'].map(
+        (name) => `src/mocks/handlers/inventory-${name}.ts`,
+      ),
+      'src/mocks/fixtures/inventory.ts',
+    ];
+    for (const file of files) {
+      expect([file, /journals\.(push|unshift|splice)|journals =/.test(read(file))]).toEqual([
+        file,
+        false,
+      ]);
+    }
+    expect(files.filter((file) => read(file).includes('postFromOutside'))).toEqual([
+      'src/mocks/data/stock.ts',
+    ]);
+  });
+});

@@ -25779,6 +25779,7 @@ components:
           type: integer
         waiting:
           type: integer
+          description: Corrections of the stock that somebody still has to decide.
         toReceive:
           type: array
           items:

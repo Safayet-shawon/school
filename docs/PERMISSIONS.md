@@ -32,6 +32,8 @@ Person
 | `guardian`        | Institution           | `guardian`     |
 | `finance`         | Institution           | `finance`      |
 | `inventory`       | Institution           | `inventory`    |
+| `procurement`     | Institution           | `inventory`    |
+| `cashier`         | Institution           | `inventory`    |
 | `hr`              | Institution           | `hr`           |
 | `campus_services` | Institution           | `campus`       |
 | `general_staff`   | Institution           | `campus`       |
@@ -240,6 +242,33 @@ Each is checked on its own. The name of a role never opens anything.
 - **A link that ended** closes the fees, the payments and the receipts at the next request, also when an earlier request is sent again.
 - **Payments of others.** One guardian does not see an online payment that another guardian started. Both see the receipt.
 - **Reasons and notes** of staff never reach a family. An invoice shows what was taken off, not why.
+
+### Inventory, purchasing and the shop
+
+| Permission            | Allows                                                               | Administrator, principal | Inventory officer | Buyer | Cashier |
+| --------------------- | -------------------------------------------------------------------- | ------------------------ | ----------------- | ----- | ------- |
+| `inventory.view`      | Items, stock, movements and the value of the stock                   | Yes                      | Yes               | Yes   | No      |
+| `inventory.manage`    | Items and lists, hand out, move, count, ask for a correction         | Yes                      | Yes               | No    | No      |
+| `inventory.approve`   | Decide about corrections of the stock                                | Yes                      | No                | No    | No      |
+| `procurement.view`    | Requests, prices, orders, deliveries, invoices, suppliers            | Yes                      | Yes               | Yes   | No      |
+| `procurement.request` | Ask for goods                                                        | Yes                      | Yes               | Yes   | No      |
+| `procurement.manage`  | Suppliers, prices, orders, invoices as they arrive                   | Yes                      | Yes               | Yes   | No      |
+| `procurement.receive` | Receive goods, ask to send goods back                                | Yes                      | Yes               | No    | No      |
+| `procurement.approve` | Decide about requests, choices, orders, invoices and goods sent back | Yes                      | No                | No    | No      |
+| `suppliers.payment`   | See and change the bank details of suppliers                         | Yes                      | No                | No    | No      |
+| `store.sell`          | Sell, and see the own sales                                          | Yes                      | Yes               | No    | Yes     |
+| `store.authorize`     | Larger discounts, decide about refunds                               | Yes                      | No                | No    | No      |
+| `store.report`        | All sales of the shop, and its reports                               | Yes                      | Yes               | No    | No      |
+
+**The accountant** has none of these and keeps the permissions of finance: `finance.view` reads purchases, suppliers and reports, `finance.account` pays an approved invoice, asks to correct what is owed and sees bank details, `finance.approve` decides about such a correction.
+
+- **Four eyes, by person.** Nobody decides about their own request, choice, order, invoice, correction or refund, whatever their role. The answer is 422 with `decision: self`.
+- **Approving and paying are two people.** Whoever approved an invoice cannot pay it (`self_payment`), also when one person holds both permissions.
+- **A cashier** sees only the own sales. Another one answers 404. Up to 10% discount needs nobody else; more needs `store.authorize`, and every discount needs a reason.
+- **Looking for a student** at the counter answers with name, ID and section, from two letters on. No guardian, no fees, no address.
+- **Cost and ledger entries** of a sale are left out for people who may not see them.
+- **Every check is in the handler.** `steps` and `mayDecide` in an answer only help the page to leave a button out.
+- **Teachers, students, guardians** and every other role get 403. An ID of another school answers 404, like one that does not exist.
 
 ### Students and guardians
 

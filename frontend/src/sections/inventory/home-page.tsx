@@ -137,8 +137,7 @@ function Overview({ data }: { data: InventoryOverview }) {
                   ) : can('procurement.request') ? (
                     <Button asChild size="sm">
                       <Link href={`/inventory/requisitions/new?itemId=${item.id}`}>
-                        {t('order')}
-                        <span className="sr-only">: {localized(item.name)}</span>
+                        {t('order')} <span className="sr-only">{localized(item.name)}</span>
                       </Link>
                     </Button>
                   ) : null}

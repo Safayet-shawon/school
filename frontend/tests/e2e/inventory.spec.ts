@@ -66,7 +66,7 @@ test('the counter works by keyboard and says what is wrong', async ({ page }) =>
   await page.keyboard.press('F9');
   await expect(main(page).getByText(`${money(4_000)} paid`)).toBeVisible();
   await expect(main(page).getByText(`Give back ${money(1_000)}`)).toBeVisible();
-  await expect(main(page).getByRole('heading', { name: 'Shop receipt' })).toBeVisible();
+  await expect(main(page).getByRole('region', { name: 'Shop receipt' })).toBeVisible();
   expect(await papers(page, '/store/sales')).toHaveLength(Math.min(sales + 1, 10));
 
   // Enter goes on to the next customer, with an empty cart and the cursor in the search.
@@ -132,13 +132,13 @@ test('pressing twice, or two windows, sell the last goods only once', async ({ p
     await scan(window, 'BK-ENG-09');
     await main(window)
       .getByRole('textbox', { name: /^Quantity of English/ })
-      .fill('17');
+      .fill('15');
   }
   await payInCash(page, '5000');
-  await expect(main(page).getByText(`${money(272_000)} paid`)).toBeVisible();
+  await expect(main(page).getByText(`${money(240_000)} paid`)).toBeVisible();
   await payInCash(other, '5000');
   await expect(other.getByRole('alertdialog')).toContainText('There is not that much available');
-  expect((await itemNow(page, 'BK-ENG-09')).onHand).toBe(before.onHand - 18);
+  expect((await itemNow(page, 'BK-ENG-09')).onHand).toBe(before.onHand - 16);
   await storeAgrees(page);
 });
 

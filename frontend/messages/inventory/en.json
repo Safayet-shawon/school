@@ -212,9 +212,9 @@
     "from": "From",
     "to": "To",
     "change": "Change",
-    "balance": "In that store after",
+    "balance": "In all stores after",
     "source": "Paper",
-    "leaves": "{count} there after this",
+    "leaves": "{count} in all stores after this",
     "none": "Nothing moved",
     "noneBody": "Deliveries, sales and corrections appear here.",
     "ofItem": "History of this item",
@@ -598,6 +598,7 @@
     "toInvoice": "Can be invoiced",
     "invoiced": "On the invoice",
     "orderPrice": "Price on the order",
+    "orderedAt": "Order: {price}",
     "invoicePrice": "Price on the invoice",
     "result": "Result",
     "fits": "Matches",
@@ -906,7 +907,7 @@
     "byItem": "By item"
   },
   "approvals": {
-    "title": "Purchase and stock approvals",
+    "title": "Purchase approvals",
     "about": "Everything of the stores and the shop that waits for a decision. The oldest comes first.",
     "suppliers": "Suppliers",
     "reports": "Reports",

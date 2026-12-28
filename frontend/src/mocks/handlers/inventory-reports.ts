@@ -10,14 +10,7 @@ import type {
 import { addUp, sumOf } from '@/platform/finance/money';
 import { today } from '../clock';
 import type { SaleRow } from '../data/inventory-types';
-import {
-  approvalsFor,
-  itemRef,
-  itemView,
-  may,
-  outstandingUnits,
-  supplierRef,
-} from '../data/inventory-views';
+import { itemRef, itemView, may, outstandingUnits, supplierRef } from '../data/inventory-views';
 import { actorName } from '../data/names';
 import { orderTotal, payablesOf, statusOfOrder } from '../data/procurement';
 import { accounts, ledgerSays, levelOf, stockOf } from '../data/stock';
@@ -55,7 +48,7 @@ export function overviewOf(data: Dataset, session: Session): InventoryOverview {
     lowCount: low.length,
     low: low.slice(0, 6),
     notValued: sumOf(stock.lots, (lot) => (lot.valued ? 0 : lot.quantity)),
-    waiting: approvalsFor(data, session).length,
+    waiting: inventory.adjustments.filter((row) => row.status === 'requested').length,
     toReceive: coming
       .map((row) => ({
         order: { id: row.id, number: row.number },

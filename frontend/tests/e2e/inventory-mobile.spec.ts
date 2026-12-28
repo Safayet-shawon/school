@@ -14,7 +14,7 @@ test('a sale works with the thumb on a phone', async ({ page }) => {
   await expect(main(page).getByText('School badge: 2 in the cart')).toBeVisible();
   await main(page).getByRole('button', { name: 'One School badge less' }).tap();
   await main(page).getByRole('button', { name: 'Exact amount' }).tap();
-  await expect(main(page).getByLabel('Cash received')).toHaveValue('60');
+  await expect(main(page).getByLabel('Cash received')).toHaveValue('60.00');
   await payInCash(page, '100');
   await expect(main(page).getByText(`${money(6_000)} paid`)).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);

@@ -291,16 +291,17 @@ function Match({ row }: { row: SupplierInvoice }) {
       cell: (line) => <span className="font-semibold">{format.number(line.quantity)}</span>,
     },
     {
-      key: 'orderPrice',
-      header: t('orderPrice'),
-      align: 'end',
-      cell: (line) => money(line.orderPriceMinor),
-    },
-    {
       key: 'price',
       header: t('invoicePrice'),
       align: 'end',
-      cell: (line) => <span className="font-semibold">{money(line.unitPriceMinor)}</span>,
+      cell: (line) => (
+        <span className="grid">
+          <span className="font-semibold">{money(line.unitPriceMinor)}</span>
+          <span className="text-caption text-ink-secondary">
+            {t('orderedAt', { price: money(line.orderPriceMinor) })}
+          </span>
+        </span>
+      ),
     },
     {
       key: 'result',

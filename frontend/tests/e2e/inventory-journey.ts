@@ -106,7 +106,7 @@ export async function wholeJourney(page: Page) {
   const start = await itemNow(page, workbook);
   await storeAgrees(page);
   await main(page)
-    .getByRole('link', { name: /^Ask for more: Mathematics workbook/ })
+    .getByRole('link', { name: /^Ask for more Mathematics workbook/ })
     .click();
   await expect(page).toHaveURL(/requisitions\/new\?itemId=/);
   const form = main(page);
@@ -140,6 +140,7 @@ export async function wholeJourney(page: Page) {
     await fillDrawer(page, 'Write down a price', 'Save', async () => {
       const supplier = dialog(page).getByRole('combobox', { name: 'Supplier' });
       if (!(await supplier.textContent())?.includes(name)) await choose(page, 'Supplier', name);
+      await dialog(page).getByLabel('Number of the offer').fill(`OFFER-${days}`);
       await dialog(page).getByLabel('Price of one').fill(price);
       await dialog(page).getByLabel('Days until delivery').fill(days);
       await choose(page, 'Quality', quality);
@@ -189,7 +190,7 @@ export async function wholeJourney(page: Page) {
     dialog(page).getByRole('button', { name: 'Save the delivery' }).click();
   await receive('61', 'BC-901');
   await saveDelivery();
-  await expect(dialog(page).getByText('This is more than is still to come')).toBeVisible();
+  await expect(dialog(page).getByText('This is more than is still to come').last()).toBeVisible();
   await dialog(page).getByLabel('Good', { exact: true }).fill('38');
   await dialog(page).getByLabel('Damaged', { exact: true }).fill('2');
   await dialog(page).getByLabel('What was wrong').fill('Two covers were torn');
@@ -204,7 +205,7 @@ export async function wholeJourney(page: Page) {
   });
   await receive('5', 'BC-901');
   await saveDelivery();
-  await expect(dialog(page).getByText('This is already in the records')).toBeVisible();
+  await expect(dialog(page).getByText('This is already in the records').last()).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
   // The drawer asks before it forgets what was typed.
   const leave = page.getByRole('alertdialog');
@@ -285,7 +286,7 @@ export async function wholeJourney(page: Page) {
   await back.getByLabel('How many').fill('4');
   await back.getByLabel('Reason').fill('Bought one too many');
   await back.getByRole('button', { name: 'Ask for approval' }).click();
-  await expect(back.getByText('This is more than can still come back')).toBeVisible();
+  await expect(back.getByText('This is more than can still come back').last()).toBeVisible();
   await back.getByLabel('How many').fill('1');
   await back.getByRole('button', { name: 'Ask for approval' }).click();
   await expect(back).toBeHidden();

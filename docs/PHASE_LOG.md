@@ -1,8 +1,91 @@
 # Phase log
 
+## Phase 09: Inventory, Procurement and POS
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/09-inventory-procurement-pos`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. Phase 10 is built at the same time on its own branch and is not part of this one.
+
+Everything is a frontend on fictional records. No payment service is connected, no money moves and nothing is sent to a supplier.
+
+### Completed
+
+| Part       | What it holds                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Contract   | `/inventory`, `/procurement` and `/store`, version 0.11.0                                               |
+| Records    | Items, stores, lots, movements, every paper of a purchase, sales and refunds                            |
+| Stores     | Overview, catalogue, history, hand out, move, count, corrections, lists                                 |
+| Purchases  | Requests, prices, choice, orders, deliveries, three-way matching, goods sent back, suppliers            |
+| Counter    | Search, scan, cart, discount, student or other customer, simulated payment, receipt, goods brought back |
+| Finance    | Supplier invoices and payments in the workspace of the accountant, reports beside the ledger            |
+| Leadership | One list of what waits, and a page for each decision, also for the school administrator                 |
+
+The rules for stock, cost and the ledger are in [API contracts](API_CONTRACTS.md#inventory-purchasing-and-the-shop-the-rules), who may do what in [Permissions](PERMISSIONS.md#inventory-purchasing-and-the-shop), the pages in the [Route map](ROUTE_MAP.md#inventory-purchasing-and-the-shop), and records and transactions in [Architecture](ARCHITECTURE.md#inventory-purchasing-and-the-shop).
+
+### Decisions
+
+| Decision                                                       | Reason                                                         |
+| -------------------------------------------------------------- | -------------------------------------------------------------- |
+| First in, first out is the only way to work out a cost         | One rule can be checked. Two would need a choice for each item |
+| A lot keeps the value of all its pieces, in poisha             | Sums stay exact, and nothing is left when the last piece goes  |
+| Accepted goods have no cost and are not for sale               | Before the invoice is approved nobody knows what they cost     |
+| Nothing is posted when goods are accepted                      | The debt begins with an approved invoice                       |
+| Goods brought back return at the cost that was booked for them | Otherwise a sale and its return would leave a difference       |
+| A payment that is not confirmed holds the goods                | They cannot be sold twice, and are not shown as sold           |
+| Approving and paying an invoice are two people                 | Separation of duties, also for the principal                   |
+| Damaged goods brought back stay an expense                     | They cannot be sold again                                      |
+| Goods sent back do not reopen the order                        | A replacement is a new purchase                                |
+| The accountant works in the workspace of finance               | Nobody has to learn a second place                             |
+
+### Shared files, for the integration with Phase 10
+
+Every change is an addition of its own, except where it says otherwise.
+
+| File                                                                                | Change                                                                 |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `contracts/openapi.yaml`, `src/api/schema.gen.ts`                                   | Version 0.11.0, new paths, schemas, permissions. Generate types again  |
+| `src/platform/finance/ledger-boundary.ts`                                           | More sources and accounts. `payroll` is untouched                      |
+| `src/mocks/access.ts`                                                               | 12 permissions, roles `procurement` and `cashier`                      |
+| `src/mocks/data/seed.ts`, `types.ts`, `names.ts`, `audit.ts`                        | `datasetVersion` 12, the list `inventory`. Take the higher version + 1 |
+| `src/mocks/handlers.ts`, `handlers/people.ts`, `handlers/finance-books.ts`          | New handlers, and names for the new sources                            |
+| `src/mocks/fixtures/finance.ts`                                                     | Accounts 1200, 4200, 5200, 5210, 5220                                  |
+| `src/platform/navigation/nav-items.ts`, `workspaces.ts`                             | Groups for shop, stock and purchasing. `inventory` is ready            |
+| `src/sections/finance/ledger-page.tsx`                                              | Names of the new sources                                               |
+| `src/sections/school-administration/access/permission-groups.ts`, `policy-form.tsx` | The new permissions                                                    |
+| `src/shared/shell/notification-center.tsx`                                          | Notes about goods that run low open the item                           |
+| `src/shared/finance/parts.tsx`, `shared/records/form-drawer.tsx`                    | Other problem words can be given                                       |
+| `src/shared/forms/use-error-text.ts`                                                | Looks in the words of inventory first                                  |
+| `src/i18n/request.ts`, `types.d.ts`, `src/api/query-keys.ts`                        | `messages/inventory`, and names for its data                           |
+| `messages/en.json`, `bn.json`, `administration/*`, `finance/*`                      | Menu, roles, permissions, sources                                      |
+| `tests/unit/access.test.ts`, `logic.test.ts`, `tests/e2e/quality.spec.ts`           | New roles, texts and pages. No check was taken away                    |
+| `scripts/check-live-build.mjs`                                                      | More demo words a live build must not hold                             |
+
+The payroll door, its account and its rules are as Phase 08 left them.
+
+### Policies the school has to confirm
+
+- Who approves what, and up to which amount
+- The discount a cashier may give alone, now 10%
+- How long goods are held for a payment that is not confirmed
+- How many days goods may be brought back. There is no limit now
+- Whether small purchases may skip the comparison of prices
+- Prices, reorder levels, departments and budget codes. All are samples
+- All Bangla text, which needs a native reader's review
+
+### Test results
+
+@@P9@@
+
+### Known limitations
+
+- The rules run in the mock API. The backend has to enforce every one of them again, in transactions.
+- A pending payment ends only when a person confirms, refuses or cancels it.
+- Goods have no serial number and no expiry date.
+- An order is printed or saved by the browser and sent by hand.
+- There is no tax and no foreign currency.
+- An invoice covers one order. Several orders need several invoices.
+
 ## Phase 08: Finance and Accounting
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. The portals of Phase 07 are merged into the branch and connected. Phase 09 has not started.
+Status: **approved and merged with pull request 8** at `13510fb`. On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is deployed. The portals of Phase 07 are merged into the branch and connected.
 
 Everything is a frontend on fictional records. No payment provider is connected and no money moves.
 
@@ -69,7 +152,14 @@ Every amount, account and rule is a sample.
 
 ### Test results
 
-@@RESULTS@@
+| Check                        | Result            |
+| ---------------------------- | ----------------- |
+| Unit tests                   | 1383 of 1383 pass |
+| Browser tests, Chrome        | 624 of 624 pass   |
+| Firefox and WebKit           | 19 of 19 pass     |
+| Independent regression tests | 190 of 190 pass   |
+| GitHub CI checks             | 6 of 6 pass       |
+| Merged                       | Pull request 8    |
 
 ### Known limitations
 

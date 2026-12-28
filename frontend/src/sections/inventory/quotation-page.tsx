@@ -31,7 +31,7 @@ import {
   TextField,
   TwoColumns,
 } from '@/shared/forms/fields';
-import { choice, day, optionalText, whole } from '@/shared/forms/schemas';
+import { choice, day, optionalText, text, whole } from '@/shared/forms/schemas';
 import { useDates } from '@/shared/forms/use-dates';
 import { FormDrawer } from '@/shared/records/form-drawer';
 import { PageHeader } from '@/shared/records/page-header';
@@ -305,7 +305,7 @@ interface QuotationValues {
 }
 const quotationSchema = z.object({
   supplierId: choice(),
-  reference: optionalText(60),
+  reference: text(40),
   lines: z.array(z.object({ itemId: z.string(), price: taka() })),
   deliveryDays: whole(0, 365),
   quality: choice(),
@@ -369,7 +369,7 @@ function QuotationForm({
     >
       <TwoColumns>
         <SelectField name="supplierId" label={t('supplier')} required options={named(suppliers)} />
-        <TextField name="reference" label={t('reference')} />
+        <TextField name="reference" label={t('reference')} required />
       </TwoColumns>
       <ul className="grid gap-3">
         {row.lines.map((line, index) => (

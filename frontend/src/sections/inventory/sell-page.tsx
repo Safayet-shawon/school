@@ -193,8 +193,8 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <Card>
-        <div className="grid gap-3 px-4 pt-4 md:px-6">
-          {catalog.locations.length > 1 ? (
+        {catalog.locations.length > 1 ? (
+          <div className="px-4 pt-4 md:px-6">
             <Field label={t('shop')}>
               <Select
                 options={named(catalog.locations)}
@@ -202,8 +202,8 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
                 onValueChange={onLocation}
               />
             </Field>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
         <Shelf items={catalog.items} cart={cart} search={search} onAdd={change} onSaid={setSaid} />
         <p role="status" className="min-h-10 border-t border-line px-4 py-2 text-label md:px-6">
           {said || t('keys')}

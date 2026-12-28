@@ -229,6 +229,8 @@ const pages = [
   ['/admin/purchasing/quotations/rfq_rajarbag_00004', 'usr_mahbub'],
   ['/admin/purchasing/invoices/sin_rajarbag_00002', 'usr_mahbub'],
   ['/admin/purchasing/sales/sale_rajarbag_00001', 'usr_mahbub'],
+  ['/admin/purchasing/orders/po_rajarbag_00001', 'usr_mahbub'],
+  ['/admin/purchasing/reports', 'usr_mahbub'],
   ['/admin/purchasing/returns', 'usr_mahbub'],
   ['/leadership/purchasing', 'usr_mahbub'],
 ] as const;

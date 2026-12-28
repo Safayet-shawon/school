@@ -4,6 +4,11 @@ import { MoreMessages } from '@/i18n/more-messages';
 
 /** What the head of the school decides about stock, purchases and the shop. */
 export default async function PurchasingLayout({ children }: { children: ReactNode }) {
-  const { Finance, Inventory } = await getMessages();
-  return <MoreMessages messages={{ Finance, Inventory }}>{children}</MoreMessages>;
+  const { Planning, Finance, Inventory } = await getMessages();
+  const { routines, schedule } = Planning;
+  return (
+    <MoreMessages messages={{ Planning: { routines, schedule }, Finance, Inventory }}>
+      {children}
+    </MoreMessages>
+  );
 }

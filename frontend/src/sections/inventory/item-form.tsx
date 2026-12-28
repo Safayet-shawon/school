@@ -39,8 +39,8 @@ interface Values {
 const schema = z
   .object({
     name: bothLanguages(),
-    sku: text(40),
-    barcode: optionalText(40),
+    sku: text(20),
+    barcode: optionalText(32),
     categoryId: choice(),
     unitId: choice(),
     kind: z.enum(itemKinds),

@@ -49,7 +49,7 @@ interface ReceiveValues {
 }
 const receiveSchema = z.object({
   locationId: choice(),
-  deliveryNote: text(60),
+  deliveryNote: text(40),
   on: day(),
   note: optionalText(500),
   lines: z.array(

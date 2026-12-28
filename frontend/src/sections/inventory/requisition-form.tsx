@@ -51,7 +51,7 @@ interface Values {
 }
 const schema = z.object({
   department: z.enum(departments, 'required'),
-  costCentre: text(40),
+  costCentre: text(20),
   purpose: text(500),
   neededOn: day(),
   lines: z
