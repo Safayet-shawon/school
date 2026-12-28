@@ -20,6 +20,7 @@ import {
 import { recordId } from '../fixtures/structure';
 import type { ActivityRecord, ApprovalRecord, Dataset, LessonRecord, NoticeRecord } from './types';
 import { isFree } from './covers';
+import { hearsAbout } from './discipline';
 import { actorName, plain } from './names';
 import { currentPolicy } from './policies';
 import { lessonsOn, sectionBy, sectionRef, subjectRef } from './schedule';
@@ -76,6 +77,7 @@ export function notificationsFor(
         return scopesOf(session, permission).some((scope) => reachesSection(scope, within));
       }
       if ('userId' in to) return to.userId === session.user.id;
+      if (!('noticeId' in to)) return hearsAbout(data, session, to);
       const notice = data.notices.find((item) => item.id === to.noticeId);
       return (
         notice !== undefined &&

@@ -9,6 +9,7 @@ import type {
   GradingTemplate,
   PolicyRevision,
   RoleId,
+  WarningPolicy,
 } from '@/api/types';
 import { Badge } from '@/design-system/components/badge';
 import { DataTable } from '@/design-system/components/data-table';
@@ -165,6 +166,63 @@ function Discipline({ policy }: { policy: DisciplinePolicy }) {
           </li>
         ))}
       </ol>
+      <section aria-labelledby="case-levels" className="mt-6 border-t border-line pt-5">
+        <h3 id="case-levels" className="text-lead font-semibold">
+          {t('levels')}
+        </h3>
+        {policy.warnings ? (
+          <WarningLevels rules={policy.warnings} />
+        ) : (
+          <p className="mt-1 text-label text-ink-secondary">{t('noLevels')}</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function WarningLevels({ rules }: { rules: WarningPolicy }) {
+  const { t, format, roles, yes } = useWords();
+  const localized = useLocalized();
+  const days = (count: number) => t('days', { count });
+  const level = (number: number) => t('level', { number: format.number(number) });
+  return (
+    <>
+      <p className="mt-1 mb-4 text-label text-ink-secondary">{t('levelsAbout')}</p>
+      <ol className="mb-5 grid gap-3 sm:grid-cols-2">
+        {rules.levels.map((item, index) => (
+          <li key={index} className="rounded-card border border-line p-4">
+            <p className="text-caption text-ink-muted">{level(index + 1)}</p>
+            <h4 className="font-semibold">{localized(item.name)}</h4>
+            <p className="text-label text-ink-secondary">
+              {t('handledBy')}: {roles(item.handledBy)}
+            </p>
+            <p className="text-label text-ink-secondary">
+              {t('reviewWithinDays')}: {days(item.reviewWithinDays)}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <Facts
+        items={[
+          [t('requireVerification'), yes(rules.requireVerification)],
+          [t('mostDeferrals'), t('times', { count: rules.mostDeferrals })],
+          [
+            t('mayMoveUp'),
+            (['escalateWhenIncomplete', 'escalateWhenOverdue', 'escalateWhenNotImproved'] as const)
+              .filter((key) => rules[key])
+              .map((key) => t(key))
+              .join('. ') || t('no'),
+          ],
+          [t('allowSkipping'), yes(rules.allowSkipping)],
+          [t('informGuardianFromLevel'), level(rules.informGuardianFromLevel)],
+          [t('guardianAnswerWithinDays'), days(rules.guardianAnswerWithinDays)],
+          [t('warningEndsAfterDays'), days(rules.warningEndsAfterDays)],
+          [t('clearanceFromLevel'), level(rules.clearanceFromLevel)],
+          [t('clearanceBy'), roles(rules.clearanceBy)],
+          [t('allowRestriction'), yes(rules.allowRestriction)],
+          [t('overrideBy'), roles(rules.overrideBy)],
+        ]}
+      />
     </>
   );
 }

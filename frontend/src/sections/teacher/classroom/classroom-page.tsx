@@ -5,6 +5,7 @@ import {
   BookOpenCheck,
   ClipboardCheck,
   History,
+  LifeBuoy,
   ListChecks,
   NotebookPen,
   Plus,
@@ -22,9 +23,11 @@ import { whenOpened } from '@/design-system/lib/when-opened';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
 import { useFormat } from '@/i18n/use-format';
+import { useCanAnywhere } from '@/platform/workspace-context';
 import { courseKey } from '@/shared/academic-planning/plans/course-fields';
 import { ProgressBar } from '@/shared/academic-planning/syllabus/progress-bar';
 import { RegisterBadge } from '@/shared/attendance/status';
+import { LessonReviews } from '@/shared/discipline/lesson-reviews';
 import { useDates } from '@/shared/forms/use-dates';
 import { useMoment } from '@/shared/records/use-moment';
 import { QueryView } from '@/shared/shell/query-view';
@@ -88,6 +91,7 @@ function Lesson({ classroom }: { classroom: Classroom }) {
   const isOpen = (what: Asked['what']) => form.open && form.asked.what === what;
   const { asked } = form;
   const takes = attendance !== null && attendance.state !== 'submitted' && attendance.maySubmit;
+  const mayAny = useCanAnywhere();
   const mayUpdate = syllabus?.mayUpdate ?? false;
   const course = courseKey(lesson.section.id, lesson.subject.id);
 
@@ -219,6 +223,7 @@ function Lesson({ classroom }: { classroom: Classroom }) {
           {classroom.plan ? <Plan plan={classroom.plan} /> : <Quiet>{t('noPlan')}</Quiet>}
         </Part>
 
+        {mayAny('discipline.view') ? <Reviews classroom={classroom} /> : null}
         <Part icon={NotebookPen} title={t('record')}>
           {record ? (
             <RecordText record={record} />
@@ -295,6 +300,40 @@ function Lesson({ classroom }: { classroom: Classroom }) {
         title={asked.what === 'followUp' ? asked.homework.title : ''}
       />
     </div>
+  );
+}
+
+/** Corrective work that waits for this lesson, and the way to report something from it. */
+function Reviews({ classroom: { lesson, stage } }: { classroom: Classroom }) {
+  const t = useTranslations('Discipline');
+  const mayReport = useCanAnywhere()('discipline.report');
+  const from = new URLSearchParams({
+    section: lesson.section.id,
+    subject: lesson.subject.id,
+    lesson: lesson.id,
+    date: lesson.date,
+  });
+  return (
+    <Card aria-label={t('lessonReviews')}>
+      <CardHeader
+        title={
+          <span className="flex items-center gap-2">
+            <LifeBuoy className="size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
+            {t('lessonReviews')}
+          </span>
+        }
+        action={
+          mayReport && (stage === 'current' || stage === 'finished') ? (
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/teacher/discipline/new?${from}`}>{t('report')}</Link>
+            </Button>
+          ) : null
+        }
+      />
+      <div className="border-t border-line">
+        <LessonReviews lessonId={lesson.id} />
+      </div>
+    </Card>
   );
 }
 

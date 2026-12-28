@@ -112,6 +112,16 @@ export const narrowPermissions: readonly Permission[] = [
   'attendance_corrections.request',
   'attendance_corrections.decide',
   'classroom.record',
+  'discipline.view',
+  'discipline.report',
+  'discipline.assign_tasks',
+  'discipline.verify',
+  'discipline.manage',
+  'discipline.escalate',
+  'discipline.meetings',
+  'discipline.resolve',
+  'discipline.export',
+  'discipline.clearance',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

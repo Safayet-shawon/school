@@ -45,7 +45,7 @@ An administrator hands over chosen permissions until a date.
 - They receive only what is named, and only while the person who delegated still holds it.
 - They can never pass it on: `access.delegate` and `members.manage` cannot be delegated.
 - After the last day the access ends by itself. The longest delegation is one year.
-- For part of the school, only `attendance.view`, `academics.view`, `academics.manage`, `cover.assign` and the permissions for routines, syllabuses, planning, applications, students, documents, guardians, enrollment and promotion can be delegated. The other permissions mean the whole school, among them `admissions.configure` and `students.import`.
+- For part of the school, only `attendance.view`, `academics.view`, `academics.manage`, `cover.assign` and the permissions for discipline (except `discipline.override`), routines, syllabuses, planning, applications, students, documents, guardians, enrollment and promotion can be delegated. The other permissions mean the whole school, among them `admissions.configure` and `students.import`.
 
 ## Giving access
 
@@ -165,6 +165,30 @@ Each is checked on its own. The name of a role never opens anything.
 - **Homework follow-up** needs `planning.manage` for the subject and section. Others see the work, not the students.
 - **Guardians** are told about an absence, or about its correction, only while their link to that child is verified, their account is not suspended and they hold the guardian role. Another child of the same guardian does not count.
 - **Reading and reporting are apart.** Someone who was only given `attendance.view` can open registers, and gets no page for the office.
+
+### Discipline and student support
+
+| Permission                | Allows                                                                   | Administrator, principal            | Others                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `discipline.view`         | Read cases                                                               | Yes                                 | Assistant head: shift. Class teacher: section. Subject teacher: cases they reported or review |
+| `discipline.report`       | Report an incident                                                       | Yes, in classes they teach          | Class and subject teachers, and a substitute in the covered lesson on its day                 |
+| `discipline.assign_tasks` | Give, move or cancel corrective work                                     | Yes                                 | Assistant head, class and subject teachers                                                    |
+| `discipline.verify`       | Say whether work is completed                                            | Yes                                 | The same                                                                                      |
+| `discipline.manage`       | Read all of a case, reviews, support, messages, decide about corrections | Yes                                 | Assistant head: shift. Class teacher: section                                                 |
+| `discipline.escalate`     | Pass a case on to the next level                                         | Yes                                 | Assistant head, class and subject teachers                                                    |
+| `discipline.meetings`     | Ask for, schedule and record meetings                                    | Yes                                 | Assistant head, class teacher                                                                 |
+| `discipline.resolve`      | Resolve a case at the own level                                          | Yes                                 | Assistant head, class and subject teachers                                                    |
+| `discipline.export`       | Reports page and download                                                | Yes                                 | Assistant head: shift                                                                         |
+| `discipline.clearance`    | Clearance reviews                                                        | Yes                                 | Assistant head may review. The policy names who decides                                       |
+| `discipline.override`     | Leave a level out, or clear against the usual decision                   | Yes, when the policy names the role | Nobody. It cannot be delegated for a part of the school                                       |
+| `discipline.acknowledge`  | Answer messages and meetings                                             |                                     | Guardians, for verified children                                                              |
+
+- **The permission is never enough.** Every step also asks for the scope, the level of the case, the role the policy names for that level, the state and the version of the record.
+- **Limited reading.** A subject teacher follows the incident and the corrective work of an own report. Internal notes, support, messages to guardians and meetings are left out of the answer, not only of the screen (`limited: true`).
+- **A second person** decides about a correction, never the one who asked.
+- **Guardians** get what was sent to them, if they were verified when it was sent and are verified now. Each child is checked on its own. When a link ends, messages, meetings and notifications about that child are gone with the next request.
+- **Notifications** say that a case waits. They never name the student.
+- **Global search** finds pages, never cases or students.
 
 ### Students and guardians
 

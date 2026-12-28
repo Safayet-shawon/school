@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextClass, openAs, reportIncident } from './discipline-journey';
 import {
   answerOf,
   horizontalOverflow,
@@ -165,4 +166,19 @@ test('attendance is marked by keyboard, checked and submitted', async ({ page, c
   await expect(check.getByText('Samia Karim')).toBeVisible();
   await check.getByRole('button', { name: 'Submit attendance' }).click();
   await expect(main(page).getByText(/^Submitted by Nasrin Jahan/)).toBeVisible();
+});
+
+test('an incident is reported and its work reviewed in the next class', async ({ page }) => {
+  await openAs(page, 'usr_sadia', '/en/teacher/discipline/new');
+  await reportIncident(page, 'The essay was not handed in.');
+  await openAs(page, 'usr_nasrin', `/en/teacher/classroom/${nextClass}`);
+  const work = main(page).getByRole('listitem').filter({ hasText: 'Write the essay again.' });
+  await work.getByRole('button', { name: 'Review the work' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: /Yes, completed/ })
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Save review' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(work.getByRole('button', { name: 'Review the work' })).toHaveCount(0);
 });

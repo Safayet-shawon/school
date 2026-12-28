@@ -40,6 +40,12 @@ const pages = [
     signedIn: 'usr_nasrin',
     control: 'main [data-status]',
   },
+  ...['/en/teacher', '/bn/teacher', '/en/leadership'].map((workspace) => ({
+    path: `${workspace}/discipline`,
+    signedIn: workspace.endsWith('teacher') ? 'usr_nasrin' : 'usr_mahbub',
+    control: 'main button',
+    ready: 'main a[href*="/discipline/dcs_"]',
+  })),
 ];
 const visits = 3;
 
@@ -76,7 +82,12 @@ const responds = (selector) => {
   return Boolean(node && Object.keys(node).some((key) => key.startsWith('__reactProps')));
 };
 
-async function visit({ path, signedIn, control: named }) {
+async function visit({
+  path,
+  signedIn,
+  control: named,
+  ready = 'main h2, main h3, main table, main [data-register-row]',
+}) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -116,10 +127,10 @@ async function visit({ path, signedIn, control: named }) {
   await page.goto(origin + path, { waitUntil: 'commit' });
   if (signedIn) {
     await page.waitForFunction(
-      () =>
-        document.querySelector('main h2, main h3, main table, main [data-register-row]') &&
+      (selector) =>
+        document.querySelector(selector) &&
         !document.querySelector('main [role=status][aria-label]'),
-      null,
+      ready,
       { timeout: 60_000 },
     );
   }

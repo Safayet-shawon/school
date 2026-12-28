@@ -28,6 +28,8 @@ import { SkeletonRows } from '@/design-system/components/states';
 import { whenOpened } from '@/design-system/lib/when-opened';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
+import { useCanAnywhere } from '@/platform/workspace-context';
+import { StudentDisciplineSummary } from '@/shared/discipline/student-summary';
 import { QueryView } from '@/shared/shell/query-view';
 import { PageTabs } from '../kit/page-tabs';
 import { StatusBadge } from '../kit/status-badge';
@@ -77,6 +79,7 @@ export function StudentPage({ studentId }: { studentId: string }) {
 
 function Profile({ student }: { student: StudentProfile }) {
   const t = useTranslations('Students.profile');
+  const seesCases = useCanAnywhere()('discipline.view');
   return (
     <>
       <Header student={student} />
@@ -114,6 +117,15 @@ function Profile({ student }: { student: StudentProfile }) {
             label: t('achievements'),
             content: <AchievementsTab student={student} />,
           },
+          ...(seesCases
+            ? [
+                {
+                  value: 'discipline',
+                  label: t('discipline'),
+                  content: <StudentDisciplineSummary studentId={student.id} />,
+                },
+              ]
+            : []),
           { value: 'history', label: t('history'), content: <HistoryTab studentId={student.id} /> },
         ]}
       />

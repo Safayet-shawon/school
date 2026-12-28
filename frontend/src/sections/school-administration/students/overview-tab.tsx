@@ -146,7 +146,7 @@ function Contacts({ student }: { student: StudentProfile }) {
 function Later() {
   const t = useTranslations('Students.profile');
   const seesAttendance = useCanAnywhere()('attendance.view');
-  const kinds = ['attendance', 'results', 'fees', 'discipline'] as const;
+  const kinds = ['attendance', 'results', 'fees'] as const;
   return (
     <Card>
       <CardHeader title={t('later')} description={t('laterBody')} />

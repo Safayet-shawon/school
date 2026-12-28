@@ -579,8 +579,8 @@
       "later_attendance": "Attendance",
       "later_results": "Exam results",
       "later_fees": "Fees",
-      "later_discipline": "Discipline",
-      "personalBody": "Only the office can correct these. Every correction keeps the old value and the reason."
+      "personalBody": "Only the office can correct these. Every correction keeps the old value and the reason.",
+      "discipline": "Support cases"
     },
     "status": {
       "ask_inactive": "{name} has left the school?",

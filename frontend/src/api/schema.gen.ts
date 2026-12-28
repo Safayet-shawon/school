@@ -3478,6 +3478,800 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/discipline/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What waits for the signed-in person, and the rules in force today */
+        get: operations["getDisciplineOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/courses": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the signed-in person may report an incident */
+        get: operations["listDisciplineCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/courses/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        /** The students, lessons and reviewers of one course on one date */
+        get: operations["getDisciplineRoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/incidents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record an incident and open its case
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reportIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Cases within reach, the most urgent first */
+        get: operations["listDisciplineCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        /** One case with its whole history */
+        get: operations["getDisciplineCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/tasks": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assign corrective work
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["assignCorrectiveTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record an assessment and the next review date
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reviewDisciplineCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/interventions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record support for the student
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["startIntervention"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/escalations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move the case to the next level, or further with an authorized override
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["escalateDisciplineCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/contacts": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inform the verified guardians inside the application
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["contactGuardians"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/meetings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a meeting with the guardians
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["requestGuardianMeeting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/resolution": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the case with a decision
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["resolveDisciplineCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/reopening": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a resolved case again
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reopenDisciplineCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to correct what was recorded. The original stays.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["requestIncidentCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/tasks/{taskId}/change": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move or cancel corrective work
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["changeCorrectiveTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/interventions/{interventionId}/outcome": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                interventionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record how the support went
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["closeIntervention"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/meetings/{meetingId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set or change the time of a meeting
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["scheduleGuardianMeeting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/meetings/{meetingId}/outcome": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record who came and what was agreed
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["recordMeetingOutcome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/meetings/{meetingId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a meeting
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["cancelGuardianMeeting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/cases/{caseId}/corrections/{correctionId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide on a correction somebody else asked for
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["decideIncidentCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/tasks": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Corrective work the signed-in person may review */
+        get: operations["listCorrectiveTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/tasks/{taskId}/verification": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record explicitly whether the work was done. It cannot be changed afterwards.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["verifyCorrectiveTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/meetings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Guardian meetings within reach */
+        get: operations["listGuardianMeetings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/reports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Figures worked out from the records of a period */
+        get: operations["getDisciplineReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/exports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The cases of a period as rows. Every export is written to the audit history. */
+        post: operations["exportDiscipline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/clearance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Students whose clearance needs a person, and what was decided */
+        get: operations["listClearance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/clearance/{studentId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a clearance review
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["startClearanceReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/clearance/{studentId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a decision. A restriction needs a policy that allows it.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["decideClearance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discipline/clearance/{studentId}/override": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Clear a student by authorized override
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["overrideClearance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/discipline": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /** A limited summary for staff who may see the cases of this student */
+        get: operations["getStudentDiscipline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/discipline": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What the school shared with a verified guardian, kept apart for each child */
+        get: operations["listOwnDisciplineMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/discipline/contacts/{contactId}/acknowledgement": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that a message was read */
+        post: operations["acknowledgeContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/discipline/meetings/{meetingId}/answer": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the time of a meeting or ask for another one */
+        post: operations["answerMeeting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3508,7 +4302,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -3795,13 +4589,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages";
         };
         MarkRead: {
             ids: string[];
@@ -3835,7 +4629,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export";
         RecordBase: {
             id: string;
             version: number;
@@ -4254,6 +5048,8 @@ export interface components {
             templates: components["schemas"]["GradingTemplate"][];
         };
         DisciplinePolicy: {
+            /** @description The four levels of an open case. Revisions saved before Phase 05 have none. A revision sent without them keeps those of the newest one. */
+            warnings?: components["schemas"]["WarningPolicy"];
             countWithinDays: number;
             steps: {
                 name: components["schemas"]["LocalizedText"];
@@ -6423,6 +7219,669 @@ export interface components {
                 studentId: string;
                 mark: components["schemas"]["HomeworkMark"];
                 note: string;
+            }[];
+        };
+        /** @enum {string} */
+        CaseState: "open" | "resolved";
+        /**
+         * @description What happens next. It follows from the saved records.
+         * @enum {string}
+         */
+        CaseStatus: "task_assigned" | "review_due" | "needs_decision" | "resolved";
+        /**
+         * @description Work nobody has reviewed is awaiting review. It never turns into incomplete work by itself.
+         * @enum {string}
+         */
+        CorrectiveTaskState: "assigned" | "awaiting_review" | "verified_completed" | "verified_incomplete" | "rescheduled" | "cancelled";
+        /** @enum {string} */
+        DisciplineCategory: "punctuality" | "homework" | "classroom_conduct" | "respect_and_safety" | "property" | "device_use" | "uniform" | "other";
+        /** @enum {string} */
+        MeetingStatus: "requested" | "scheduled" | "confirmed" | "completed" | "not_attended" | "cancelled";
+        /**
+         * @description Why the policy lets a case move to the next level
+         * @enum {string}
+         */
+        EscalationReason: "work_incomplete" | "review_overdue" | "support_not_enough";
+        /**
+         * @description review_required only asks for a person. Nothing but a decision under an approved policy restricts a student. A review or a decision holds for the active cases it was made for, and asks for a person again once they change.
+         * @enum {string}
+         */
+        ClearanceState: "clear" | "review_required" | "decision_pending" | "restricted" | "cleared_by_override";
+        /** @enum {string} */
+        InterventionKind: "counselling" | "mentoring" | "seating_change" | "learning_support" | "behaviour_plan" | "other";
+        /** @enum {string} */
+        InterventionOutcome: "ongoing" | "improved" | "partly_improved" | "not_improved";
+        /** @enum {string} */
+        ResolutionOutcome: "improved" | "support_completed" | "no_further_action" | "recorded_in_error";
+        WarningLevel: {
+            name: components["schemas"]["LocalizedText"];
+            handledBy: components["schemas"]["RoleId"][];
+            reviewWithinDays: number;
+        };
+        /** @description The levels of an open case. It is separate from steps, which count incidents within a number of days. */
+        WarningPolicy: {
+            levels: components["schemas"]["WarningLevel"][];
+            /** @description Open corrective work keeps a case from being resolved */
+            requireVerification: boolean;
+            /** @description How often a review may be put off. 0 means never. */
+            mostDeferrals: number;
+            escalateWhenIncomplete: boolean;
+            escalateWhenOverdue: boolean;
+            escalateWhenNotImproved: boolean;
+            /** @description Whether an authorized override may pass over a level */
+            allowSkipping: boolean;
+            informGuardianFromLevel: number;
+            guardianAnswerWithinDays: number;
+            /** @description Days a warning stays active after its case was resolved */
+            warningEndsAfterDays: number;
+            clearanceFromLevel: number;
+            allowRestriction: boolean;
+            clearanceBy: components["schemas"]["RoleId"][];
+            overrideBy: components["schemas"]["RoleId"][];
+        };
+        /** @description Where the school keeps something. No file and no address of a file is ever sent. */
+        DisciplineEvidence: {
+            /** @enum {string} */
+            kind: "written_note" | "notebook_page" | "photo_on_file" | "witness_statement" | "other";
+            reference: string;
+            note: string;
+        };
+        IncidentInput: {
+            submissionKey: string;
+            studentId: string;
+            sectionId: string;
+            subjectId: string | null;
+            lessonId: string | null;
+            /** Format: date */
+            occurredOn: string;
+            category: components["schemas"]["DisciplineCategory"];
+            description: string;
+            evidence: {
+                /** @enum {string} */
+                kind: "written_note" | "notebook_page" | "photo_on_file" | "witness_statement" | "other";
+                reference: string;
+                note: string;
+            } | null;
+            /** Format: date */
+            reviewBy: string;
+            task: {
+                instructions: string;
+                /** Format: date */
+                dueOn: string;
+                reviewerId: string;
+                reviewLessonId: string | null;
+            } | null;
+        };
+        CorrectiveTaskCommand: {
+            version: number;
+            submissionKey: string;
+            instructions: string;
+            /** Format: date */
+            dueOn: string;
+            reviewerId: string;
+            reviewLessonId: string | null;
+        };
+        TaskVerificationInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            result: "completed" | "incomplete" | "deferred";
+            note: string;
+        };
+        TaskChangeInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            change: "reschedule" | "cancel";
+            /** Format: date */
+            dueOn: string | null;
+            reviewLessonId: string | null;
+            reason: string;
+        };
+        CaseReasonInput: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        CaseReviewInput: {
+            version: number;
+            submissionKey: string;
+            note: string;
+            /** Format: date */
+            reviewBy: string;
+        };
+        InterventionInput: {
+            version: number;
+            submissionKey: string;
+            kind: components["schemas"]["InterventionKind"];
+            plan: string;
+            /** Format: date */
+            followUpOn: string;
+        };
+        InterventionOutcomeInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            outcome: "improved" | "partly_improved" | "not_improved";
+            note: string;
+        };
+        EscalationInput: {
+            version: number;
+            submissionKey: string;
+            toLevel: number;
+            reason: string;
+        };
+        GuardianContactInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            kind: "information" | "contact_request";
+            message: string;
+            /** Format: date */
+            answerBy: string;
+        };
+        MeetingRequestInput: {
+            version: number;
+            submissionKey: string;
+            purpose: string;
+        };
+        /** @description A new time for a scheduled meeting needs a reason, and the guardians confirm it again */
+        MeetingScheduleInput: {
+            version: number;
+            submissionKey: string;
+            /** Format: date */
+            date: string;
+            startsAt: string;
+            endsAt: string;
+            place: string;
+            reason: string;
+        };
+        MeetingOutcomeInput: {
+            version: number;
+            submissionKey: string;
+            attended: boolean;
+            guardianIds: string[];
+            /** @description Shared with the guardians */
+            outcome: string;
+            internalNote: string;
+            followUp: string;
+        };
+        ResolutionInput: {
+            version: number;
+            submissionKey: string;
+            outcome: components["schemas"]["ResolutionOutcome"];
+            reason: string;
+        };
+        IncidentCorrectionInput: {
+            version: number;
+            submissionKey: string;
+            category: components["schemas"]["DisciplineCategory"];
+            description: string;
+            reason: string;
+        };
+        CorrectionDecisionInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            note: string;
+        };
+        ClearanceReasonInput: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        ClearanceDecisionInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "clear" | "restrict";
+            reason: string;
+        };
+        ContactAcknowledgement: {
+            note: string;
+        };
+        MeetingAnswerInput: {
+            version: number;
+            /** @enum {string} */
+            answer: "confirmed" | "other_time";
+            note: string;
+        };
+        DisciplineExportInput: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            state: components["schemas"]["CaseState"] | null;
+            level: number | null;
+            yearId: string | null;
+            campusId: string | null;
+            shiftId: string | null;
+            classId: string | null;
+            sectionId: string | null;
+        };
+        DisciplineCourse: {
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+        };
+        /** @description The next lessons follow from the published routine and the calendar */
+        DisciplineReviewer: {
+            person: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+            lessons: components["schemas"]["ScheduledLesson"][];
+        };
+        DisciplineRoster: {
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            date: string;
+            students: components["schemas"]["AttendanceStudent"][];
+            lessons: components["schemas"]["ScheduledLesson"][];
+            reviewers: components["schemas"]["DisciplineReviewer"][];
+            /** Format: date */
+            reviewByLatest: string;
+        };
+        CorrectiveTask: {
+            id: string;
+            version: number;
+            state: components["schemas"]["CorrectiveTaskState"];
+            level: number;
+            instructions: string;
+            assignedBy: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            assignedOn: string;
+            /** Format: date */
+            dueOn: string;
+            reviewer: components["schemas"]["NamedRef"];
+            reviewLesson: components["schemas"]["ScheduledLesson"] | null;
+            /** Format: date */
+            reviewOn: string;
+            /** @description The planned lesson no longer takes place */
+            lessonMoved: boolean;
+            deferralsLeft: number;
+            verifications: {
+                /** @enum {string} */
+                result: "completed" | "incomplete" | "deferred";
+                note: string;
+                by: components["schemas"]["LocalizedText"];
+                /** Format: date-time */
+                at: string;
+            }[];
+            mayVerify: boolean;
+            mayChange: boolean;
+        };
+        CorrectiveTaskItem: {
+            task: components["schemas"]["CorrectiveTask"];
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            /** @description Null for a substitute who may review the work but not read the case */
+            caseId: string | null;
+        };
+        DisciplineCaseSummary: {
+            id: string;
+            version: number;
+            reference: string;
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            shift: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+            category: components["schemas"]["DisciplineCategory"];
+            /** Format: date */
+            occurredOn: string;
+            /** Format: date-time */
+            openedAt: string;
+            reportedBy: components["schemas"]["NamedRef"];
+            state: components["schemas"]["CaseState"];
+            status: components["schemas"]["CaseStatus"];
+            level: number;
+            /** Format: date */
+            reviewBy: string | null;
+            overdue: boolean;
+            ageDays: number;
+            mayMoveUp: components["schemas"]["EscalationReason"] | null;
+            waitsForMe: boolean;
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        DisciplineCasePage: {
+            items: components["schemas"]["DisciplineCaseSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        CorrectiveTaskPage: {
+            items: components["schemas"]["CorrectiveTaskItem"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        Intervention: {
+            id: string;
+            level: number;
+            kind: components["schemas"]["InterventionKind"];
+            plan: string;
+            /** Format: date */
+            followUpOn: string;
+            outcome: components["schemas"]["InterventionOutcome"];
+            note: string;
+            startedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            mayClose: boolean;
+        };
+        GuardianContact: {
+            id: string;
+            /** @enum {string} */
+            kind: "information" | "contact_request";
+            message: string;
+            sentBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date */
+            answerBy: string;
+            /**
+             * @description No answer says nothing about the student and never changes the level
+             * @enum {string}
+             */
+            state: "waiting" | "acknowledged" | "no_answer";
+            told: number;
+            acknowledgements: {
+                name: components["schemas"]["LocalizedText"];
+                /** Format: date-time */
+                at: string;
+                note: string;
+            }[];
+        };
+        GuardianMeeting: {
+            id: string;
+            version: number;
+            status: components["schemas"]["MeetingStatus"];
+            purpose: string;
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date */
+            date: string | null;
+            startsAt: string | null;
+            endsAt: string | null;
+            place: string;
+            /** @description What a guardian wrote when asking for another time */
+            answer: string;
+            outcome: string;
+            followUp: string;
+            internalNote: string;
+            invited: components["schemas"]["NamedRef"][];
+            attended: components["schemas"]["NamedRef"][];
+            maySchedule: boolean;
+            mayRecord: boolean;
+            mayCancel: boolean;
+        };
+        GuardianMeetingItem: {
+            meeting: components["schemas"]["GuardianMeeting"];
+            caseId: string;
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+        };
+        GuardianMeetingPage: {
+            items: components["schemas"]["GuardianMeetingItem"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        CaseResolution: {
+            number: number;
+            outcome: components["schemas"]["ResolutionOutcome"];
+            reason: string;
+            level: number;
+            policyRevision: number;
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+            reopened: {
+                reason: string;
+                by: components["schemas"]["LocalizedText"];
+                /** Format: date-time */
+                at: string;
+            } | null;
+        };
+        IncidentCorrection: {
+            id: string;
+            /** @enum {string} */
+            status: "requested" | "approved" | "rejected";
+            reason: string;
+            before: components["schemas"]["IncidentWords"];
+            after: components["schemas"]["IncidentWords"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            note: string;
+            mayDecide: boolean;
+        };
+        IncidentWords: {
+            category: components["schemas"]["DisciplineCategory"];
+            description: string;
+        };
+        /** @enum {string} */
+        CaseEventKind: "incident_reported" | "correction_requested" | "correction_decided" | "task_assigned" | "task_verified" | "task_rescheduled" | "task_cancelled" | "reviewed" | "escalated" | "guardian_told" | "guardian_acknowledged" | "meeting_requested" | "meeting_scheduled" | "meeting_rescheduled" | "meeting_confirmed" | "meeting_other_time" | "meeting_completed" | "meeting_not_attended" | "meeting_cancelled" | "intervention_started" | "intervention_closed" | "resolved" | "reopened";
+        CaseEvent: {
+            id: string;
+            kind: components["schemas"]["CaseEventKind"];
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            level: number;
+            reason: string;
+            /** @description Done by an authorized override */
+            override: boolean;
+            changes: {
+                /** @enum {string} */
+                field: "level" | "state" | "due" | "category" | "description" | "time" | "result";
+                before: string | null;
+                after: string | null;
+            }[];
+        };
+        StudentWarning: {
+            /** @description The highest level among the active cases. 0 is no active warning. */
+            level: number;
+            name: components["schemas"]["LocalizedText"] | null;
+            activeCases: number;
+            /** @description Every incident on record */
+            incidents: number;
+            /**
+             * Format: date
+             * @description Known only when every case is resolved and the warning still runs
+             */
+            endsOn: string | null;
+        };
+        DisciplineCase: {
+            summary: components["schemas"]["DisciplineCaseSummary"];
+            incident: {
+                category: components["schemas"]["DisciplineCategory"];
+                description: string;
+                evidence: components["schemas"]["DisciplineEvidence"] | null;
+                lesson: components["schemas"]["LocalizedText"] | null;
+                /** @description What was first written */
+                recorded: components["schemas"]["IncidentWords"];
+            };
+            warning: components["schemas"]["StudentWarning"];
+            /** @description What the counted steps of the policy say about the number of incidents. It decides nothing. */
+            guidance: {
+                withinDays: number;
+                incidents: number;
+                step: components["schemas"]["LocalizedText"] | null;
+            };
+            levels: components["schemas"]["WarningLevel"][];
+            /** @description The rules in force are an example the school has not approved */
+            sample: boolean;
+            policyRevision: number;
+            /** @description Notes and guardian details are left out for this reader */
+            limited: boolean;
+            tasks: components["schemas"]["CorrectiveTask"][];
+            interventions: components["schemas"]["Intervention"][];
+            contacts: components["schemas"]["GuardianContact"][];
+            meetings: components["schemas"]["GuardianMeeting"][];
+            resolutions: components["schemas"]["CaseResolution"][];
+            corrections: components["schemas"]["IncidentCorrection"][];
+            timeline: components["schemas"]["CaseEvent"][];
+            /** @description Verified guardians with an account who can be reached now */
+            guardians: number;
+            may: {
+                assignTask: boolean;
+                review: boolean;
+                intervene: boolean;
+                contact: boolean;
+                meet: boolean;
+                resolve: boolean;
+                reopen: boolean;
+                correct: boolean;
+                escalateTo: number[];
+            };
+        };
+        DisciplineOverview: {
+            /** Format: date */
+            today: string;
+            warnings: components["schemas"]["WarningPolicy"] | null;
+            sample: boolean;
+            mayReport: boolean;
+            counts: {
+                mine: number;
+                waiting: number;
+                reviews: number;
+                followUp: number;
+                meetings: number;
+                resolved: number;
+            };
+        };
+        StudentDiscipline: {
+            warning: components["schemas"]["StudentWarning"];
+            open: number;
+            resolved: number;
+            cases: components["schemas"]["DisciplineCaseSummary"][];
+        };
+        DisciplineReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            incidents: number;
+            /** @description Cases open at the end of the period */
+            open: number;
+            /** @description Cases resolved within the period */
+            resolved: number;
+            tasks: {
+                assigned: number;
+                completed: number;
+                incomplete: number;
+                pending: number;
+                cancelled: number;
+            };
+            /** @description Completed out of verified work. Null when nothing was verified. */
+            completionPercent: number | null;
+            escalations: {
+                level: number;
+                count: number;
+            }[];
+            meetings: {
+                requested: number;
+                completed: number;
+                notAttended: number;
+                cancelled: number;
+            };
+            contacts: {
+                sent: number;
+                acknowledged: number;
+                waiting: number;
+                noAnswer: number;
+            };
+            interventions: {
+                started: number;
+                ongoing: number;
+                improved: number;
+                partlyImproved: number;
+                notImproved: number;
+            };
+            categories: {
+                category: components["schemas"]["DisciplineCategory"];
+                count: number;
+            }[];
+            weeks: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+                incidents: number;
+                resolved: number;
+            }[];
+            sections: {
+                section: components["schemas"]["NamedRef"];
+                incidents: number;
+                open: number;
+                resolved: number;
+            }[];
+        };
+        DisciplineExport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            rows: components["schemas"]["DisciplineCaseSummary"][];
+        };
+        /** @description A review is about a person deciding. It holds nothing an examination could read as a block. */
+        ClearanceReview: {
+            version: number;
+            student: components["schemas"]["AttendanceStudent"];
+            section: components["schemas"]["NamedRef"];
+            state: components["schemas"]["ClearanceState"];
+            level: number;
+            activeCases: number;
+            policyRevision: number;
+            history: {
+                /** @enum {string} */
+                kind: "review_started" | "cleared" | "restricted" | "overridden";
+                /** Format: date-time */
+                at: string;
+                by: components["schemas"]["LocalizedText"];
+                reason: string;
+                policyRevision: number;
+            }[];
+            may: {
+                review: boolean;
+                clear: boolean;
+                restrict: boolean;
+                override: boolean;
+            };
+        };
+        ClearancePage: {
+            items: components["schemas"]["ClearanceReview"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description Only what the school addressed to this guardian. Levels, notes, evidence and other people stay out. */
+        ChildDiscipline: {
+            child: components["schemas"]["NamedRef"];
+            contacts: {
+                id: string;
+                /** @enum {string} */
+                kind: "information" | "contact_request";
+                message: string;
+                /** Format: date-time */
+                sentAt: string;
+                /** Format: date */
+                answerBy: string;
+                /** Format: date-time */
+                acknowledgedAt: string | null;
+            }[];
+            meetings: {
+                id: string;
+                version: number;
+                status: components["schemas"]["MeetingStatus"];
+                purpose: string;
+                /** Format: date */
+                date: string | null;
+                startsAt: string | null;
+                endsAt: string | null;
+                place: string;
+                outcome: string;
+                followUp: string;
+                mayAnswer: boolean;
             }[];
         };
     };
@@ -12984,6 +14443,1014 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeworkFollowUp"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDisciplineOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDisciplineCourses: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCourse"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDisciplineRoster: {
+        parameters: {
+            query: {
+                date: string;
+                subjectId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                sectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineRoster"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reportIncident: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDisciplineCases: {
+        parameters: {
+            query?: {
+                view?: "mine" | "waiting" | "follow_up" | "resolved";
+                search?: string;
+                state?: components["schemas"]["CaseState"];
+                level?: number;
+                from?: string;
+                to?: string;
+                yearId?: string;
+                campusId?: string;
+                shiftId?: string;
+                classId?: string;
+                sectionId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCasePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDisciplineCase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignCorrectiveTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectiveTaskCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewDisciplineCase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseReviewInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startIntervention: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterventionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    escalateDisciplineCase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscalationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    contactGuardians: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardianContactInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestGuardianMeeting: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingRequestInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    resolveDisciplineCase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reopenDisciplineCase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestIncidentCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeCorrectiveTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    closeIntervention: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                interventionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterventionOutcomeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    scheduleGuardianMeeting: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordMeetingOutcome: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingOutcomeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelGuardianMeeting: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideIncidentCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                caseId: string;
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineCase"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCorrectiveTasks: {
+        parameters: {
+            query?: {
+                lessonId?: string;
+                state?: components["schemas"]["CorrectiveTaskState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveTaskPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    verifyCorrectiveTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskVerificationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveTaskItem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listGuardianMeetings: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["MeetingStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianMeetingPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDisciplineReport: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                state?: components["schemas"]["CaseState"];
+                level?: number;
+                yearId?: string;
+                campusId?: string;
+                shiftId?: string;
+                classId?: string;
+                sectionId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportDiscipline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisciplineExportInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineExport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClearance: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["ClearanceState"];
+                search?: string;
+                yearId?: string;
+                campusId?: string;
+                shiftId?: string;
+                classId?: string;
+                sectionId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearancePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startClearanceReview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClearanceReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearanceReview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideClearance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClearanceDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearanceReview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    overrideClearance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClearanceReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearanceReview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStudentDiscipline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDiscipline"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnDisciplineMessages: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscipline"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    acknowledgeContact: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactAcknowledgement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscipline"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerMeeting: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                meetingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildDiscipline"];
                 };
             };
             default: components["responses"]["Problem"];

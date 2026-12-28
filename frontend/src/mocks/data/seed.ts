@@ -2,6 +2,7 @@ import type { UserCategory } from '@/api/types';
 import { institutionPolicies } from '../access';
 import { applicationSeeds, cycleSeeds } from '../fixtures/admissions';
 import { curriculumSeeds } from '../fixtures/curriculum';
+import { addDiscipline, noDiscipline } from '../fixtures/discipline';
 import { activitySeeds, approvalSeeds, noticeSeeds, notificationSeeds } from '../fixtures/feeds';
 import { memberSeeds, type MemberSeed } from '../fixtures/members';
 import { peopleBySchool, personId, type PersonKey } from '../fixtures/people';
@@ -14,7 +15,7 @@ import { addTeaching, noTeaching } from '../fixtures/teaching';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 7;
+export const datasetVersion = 8;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -165,9 +166,11 @@ export function createDataset(slug: string): Dataset {
       teacherId: id(key),
     })),
     ...noTeaching(),
+    ...noDiscipline(),
     failedLogins: {},
     created: 0,
   });
   addTeaching(dataset, (key) => id(key as PersonKey));
+  addDiscipline(dataset, id);
   return dataset;
 }

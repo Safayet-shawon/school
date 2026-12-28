@@ -26,26 +26,28 @@ The answers of a form are never part of an address and are not kept in the brows
 
 ## Workspaces
 
-| Path                   | Role                              | Opens in | Now                |
-| ---------------------- | --------------------------------- | -------- | ------------------ |
-| `/admin`               | School or delegated administrator | Phase 01 | Dashboard          |
-| `/admin/approvals`     | School administrator              | Phase 01 | Working page       |
-| `/admin/*`             | Depends on the page, see below    | Phase 01 | Working pages      |
-| `/admin/notices`       | School administrator              | Phase 01 | Working page       |
-| `/leadership`          | Principal, assistant head         | Phase 13 | Introduction       |
-| `/teacher`             | Class or subject teacher          | Phase 04 | A teacher's day    |
-| `/teacher/*`           | Class or subject teacher          | Phase 04 | Working pages      |
-| `/examinations`        | Examination controller            | Phase 06 | Introduction       |
-| `/student`             | Student                           | Phase 07 | Introduction       |
-| `/student/record`      | Student                           | Phase 07 | Own record         |
-| `/guardian`            | Guardian                          | Phase 07 | Introduction       |
-| `/guardian/children`   | Guardian                          | Phase 07 | Linked children    |
-| `/finance`             | Accounts officer                  | Phase 08 | Introduction       |
-| `/inventory`           | Inventory officer                 | Phase 09 | Introduction       |
-| `/hr`                  | HR officer                        | Phase 10 | Introduction       |
-| `/campus`              | Campus services                   | Phase 11 | Introduction       |
-| `/platform`            | Zerosoft26 administrator          | Phase 14 | Introduction       |
-| `/<workspace>/notices` | Every school workspace            |          | Notices, read only |
+| Path                       | Role                              | Opens in | Now                   |
+| -------------------------- | --------------------------------- | -------- | --------------------- |
+| `/admin`                   | School or delegated administrator | Phase 01 | Dashboard             |
+| `/admin/approvals`         | School administrator              | Phase 01 | Working page          |
+| `/admin/*`                 | Depends on the page, see below    | Phase 01 | Working pages         |
+| `/admin/notices`           | School administrator              | Phase 01 | Working page          |
+| `/leadership`              | Principal, assistant head         | Phase 13 | Introduction          |
+| `/leadership/discipline/*` | Principal, assistant head         | Phase 05 | Working pages         |
+| `/teacher`                 | Class or subject teacher          | Phase 04 | A teacher's day       |
+| `/teacher/*`               | Class or subject teacher          | Phase 04 | Working pages         |
+| `/examinations`            | Examination controller            | Phase 06 | Introduction          |
+| `/student`                 | Student                           | Phase 07 | Introduction          |
+| `/student/record`          | Student                           | Phase 07 | Own record            |
+| `/guardian`                | Guardian                          | Phase 07 | Introduction          |
+| `/guardian/children`       | Guardian                          | Phase 07 | Linked children       |
+| `/guardian/messages`       | Guardian                          | Phase 05 | Messages and meetings |
+| `/finance`                 | Accounts officer                  | Phase 08 | Introduction          |
+| `/inventory`               | Inventory officer                 | Phase 09 | Introduction          |
+| `/hr`                      | HR officer                        | Phase 10 | Introduction          |
+| `/campus`                  | Campus services                   | Phase 11 | Introduction          |
+| `/platform`                | Zerosoft26 administrator          | Phase 14 | Introduction          |
+| `/<workspace>/notices`     | Every school workspace            |          | Notices, read only    |
 
 One dynamic route serves every introduction page. When a workspace is built it gets its own folder, which takes over automatically, as `/admin` does.
 
@@ -137,6 +139,26 @@ A lesson has one address part, for example `2026-11-17~routine-c9-b-2~c9-b-2-5`:
 | `/admin/attendance/corrections`   | Requests to decide                                 | `attendance.report`; `attendance_corrections.decide` to decide              |
 
 A register, lesson or section outside the caller's part answers as if it did not exist.
+
+## Discipline and student support
+
+Each page answers for the caller's part of the school. Filters and tabs are in the address.
+
+| Path                                                      | Page                                                                      | Permission               | Usual scope                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------- |
+| `/teacher/discipline`, `?tab=verification`                | Cases, and corrective work to review                                      | `discipline.view`        | Sections led; own reports and tasks                       |
+| `/teacher/discipline/new`                                 | Report an incident. `?section=&subject=&lesson=&date=` fills in the class | `discipline.report`      | Own sections and subjects, or a covered lesson on its day |
+| `/teacher/discipline/<caseId>`                            | One case                                                                  | `discipline.view`        | The same as the list                                      |
+| `/teacher/classroom/<lessonId>`                           | Now also corrective work to review in this lesson                         | As in Phase 04           |                                                           |
+| `/leadership/discipline`, `/<caseId>`                     | Queue and case                                                            | `discipline.view`        | Assistant head: shift. Principal: school                  |
+| `/leadership/discipline/meetings`                         | Guardian meetings                                                         | `discipline.meetings`    | The same                                                  |
+| `/leadership/discipline/clearance`                        | Clearance review                                                          | `discipline.clearance`   | The same                                                  |
+| `/leadership/discipline/reports`                          | Reports and download                                                      | `discipline.export`      | The same                                                  |
+| `/admin/discipline`, `/<caseId>`, `/meetings`, `/reports` | The same for the office                                                   | As above                 | Whole school, or the part that was handed over            |
+| `/admin/students/<id>?tab=discipline`                     | Short overview in the profile                                             | `discipline.view`        | Students in reach                                         |
+| `/guardian/messages`                                      | Messages and meetings about linked children                               | `discipline.acknowledge` | Verified children only                                    |
+
+A case outside the caller's part answers as if it did not exist.
 
 ## Internal
 

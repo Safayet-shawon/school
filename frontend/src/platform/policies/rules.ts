@@ -8,6 +8,8 @@ import type {
   GradingTemplate,
   PolicyKind,
   PolicyRevision,
+  RoleId,
+  WarningPolicy,
 } from '@/api/types';
 import { isCalendarDay } from '@/shared/calendar-day';
 
@@ -115,7 +117,64 @@ const grading = ({ templates }: GradingPolicy): Fields => {
   return fields;
 };
 
-const discipline = ({ countWithinDays, steps }: DisciplinePolicy): Fields => {
+const staff: ReadonlySet<RoleId> = new Set<RoleId>([
+  'school_admin',
+  'principal',
+  'delegated_admin',
+  'assistant_head',
+  'class_teacher',
+  'subject_teacher',
+]);
+
+/** Without anybody a case would stop for good, so every level and decision needs a role. */
+const rolesProblem = (roles: readonly RoleId[] | undefined) => {
+  if (!Array.isArray(roles) || roles.length === 0) return 'required';
+  return roles.every((role) => staff.has(role)) ? null : 'malformed';
+};
+
+function warnings(policy: WarningPolicy): Fields {
+  if (typeof policy !== 'object' || policy === null) return { warnings: 'malformed' };
+  const fields: Fields = {};
+  if (!Array.isArray(policy.levels) || policy.levels.length !== 4) {
+    fields['warnings.levels'] = 'malformed';
+  } else {
+    policy.levels.forEach((level, index) => {
+      const at = `warnings.levels.${index}`;
+      const roles = rolesProblem(level.handledBy);
+      if (!level.name || !named(level.name)) fields[`${at}.name.en`] = 'required';
+      if (roles) fields[`${at}.handledBy`] = roles;
+      if (!whole(level.reviewWithinDays, 1, 60)) fields[`${at}.reviewWithinDays`] = 'number';
+    });
+  }
+  const numbers = {
+    mostDeferrals: [0, 10],
+    guardianAnswerWithinDays: [1, 60],
+    warningEndsAfterDays: [0, 366],
+    informGuardianFromLevel: [1, 4],
+    clearanceFromLevel: [1, 4],
+  } as const;
+  for (const key of Object.keys(numbers) as (keyof typeof numbers)[]) {
+    const [low, high] = numbers[key];
+    if (!whole(policy[key], low, high)) fields[`warnings.${key}`] = 'number';
+  }
+  for (const key of [
+    'requireVerification',
+    'escalateWhenIncomplete',
+    'escalateWhenOverdue',
+    'escalateWhenNotImproved',
+    'allowSkipping',
+    'allowRestriction',
+  ] as const) {
+    if (typeof policy[key] !== 'boolean') fields[`warnings.${key}`] = 'malformed';
+  }
+  for (const key of ['clearanceBy', 'overrideBy'] as const) {
+    const roles = rolesProblem(policy[key]);
+    if (roles) fields[`warnings.${key}`] = roles;
+  }
+  return fields;
+}
+
+const discipline = ({ countWithinDays, steps, warnings: levels }: DisciplinePolicy): Fields => {
   const fields: Fields = {};
   if (!whole(countWithinDays, 1, 366)) fields.countWithinDays = 'number';
   if (steps.length === 0) fields.steps = 'required';
@@ -126,6 +185,8 @@ const discipline = ({ countWithinDays, steps }: DisciplinePolicy): Fields => {
       fields[`steps.${index}`] = 'step_order';
     }
   });
+  // Revisions from before the levels have none, and stay as they are.
+  if (levels !== undefined) Object.assign(fields, warnings(levels));
   return fields;
 };
 

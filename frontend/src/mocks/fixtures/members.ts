@@ -76,6 +76,12 @@ export const memberSeeds: Record<string, MemberSeed[]> = {
       roles: [role('assistant_head', { kind: 'shift', shift: 'day' })],
     },
     {
+      person: 'nurjahan',
+      code: 'AHD-1004',
+      title: text('Assistant head, morning shift', 'সহকারী প্রধান, প্রভাতি শাখা'),
+      roles: [role('assistant_head', { kind: 'shift', shift: 'morning' })],
+    },
+    {
       person: 'nasrin',
       code: 'TCH-2041',
       title: text('Class teacher, Class 9 Section B', 'শ্রেণি শিক্ষক, নবম শ্রেণি শাখা খ'),

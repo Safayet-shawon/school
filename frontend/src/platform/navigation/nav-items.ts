@@ -2,6 +2,8 @@ import {
   Armchair,
   Baby,
   Backpack,
+  BadgeCheck,
+  BarChart3,
   BookOpen,
   BookOpenCheck,
   Building2,
@@ -19,11 +21,13 @@ import {
   History,
   IdCard,
   Inbox,
+  LifeBuoy,
   KeyRound,
   LayoutDashboard,
   ListChecks,
   ListRestart,
   MapPin,
+  MailOpen,
   Megaphone,
   NotebookPen,
   Palette,
@@ -34,6 +38,7 @@ import {
   Table2,
   Timer,
   UserRoundCheck,
+  Users,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -48,9 +53,14 @@ export type NavKey =
   | 'record'
   | 'children'
   | 'own_classes'
+  | 'school_messages'
   | 'registers'
   | 'register_history'
   | 'corrections'
+  | 'discipline'
+  | 'discipline_meetings'
+  | 'discipline_reports'
+  | 'discipline_clearance'
   | 'admission'
   | 'applications'
   | 'admission_settings'
@@ -88,6 +98,7 @@ export type NavGroupKey =
   | 'admission'
   | 'students'
   | 'attendance'
+  | 'discipline'
   | 'teaching'
   | 'institution'
   | 'academics'
@@ -121,6 +132,7 @@ interface NavRule {
 
 const admin = { slugs: ['admin'] } as const;
 const teacher = { slugs: ['teacher'], anywhere: true } as const;
+const office = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
 
 const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly NavRule[] }[] = [
@@ -139,6 +151,14 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       // Reached through being that student or a verified guardian, never through a permission.
       { key: 'record', path: '/record', icon: IdCard, slugs: ['student'] },
       { key: 'children', path: '/children', icon: Baby, slugs: ['guardian'] },
+      // Every request checks the verified link again, so this only decides about the menu.
+      {
+        key: 'school_messages',
+        path: '/messages',
+        icon: MailOpen,
+        permission: 'discipline.acknowledge',
+        slugs: ['guardian'],
+      },
       // Shows only the sections of somebody's own work, so there is nothing to ask for.
       { key: 'own_classes', path: '/classes', icon: UsersRound, slugs: ['teacher'] },
       { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
@@ -250,6 +270,42 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         permission: 'attendance.report',
         anywhere: true,
         ...admin,
+      },
+    ],
+  },
+  {
+    key: 'discipline',
+    icon: LifeBuoy,
+    rules: [
+      {
+        key: 'discipline',
+        path: '/discipline',
+        icon: LifeBuoy,
+        permission: 'discipline.view',
+        anywhere: true,
+        slugs: ['teacher', 'admin', 'leadership'],
+      },
+      {
+        key: 'discipline_meetings',
+        path: '/discipline/meetings',
+        icon: Users,
+        permission: 'discipline.meetings',
+        ...office,
+      },
+      {
+        key: 'discipline_clearance',
+        path: '/discipline/clearance',
+        icon: BadgeCheck,
+        permission: 'discipline.clearance',
+        anywhere: true,
+        slugs: ['leadership'],
+      },
+      {
+        key: 'discipline_reports',
+        path: '/discipline/reports',
+        icon: BarChart3,
+        permission: 'discipline.export',
+        ...office,
       },
     ],
   },

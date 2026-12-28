@@ -444,7 +444,102 @@ function DisciplineFields() {
         <Plus aria-hidden />
         {t('addStep')}
       </Button>
+      <WarningFields />
     </>
+  );
+}
+
+const at = 'discipline.warnings';
+
+/** The levels of an open case. A school that never had them starts from what is shown here. */
+function WarningFields() {
+  const t = useTranslations('Admin.policies');
+  const format = useFormat();
+  // Only people who follow students can handle a case.
+  const roles = useRoleOptions().slice(0, 6);
+  const { control } = useFormContext<Values>();
+  const levels = useWatch({ control, name: `${at}.levels` });
+  if (!Array.isArray(levels)) return null;
+  return (
+    <section aria-labelledby="warning-levels" className="grid gap-5 border-t border-line pt-5">
+      <div className="grid gap-1">
+        <h3 id="warning-levels" className="text-lead font-semibold">
+          {t('levels')}
+        </h3>
+        <p className="text-label text-ink-secondary">{t('levelsAbout')}</p>
+      </div>
+      <ol className="grid gap-4">
+        {levels.map((_, index) => (
+          <li key={index} className="grid gap-4 rounded-card border border-line p-4">
+            <h4 className="font-semibold">{t('level', { number: format.number(index + 1) })}</h4>
+            <BothLanguages name={`${at}.levels.${index}.name`} label={t('levelName')} />
+            <ChecksField
+              name={`${at}.levels.${index}.handledBy`}
+              label={t('handledBy')}
+              options={roles}
+            />
+            <NumberField
+              name={`${at}.levels.${index}.reviewWithinDays`}
+              label={t('reviewWithinDays')}
+              hint={t('daysUnit')}
+              min={1}
+              max={60}
+              className="sm:max-w-xs"
+            />
+          </li>
+        ))}
+      </ol>
+      <CheckField name={`${at}.requireVerification`} label={t('requireVerification')} />
+      <fieldset className="grid gap-3">
+        <legend className="mb-3 text-label font-semibold">{t('mayMoveUp')}</legend>
+        <CheckField name={`${at}.escalateWhenIncomplete`} label={t('escalateWhenIncomplete')} />
+        <CheckField name={`${at}.escalateWhenOverdue`} label={t('escalateWhenOverdue')} />
+        <CheckField name={`${at}.escalateWhenNotImproved`} label={t('escalateWhenNotImproved')} />
+      </fieldset>
+      <TwoColumns>
+        <NumberField
+          name={`${at}.mostDeferrals`}
+          label={t('mostDeferrals')}
+          hint={t('timesHint')}
+          min={0}
+          max={10}
+        />
+        <NumberField
+          name={`${at}.informGuardianFromLevel`}
+          label={t('informGuardianFromLevel')}
+          hint={t('levelHint')}
+          min={1}
+          max={4}
+        />
+        <NumberField
+          name={`${at}.guardianAnswerWithinDays`}
+          label={t('guardianAnswerWithinDays')}
+          hint={t('daysUnit')}
+          min={1}
+          max={60}
+        />
+        <NumberField
+          name={`${at}.warningEndsAfterDays`}
+          label={t('warningEndsAfterDays')}
+          hint={t('daysUnit')}
+          min={0}
+        />
+        <NumberField
+          name={`${at}.clearanceFromLevel`}
+          label={t('clearanceFromLevel')}
+          hint={t('levelHint')}
+          min={1}
+          max={4}
+        />
+      </TwoColumns>
+      <ChecksField name={`${at}.clearanceBy`} label={t('clearanceBy')} options={roles} />
+      <ChecksField name={`${at}.overrideBy`} label={t('overrideBy')} options={roles} />
+      <CheckField name={`${at}.allowSkipping`} label={t('allowSkipping')} />
+      <div className="grid gap-2">
+        <CheckField name={`${at}.allowRestriction`} label={t('allowRestriction')} />
+        <p className="text-caption text-ink-muted">{t('restrictionHint')}</p>
+      </div>
+    </section>
   );
 }
 

@@ -1,5 +1,6 @@
 import type planning from '../../messages/academic-planning/en.json';
 import type administration from '../../messages/administration/en.json';
+import type discipline from '../../messages/discipline/en.json';
 import type messages from '../../messages/en.json';
 import type records from '../../messages/student-records/en.json';
 import type teaching from '../../messages/teaching/en.json';
@@ -14,6 +15,7 @@ declare module 'next-intl' {
         Admin: typeof administration;
         Planning: typeof planning;
         Teaching: typeof teaching;
+        Discipline: typeof discipline;
       };
     Formats: typeof formats;
   }

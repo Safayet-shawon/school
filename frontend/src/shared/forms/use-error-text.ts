@@ -5,7 +5,13 @@ import { useCallback } from 'react';
 import { useFormat } from '@/i18n/use-format';
 
 /** Where a page may keep the words for a problem, the closest first. */
-const places = ['Planning.errors', 'Apply.errors', 'Admin.errors', 'Teaching.errors'] as const;
+const places = [
+  'Planning.errors',
+  'Apply.errors',
+  'Admin.errors',
+  'Teaching.errors',
+  'Discipline.errors',
+] as const;
 type Place = (typeof places)[number];
 
 /**

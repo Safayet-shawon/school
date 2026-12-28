@@ -259,6 +259,30 @@ Percentage = attended ÷ counted. The answer always holds both numbers, and `nul
 - Never counted: holidays and closures, days before a student joined or after they left, students nobody marked, and registers nobody submitted. Missing registers are named beside the figure.
 - Early exits, and lessons missed on a day a student was present, are shown apart.
 
+## Discipline and student support: the rules
+
+**States.** Every other step answers 409.
+
+```
+Task       assigned → awaiting review → verified completed | verified incomplete
+                    ↘ rescheduled ↗    (or cancelled)
+Case       open, level 1 → 2 → 3 → 4, resolved from any level, opened again
+Message    waiting → acknowledged | no answer by the date
+Meeting    requested → scheduled → confirmed → completed | not attended   (or cancelled, or another time)
+Clearance  clear | review required → decision pending → clear | restricted | cleared by override
+```
+
+- **Reporting** checks the class of the caller, the student's enrollment on that day, the lesson, the year and the policy. The day has to lie between the first and the last day of the academic year, also while a year past its end is still marked active (`outside_year`). The same person cannot record the same incident twice (`already_reported`). Evidence is a reference to where something is kept. There is no upload and no address of a file.
+- **Sending again.** Every change carries a `submissionKey`. The same person sending the same content gets the first answer again. The same key with other content, or from somebody else, answers 409 with `used_for_other_content`.
+- **Verification** is possible from the day of the review lesson, by its reviewer or somebody who manages the case. A task nobody looked at stays `awaiting_review` for as long as it takes and is never counted as not completed. A review can be put off as often as the policy says, with a reason.
+- **Moving up** needs a reason from the policy: work verified as not completed, a review date that passed, or support that did not help. Only what happened at the present level counts. One step at a time. Leaving a level out needs `discipline.override`, a policy that allows it and a role it names, and is marked in the history and the audit.
+- **Guardians** can be written to from the level the policy names. An open meeting and support without a result, from any level, keep a case from being resolved, and so does an open task while the policy asks for verification. This answers 409 and changes nothing. No answer and nobody coming are written down and change nothing for the student.
+- **Resolving** closes the case and adds a numbered decision. The warning then runs for the days the policy names. `recorded_in_error` ends it at once. Nothing is removed, also not when a case is opened again.
+- **Corrections** need another person. The incident then shows the new words beside the first ones.
+- **Clearance** is worked out: at the level the policy names, a student needs a review. A review and a decision hold for exactly the active cases they were made for. After a new or higher case, a cleared student needs a review again. A review that was begun and a restriction do so after any change of these cases, also when they have ended: a restriction is never carried over to new cases and never lifted without a person. Earlier decisions stay in the history. `restricted` needs an approved policy that allows it, which a sample policy never is, and a decision with a reason. Phase 06 should read this state and still leave the last word to a person.
+- **Reports** count events within the dates. `open` counts cases still open at the end of them, whatever month they began in. `completionPercent` is `null` when nothing was verified. Sections come by name, never by number.
+- **Exports** are `POST`, follow the caller's scope and write an audit record.
+
 ## Imports
 
 The browser reads the CSV and sends rows, at most 500. Columns that look like passwords are dropped on reading, and the API refuses any column that is not in the template. `/imports/preview` saves nothing. `/imports` checks every row again before adding the good ones, each on its own.

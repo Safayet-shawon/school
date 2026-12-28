@@ -43,7 +43,7 @@ export const workspaces: readonly WorkspaceDefinition[] = [
     slug: 'admin',
     phase: '01',
     ready: true,
-    areas: ['configuration', 'admissions', 'students', 'academics', 'discipline'],
+    areas: ['configuration', 'admissions', 'students', 'academics'],
   },
   {
     slug: 'leadership',
@@ -55,7 +55,7 @@ export const workspaces: readonly WorkspaceDefinition[] = [
     slug: 'teacher',
     phase: '04',
     ready: true,
-    areas: ['discipline', 'exams', 'results'],
+    areas: ['exams', 'results'],
   },
   {
     slug: 'examinations',

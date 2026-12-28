@@ -16,6 +16,14 @@ import type {
   ScheduleQuery,
   TimetableQuery,
 } from './services/planning';
+import type {
+  CaseQuery,
+  ClearanceQuery,
+  CourseQuery,
+  DisciplineReportQuery,
+  MeetingQuery,
+  TaskQuery,
+} from './services/discipline';
 import type { RecordKey, RecordQuery } from './services/records';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { AttendanceQuery, CorrectionQuery, RegisterQuery } from './services/teaching';
@@ -128,12 +136,28 @@ export const queryKeys = (context: string) => {
         student: (studentId: string, query: AttendanceQuery) =>
           [...admin, 'teaching', 'student', studentId, query] as const,
       },
+      /** Cases rest on students, routines and policies, so a change of those reads them again. */
+      discipline: {
+        overview: [...admin, 'discipline', 'overview'] as const,
+        courses: [...admin, 'discipline', 'courses'] as const,
+        course: (sectionId: string, query: CourseQuery) =>
+          [...admin, 'discipline', 'courses', sectionId, query] as const,
+        cases: (query: CaseQuery) => [...admin, 'discipline', 'cases', query] as const,
+        case: (id: string) => [...admin, 'discipline', 'case', id] as const,
+        tasks: (query: TaskQuery) => [...admin, 'discipline', 'tasks', query] as const,
+        meetings: (query: MeetingQuery) => [...admin, 'discipline', 'meetings', query] as const,
+        report: (query: DisciplineReportQuery) =>
+          [...admin, 'discipline', 'report', query] as const,
+        clearance: (query: ClearanceQuery) => [...admin, 'discipline', 'clearance', query] as const,
+        student: (id: string) => [...admin, 'discipline', 'student', id] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {
       student: [context, 'own', 'student'] as const,
       children: [context, 'own', 'children'] as const,
       child: (id: string) => [context, 'own', 'child', id] as const,
+      messages: [context, 'own', 'messages'] as const,
     },
     notifications: [context, 'notifications'] as const,
   };

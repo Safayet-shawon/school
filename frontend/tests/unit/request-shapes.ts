@@ -4,6 +4,7 @@ import { parse } from 'yaml';
 interface Schema {
   $ref?: string;
   allOf?: Schema[];
+  oneOf?: Schema[];
   type?: string | string[];
   required?: string[];
   properties?: Record<string, Schema>;
@@ -25,6 +26,11 @@ function plain(schema: Schema): Schema {
   if (schema.$ref) {
     const name = schema.$ref.split('/').at(-1)!;
     return plain(contract.components.schemas[name]);
+  }
+  // `oneOf: [something, null]` is how the contract says that something may be missing.
+  if (schema.oneOf?.length === 2 && schema.oneOf[1]!.type === 'null') {
+    const some = plain(schema.oneOf[0]!);
+    return { ...some, type: [some.type ?? []].flat().concat('null') };
   }
   if (!schema.allOf) return schema;
   const parts = schema.allOf.map(plain);

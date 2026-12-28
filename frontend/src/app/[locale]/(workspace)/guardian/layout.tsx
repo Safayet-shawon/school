@@ -5,10 +5,12 @@ import { WorkspaceLayout } from '@/shared/shell/workspace-layout';
 
 /** Phase 07 builds this workspace. Until then it holds the record and the notices. */
 export default async function GuardianLayout({ children }: { children: ReactNode }) {
-  const { Records, Own } = await getMessages();
+  const { Records, Own, Discipline, Admin } = await getMessages();
   return (
     <WorkspaceLayout slug="guardian">
-      <MoreMessages messages={{ Records, Own }}>{children}</MoreMessages>
+      <MoreMessages messages={{ Records, Own, Discipline, Admin: { errors: Admin.errors } }}>
+        {children}
+      </MoreMessages>
     </WorkspaceLayout>
   );
 }
