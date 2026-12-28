@@ -299,6 +299,8 @@ test('says when there is nothing, when it loads, and when the network fails', as
   page,
   context,
 }) => {
+  // Nine pages, most of them waiting for the repeated requests of an outage: 45 seconds alone.
+  test.setTimeout(120_000);
   await ownRecords(page);
   await setDemo(context, { network: 'empty' });
   await openReady(page, '/en/admin/timetables');

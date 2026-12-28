@@ -185,6 +185,34 @@ Student ── active warning, clearance: worked out from the cases, with the po
 
 For a future PostgreSQL schema: `discipline_incident`, `discipline_case`, `corrective_task`, `task_verification`, `case_event`, `intervention`, `guardian_contact`, `contact_acknowledgement`, `guardian_meeting`, `case_resolution`, `incident_correction`, `clearance_step`, `sent_request`, each with `institution_id`. Events, verifications and resolutions only ever get new rows; the database user may not change or delete them. Unique keys: the submission key for each institution, one open task and one waiting message for a case, one step to a level each time a case is opened, one notice for each guardian and message. Every step needs one transaction with a lock on the case and its audit record.
 
+## Examinations
+
+```
+Examination ── policy revision ── subjects ── parts of a paper
+   ├── schedule versions ── sittings ── seating versions, duties
+   ├── Register (subject and section) ── submissions ── adjustments
+   ├── Result versions (copies) ── corrections
+   └── Admit cards
+Question ── revisions ── pinned in ── Paper ── openings
+```
+
+- **`platform/examinations`** holds the calculation. It knows nothing of screens, records or the clock, so the backend can be tested against the same examples.
+- **Stages are worked out** from the schedule, the registers and the results. They are not saved, so they cannot disagree with them.
+- **Rules** are in `src/mocks/data/exam*.ts` and stand in for the backend. The API says what is possible (`may`), and screens show only that.
+- **`shared/examinations`** holds registers, results and papers, which controllers, teachers and leadership share. Set-up, schedule, seating, duties and admit cards are in `sections/examinations`.
+
+For a future PostgreSQL schema, each with `institution_id`: `exam_type`, `exam`, `exam_subject`, `exam_component`, `exam_schedule_version`, `exam_session`, `exam_session_room`, `marks_register`, `marks_submission`, `marks_entry`, `mark_adjustment`, `register_approval`, `exam_result_version`, `exam_result`, `result_correction`, `seating_version`, `seat`, `invigilation_duty`, `admit_card`, `question`, `question_revision`, `question_paper`, `paper_question`, `paper_access`, `exam_event`. Versions, submissions, events and openings only ever get new rows. Marks are `numeric`, never floating point.
+
+| One transaction                          | What it holds                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Handing in marks                         | Lock on the register, the list of students, the marks, the state, the audit record                      |
+| Checking, approving, sending back        | Lock on the register, the person compared with everybody before, the state, the audit record            |
+| Publishing results                       | Lock on the examination and all its registers, the copy, the states, notices, the audit record          |
+| Approving a correction                   | Lock on the correction and the newest version, the new version, notices, the audit record               |
+| Publishing a schedule, seating or duties | Lock on the examination and on the rooms and people of those hours, the checks asked again, the version |
+
+Unique keys: one register for an examination, subject and section; one seat for a sitting, room, row and column; one seat for a sitting and student; one submission key for an institution. Rooms and invigilators need an exclusion constraint on the time as well, because two examinations can be published at the same moment. Question papers belong in their own schema with a database role of its own, encrypted where they are kept.
+
 ## Boundaries prepared for the backend
 
 | Concern           | Where it connects                                                                       |

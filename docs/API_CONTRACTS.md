@@ -95,6 +95,27 @@ All paths are under `/api/v1`.
 | `GET /attendance/summary`, `/attendance/students/{studentId}`    | One section or one student over a range of dates                |
 | `/homework/{homeworkId}/follow-up`                               | Who has done published work                                     |
 
+### Examinations
+
+| Path, below `/examinations`                                                                      | Purpose                                                   |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `GET /overview`, `/options`, `/types`                                                            | Work that waits, choices for forms, kinds of examinations |
+| `/exams`, `/exams/{examId}`, `…/cancellation`                                                    | Examinations                                              |
+| `PUT …/schedule`, `POST …/schedule/check`, `…/schedule/publication`                              | A draft, what speaks against it, and publishing it        |
+| `GET /schedule`                                                                                  | Sittings of all examinations                              |
+| `/marks`, `/marks/{registerId}`                                                                  | Registers                                                 |
+| `PUT …/draft`, `POST …/submission`, `…/verification`, `…/return`, `…/approval`                   | The way of a register                                     |
+| `POST …/assignment`, `…/adjustments`, `…/adjustments/{adjustmentId}/decision`                    | Who enters marks, and moderation                          |
+| `GET …/exams/{examId}/results`, `POST …/publication`, `…/export`, `…/corrections`                | Results                                                   |
+| `/corrections`, `/corrections/{correctionId}/decision`                                           | Corrections of published results                          |
+| `…/sessions/{sessionId}/seating`, `…/suggestion`, `…/publication`                                | Seating plans                                             |
+| `…/exams/{examId}/duties`, `…/staff`, `…/publication`, `…/replacement`, `…/cancellation`         | Invigilators                                              |
+| `…/exams/{examId}/admit-cards`, `…/{studentId}/reissue`                                          | Admit cards                                               |
+| `/questions`, `/questions/{questionId}`, `…/status`                                              | Question bank                                             |
+| `/question-papers`, `/{paperId}`, `…/submission`, `…/review`, `…/lock`, `…/revision`, `…/access` | Question papers                                           |
+
+Outside of it: `GET /me/examinations` for a teacher, and `GET /me/results` and `/me/children/{studentId}/results` for families.
+
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
 
 ## Rules
@@ -282,6 +303,32 @@ Clearance  clear | review required → decision pending → clear | restricted |
 - **Clearance** is worked out: at the level the policy names, a student needs a review. A review and a decision hold for exactly the active cases they were made for. After a new or higher case, a cleared student needs a review again. A review that was begun and a restriction do so after any change of these cases, also when they have ended: a restriction is never carried over to new cases and never lifted without a person. Earlier decisions stay in the history. `restricted` needs an approved policy that allows it, which a sample policy never is, and a decision with a reason. Phase 06 should read this state and still leave the last word to a person.
 - **Reports** count events within the dates. `open` counts cases still open at the end of them, whatever month they began in. `completionPercent` is `null` when nothing was verified. Sections come by name, never by number.
 - **Exports** are `POST`, follow the caller's scope and write an audit record.
+
+## Examinations: the rules
+
+**States.** Every other step answers 409.
+
+```
+Register    not started → draft → submitted → verified → approved → published
+                            ↖ returned, with a reason, until results are published
+Adjustment  proposed → approved | rejected
+Correction  requested → approved (a new version) | rejected
+Seating, duties   draft → published → changed → published again
+Paper       draft → in review → approved → locked     (a revision begins a new draft)
+```
+
+- **Grades** come from the grading policy of the school: bands, pass mark, fractions, absence, exemption, parts that have to be passed, optional subjects, the way to a GPA, and who approves. An examination keeps the revision it was set up with. The values here are samples and say so on every page that uses them. None is an official rule of a board or the government. A school whose policy has no such part cannot set up an examination.
+- **Calculation** uses fractions of whole numbers and rounds once, at the end. As long as one subject is open, the result is `incomplete` and has no GPA. Each subject names the reasons for its grade.
+- **Missing and absent.** A mark nobody entered is `not_entered` and never zero. An absence is `absent` and never a number. What it means, a fail, a zero that is named as one, or an open result, is a choice in the policy.
+- **Schedules** are checked for sections and rooms in use twice, also by other examinations, for closed days, the dates of the examination and the year, and subjects without a sitting. These are `blocking` and stop the publication. A room that is too small or missing, or hours outside the shift, is a `warning`, and a person decides. A change after it needs a reason, makes a new version and tells the people concerned.
+- **Handing in** needs every student complete. It fixes the list of students and the marks. When the class list of that day changes afterwards, the register has to go back before it can go on.
+- **Adjustments** stand beside the teacher's mark and count only once another person approved them.
+- **Publishing results** needs every register approved, and somebody who approved none of them. A student whose result is still open is named in a warning and does not hold up the school. It copies marks, rules, names and results into a version that nothing saved later can reach. A correction makes the next version, under the rules of the first.
+- **Seating** is suggested by fixed rules, in the order of rolls or with the sections in turn. The same request gives the same plan. Nobody is left out in silence: students without a place are named, and stop the publication.
+- **Duties** are checked when they are given and again when they are published: own lessons, cover lessons, other duties, and hours somebody cannot come.
+- **Admit cards** are held back only by a restriction that a person decided with a reason, that an approved policy allows, and that still fits the present cases. A warning, `review_required` and `decision_pending` never do that. A card says when it is out of date after a new schedule.
+- **Papers** keep the revision of each question from the review on. A locked paper does not change any more. Opening one is a `POST`, so that it is written down and has no address to pass on.
+- **Sending again** works as for discipline: the same `submissionKey` and content gives the first answer again. Every change also names the `version` it was made for.
 
 ## Imports
 

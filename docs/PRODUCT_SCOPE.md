@@ -11,8 +11,8 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 | 02    | Admission and student management        | Approved                       |
 | 03    | Academic management                     | Approved                       |
 | 04    | Teacher panel                           | Approved                       |
-| 05    | Discipline management                   | Waiting for independent review |
-| 06    | Examination management                  | Not started                    |
+| 05    | Discipline management                   | Approved                       |
+| 06    | Examination management                  | Waiting for independent review |
 | 07    | Student and guardian portals            | Not started                    |
 | 08    | Finance and accounting                  | Not started                    |
 | 09    | Inventory, procurement and POS          | Not started                    |
@@ -41,6 +41,21 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 06 contains
+
+| Part        | What works                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Set-up      | Own kinds of examinations, classes, subjects, parts of a paper with full marks, pass marks and weights                                                        |
+| Schedule    | Sittings with rooms, checks for conflicts, publication, numbered versions, and list, calendar and timetable                                                   |
+| Marks       | A teacher fills in the registers that name them, with the keyboard or one thumb. Drafts, a check before handing in, and a list of students that is then fixed |
+| Checking    | Draft, handed in, checked, approved, published. Sending back needs a reason, and an adjustment keeps the teacher's mark                                       |
+| Calculation | Exact, repeatable, and explained for each subject, with the version of the school's own rules                                                                 |
+| Results     | Preview, publication, result sheet, marksheets, CSV, and corrections as a new version                                                                         |
+| Exam day    | Seating plans, room plans, attendance lists, invigilators and admit cards                                                                                     |
+| Questions   | A bank by subject, and papers with a review, a lock and a log of every opening                                                                                |
+
+It stops there on purpose. Students and guardians have their two read-only answers in the API, and their pages come with Phase 07. Unpaid fees keep nobody from an examination: finance is Phase 08. No question is written by artificial intelligence, which is Phase 12.
 
 ## What Phase 05 contains
 
