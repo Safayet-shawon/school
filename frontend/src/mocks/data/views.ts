@@ -23,6 +23,7 @@ import { isFree } from './covers';
 import { hearsAbout } from './discipline';
 import { actorName, plain } from './names';
 import { currentPolicy } from './policies';
+import { guardiansOf } from './registers';
 import { lessonsOn, sectionBy, sectionRef, subjectRef } from './schedule';
 
 const nameIn = (data: Dataset, id: string) => data.people[id]!.name;
@@ -70,13 +71,19 @@ export function notificationsFor(
 ): AppNotification[] {
   const read = new Set(data.reads[session.user.id]);
   return data.notifications
-    .filter(({ to }) => {
+    .filter(({ to, studentId }) => {
       if ('permission' in to) {
         const { permission, within } = to;
         if (!within) return can(session, permission);
         return scopesOf(session, permission).some((scope) => reachesSection(scope, within));
       }
-      if ('userId' in to) return to.userId === session.user.id;
+      if ('userId' in to) {
+        // A notice that names a child goes away together with the link to that child.
+        return (
+          to.userId === session.user.id &&
+          (!studentId || guardiansOf(data, studentId).has(session.user.id))
+        );
+      }
       if (!('noticeId' in to)) return hearsAbout(data, session, to);
       const notice = data.notices.find((item) => item.id === to.noticeId);
       return (
@@ -86,7 +93,12 @@ export function notificationsFor(
       );
     })
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .map(({ to: _, ...rest }) => ({ ...rest, read: read.has(rest.id) }));
+    .map(({ to, ...rest }) => ({
+      ...rest,
+      // Lets a guardian of several children land on the right one.
+      ...('childId' in to ? { studentId: to.childId } : {}),
+      read: read.has(rest.id),
+    }));
 }
 
 /**

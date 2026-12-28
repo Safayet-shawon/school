@@ -275,7 +275,8 @@
     "invigilation": "Invigilation duty",
     "admit_card": "Admit card",
     "exam_question": "Examination question",
-    "question_paper": "Question paper"
+    "question_paper": "Question paper",
+    "guardian_request": "Request of a guardian"
   },
   "profile": {
     "description": "The school’s official details. They appear on every page and document.",

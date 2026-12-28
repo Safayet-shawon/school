@@ -38,4 +38,6 @@ export const limits = {
   question: 2000,
   option: 300,
   guideline: 1000,
+  /** What a guardian writes to the school. */
+  request: 1000,
 } as const;

@@ -233,7 +233,20 @@
     "nav_exam_questions": "Question bank",
     "nav_exam_papers": "Question papers",
     "nav_own_exams": "Marks and exams",
-    "nav_own_duties": "My exam duties"
+    "nav_own_duties": "My exam duties",
+    "group_studies": "Studies",
+    "group_progress": "Progress",
+    "nav_own_routine": "Routine",
+    "nav_own_homework": "Homework",
+    "nav_own_subjects": "Subjects and teachers",
+    "nav_own_attendance": "Attendance",
+    "nav_own_exam_schedule": "Exams and admit cards",
+    "nav_own_results": "Results",
+    "nav_own_reports": "Weekly and monthly report",
+    "nav_own_support": "Support and tasks",
+    "nav_own_requests": "Appointments and complaints",
+    "nav_own_calendar": "School calendar",
+    "nav_own_notifications": "Notifications"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

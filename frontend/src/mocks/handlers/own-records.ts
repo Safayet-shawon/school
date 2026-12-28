@@ -47,6 +47,22 @@ export const linksInForce = (data: Dataset, { session }: Context) =>
     (row) => row.memberId === session.membership!.id && row.status === 'verified',
   );
 
+/**
+ * The student someone may ask about: themself, or a child whose link is in force. "self" stands
+ * for the signed-in student, so that a student never has to name anybody. The ID in an address
+ * only chooses among the records this person may read; it never opens one.
+ */
+export function ownStudent(context: Context, data: Dataset, studentId: unknown) {
+  const self = holdsRole(context, 'student')
+    ? studentOfMember(data, context.session.membership!.id)
+    : undefined;
+  if (self && (studentId === 'self' || studentId === self.id)) return self;
+  const linked =
+    holdsRole(context, 'guardian') &&
+    linksInForce(data, context).some((row) => row.studentId === studentId);
+  return linked ? data.students.find((row) => row.id === studentId) : undefined;
+}
+
 export const ownRecordHandlers = [
   http.get(url('/me/student'), async (info) => {
     const context = await open(info, null);

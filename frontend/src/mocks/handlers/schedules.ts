@@ -2,9 +2,7 @@ import { http, HttpResponse } from 'msw';
 import type {
   CoverCancellation,
   CoverRequest,
-  OwnHomework,
   OwnRoutine,
-  RoleId,
   Schedule,
   ScheduledLesson,
 } from '@/api/types';
@@ -39,7 +37,8 @@ import {
   templateBy,
   type DatedLesson,
 } from '../data/schedule';
-import { mainEnrollment, sectionOf, studentOfMember } from '../data/students';
+import { homeworkOf } from '../data/portal';
+import { mainEnrollment, sectionOf } from '../data/students';
 import type { CoverRow, Dataset } from '../data/types';
 import { absenceOn, schoolDayView } from '../data/views';
 import {
@@ -58,6 +57,7 @@ import {
 } from '../http';
 import { isTeacher } from '../rules/academics';
 import { shapes } from '../rules/planning-shapes';
+import { ownStudent } from './own-records';
 import { bodyAs } from '../rules/shape';
 
 const scoped = { everywhere: false };
@@ -194,22 +194,6 @@ function ownRoutine(data: Dataset, me: string, from: string, to: string): OwnRou
   };
 }
 
-const holdsRole = ({ session }: Context, role: RoleId) =>
-  session.membership?.assignments.some((item) => item.role === role) ?? false;
-
-/** The student someone may ask about: themself, or a child whose link is verified. */
-function ownStudent(context: Context, data: Dataset, studentId: unknown) {
-  const member = context.session.membership!.id;
-  const self = holdsRole(context, 'student') ? studentOfMember(data, member) : undefined;
-  if (self && self.id === studentId) return self;
-  const linked =
-    holdsRole(context, 'guardian') &&
-    data.guardianLinks.some(
-      (row) => row.memberId === member && row.status === 'verified' && row.studentId === studentId,
-    );
-  return linked ? data.students.find((row) => row.id === studentId) : undefined;
-}
-
 const own = [
   http.get(url('/me/routine'), async (info) => {
     const context = await open(info, null);
@@ -254,26 +238,7 @@ const own = [
     const data = context.read();
     const student = ownStudent(context, data, info.params.studentId);
     if (!student) return missing();
-    const sectionId = mainEnrollment(data, student.id)?.sectionId;
-    return HttpResponse.json(
-      data.homework
-        .filter(
-          (row) =>
-            row.sectionId === sectionId && row.status === 'published' && row.assignedOn <= today(),
-        )
-        .sort((a, b) => b.dueOn.localeCompare(a.dueOn))
-        .map((row): OwnHomework => ({
-          id: row.id,
-          kind: row.kind,
-          title: row.title,
-          instructions: row.instructions,
-          subject: subjectRef(data, row.subjectId),
-          teacher: personRef(data, row.teacherId),
-          assignedOn: row.assignedOn,
-          dueOn: row.dueOn,
-          files: row.files,
-        })),
-    );
+    return HttpResponse.json(context.empty ? [] : homeworkOf(data, student.id));
   }),
 ];
 

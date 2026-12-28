@@ -713,6 +713,7 @@ export function tellOfAbsences(data: Dataset, facts: LessonFacts, studentIds: re
         },
         at: clock.now,
         target: 'children',
+        studentId,
         to: { userId },
       });
     }
@@ -744,6 +745,7 @@ export function tellOfCorrections(
       },
       at: clock.now,
       target: 'children',
+      studentId: notice.studentId,
       to: { userId: notice.userId },
     });
   }

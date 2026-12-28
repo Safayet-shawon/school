@@ -233,7 +233,20 @@
     "nav_exam_questions": "প্রশ্নব্যাংক",
     "nav_exam_papers": "প্রশ্নপত্র",
     "nav_own_exams": "নম্বর ও পরীক্ষা",
-    "nav_own_duties": "আমার পরীক্ষার দায়িত্ব"
+    "nav_own_duties": "আমার পরীক্ষার দায়িত্ব",
+    "group_studies": "পড়াশোনা",
+    "group_progress": "অগ্রগতি",
+    "nav_own_routine": "রুটিন",
+    "nav_own_homework": "বাড়ির কাজ",
+    "nav_own_subjects": "বিষয় ও শিক্ষক",
+    "nav_own_attendance": "উপস্থিতি",
+    "nav_own_exam_schedule": "পরীক্ষা ও প্রবেশপত্র",
+    "nav_own_results": "ফলাফল",
+    "nav_own_reports": "সাপ্তাহিক ও মাসিক প্রতিবেদন",
+    "nav_own_support": "সহায়তা ও করণীয়",
+    "nav_own_requests": "সাক্ষাৎ ও অভিযোগ",
+    "nav_own_calendar": "স্কুলের ক্যালেন্ডার",
+    "nav_own_notifications": "বিজ্ঞপ্তি"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",

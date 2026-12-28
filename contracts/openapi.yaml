@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.8.0
+  version: 0.9.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05 and 06 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06 and 07 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -3272,7 +3272,7 @@ paths:
     get:
       operationId: getOwnClassRoutine
       summary: The published routine of a student's own section, for that student or a linked guardian
-      description: Prepared for the portals of Phase 07. No screen uses it yet.
+      description: The student ID may be "self" for the signed-in student. At most 42 days.
       parameters:
         - { name: from, in: query, required: true, schema: { type: string, format: date } }
         - { name: to, in: query, required: true, schema: { type: string, format: date } }
@@ -3290,7 +3290,7 @@ paths:
     get:
       operationId: getOwnHomework
       summary: Published homework and classwork of a student's own section
-      description: Prepared for the portals of Phase 07. No screen uses it yet.
+      description: The student ID may be "self" for the signed-in student. What a teacher noted beside a mark is left out.
       responses:
         '200':
           {
@@ -6181,6 +6181,233 @@ paths:
                   $ref: '#/components/schemas/OwnExamResult'
         default:
           $ref: '#/components/responses/Problem'
+  # Phase 07: student and guardian portals. GET /me/fees and GET /me/children/{studentId}/fees are
+  # reserved for Phase 08 and are not part of this contract yet.
+  /me/school-day:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getOwnSchoolDay
+      summary: Today and the time at the school, for a student or a guardian
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/OwnSchoolDay' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/calendar:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: getOwnCalendar
+      summary: Holidays, events and examinations of the school calendar
+      description: Dates that only concern the work of the staff are left out. At most 400 days.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/OwnCalendar' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/subjects:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listOwnSubjects
+      summary: The subjects of a student with their teachers
+      description: The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found.
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { type: array, items: { $ref: '#/components/schemas/OwnSubject' } } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/attendance:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnAttendance
+      summary: Submitted attendance of one student
+      description: The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. At most 93 days. Notes of the staff are left out.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: subjectId, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/OwnAttendance' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/examinations:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listOwnExamSchedules
+      summary: Published examination schedules of one student
+      description: The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. A draft, a cancelled examination or an unpublished seating plan never appears.
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { type: array, items: { $ref: '#/components/schemas/OwnExam' } } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/examinations/{examId}/admit-card:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+      - { name: examId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnAdmitCard
+      summary: The admit card in force, ready to print
+      description: Not found while no card is issued, while a card is out of date and while the school holds it back.
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/OwnAdmitCard' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/support:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnSupport
+      summary: Warnings and corrective tasks, without the words of the report
+      description: The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. A guardian reads only about cases the school wrote to them about.
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/OwnSupport' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/students/{studentId}/report:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getOwnReport
+      summary: A weekly or monthly performance report
+      description: The student ID may be "self" for the signed-in student. Any other student who is not a linked child is not found. It is worked out from the saved records each time.
+      parameters:
+        - {
+            name: period,
+            in: query,
+            required: true,
+            schema: { $ref: '#/components/schemas/ReportPeriod' },
+          }
+        - { name: on, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/OwnReport' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/requests:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listOwnRequests
+      summary: Appointments and complaints a guardian sent
+      description: Only their own, and only about children whose link is in force.
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                {
+                  schema: { type: array, items: { $ref: '#/components/schemas/GuardianRequest' } },
+                },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/children/{studentId}/requests:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: studentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: sendGuardianRequest
+      summary: Ask for an appointment or send a complaint
+      description: The same key with the same words is the same request. A second open request about one child and topic is refused.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/GuardianRequestInput' } } }
+      responses:
+        '201':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/GuardianRequest' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/requests/{requestId}/withdrawal:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: requestId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: withdrawGuardianRequest
+      summary: Take back a request that is still open
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VersionOnly' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/GuardianRequest' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /guardian-requests:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+    get:
+      operationId: listGuardianRequests
+      summary: Requests of guardians inside the caller’s part of the school
+      parameters:
+        - {
+            name: status,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/GuardianRequestStatus' },
+          }
+        - {
+            name: kind,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/GuardianRequestKind' },
+          }
+        - { name: page, in: query, required: false, schema: { type: integer } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/StaffGuardianRequestPage' } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /guardian-requests/{requestId}/answer:
+    parameters:
+      - { $ref: '#/components/parameters/ExpectedContext' }
+      - { name: requestId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: answerGuardianRequest
+      summary: Say what becomes of a request
+      description: The guardian reads the answer and the appointment.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/GuardianRequestAnswer' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/StaffGuardianRequest' } } }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     ExpectedContext:
@@ -6731,7 +6958,17 @@ components:
           {
             type: string,
             enum:
-              [approval, notice, attendance, access, admission, timetable, discipline, examination],
+              [
+                approval,
+                notice,
+                attendance,
+                access,
+                admission,
+                timetable,
+                discipline,
+                examination,
+                guardian_request,
+              ],
           }
         title: { $ref: '#/components/schemas/LocalizedText' }
         at: { type: string, format: date-time }
@@ -6762,7 +6999,13 @@ components:
                 exam_papers,
                 own_exams,
                 record,
+                own_requests,
               ],
+          }
+        studentId:
+          {
+            type: string,
+            description: The child a guardian reads about. Left out when the link is no longer in force.,
           }
     MarkRead:
       type: object
@@ -6894,6 +7137,7 @@ components:
             admit_card,
             exam_question,
             question_paper,
+            guardian_request,
           ],
       }
     RecordBase:
@@ -10113,9 +10357,10 @@ components:
     OwnHomework:
       type: object
       description: What a family may read. Drafts and the history of changes are left out.
-      required: [id, kind, title, instructions, subject, teacher, assignedOn, dueOn, files]
+      required: [id, kind, title, instructions, subject, teacher, assignedOn, dueOn, files, mark]
       properties:
         id: { type: string }
+        mark: { $ref: '#/components/schemas/HomeworkMark' }
         kind: { $ref: '#/components/schemas/HomeworkKind' }
         title: { type: string }
         instructions: { type: string }
@@ -15529,3 +15774,463 @@ components:
                       type:
                         - string
                         - 'null'
+    # Phase 07: student and guardian portals
+    OwnSchoolDay:
+      type: object
+      required: [date, now, open, events]
+      properties:
+        date: { type: string, format: date }
+        now: { type: string, format: date-time }
+        open: { type: boolean }
+        events:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [id, title, category],
+                properties:
+                  {
+                    id: { type: string },
+                    title: { $ref: '#/components/schemas/LocalizedText' },
+                    category: { $ref: '#/components/schemas/EventCategory' },
+                  },
+              },
+          }
+    OwnCalendar:
+      type: object
+      required: [from, to, events]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        events: { type: array, items: { $ref: '#/components/schemas/OwnCalendarEvent' } }
+    OwnCalendarEvent:
+      type: object
+      required: [id, title, category, startsOn, endsOn]
+      properties:
+        id: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        category: { $ref: '#/components/schemas/EventCategory' }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+    OwnSubject:
+      type: object
+      required: [subject, category, requirement, teachers, lessonsPerWeek]
+      properties:
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        category: { $ref: '#/components/schemas/SubjectCategory' }
+        requirement: { type: string, enum: [compulsory, optional] }
+        teachers: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        lessonsPerWeek: { type: integer }
+    OwnAttendance:
+      type: object
+      required: [from, to, basis, tally, rules, subjects, records]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        basis: { $ref: '#/components/schemas/AttendanceBasis' }
+        tally: { $ref: '#/components/schemas/AttendanceTally' }
+        rules: { $ref: '#/components/schemas/OwnAttendanceRules' }
+        subjects:
+          {
+            type: array,
+            description: Subjects with a register in this range,
+            items: { $ref: '#/components/schemas/NamedRef' },
+          }
+        records: { type: array, items: { $ref: '#/components/schemas/OwnAttendanceRecord' } }
+    OwnAttendanceRules:
+      type: object
+      required: [lateCountsAsPresent, excused, targetPercent, minimumPercent, sample]
+      properties:
+        lateCountsAsPresent: { type: boolean }
+        excused: { type: string, enum: [left_out, absent] }
+        targetPercent: { type: integer }
+        minimumPercent: { type: integer }
+        sample:
+          { type: boolean, description: The rules are an example until the school saves its own }
+    OwnAttendanceRecord:
+      type: object
+      required:
+        [
+          id,
+          date,
+          subject,
+          period,
+          startsAt,
+          endsAt,
+          checkpoint,
+          status,
+          minutesLate,
+          leftAt,
+          counted,
+        ]
+      properties:
+        id: { type: string }
+        date: { type: string, format: date }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        period: { $ref: '#/components/schemas/LocalizedText' }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        checkpoint: { $ref: '#/components/schemas/AttendanceCheckpoint' }
+        status: { $ref: '#/components/schemas/AttendanceStatus' }
+        minutesLate: { type: [integer, 'null'] }
+        leftAt: { type: [string, 'null'] }
+        counted: { type: boolean, description: Whether the percentage includes this register }
+    OwnAdmitCardState:
+      type: string
+      description: ask_office gives no reason. The office explains it in person.
+      enum: [available, being_updated, not_ready, ask_office]
+    OwnExam:
+      type: object
+      required:
+        [
+          examId,
+          exam,
+          type,
+          startsOn,
+          endsOn,
+          scheduleVersion,
+          publishedAt,
+          over,
+          admitCard,
+          sessions,
+        ]
+      properties:
+        examId: { type: string }
+        exam: { $ref: '#/components/schemas/LocalizedText' }
+        type: { $ref: '#/components/schemas/LocalizedText' }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+        scheduleVersion: { type: integer }
+        publishedAt: { type: string, format: date-time }
+        over: { type: boolean }
+        admitCard: { $ref: '#/components/schemas/OwnAdmitCardState' }
+        sessions: { type: array, items: { $ref: '#/components/schemas/OwnExamSession' } }
+    OwnExamSession:
+      type: object
+      required: [sessionId, date, startsAt, endsAt, subject, components, rooms, seat]
+      properties:
+        sessionId: { type: string }
+        date: { type: string, format: date }
+        startsAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        endsAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        subject: { $ref: '#/components/schemas/NamedRef' }
+        components: { type: array, items: { $ref: '#/components/schemas/LocalizedText' } }
+        rooms: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        seat:
+          {
+            oneOf:
+              [
+                {
+                  type: object,
+                  required: [room, row, column],
+                  properties:
+                    {
+                      room: { $ref: '#/components/schemas/NamedRef' },
+                      row: { type: integer },
+                      column: { type: integer },
+                    },
+                },
+                { type: 'null' },
+              ],
+            description: Only from a published seating plan,
+          }
+    OwnAdmitCard:
+      type: object
+      required:
+        [number, issue, issuedAt, exam, type, studentName, institutionalId, section, roll, sessions]
+      properties:
+        number: { type: string }
+        issue: { type: integer }
+        issuedAt: { type: string, format: date-time }
+        exam: { $ref: '#/components/schemas/LocalizedText' }
+        type: { $ref: '#/components/schemas/LocalizedText' }
+        studentName: { $ref: '#/components/schemas/LocalizedText' }
+        institutionalId: { type: string }
+        section: { $ref: '#/components/schemas/LocalizedText' }
+        roll: { type: integer }
+        sessions: { type: array, items: { $ref: '#/components/schemas/OwnExamSession' } }
+    OwnSupport:
+      type: object
+      description: Neutral facts and next steps. Never the report, who wrote it, evidence or internal notes.
+      required: [warning, cases]
+      properties:
+        warning:
+          {
+            type: object,
+            required: [level, name, endsOn],
+            properties:
+              {
+                level: { type: integer, minimum: 0, maximum: 4 },
+                name: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] },
+                endsOn: { type: [string, 'null'], format: date },
+              },
+          }
+        cases: { type: array, items: { $ref: '#/components/schemas/OwnSupportCase' } }
+    OwnSupportCase:
+      type: object
+      required: [id, category, subject, occurredOn, status, level, tasks, history]
+      properties:
+        id: { type: string }
+        category: { $ref: '#/components/schemas/DisciplineCategory' }
+        subject: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        occurredOn: { type: string, format: date }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        tasks: { type: array, items: { $ref: '#/components/schemas/OwnCorrectiveTask' } }
+        history: { type: array, items: { $ref: '#/components/schemas/OwnSupportStep' } }
+    OwnCorrectiveTask:
+      type: object
+      required: [id, state, level, instructions, assignedOn, dueOn, reviewOn]
+      properties:
+        id: { type: string }
+        state: { $ref: '#/components/schemas/CorrectiveTaskState' }
+        level: { type: integer, minimum: 1, maximum: 4 }
+        instructions: { type: string }
+        assignedOn: { type: string, format: date }
+        dueOn: { type: string, format: date }
+        reviewOn: { type: string, format: date }
+    OwnSupportStep:
+      type: object
+      required: [on, kind]
+      properties:
+        on: { type: string, format: date }
+        kind:
+          {
+            type: string,
+            enum:
+              [
+                recorded,
+                task_assigned,
+                task_completed,
+                task_incomplete,
+                task_deferred,
+                resolved,
+                reopened,
+              ],
+          }
+    ReportPeriod:
+      type: string
+      enum: [week, month]
+    OwnReport:
+      type: object
+      required:
+        [student, period, from, to, finished, attendance, homework, results, tasks, achievements]
+      properties:
+        student:
+          {
+            type: object,
+            required: [name, institutionalId, section, roll],
+            properties:
+              {
+                name: { $ref: '#/components/schemas/LocalizedText' },
+                institutionalId: { type: string },
+                section:
+                  { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] },
+                roll: { type: [integer, 'null'] },
+              },
+          }
+        period: { $ref: '#/components/schemas/ReportPeriod' }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        finished: { type: boolean, description: False while the period still runs }
+        attendance: { $ref: '#/components/schemas/OwnReportAttendance' }
+        homework:
+          {
+            type: object,
+            required: [due, done, notDone, excused, pending],
+            properties:
+              {
+                due: { type: integer },
+                done: { type: integer },
+                notDone: { type: integer },
+                excused: { type: integer },
+                pending: { type: integer },
+              },
+          }
+        results: { type: array, items: { $ref: '#/components/schemas/OwnExamResult' } }
+        tasks: { type: array, items: { $ref: '#/components/schemas/OwnCorrectiveTask' } }
+        achievements: { type: array, items: { $ref: '#/components/schemas/Achievement' } }
+    OwnReportAttendance:
+      type: object
+      required: [basis, tally, previous, rules, subjects]
+      properties:
+        basis: { $ref: '#/components/schemas/AttendanceBasis' }
+        tally: { $ref: '#/components/schemas/AttendanceTally' }
+        previous: { $ref: '#/components/schemas/AttendanceTally' }
+        rules: { $ref: '#/components/schemas/OwnAttendanceRules' }
+        subjects:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [subject, tally],
+                properties:
+                  {
+                    subject: { $ref: '#/components/schemas/NamedRef' },
+                    tally: { $ref: '#/components/schemas/AttendanceTally' },
+                  },
+              },
+          }
+    GuardianRequestKind:
+      type: string
+      enum: [appointment, complaint]
+    GuardianRequestTopic:
+      type: string
+      description: Money is not among them. That belongs to the accounts office.
+      enum: [studies, attendance, behaviour, wellbeing, safety, facilities, other]
+    GuardianRequestStatus:
+      type: string
+      enum: [submitted, in_progress, scheduled, closed, declined, withdrawn]
+    PreferredTime:
+      type: string
+      enum: [morning, midday, afternoon]
+    GuardianAppointment:
+      type: object
+      required: [date, startsAt, place]
+      properties:
+        date: { type: string, format: date }
+        startsAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        place: { type: string }
+    GuardianRequest:
+      type: object
+      description: What a guardian asked for and what the school answered
+      required:
+        [
+          id,
+          version,
+          kind,
+          topic,
+          status,
+          child,
+          message,
+          preferredOn,
+          preferredTime,
+          sentAt,
+          appointment,
+          history,
+          mayWithdraw,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        kind: { $ref: '#/components/schemas/GuardianRequestKind' }
+        topic: { $ref: '#/components/schemas/GuardianRequestTopic' }
+        status: { $ref: '#/components/schemas/GuardianRequestStatus' }
+        child: { $ref: '#/components/schemas/NamedRef' }
+        message: { type: string }
+        preferredOn: { type: [string, 'null'], format: date }
+        preferredTime: { oneOf: [{ $ref: '#/components/schemas/PreferredTime' }, { type: 'null' }] }
+        sentAt: { type: string, format: date-time }
+        appointment:
+          { oneOf: [{ $ref: '#/components/schemas/GuardianAppointment' }, { type: 'null' }] }
+        history:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [at, status, note],
+                properties:
+                  {
+                    at: { type: string, format: date-time },
+                    status: { $ref: '#/components/schemas/GuardianRequestStatus' },
+                    note: { type: string },
+                  },
+              },
+          }
+        mayWithdraw: { type: boolean }
+    GuardianRequestInput:
+      type: object
+      required: [submissionKey, kind, topic, message, preferredOn, preferredTime]
+      properties:
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        kind: { $ref: '#/components/schemas/GuardianRequestKind' }
+        topic: { $ref: '#/components/schemas/GuardianRequestTopic' }
+        message: { type: string, minLength: 1, maxLength: 1000 }
+        preferredOn: { type: [string, 'null'], format: date }
+        preferredTime: { oneOf: [{ $ref: '#/components/schemas/PreferredTime' }, { type: 'null' }] }
+    StaffGuardianRequest:
+      type: object
+      required:
+        [
+          id,
+          version,
+          kind,
+          topic,
+          status,
+          child,
+          message,
+          preferredOn,
+          preferredTime,
+          sentAt,
+          appointment,
+          history,
+          mayWithdraw,
+          guardian,
+          section,
+          mayAnswer,
+        ]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        kind: { $ref: '#/components/schemas/GuardianRequestKind' }
+        topic: { $ref: '#/components/schemas/GuardianRequestTopic' }
+        status: { $ref: '#/components/schemas/GuardianRequestStatus' }
+        child: { $ref: '#/components/schemas/NamedRef' }
+        message: { type: string }
+        preferredOn: { type: [string, 'null'], format: date }
+        preferredTime: { oneOf: [{ $ref: '#/components/schemas/PreferredTime' }, { type: 'null' }] }
+        sentAt: { type: string, format: date-time }
+        appointment:
+          { oneOf: [{ $ref: '#/components/schemas/GuardianAppointment' }, { type: 'null' }] }
+        history:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [at, status, note],
+                properties:
+                  {
+                    at: { type: string, format: date-time },
+                    status: { $ref: '#/components/schemas/GuardianRequestStatus' },
+                    note: { type: string },
+                  },
+              },
+          }
+        mayWithdraw: { type: boolean }
+        guardian: { $ref: '#/components/schemas/NamedRef' }
+        section: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        mayAnswer: { type: boolean }
+    StaffGuardianRequestPage:
+      type: object
+      required: [items, pageInfo]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StaffGuardianRequest' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    GuardianRequestAnswer:
+      type: object
+      required: [version, status, note, appointment]
+      properties:
+        version: { type: integer }
+        status: { type: string, enum: [in_progress, scheduled, closed, declined] }
+        note: { type: string, maxLength: 500 }
+        appointment:
+          {
+            oneOf:
+              [
+                {
+                  type: object,
+                  required: [date, startsAt, place],
+                  properties:
+                    {
+                      date: { type: string, format: date },
+                      startsAt: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' },
+                      place: { type: string, minLength: 1, maxLength: 120 },
+                    },
+                },
+                { type: 'null' },
+              ],
+          }
