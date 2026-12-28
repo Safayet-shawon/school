@@ -41,9 +41,13 @@ export function InvoiceBadge({ status }: { status: InvoiceStatus }) {
   const t = useTranslations('Finance.invoiceStatus');
   return <Badge {...invoiceLook[status]}>{t(status)}</Badge>;
 }
-export function PaymentBadge({ status }: { status: PaymentStatus }) {
+export function PaymentBadge({ status, className }: { status: PaymentStatus; className?: string }) {
   const t = useTranslations('Finance.paymentStatus');
-  return <Badge {...paymentLook[status]}>{t(status)}</Badge>;
+  return (
+    <Badge {...paymentLook[status]} className={className}>
+      {t(status)}
+    </Badge>
+  );
 }
 export function RequestBadge({ status }: { status: ConcessionStatus | RefundStatus }) {
   const t = useTranslations('Finance.requestStatus');

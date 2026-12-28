@@ -44,35 +44,41 @@ export function PaymentsPage() {
       key: 'number',
       header: t('receipt'),
       cell: (row) => (
-        <div>
+        <div className="whitespace-nowrap">
           <span className="block">{row.receiptNumber ?? t('noReceipt')}</span>
           <span className="block text-label text-ink-secondary">{row.reference}</span>
         </div>
       ),
     },
     {
-      key: 'when',
-      header: t('when'),
-      cell: (row) => moment(row.confirmedAt ?? row.startedAt),
-      // A tablet has no room for it. The payment itself says when it was.
-      className: 'md:max-lg:hidden',
-    },
-    {
       key: 'method',
       header: t('method'),
       cell: (row) => (
-        <span className="flex flex-wrap items-center gap-1.5">
-          {words(`method.${row.method}`)}
-          {row.simulated ? <Badge tone="warning">{words('pay.simulated')}</Badge> : null}
-        </span>
+        <div>
+          <span className="flex flex-wrap items-center gap-1.5 max-md:justify-end">
+            {words(`method.${row.method}`)}
+            {row.simulated ? <Badge tone="warning">{words('pay.simulated')}</Badge> : null}
+          </span>
+          <span className="block text-label text-ink-secondary">
+            {moment(row.confirmedAt ?? row.startedAt)}
+          </span>
+        </div>
       ),
     },
-    { key: 'status', header: admin('status'), cell: (row) => <PaymentBadge status={row.status} /> },
     {
       key: 'amount',
       header: t('amount'),
       align: 'end',
-      cell: (row) => <span className="font-semibold">{money(row.amountMinor)}</span>,
+      // The longest status takes as much room as two columns, so it stands here and may wrap.
+      cell: (row) => (
+        <div>
+          <span className="block font-semibold">{money(row.amountMinor)}</span>
+          <PaymentBadge
+            status={row.status}
+            className="mt-1 text-left whitespace-normal [&_svg]:shrink-0"
+          />
+        </div>
+      ),
     },
     {
       key: 'open',

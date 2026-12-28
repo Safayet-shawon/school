@@ -405,24 +405,18 @@ function Accounts() {
       header: t('account'),
       role: 'lead',
       cell: (row) => (
-        <Link
-          href={`/finance/ledger?accountId=${row.id}`}
-          className="inline-flex min-h-11 items-center font-semibold hover:text-primary hover:underline md:min-h-0"
-        >
-          {row.code} {localized(row.name)}
-        </Link>
-      ),
-    },
-    {
-      key: 'type',
-      header: t('type'),
-      // A tablet has no room for it, and the number of the account says the same.
-      className: 'md:max-lg:hidden',
-      cell: (row) => (
-        <span className="flex flex-wrap gap-1.5">
-          {t(`types.${row.type}`)}
-          {row.money ? <Badge tone="info">{t(`held.${row.money}`)}</Badge> : null}
-        </span>
+        <>
+          <Link
+            href={`/finance/ledger?accountId=${row.id}`}
+            className="inline-flex min-h-11 items-center font-semibold hover:text-primary hover:underline md:min-h-0"
+          >
+            {row.code} {localized(row.name)}
+          </Link>
+          <span className="flex flex-wrap items-center gap-1.5 text-label text-ink-secondary">
+            {t(`types.${row.type}`)}
+            {row.money ? <Badge tone="info">{t(`held.${row.money}`)}</Badge> : null}
+          </span>
+        </>
       ),
     },
     { key: 'debit', header: t('debit'), align: 'end', cell: (row) => money(row.debitMinor) },
