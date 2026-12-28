@@ -67,6 +67,13 @@ const accounts: Account[] = [
   // Kept ready for Phase 09 and Phase 10.
   ['2000', text('Suppliers payable', 'সরবরাহকারীর পাওনা'), 'liability', null, true],
   ['2010', text('Salaries payable', 'বেতন বাবদ দেনা'), 'liability', null, true],
+  [
+    '2020',
+    text('Payroll deductions payable', 'বেতন থেকে কাটা অর্থ বাবদ দেনা'),
+    'liability',
+    null,
+    true,
+  ],
   ['3000', text('School fund', 'স্কুল তহবিল'), 'equity', null, false],
   ['4000', text('Tuition income', 'বেতন বাবদ আয়'), 'income', null, false],
   ['4010', text('Admission income', 'ভর্তি বাবদ আয়'), 'income', null, false],
@@ -78,6 +85,7 @@ const accounts: Account[] = [
   ['5110', text('Repairs', 'মেরামত'), 'expense', null, false],
   ['5120', text('Stationery and printing', 'কাগজপত্র ও ছাপা'), 'expense', null, false],
   ['5130', text('Events', 'অনুষ্ঠান'), 'expense', null, false],
+  ['5300', text('Salaries', 'বেতন ও ভাতা'), 'expense', null, true],
   ['5900', text('Discounts and scholarships given', 'প্রদত্ত ছাড় ও বৃত্তি'), 'expense', null, true],
 ];
 

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.10.0
+  version: 0.12.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06, 07 and 08 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08 and 10 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -8048,6 +8048,1400 @@ paths:
           content:
             { application/json: { schema: { $ref: '#/components/schemas/StaffGuardianRequest' } } }
         default: { $ref: '#/components/responses/Problem' }
+  /hr/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getHrOverview
+      summary: What HR has to look at today
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/employees:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listEmployees
+      summary: Everybody who works at the school. Never a salary.
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/EmploymentStatus'
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/EmploymentType'
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum:
+              - leadership
+              - teacher
+              - staff
+        - name: complete
+          in: query
+          schema:
+            type: string
+            enum:
+              - yes
+              - no
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/employees/{employeeId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getEmployee
+      summary: The employment record of one person
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateEmployee
+      summary: Change employment details. Title and department are those of the existing account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/employees/{employeeId}/schedules:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: setStaffSchedule
+      summary: A new duty schedule from a day on. Earlier days keep the one they had.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffScheduleInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/employees/{employeeId}/attendance:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getEmployeeAttendance
+      summary: One month of one person
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAttendanceMonth'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/employees/{employeeId}/salary:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getEmployeeSalary
+      summary: The salary of one person with its history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeSalary'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: setEmployeeSalary
+      summary: A new salary from a month on. Never the own one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalaryInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeSalary'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/tasks:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStaffTasks
+      summary: Duties and tasks
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StaffTaskStatus'
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/StaffTaskKind'
+        - name: employeeId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTaskPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: assignStaffTask
+      summary: Give somebody a duty or a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTaskInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTask'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/tasks/{taskId}/status:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: moveStaffTask
+      summary: Cancel or move a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTaskProgress'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTask'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/attendance/daily:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStaffDay
+      summary: Everybody on one day
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StaffDayStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDailyPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/attendance/monthly:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStaffMonth
+      summary: Everybody over one month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMonthPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/attendance/corrections:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStaffCorrections
+      summary: Requests to put a punch right
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StaffRequestStatus'
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCorrectionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestCorrectionFor
+      summary: Ask for a correction for somebody who cannot do it. Somebody else decides.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCorrectionForInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCorrection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/attendance/corrections/{correctionId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: correctionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideStaffCorrection
+      summary: Approve or refuse. Never by the person who asked or whom it is about.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCorrection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/attendance/events:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listDeviceEvents
+      summary: The inbox of simulated device events
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StaffEventStatus'
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDeviceEventPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: simulateDeviceEvent
+      summary: Hand over one synthetic event. The answer says what became of it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDeviceEventInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDeviceEvent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/attendance/events/{eventId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideDeviceEvent
+      summary: Accept or dismiss an event held for its clock. The time is never adjusted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffEventDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDeviceEvent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/leave/requests:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listStaffLeave
+      summary: Leave requests of staff
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StaffRequestStatus'
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffLeavePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/leave/requests/{leaveId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: leaveId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideStaffLeave
+      summary: Approve or refuse. Never the own request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffLeave'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/leave/types:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listLeaveTypes
+      summary: Kinds of leave this school gives
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveTypeList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addLeaveType
+      summary: Add a kind of leave
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveTypeInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveType'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/leave/types/{typeId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: typeId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateLeaveType
+      summary: Change or archive a kind of leave
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveTypeUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveType'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/policy:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getStaffPolicy
+      summary: The rules for attendance and deductions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffPolicy'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: setStaffPolicy
+      summary: New rules from a day on. Days before it keep theirs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffPolicyInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffPolicy'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/pay-components:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPayComponents
+      summary: Allowances and deductions a salary can have
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayComponentList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addPayComponent
+      summary: Add an allowance or a deduction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayComponentInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayComponent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/pay-components/{componentId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: componentId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updatePayComponent
+      summary: Rename or archive it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayComponentUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayComponent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /hr/exports:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: exportHrReport
+      summary: A list as a file. Each list needs the permission of its own page.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrExportInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceExport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPayrollRuns
+      summary: Payrolls
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PayrollStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRunPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: startPayrollRun
+      summary: Work out the pay of a finished month. One person is in one payroll of a month.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollRunInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/candidates:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPayrollCandidates
+      summary: Who can be paid for a month, and why somebody cannot
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollCandidates'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPayrollRun
+      summary: One payroll with every line
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/refresh:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: refreshPayrollRun
+      summary: Work it out again from attendance, leave and salaries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/lines/{employeeId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: reviewPayrollLine
+      summary: Decide about deductions and add adjustments. Never on the own line.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollLineReview'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: submitPayrollRun
+      summary: Hand it over for approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decidePayrollRun
+      summary: Approve or return it. Never by anybody who worked on it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishPayrollRun
+      summary: Show everybody their own payslip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelPayrollRun
+      summary: Drop a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollReason'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/reversal:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reversePayrollRun
+      summary: Turn an approved payroll round before anything was paid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollReason'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRun'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/runs/{runId}/payslips/{employeeId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: employeeId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPayslip
+      summary: The payslip of one person, for people who may see salaries
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payslip'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/payables:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listPayrollPayables
+      summary: Approved payrolls and what is still to pay. Net amounts only.
+      parameters:
+        - name: settlement
+          in: query
+          schema:
+            $ref: '#/components/schemas/PayrollSettlementStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPayablePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/payables/{runId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPayrollPayable
+      summary: What is still to pay of one payroll
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPayable'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/payables/{runId}/settlements:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: settlePayroll
+      summary: Write down a payout, whole or in part, and post it to the ledger
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollPayoutInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPayable'
+        default:
+          $ref: '#/components/responses/Problem'
+  /payroll/settlements/{settlementId}/reversal:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: settlementId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reversePayrollSettlement
+      summary: Turn a payout round. Never by the person who made it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollReason'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPayable'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getOwnStaffHome
+      summary: 'My work: today, my duties, my leave'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffHome'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/attendance:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getOwnStaffAttendance
+      summary: My attendance of one month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAttendanceMonth'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/corrections:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listOwnCorrections
+      summary: My requests to put a punch right
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCorrectionPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestOwnCorrection
+      summary: Ask for a missing or wrong punch to be put right
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCorrectionInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCorrection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/corrections/{correctionId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: correctionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelOwnCorrection
+      summary: Take back a request nobody decided yet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCancellation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCorrection'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/leave:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getOwnStaffLeave
+      summary: My leave and what is left of it
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnStaffLeave'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestOwnLeave
+      summary: Ask for leave
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffLeaveInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffLeave'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/leave/{leaveId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: leaveId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelOwnLeave
+      summary: Take back a request, or leave that has not begun
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCancellation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffLeave'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/tasks:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listOwnTasks
+      summary: My duties and tasks
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTaskPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/tasks/{taskId}/status:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: moveOwnTask
+      summary: Say how far a task is
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTaskProgress'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTask'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/payslips:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listOwnPayslips
+      summary: My published payslips
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayslipList'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/staff/payslips/{runId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getOwnPayslip
+      summary: One published payslip of mine
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payslip'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     ExpectedContext:
@@ -8228,6 +9622,19 @@ components:
           finance.account,
           finance.reconcile,
           finance.export,
+          staff.self,
+          employees.view,
+          employees.manage,
+          staff_attendance.view,
+          staff_attendance.manage,
+          staff_attendance.decide,
+          staff_leave.manage,
+          staff_leave.decide,
+          salaries.view,
+          salaries.manage,
+          payroll.prepare,
+          payroll.approve,
+          payroll.disburse,
         ]
     PlatformPermission:
       type: string
@@ -8618,6 +10025,7 @@ components:
                 examination,
                 finance,
                 guardian_request,
+                staff,
               ],
           }
         title: { $ref: '#/components/schemas/LocalizedText' }
@@ -8653,6 +10061,16 @@ components:
                 finance_requests,
                 finance_reconciliation,
                 own_requests,
+                hr_corrections,
+                hr_leave,
+                hr_payroll,
+                payroll_approvals,
+                finance_salaries,
+                my_work,
+                my_attendance,
+                my_leave,
+                my_tasks,
+                my_payslips,
               ],
           }
         studentId:
@@ -8804,6 +10222,19 @@ components:
             settlement,
             finance_exception,
             finance_export,
+            employee,
+            staff_schedule,
+            staff_task,
+            staff_correction,
+            staff_event,
+            leave_type,
+            staff_leave,
+            staff_policy,
+            pay_component,
+            salary,
+            payroll,
+            payroll_settlement,
+            hr_export,
             guardian_request,
           ],
       }
@@ -17581,7 +19012,7 @@ components:
         - clearing
     LedgerSource:
       type: string
-      description: 'What a journal entry was written for. `supplier_payment` and `payroll` are kept for Phase 09 and Phase 10, and nothing writes them yet.'
+      description: 'What a journal entry was written for. `payroll` is written by Phase 10. `supplier_payment` is kept for Phase 09, and nothing writes it yet.'
       enum:
         - opening
         - invoice
@@ -20660,3 +22091,2753 @@ components:
                 { type: 'null' },
               ],
           }
+    EmploymentType:
+      type: string
+      enum:
+        - permanent
+        - probation
+        - contract
+        - part_time
+    EmploymentStatus:
+      type: string
+      enum:
+        - active
+        - on_notice
+        - ended
+    StaffDayStatus:
+      type: string
+      enum:
+        - off
+        - scheduled
+        - working
+        - present
+        - late
+        - absent
+        - on_leave
+        - incomplete
+        - not_recorded
+    StaffDayIssue:
+      type: string
+      enum:
+        - missing_in
+        - missing_out
+        - in_twice
+        - direction_inferred
+        - out_of_order
+        - corrected
+    PunchDirection:
+      type: string
+      enum:
+        - in
+        - out
+    StaffEventStatus:
+      type: string
+      enum:
+        - accepted
+        - duplicate
+        - conflicting
+        - unknown_employee
+        - unknown_device
+        - wrong_school
+        - invalid_time
+        - clock_difference
+        - dismissed
+    StaffRequestStatus:
+      type: string
+      enum:
+        - pending
+        - approved
+        - rejected
+        - cancelled
+    StaffTaskKind:
+      type: string
+      enum:
+        - duty
+        - task
+    StaffTaskStatus:
+      type: string
+      enum:
+        - assigned
+        - in_progress
+        - done
+        - cancelled
+    PayComponentKind:
+      type: string
+      enum:
+        - allowance
+        - deduction
+    PayrollStatus:
+      type: string
+      enum:
+        - draft
+        - submitted
+        - returned
+        - approved
+        - published
+        - reversed
+        - cancelled
+    PayrollSettlementStatus:
+      type: string
+      enum:
+        - unpaid
+        - partly_paid
+        - paid
+    AttendanceDeductionKind:
+      type: string
+      enum:
+        - absence
+        - unpaid_leave
+        - late_arrivals
+    AttendanceDeductionDecision:
+      type: string
+      enum:
+        - proposed
+        - applied
+        - waived
+    PayrollIssueCode:
+      type: string
+      enum:
+        - no_salary
+        - net_below_zero
+        - deduction_undecided
+        - correction_waiting
+        - leave_waiting
+        - clock_event_waiting
+        - incomplete_days
+        - part_month
+    StaffRef:
+      type: object
+      description: A person who already works here. The ID is the ID of the membership; no second register of staff exists.
+      required:
+        - id
+        - name
+        - employeeId
+        - title
+        - department
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        employeeId:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        department:
+          $ref: '#/components/schemas/LocalizedText'
+    StaffHistoryLine:
+      type: object
+      required:
+        - action
+        - at
+        - by
+        - note
+      properties:
+        action:
+          type: string
+          enum:
+            - created
+            - updated
+            - submitted
+            - returned
+            - approved
+            - rejected
+            - cancelled
+            - started
+            - completed
+            - reopened
+            - refreshed
+            - reviewed
+            - published
+            - settled
+            - reversed
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        note:
+          type: string
+    StaffShiftDay:
+      type: object
+      description: A duty that ends at or before the time it starts ends on the next day. It counts for the day it starts on.
+      required:
+        - weekday
+        - startsAt
+        - endsAt
+      properties:
+        weekday:
+          $ref: '#/components/schemas/Weekday'
+        startsAt:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        endsAt:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+    StaffSchedule:
+      type: object
+      required:
+        - id
+        - from
+        - days
+        - note
+        - setBy
+        - setAt
+      properties:
+        id:
+          type: string
+        from:
+          type: string
+          format: date
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffShiftDay'
+          maxItems: 7
+        note:
+          type: string
+        setBy:
+          $ref: '#/components/schemas/LocalizedText'
+        setAt:
+          type: string
+          format: date-time
+    StaffScheduleInput:
+      type: object
+      required:
+        - version
+        - from
+        - days
+        - note
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        from:
+          type: string
+          format: date
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffShiftDay'
+          maxItems: 7
+        note:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    EmployeeSummary:
+      allOf:
+        - $ref: '#/components/schemas/StaffRef'
+        - type: object
+          required:
+            - category
+            - employmentType
+            - employmentStatus
+            - joinedOn
+            - complete
+          properties:
+            category:
+              $ref: '#/components/schemas/UserCategory'
+            employmentType:
+              oneOf:
+                - $ref: '#/components/schemas/EmploymentType'
+                - type: 'null'
+            employmentStatus:
+              oneOf:
+                - $ref: '#/components/schemas/EmploymentStatus'
+                - type: 'null'
+            joinedOn:
+              type:
+                - string
+                - 'null'
+              format: date
+            complete:
+              type: boolean
+              description: Whether HR has written down the employment details yet
+    EmployeePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - departments
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+    EmployeeContacts:
+      type: object
+      required:
+        - phone
+        - email
+        - address
+        - emergencyName
+        - emergencyPhone
+      properties:
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          type: string
+          maxLength: 120
+        address:
+          type: string
+          maxLength: 300
+        emergencyName:
+          type: string
+          maxLength: 120
+        emergencyPhone:
+          type: string
+          maxLength: 30
+    LeaveBalance:
+      type: object
+      required:
+        - type
+        - paid
+        - yearlyDays
+        - takenDays
+        - pendingDays
+        - remainingDays
+      properties:
+        type:
+          $ref: '#/components/schemas/NamedRef'
+        paid:
+          type: boolean
+        yearlyDays:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+        takenDays:
+          type: integer
+          minimum: 0
+        pendingDays:
+          type: integer
+          minimum: 0
+        remainingDays:
+          type:
+            - integer
+            - 'null'
+    Employee:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeSummary'
+        - type: object
+          required:
+            - version
+            - endedOn
+            - contacts
+            - roles
+            - schedule
+            - schedules
+            - responsibilities
+            - leave
+            - history
+            - own
+            - may
+          properties:
+            version:
+              type: integer
+            endedOn:
+              type:
+                - string
+                - 'null'
+              format: date
+            contacts:
+              $ref: '#/components/schemas/EmployeeContacts'
+            roles:
+              type: array
+              items:
+                $ref: '#/components/schemas/RoleId'
+            schedule:
+              oneOf:
+                - $ref: '#/components/schemas/StaffSchedule'
+                - type: 'null'
+            schedules:
+              type: array
+              items:
+                $ref: '#/components/schemas/StaffSchedule'
+            responsibilities:
+              type: array
+              items:
+                $ref: '#/components/schemas/StaffTask'
+            leave:
+              type: array
+              items:
+                $ref: '#/components/schemas/LeaveBalance'
+            history:
+              type: array
+              items:
+                $ref: '#/components/schemas/StaffHistoryLine'
+            own:
+              type: boolean
+            may:
+              type: object
+              required:
+                - edit
+                - schedule
+                - assign
+                - salary
+              properties:
+                edit:
+                  type: boolean
+                schedule:
+                  type: boolean
+                assign:
+                  type: boolean
+                salary:
+                  type: boolean
+    EmployeeInput:
+      type: object
+      required:
+        - version
+        - title
+        - department
+        - employmentType
+        - employmentStatus
+        - joinedOn
+        - endedOn
+        - contacts
+        - reason
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        department:
+          $ref: '#/components/schemas/LocalizedText'
+        employmentType:
+          $ref: '#/components/schemas/EmploymentType'
+        employmentStatus:
+          $ref: '#/components/schemas/EmploymentStatus'
+        joinedOn:
+          type: string
+          format: date
+        endedOn:
+          type:
+            - string
+            - 'null'
+          format: date
+        contacts:
+          $ref: '#/components/schemas/EmployeeContacts'
+        reason:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StaffTask:
+      type: object
+      required:
+        - id
+        - version
+        - employee
+        - kind
+        - title
+        - details
+        - from
+        - until
+        - status
+        - overdue
+        - assignedBy
+        - assignedAt
+        - history
+        - own
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        kind:
+          $ref: '#/components/schemas/StaffTaskKind'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        details:
+          type: string
+        from:
+          type: string
+          format: date
+        until:
+          type:
+            - string
+            - 'null'
+          format: date
+        status:
+          $ref: '#/components/schemas/StaffTaskStatus'
+        overdue:
+          type: boolean
+        assignedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        assignedAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffHistoryLine'
+        own:
+          type: boolean
+        may:
+          type: object
+          required:
+            - progress
+            - cancel
+          properties:
+            progress:
+              type: boolean
+            cancel:
+              type: boolean
+    StaffTaskPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffTask'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StaffTaskInput:
+      type: object
+      required:
+        - employeeId
+        - kind
+        - title
+        - details
+        - from
+        - until
+        - submissionKey
+      properties:
+        employeeId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/StaffTaskKind'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        details:
+          type: string
+          maxLength: 500
+        from:
+          type: string
+          format: date
+        until:
+          type:
+            - string
+            - 'null'
+          format: date
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StaffTaskProgress:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - status
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        status:
+          type: string
+          enum:
+            - assigned
+            - in_progress
+            - done
+            - cancelled
+        note:
+          type: string
+          maxLength: 500
+    StaffShift:
+      type: object
+      required:
+        - startsAt
+        - endsAt
+        - overnight
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        overnight:
+          type: boolean
+    StaffPunch:
+      type: object
+      required:
+        - id
+        - at
+        - direction
+        - source
+        - device
+        - inferred
+        - outOfOrder
+        - ignored
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        direction:
+          $ref: '#/components/schemas/PunchDirection'
+        source:
+          type: string
+          enum:
+            - device
+            - correction
+        device:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        inferred:
+          type: boolean
+          description: The device named no direction, so it follows from the punch before it
+        outOfOrder:
+          type: boolean
+        ignored:
+          type: boolean
+          description: An approved correction leaves this punch out. The raw event stays as it was received.
+    StaffDay:
+      type: object
+      required:
+        - date
+        - status
+        - shift
+        - closed
+        - firstIn
+        - lastOut
+        - workedMinutes
+        - lateMinutes
+        - earlyMinutes
+        - issues
+        - leave
+        - punches
+        - correctionWaiting
+      properties:
+        date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/StaffDayStatus'
+        shift:
+          oneOf:
+            - $ref: '#/components/schemas/StaffShift'
+            - type: 'null'
+        closed:
+          type:
+            - string
+            - 'null'
+          enum:
+            - weekend
+            - holiday
+            - free
+            - null
+        firstIn:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        lastOut:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        workedMinutes:
+          type: integer
+          minimum: 0
+          description: Only from an arrival with its own departure. A missing punch adds nothing.
+        lateMinutes:
+          type: integer
+          minimum: 0
+        earlyMinutes:
+          type: integer
+          minimum: 0
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDayIssue'
+        leave:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        punches:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffPunch'
+        correctionWaiting:
+          type: boolean
+    StaffDayRow:
+      type: object
+      required:
+        - employee
+        - day
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        day:
+          $ref: '#/components/schemas/StaffDay'
+    StaffDayCounts:
+      type: object
+      required:
+        - expected
+        - present
+        - late
+        - working
+        - absent
+        - onLeave
+        - incomplete
+        - scheduled
+        - off
+      properties:
+        expected:
+          type: integer
+          minimum: 0
+        present:
+          type: integer
+          minimum: 0
+        late:
+          type: integer
+          minimum: 0
+        working:
+          type: integer
+          minimum: 0
+        absent:
+          type: integer
+          minimum: 0
+        onLeave:
+          type: integer
+          minimum: 0
+        incomplete:
+          type: integer
+          minimum: 0
+        scheduled:
+          type: integer
+          minimum: 0
+        off:
+          type: integer
+          minimum: 0
+    StaffDailyPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - date
+        - counts
+        - departments
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDayRow'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        date:
+          type: string
+          format: date
+        counts:
+          $ref: '#/components/schemas/StaffDayCounts'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+    StaffMonthSummary:
+      type: object
+      required:
+        - month
+        - dutyDays
+        - presentDays
+        - lateDays
+        - absentDays
+        - paidLeaveDays
+        - unpaidLeaveDays
+        - incompleteDays
+        - notRecordedDays
+        - workedMinutes
+        - lateMinutes
+        - earlyMinutes
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        dutyDays:
+          type: integer
+          minimum: 0
+        presentDays:
+          type: integer
+          minimum: 0
+        lateDays:
+          type: integer
+          minimum: 0
+        absentDays:
+          type: integer
+          minimum: 0
+        paidLeaveDays:
+          type: integer
+          minimum: 0
+        unpaidLeaveDays:
+          type: integer
+          minimum: 0
+        incompleteDays:
+          type: integer
+          minimum: 0
+        notRecordedDays:
+          type: integer
+          minimum: 0
+        workedMinutes:
+          type: integer
+          minimum: 0
+        lateMinutes:
+          type: integer
+          minimum: 0
+        earlyMinutes:
+          type: integer
+          minimum: 0
+    StaffMonthRow:
+      type: object
+      required:
+        - employee
+        - summary
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        summary:
+          $ref: '#/components/schemas/StaffMonthSummary'
+    StaffMonthPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - month
+        - departments
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffMonthRow'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+    StaffAttendanceMonth:
+      type: object
+      required:
+        - employee
+        - month
+        - summary
+        - days
+        - own
+        - correctionsFrom
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        summary:
+          $ref: '#/components/schemas/StaffMonthSummary'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDay'
+        own:
+          type: boolean
+        correctionsFrom:
+          type: string
+          format: date
+    StaffAddedPunch:
+      type: object
+      required:
+        - time
+        - nextDay
+        - direction
+      properties:
+        time:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        nextDay:
+          type: boolean
+        direction:
+          $ref: '#/components/schemas/PunchDirection'
+    StaffCorrectionInput:
+      type: object
+      required:
+        - date
+        - additions
+        - ignored
+        - reason
+        - submissionKey
+      properties:
+        date:
+          type: string
+          format: date
+        additions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffAddedPunch'
+          maxItems: 4
+        ignored:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StaffCorrectionForInput:
+      allOf:
+        - $ref: '#/components/schemas/StaffCorrectionInput'
+        - type: object
+          required:
+            - employeeId
+          properties:
+            employeeId:
+              type: string
+    StaffDayResult:
+      type: object
+      required:
+        - status
+        - firstIn
+        - lastOut
+        - workedMinutes
+      properties:
+        status:
+          $ref: '#/components/schemas/StaffDayStatus'
+        firstIn:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        lastOut:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        workedMinutes:
+          type: integer
+          minimum: 0
+    StaffCorrection:
+      type: object
+      required:
+        - id
+        - version
+        - employee
+        - date
+        - additions
+        - ignored
+        - reason
+        - status
+        - before
+        - after
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        date:
+          type: string
+          format: date
+        additions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffAddedPunch'
+        ignored:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffPunch'
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/StaffRequestStatus'
+        before:
+          $ref: '#/components/schemas/StaffDayResult'
+        after:
+          $ref: '#/components/schemas/StaffDayResult'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+          description: The reader asked for it, or it is about the reader, so somebody else has to decide
+        may:
+          type: object
+          required:
+            - decide
+            - cancel
+          properties:
+            decide:
+              type: boolean
+            cancel:
+              type: boolean
+    StaffCorrectionPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffCorrection'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    StaffDecision:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - decision
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        note:
+          type: string
+          maxLength: 500
+    StaffCancellation:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          maxLength: 500
+    StaffDeviceEvent:
+      type: object
+      required:
+        - id
+        - version
+        - eventId
+        - schoolRef
+        - deviceId
+        - device
+        - employeeRef
+        - employee
+        - at
+        - sentAt
+        - direction
+        - receivedAt
+        - status
+        - outOfOrder
+        - differenceMinutes
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        eventId:
+          type: string
+          description: Given by the device. The same ID with the same content is a repeated delivery; with other content it is refused.
+        schoolRef:
+          type: string
+        deviceId:
+          type: string
+        device:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        employeeRef:
+          type: string
+        employee:
+          oneOf:
+            - $ref: '#/components/schemas/StaffRef'
+            - type: 'null'
+        at:
+          type: string
+          description: As the device wrote it. It may not be a time at all.
+        sentAt:
+          type: string
+        direction:
+          oneOf:
+            - $ref: '#/components/schemas/PunchDirection'
+            - type: 'null'
+        receivedAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/StaffEventStatus'
+        outOfOrder:
+          type: boolean
+        differenceMinutes:
+          type:
+            - integer
+            - 'null'
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+        may:
+          type: object
+          required:
+            - decide
+          properties:
+            decide:
+              type: boolean
+    StaffDevice:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+    StaffDeviceEventPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - schoolRef
+        - now
+        - devices
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDeviceEvent'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        schoolRef:
+          type: string
+        now:
+          type: string
+          format: date-time
+          description: The clock of the school, which device times are held against
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDevice'
+    StaffDeviceEventInput:
+      type: object
+      description: A synthetic event for the demonstration. It holds no fingerprint, no template and no device credential.
+      required:
+        - eventId
+        - schoolRef
+        - deviceId
+        - employeeRef
+        - at
+        - sentAt
+        - direction
+      properties:
+        eventId:
+          type: string
+          maxLength: 60
+          minLength: 1
+        schoolRef:
+          type: string
+          maxLength: 60
+          minLength: 1
+        deviceId:
+          type: string
+          maxLength: 60
+          minLength: 1
+        employeeRef:
+          type: string
+          maxLength: 60
+          minLength: 1
+        at:
+          type: string
+          maxLength: 60
+          minLength: 1
+        sentAt:
+          type: string
+          maxLength: 60
+          minLength: 1
+        direction:
+          oneOf:
+            - $ref: '#/components/schemas/PunchDirection'
+            - type: 'null'
+    StaffEventDecision:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - decision
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decision:
+          type: string
+          enum:
+            - accepted
+            - dismissed
+        note:
+          type: string
+          maxLength: 500
+          minLength: 1
+    LeaveType:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - paid
+        - yearlyDays
+        - status
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        paid:
+          type: boolean
+        yearlyDays:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+    LeaveTypeList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveType'
+    LeaveTypeInput:
+      type: object
+      required:
+        - name
+        - paid
+        - yearlyDays
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        paid:
+          type: boolean
+        yearlyDays:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 366
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    LeaveTypeUpdate:
+      type: object
+      required:
+        - name
+        - paid
+        - yearlyDays
+        - status
+        - version
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        paid:
+          type: boolean
+        yearlyDays:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 366
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StaffLeaveInput:
+      type: object
+      required:
+        - typeId
+        - from
+        - to
+        - reason
+        - submissionKey
+      properties:
+        typeId:
+          type: string
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    StaffLeave:
+      type: object
+      required:
+        - id
+        - version
+        - employee
+        - type
+        - paid
+        - from
+        - to
+        - days
+        - reason
+        - status
+        - balance
+        - requestedBy
+        - requestedAt
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - own
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        type:
+          $ref: '#/components/schemas/NamedRef'
+        paid:
+          type: boolean
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        days:
+          type: integer
+          minimum: 0
+          description: Only days with a duty. Weekends and holidays inside the leave are not counted.
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/StaffRequestStatus'
+        balance:
+          oneOf:
+            - $ref: '#/components/schemas/LeaveBalance'
+            - type: 'null'
+        requestedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        requestedAt:
+          type: string
+          format: date-time
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decisionNote:
+          type: string
+        own:
+          type: boolean
+          description: The reader asked for it, or it is about the reader, so somebody else has to decide
+        may:
+          type: object
+          required:
+            - decide
+            - cancel
+          properties:
+            decide:
+              type: boolean
+            cancel:
+              type: boolean
+    StaffLeavePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffLeave'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    OwnStaffLeave:
+      type: object
+      required:
+        - year
+        - balances
+        - items
+      properties:
+        year:
+          type: string
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveBalance'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffLeave'
+    StaffPolicyRevision:
+      type: object
+      required:
+        - id
+        - from
+        - graceMinutes
+        - clockDifferenceMinutes
+        - correctionDays
+        - unpaidDayDivisor
+        - latesPerDay
+        - reason
+        - setBy
+        - setAt
+      properties:
+        id:
+          type: string
+        from:
+          type: string
+          format: date
+        graceMinutes:
+          type: integer
+          minimum: 0
+          maximum: 60
+        clockDifferenceMinutes:
+          type: integer
+          minimum: 1
+          maximum: 120
+        correctionDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+        unpaidDayDivisor:
+          type: integer
+          minimum: 1
+          maximum: 31
+        latesPerDay:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 31
+        reason:
+          type: string
+        setBy:
+          $ref: '#/components/schemas/LocalizedText'
+        setAt:
+          type: string
+          format: date-time
+    StaffPolicy:
+      type: object
+      description: Example rules of a demonstration school. They are not labour law, and a school sets its own.
+      required:
+        - current
+        - revisions
+        - attendanceFrom
+        - may
+      properties:
+        current:
+          $ref: '#/components/schemas/StaffPolicyRevision'
+        revisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffPolicyRevision'
+        attendanceFrom:
+          type: string
+          format: date
+        may:
+          type: object
+          required:
+            - edit
+          properties:
+            edit:
+              type: boolean
+    StaffPolicyInput:
+      type: object
+      required:
+        - from
+        - graceMinutes
+        - clockDifferenceMinutes
+        - correctionDays
+        - unpaidDayDivisor
+        - latesPerDay
+        - reason
+        - submissionKey
+      properties:
+        from:
+          type: string
+          format: date
+        graceMinutes:
+          type: integer
+          minimum: 0
+          maximum: 60
+        clockDifferenceMinutes:
+          type: integer
+          minimum: 1
+          maximum: 120
+        correctionDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+        unpaidDayDivisor:
+          type: integer
+          minimum: 1
+          maximum: 31
+        latesPerDay:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 31
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PayComponent:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - kind
+        - status
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        kind:
+          $ref: '#/components/schemas/PayComponentKind'
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+    PayComponentList:
+      type: object
+      required:
+        - items
+        - may
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayComponent'
+        may:
+          type: object
+          required:
+            - edit
+          properties:
+            edit:
+              type: boolean
+    PayComponentInput:
+      type: object
+      required:
+        - name
+        - kind
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        kind:
+          $ref: '#/components/schemas/PayComponentKind'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PayComponentUpdate:
+      type: object
+      required:
+        - name
+        - status
+        - version
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    SalaryLineInput:
+      type: object
+      required:
+        - componentId
+        - amountMinor
+      properties:
+        componentId:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+    SalaryLine:
+      type: object
+      required:
+        - component
+        - kind
+        - amountMinor
+      properties:
+        component:
+          $ref: '#/components/schemas/NamedRef'
+        kind:
+          $ref: '#/components/schemas/PayComponentKind'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    SalaryRevision:
+      type: object
+      required:
+        - id
+        - month
+        - baseMinor
+        - lines
+        - grossMinor
+        - deductionMinor
+        - netMinor
+        - reason
+        - setBy
+        - setAt
+      properties:
+        id:
+          type: string
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        baseMinor:
+          $ref: '#/components/schemas/Minor'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalaryLine'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        deductionMinor:
+          $ref: '#/components/schemas/Minor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        reason:
+          type: string
+        setBy:
+          $ref: '#/components/schemas/LocalizedText'
+        setAt:
+          type: string
+          format: date-time
+    EmployeeSalary:
+      type: object
+      required:
+        - employee
+        - version
+        - current
+        - revisions
+        - earliestMonth
+        - own
+        - may
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        version:
+          type: integer
+        current:
+          oneOf:
+            - $ref: '#/components/schemas/SalaryRevision'
+            - type: 'null'
+        revisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalaryRevision'
+        earliestMonth:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        own:
+          type: boolean
+        may:
+          type: object
+          required:
+            - change
+          properties:
+            change:
+              type: boolean
+    SalaryInput:
+      type: object
+      required:
+        - version
+        - month
+        - baseMinor
+        - lines
+        - reason
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        baseMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalaryLineInput'
+          maxItems: 20
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PayrollIssue:
+      type: object
+      required:
+        - code
+        - blocking
+      properties:
+        code:
+          $ref: '#/components/schemas/PayrollIssueCode'
+        blocking:
+          type: boolean
+    PayAmount:
+      type: object
+      required:
+        - name
+        - amountMinor
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    AttendanceDeduction:
+      type: object
+      description: A suggestion of the written policy. It takes nothing from anybody until HR applies it.
+      required:
+        - kind
+        - days
+        - baseMinor
+        - divisor
+        - amountMinor
+        - decision
+        - reason
+        - decidedBy
+      properties:
+        kind:
+          $ref: '#/components/schemas/AttendanceDeductionKind'
+        days:
+          type: integer
+          minimum: 0
+        baseMinor:
+          $ref: '#/components/schemas/Minor'
+        divisor:
+          type: integer
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        decision:
+          $ref: '#/components/schemas/AttendanceDeductionDecision'
+        reason:
+          type: string
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    PayAdjustment:
+      type: object
+      required:
+        - kind
+        - amountMinor
+        - reason
+        - by
+        - at
+      properties:
+        kind:
+          type: string
+          enum:
+            - addition
+            - deduction
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+        reason:
+          type: string
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        at:
+          type: string
+          format: date-time
+    PayrollLine:
+      type: object
+      required:
+        - employee
+        - baseMinor
+        - allowances
+        - withheld
+        - attendanceDeductions
+        - adjustments
+        - attendance
+        - grossMinor
+        - deductionMinor
+        - netMinor
+        - issues
+        - own
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        baseMinor:
+          $ref: '#/components/schemas/Minor'
+        allowances:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAmount'
+        withheld:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAmount'
+        attendanceDeductions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceDeduction'
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAdjustment'
+        attendance:
+          $ref: '#/components/schemas/StaffMonthSummary'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        deductionMinor:
+          $ref: '#/components/schemas/Minor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollIssue'
+        own:
+          type: boolean
+    PayrollRunSummary:
+      type: object
+      required:
+        - id
+        - version
+        - reference
+        - month
+        - status
+        - employees
+        - grossMinor
+        - deductionMinor
+        - netMinor
+        - settledMinor
+        - settlement
+        - preparedBy
+        - preparedAt
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        reference:
+          type: string
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        status:
+          $ref: '#/components/schemas/PayrollStatus'
+        employees:
+          type: integer
+          minimum: 0
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        deductionMinor:
+          $ref: '#/components/schemas/Minor'
+        netMinor:
+          $ref: '#/components/schemas/SignedMinor'
+        settledMinor:
+          $ref: '#/components/schemas/Minor'
+        settlement:
+          oneOf:
+            - $ref: '#/components/schemas/PayrollSettlementStatus'
+            - type: 'null'
+        preparedBy:
+          $ref: '#/components/schemas/LocalizedText'
+        preparedAt:
+          type: string
+          format: date-time
+    PayrollRunPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+        - nextMonth
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollRunSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        nextMonth:
+          type:
+            - string
+            - 'null'
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+    PayrollRun:
+      allOf:
+        - $ref: '#/components/schemas/PayrollRunSummary'
+        - type: object
+          required:
+            - lines
+            - withheldMinor
+            - outdated
+            - revision
+            - journalNumber
+            - history
+            - waitsFor
+            - may
+          properties:
+            lines:
+              type: array
+              items:
+                $ref: '#/components/schemas/PayrollLine'
+            withheldMinor:
+              $ref: '#/components/schemas/Minor'
+            outdated:
+              type: boolean
+              description: Attendance, leave, salary or policy changed after this was worked out. It has to be worked out again first.
+            revision:
+              type: integer
+              description: Goes up by one with every approval of this payroll. Approved figures are a copy that nothing changes.
+            journalNumber:
+              type:
+                - string
+                - 'null'
+            history:
+              type: array
+              items:
+                $ref: '#/components/schemas/StaffHistoryLine'
+            waitsFor:
+              type:
+                - string
+                - 'null'
+              enum:
+                - contributed
+                - own_pay_changed
+                - approved_by_you
+                - null
+            may:
+              type: object
+              required:
+                - edit
+                - submit
+                - decide
+                - publish
+                - reverse
+                - cancel
+              properties:
+                edit:
+                  type: boolean
+                submit:
+                  type: boolean
+                decide:
+                  type: boolean
+                publish:
+                  type: boolean
+                reverse:
+                  type: boolean
+                cancel:
+                  type: boolean
+    PayrollCandidate:
+      type: object
+      required:
+        - employee
+        - reason
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        reason:
+          type:
+            - string
+            - 'null'
+          enum:
+            - details_missing
+            - no_salary
+            - not_yet_joined
+            - ended
+            - in_other_run
+            - null
+    PayrollCandidates:
+      type: object
+      required:
+        - month
+        - months
+        - items
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        months:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollCandidate'
+    PayrollRunInput:
+      type: object
+      required:
+        - month
+        - employeeIds
+        - submissionKey
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        employeeIds:
+          type: array
+          items:
+            type: string
+          maxItems: 500
+          uniqueItems: true
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PayrollCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    PayrollReviewDecision:
+      type: object
+      required:
+        - kind
+        - decision
+        - reason
+      properties:
+        kind:
+          $ref: '#/components/schemas/AttendanceDeductionKind'
+        decision:
+          type: string
+          enum:
+            - applied
+            - waived
+        reason:
+          type: string
+          maxLength: 500
+    PayAdjustmentInput:
+      type: object
+      required:
+        - kind
+        - amountMinor
+        - reason
+      properties:
+        kind:
+          type: string
+          enum:
+            - addition
+            - deduction
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
+    PayrollLineReview:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - decisions
+        - adjustments
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollReviewDecision'
+          maxItems: 3
+        adjustments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAdjustmentInput'
+          maxItems: 10
+    PayrollDecision:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - decision
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        decision:
+          type: string
+          enum:
+            - approved
+            - returned
+        note:
+          type: string
+          maxLength: 500
+    PayrollReason:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 1
+    PayslipPayment:
+      type: object
+      required:
+        - reference
+        - on
+        - amountMinor
+      properties:
+        reference:
+          type: string
+        on:
+          type: string
+          format: date
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    Payslip:
+      type: object
+      required:
+        - runId
+        - reference
+        - month
+        - publishedAt
+        - employee
+        - baseMinor
+        - allowances
+        - additions
+        - deductions
+        - grossMinor
+        - deductionMinor
+        - netMinor
+        - attendance
+        - settledMinor
+        - settlement
+        - payments
+      properties:
+        runId:
+          type: string
+        reference:
+          type: string
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        publishedAt:
+          type: string
+          format: date-time
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        baseMinor:
+          $ref: '#/components/schemas/Minor'
+        allowances:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAmount'
+        additions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAmount'
+        deductions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayAmount'
+        grossMinor:
+          $ref: '#/components/schemas/Minor'
+        deductionMinor:
+          $ref: '#/components/schemas/Minor'
+        netMinor:
+          $ref: '#/components/schemas/Minor'
+        attendance:
+          $ref: '#/components/schemas/StaffMonthSummary'
+        settledMinor:
+          $ref: '#/components/schemas/Minor'
+        settlement:
+          $ref: '#/components/schemas/PayrollSettlementStatus'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayslipPayment'
+    PayslipSummary:
+      type: object
+      required:
+        - runId
+        - reference
+        - month
+        - publishedAt
+        - netMinor
+        - settlement
+      properties:
+        runId:
+          type: string
+        reference:
+          type: string
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        publishedAt:
+          type: string
+          format: date-time
+        netMinor:
+          $ref: '#/components/schemas/Minor'
+        settlement:
+          $ref: '#/components/schemas/PayrollSettlementStatus'
+    PayslipList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayslipSummary'
+    PayrollPayableSummary:
+      type: object
+      required:
+        - runId
+        - version
+        - reference
+        - month
+        - approvedAt
+        - employees
+        - netMinor
+        - settledMinor
+        - outstandingMinor
+        - settlement
+        - published
+      properties:
+        runId:
+          type: string
+        version:
+          type: integer
+        reference:
+          type: string
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        approvedAt:
+          type: string
+          format: date-time
+        employees:
+          type: integer
+          minimum: 0
+        netMinor:
+          $ref: '#/components/schemas/Minor'
+        settledMinor:
+          $ref: '#/components/schemas/Minor'
+        outstandingMinor:
+          $ref: '#/components/schemas/Minor'
+        settlement:
+          $ref: '#/components/schemas/PayrollSettlementStatus'
+        published:
+          type: boolean
+    PayrollPayablePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollPayableSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    PayrollPayableLine:
+      type: object
+      required:
+        - employee
+        - netMinor
+        - settledMinor
+        - outstandingMinor
+        - own
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        netMinor:
+          $ref: '#/components/schemas/Minor'
+        settledMinor:
+          $ref: '#/components/schemas/Minor'
+        outstandingMinor:
+          $ref: '#/components/schemas/Minor'
+        own:
+          type: boolean
+    PayrollPaidLine:
+      type: object
+      required:
+        - employee
+        - amountMinor
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        amountMinor:
+          $ref: '#/components/schemas/Minor'
+    PayrollPayout:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - on
+        - reference
+        - account
+        - totalMinor
+        - lines
+        - paidBy
+        - paidAt
+        - journalNumber
+        - reversedBy
+        - reversedAt
+        - reversalReason
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        on:
+          type: string
+          format: date
+        reference:
+          type: string
+        account:
+          $ref: '#/components/schemas/NamedRef'
+        totalMinor:
+          $ref: '#/components/schemas/Minor'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollPaidLine'
+        paidBy:
+          $ref: '#/components/schemas/LocalizedText'
+        paidAt:
+          type: string
+          format: date-time
+        journalNumber:
+          type: string
+        reversedBy:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        reversedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        reversalReason:
+          type: string
+        may:
+          type: object
+          required:
+            - reverse
+          properties:
+            reverse:
+              type: boolean
+    PayrollMoneyAccount:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - balanceMinor
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        balanceMinor:
+          $ref: '#/components/schemas/SignedMinor'
+    PayrollPayable:
+      allOf:
+        - $ref: '#/components/schemas/PayrollPayableSummary'
+        - type: object
+          required:
+            - lines
+            - payouts
+            - accounts
+            - journalNumber
+            - waitsFor
+            - may
+          properties:
+            lines:
+              type: array
+              items:
+                $ref: '#/components/schemas/PayrollPayableLine'
+            payouts:
+              type: array
+              items:
+                $ref: '#/components/schemas/PayrollPayout'
+            accounts:
+              type: array
+              items:
+                $ref: '#/components/schemas/PayrollMoneyAccount'
+            journalNumber:
+              type: string
+            waitsFor:
+              type:
+                - string
+                - 'null'
+              enum:
+                - contributed
+                - approved_by_you
+                - null
+            may:
+              type: object
+              required:
+                - settle
+              properties:
+                settle:
+                  type: boolean
+    PayrollPaidLineInput:
+      type: object
+      required:
+        - employeeId
+        - amountMinor
+      properties:
+        employeeId:
+          type: string
+        amountMinor:
+          $ref: '#/components/schemas/PositiveMinor'
+    PayrollPayoutInput:
+      type: object
+      description: Writes down a payout for the demonstration. No money is sent to anybody.
+      required:
+        - version
+        - submissionKey
+        - moneyAccountId
+        - on
+        - reference
+        - lines
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        moneyAccountId:
+          type: string
+        on:
+          type: string
+          format: date
+        reference:
+          type: string
+          maxLength: 120
+          minLength: 1
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollPaidLineInput'
+          maxItems: 500
+    HrOverview:
+      type: object
+      required:
+        - date
+        - employees
+        - detailsMissing
+        - today
+        - waiting
+        - onLeave
+        - exceptions
+        - tasksOverdue
+        - payroll
+      properties:
+        date:
+          type: string
+          format: date
+        employees:
+          type: integer
+          minimum: 0
+        detailsMissing:
+          type: integer
+          minimum: 0
+        today:
+          $ref: '#/components/schemas/StaffDayCounts'
+        waiting:
+          type: object
+          required:
+            - corrections
+            - leave
+            - clockEvents
+            - deviceProblems
+          properties:
+            corrections:
+              type: integer
+              minimum: 0
+            leave:
+              type: integer
+              minimum: 0
+            clockEvents:
+              type: integer
+              minimum: 0
+            deviceProblems:
+              type: integer
+              minimum: 0
+        onLeave:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffRef'
+        exceptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDayRow'
+        tasksOverdue:
+          type: integer
+          minimum: 0
+        payroll:
+          type:
+            - object
+            - 'null'
+          required:
+            - nextMonth
+            - latest
+          properties:
+            nextMonth:
+              type:
+                - string
+                - 'null'
+              pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            latest:
+              oneOf:
+                - $ref: '#/components/schemas/PayrollRunSummary'
+                - type: 'null'
+    StaffDutyDay:
+      type: object
+      required:
+        - date
+        - shift
+        - closed
+        - leave
+      properties:
+        date:
+          type: string
+          format: date
+        shift:
+          oneOf:
+            - $ref: '#/components/schemas/StaffShift'
+            - type: 'null'
+        closed:
+          type:
+            - string
+            - 'null'
+          enum:
+            - weekend
+            - holiday
+            - free
+            - null
+        leave:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    StaffHome:
+      type: object
+      required:
+        - employee
+        - employmentType
+        - joinedOn
+        - today
+        - upcoming
+        - schedule
+        - month
+        - balances
+        - tasks
+        - waiting
+        - latestPayslip
+      properties:
+        employee:
+          $ref: '#/components/schemas/StaffRef'
+        employmentType:
+          oneOf:
+            - $ref: '#/components/schemas/EmploymentType'
+            - type: 'null'
+        joinedOn:
+          type:
+            - string
+            - 'null'
+          format: date
+        today:
+          $ref: '#/components/schemas/StaffDay'
+        upcoming:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDutyDay'
+        schedule:
+          oneOf:
+            - $ref: '#/components/schemas/StaffSchedule'
+            - type: 'null'
+        month:
+          $ref: '#/components/schemas/StaffMonthSummary'
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveBalance'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffTask'
+        waiting:
+          type: object
+          required:
+            - corrections
+            - leave
+          properties:
+            corrections:
+              type: integer
+              minimum: 0
+            leave:
+              type: integer
+              minimum: 0
+        latestPayslip:
+          oneOf:
+            - $ref: '#/components/schemas/PayslipSummary'
+            - type: 'null'
+    HrReportKind:
+      type: string
+      enum:
+        - employees
+        - attendance_daily
+        - attendance_monthly
+        - leave
+        - payroll
+    HrExportInput:
+      type: object
+      required:
+        - report
+        - filters
+      properties:
+        report:
+          $ref: '#/components/schemas/HrReportKind'
+        filters:
+          type: object
+          additionalProperties:
+            type: string

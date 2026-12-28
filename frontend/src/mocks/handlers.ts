@@ -43,6 +43,11 @@ import { examResultHandlers } from './handlers/exam-results';
 import { examRoomHandlers } from './handlers/exam-rooms';
 import { examinationHandlers } from './handlers/examinations';
 import { guardianRequestHandlers } from './handlers/guardian-requests';
+import { hrAttendanceHandlers } from './handlers/hr-attendance';
+import { hrExportHandlers } from './handlers/hr-exports';
+import { hrPeopleHandlers } from './handlers/hr-people';
+import { myStaffHandlers } from './handlers/my-staff';
+import { payrollHandlers } from './handlers/payroll';
 import { guardianHandlers } from './handlers/guardians';
 import { portalHandlers } from './handlers/portal';
 import { institutionHandlers } from './handlers/institution';
@@ -360,4 +365,9 @@ export const handlers = [
   ...financeBooksHandlers,
   ...portalHandlers,
   ...guardianRequestHandlers,
+  ...hrPeopleHandlers,
+  ...hrAttendanceHandlers,
+  ...hrExportHandlers,
+  ...payrollHandlers,
+  ...myStaffHandlers,
 ];

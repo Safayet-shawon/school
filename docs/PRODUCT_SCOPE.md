@@ -42,6 +42,20 @@ Leave for **staff** stays, because it belongs to HR.
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
 
+## What Phase 10 contains
+
+| Part         | What works                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| Directory    | Teachers and all other staff from the accounts the school has, with employment, contacts, schedules and duties |
+| Attendance   | Days, months, late arrivals, missing punches and hours, separate from the attendance of students               |
+| Devices      | An inbox of simulated punches with everything that can go wrong. No real device and no fingerprints            |
+| Requests     | Corrections and leave of staff, each decided by another person                                                 |
+| Payroll      | Salaries, a guided draft, reviewed deductions, approval, payslips and reversal                                 |
+| Payout       | The accounts office records it, whole or in part, in the ledger of Phase 08                                    |
+| Staff portal | Own duty, attendance, corrections, leave, tasks and payslips, made for a phone                                 |
+
+It stops there on purpose. No money is sent, no device is connected, and the rules for attendance and pay are examples and not labour law. Tax, funds and bank files are not included.
+
 ## What Phase 08 contains
 
 | Part           | What works                                                                                                        |

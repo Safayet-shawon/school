@@ -6,10 +6,12 @@ import {
   Backpack,
   BadgeCheck,
   BadgePercent,
+  Banknote,
   BarChart3,
   BellRing,
   BookOpen,
   BookOpenCheck,
+  BriefcaseBusiness,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -23,6 +25,7 @@ import {
   FilePen,
   FileQuestion,
   FileUp,
+  Fingerprint,
   Gauge,
   GraduationCap,
   HandCoins,
@@ -41,6 +44,7 @@ import {
   Megaphone,
   NotebookPen,
   Palette,
+  Plane,
   ReceiptText,
   Scale,
   ShieldCheck,
@@ -141,7 +145,23 @@ export type NavKey =
   | 'finance_ledger'
   | 'finance_reconciliation'
   | 'finance_reports'
-  | 'finance_approvals';
+  | 'finance_approvals'
+  | 'finance_salaries'
+  | 'hr_employees'
+  | 'hr_duties'
+  | 'hr_attendance'
+  | 'hr_corrections'
+  | 'hr_events'
+  | 'hr_leave'
+  | 'hr_payroll'
+  | 'hr_salary_setup'
+  | 'hr_rules'
+  | 'payroll_approvals'
+  | 'my_work'
+  | 'my_attendance'
+  | 'my_leave'
+  | 'my_tasks'
+  | 'my_payslips';
 
 export type NavGroupKey =
   | 'main'
@@ -163,7 +183,11 @@ export type NavGroupKey =
   | 'imports'
   | 'activity'
   | 'finance_fees'
-  | 'finance_books';
+  | 'finance_books'
+  | 'hr_people'
+  | 'hr_time'
+  | 'hr_pay'
+  | 'my_work';
 
 export interface NavItem {
   key: NavKey;
@@ -194,6 +218,11 @@ const office = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const controller = { slugs: ['examinations'] } as const;
 const heads = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const finance = { slugs: ['finance'] } as const;
+const hr = { slugs: ['hr'] } as const;
+const ownWork = {
+  slugs: ['admin', 'leadership', 'teacher', 'examinations', 'finance', 'inventory', 'hr', 'campus'],
+  anywhere: true,
+} as const;
 const student = { slugs: ['student'] } as const;
 const family = { slugs: ['student', 'guardian'] } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
@@ -656,6 +685,101 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     ],
   },
   {
+    key: 'hr_people',
+    icon: UsersRound,
+    rules: [
+      {
+        key: 'hr_employees',
+        path: '/employees',
+        icon: UsersRound,
+        permission: 'employees.view',
+        ...hr,
+      },
+      {
+        key: 'hr_duties',
+        path: '/duties',
+        icon: ListChecks,
+        permission: 'employees.view',
+        ...hr,
+      },
+    ],
+  },
+  {
+    key: 'hr_time',
+    icon: Fingerprint,
+    rules: [
+      {
+        key: 'hr_attendance',
+        path: '/attendance',
+        icon: CalendarDays,
+        permission: 'staff_attendance.view',
+        ...hr,
+      },
+      {
+        key: 'hr_corrections',
+        path: '/attendance/corrections',
+        icon: ListRestart,
+        permission: 'staff_attendance.view',
+        ...hr,
+      },
+      {
+        key: 'hr_events',
+        path: '/attendance/events',
+        icon: Fingerprint,
+        permission: 'staff_attendance.view',
+        ...hr,
+      },
+      {
+        key: 'hr_leave',
+        path: '/leave',
+        icon: Plane,
+        permission: 'staff_leave.decide',
+        ...hr,
+      },
+    ],
+  },
+  {
+    key: 'hr_pay',
+    icon: Banknote,
+    rules: [
+      {
+        key: 'hr_payroll',
+        path: '/payroll',
+        icon: Banknote,
+        permission: 'payroll.prepare',
+        ...hr,
+      },
+      {
+        key: 'hr_salary_setup',
+        path: '/salary-setup',
+        icon: SlidersHorizontal,
+        permission: 'salaries.view',
+        ...hr,
+      },
+      {
+        key: 'hr_rules',
+        path: '/rules',
+        icon: Scale,
+        permission: 'staff_attendance.view',
+        ...hr,
+      },
+      {
+        key: 'payroll_approvals',
+        path: '/payroll',
+        icon: Banknote,
+        permission: 'payroll.approve',
+        slugs: ['admin', 'leadership'],
+      },
+      {
+        key: 'finance_salaries',
+        path: '/salaries',
+        icon: Banknote,
+        permission: 'payroll.disburse',
+        ...finance,
+      },
+    ],
+  },
+  {
     key: 'teaching',
     icon: CalendarClock,
     rules: [
@@ -798,6 +922,48 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       { key: 'activity', path: '/activity', icon: History, permission: 'audit.view', ...admin },
     ],
   },
+  // Everybody who works here, wherever they work. The API answers only about the person asking.
+  {
+    key: 'my_work',
+    icon: BriefcaseBusiness,
+    rules: [
+      {
+        key: 'my_work',
+        path: '/my-work',
+        icon: BriefcaseBusiness,
+        permission: 'staff.self',
+        ...ownWork,
+      },
+      {
+        key: 'my_attendance',
+        path: '/my-work/attendance',
+        icon: CalendarDays,
+        permission: 'staff.self',
+        ...ownWork,
+      },
+      {
+        key: 'my_leave',
+        path: '/my-work/leave',
+        icon: Plane,
+        permission: 'staff.self',
+        ...ownWork,
+      },
+      {
+        key: 'my_tasks',
+        path: '/my-work/tasks',
+        icon: ListChecks,
+        permission: 'staff.self',
+        ...ownWork,
+      },
+      {
+        key: 'my_payslips',
+        path: '/my-work/payslips',
+        icon: ReceiptText,
+        permission: 'staff.self',
+        ...ownWork,
+      },
+    ],
+  },
 ];
 
 /** What people reach for on a phone many times a day. Elsewhere it is the first group. */
@@ -805,6 +971,9 @@ const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
   teacher: ['overview', 'registers', 'own_classes'],
   student: ['overview', 'own_routine', 'own_homework'],
   guardian: ['overview', 'children', 'school_messages'],
+  hr: ['overview', 'hr_attendance', 'hr_leave'],
+  // Nothing else is open there yet, and most of these colleagues only have a phone.
+  campus: ['overview', 'my_work', 'my_attendance'],
 };
 
 export const isEveryday = (workspace: WorkspaceDefinition, group: NavGroupKey, key: NavKey) =>

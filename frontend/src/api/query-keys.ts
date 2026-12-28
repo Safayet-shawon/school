@@ -53,6 +53,16 @@ import type {
 } from './services/finance';
 import type { GuardianRequestQuery, OwnAttendanceQuery, OwnReportQuery } from './services/portal';
 import type { RecordKey, RecordQuery } from './services/records';
+import type {
+  DeviceEventQuery,
+  EmployeeQuery,
+  PayableQuery,
+  PayrollRunQuery,
+  StaffDailyQuery,
+  StaffMonthlyQuery,
+  StaffRequestQuery,
+  StaffTaskQuery,
+} from './services/staff';
 import type { GuardianQuery, PromotionQuery, StudentQuery } from './services/students';
 import type { AttendanceQuery, CorrectionQuery, RegisterQuery } from './services/teaching';
 import type { ShiftFilter } from './types';
@@ -239,6 +249,31 @@ export const queryKeys = (context: string) => {
         concessionReport: (query: PeriodQuery) =>
           [...admin, 'finance', 'concession-report', query] as const,
       },
+      staff: {
+        overview: [...admin, 'staff', 'overview'] as const,
+        employees: (query: EmployeeQuery) => [...admin, 'staff', 'employees', query] as const,
+        employee: (id: string) => [...admin, 'staff', 'employee', id] as const,
+        month: (id: string, month: string) => [...admin, 'staff', 'month', id, month] as const,
+        salary: (id: string) => [...admin, 'staff', 'salary', id] as const,
+        tasks: (query: StaffTaskQuery) => [...admin, 'staff', 'tasks', query] as const,
+        daily: (query: StaffDailyQuery) => [...admin, 'staff', 'daily', query] as const,
+        monthly: (query: StaffMonthlyQuery) => [...admin, 'staff', 'monthly', query] as const,
+        corrections: (query: StaffRequestQuery) =>
+          [...admin, 'staff', 'corrections', query] as const,
+        events: (query: DeviceEventQuery) => [...admin, 'staff', 'events', query] as const,
+        leaves: (query: StaffRequestQuery) => [...admin, 'staff', 'leaves', query] as const,
+        leaveTypes: [...admin, 'staff', 'leave-types'] as const,
+        policy: [...admin, 'staff', 'policy'] as const,
+        components: [...admin, 'staff', 'components'] as const,
+        runs: (query: PayrollRunQuery) => [...admin, 'staff', 'runs', query] as const,
+        run: (id: string) => [...admin, 'staff', 'run', id] as const,
+        candidates: (month: string | undefined) =>
+          [...admin, 'staff', 'candidates', month] as const,
+        payslip: (runId: string, employeeId: string) =>
+          [...admin, 'staff', 'payslip', runId, employeeId] as const,
+        payables: (query: PayableQuery) => [...admin, 'staff', 'payables', query] as const,
+        payable: (id: string) => [...admin, 'staff', 'payable', id] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {
@@ -255,6 +290,17 @@ export const queryKeys = (context: string) => {
       schoolDay: [context, 'own', 'school-day'] as const,
       calendar: (range: DayRange) => [context, 'own', 'calendar', range] as const,
       requests: [context, 'own', 'requests'] as const,
+      /** What somebody who works here reads about themselves. */
+      staff: {
+        all: [context, 'own', 'staff'] as const,
+        home: [context, 'own', 'staff', 'home'] as const,
+        month: (month: string) => [context, 'own', 'staff', 'month', month] as const,
+        corrections: [context, 'own', 'staff', 'corrections'] as const,
+        leave: [context, 'own', 'staff', 'leave'] as const,
+        tasks: [context, 'own', 'staff', 'tasks'] as const,
+        payslips: [context, 'own', 'staff', 'payslips'] as const,
+        payslip: (runId: string) => [context, 'own', 'staff', 'payslips', runId] as const,
+      },
       /** Everything about one student stands under their own id, so children never share a record. */
       portal: (id: string) => {
         const about = [context, 'own', 'portal', id] as const;

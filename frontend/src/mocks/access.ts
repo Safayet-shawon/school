@@ -101,13 +101,27 @@ export const everything: readonly Permission[] = [
   'finance.account',
   'finance.reconcile',
   'finance.export',
+  'staff.self',
+  'employees.view',
+  'employees.manage',
+  'staff_attendance.view',
+  'staff_attendance.manage',
+  'staff_attendance.decide',
+  'staff_leave.manage',
+  'staff_leave.decide',
+  'salaries.view',
+  'salaries.manage',
+  'payroll.prepare',
+  'payroll.approve',
+  'payroll.disburse',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   school_admin: everything,
-  delegated_admin: ['notices.view'],
+  delegated_admin: ['notices.view', 'staff.self'],
   principal: everything,
   assistant_head: [
+    'staff.self',
     'attendance.view',
     'attendance.export',
     'attendance.report',
@@ -140,6 +154,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   // A class teacher follows the whole section. Changing plans and progress comes with a subject.
   class_teacher: [
+    'staff.self',
     'attendance.view',
     'attendance.record',
     'attendance.submit',
@@ -167,6 +182,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   // Only the lessons of the subject. The register of another subject stays out of sight.
   subject_teacher: [
+    'staff.self',
     'attendance.view',
     'attendance.record',
     'attendance.submit',
@@ -194,6 +210,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   // Runs examinations and checks marks. Entering, approving and correcting them belongs to others.
   exam_controller: [
+    'staff.self',
     'notices.view',
     'exams.view',
     'exams.manage',
@@ -222,11 +239,28 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'finance.account',
     'finance.reconcile',
     'finance.export',
+    'staff.self',
+    // Pays what somebody else approved, and sees net amounts only.
+    'payroll.disburse',
   ],
-  inventory: ['notices.view'],
-  hr: ['notices.view'],
-  campus_services: ['notices.view'],
-  general_staff: ['notices.view'],
+  inventory: ['notices.view', 'staff.self'],
+  // Prepares the payroll. Approving it and paying it out belong to two other people.
+  hr: [
+    'notices.view',
+    'staff.self',
+    'employees.view',
+    'employees.manage',
+    'staff_attendance.view',
+    'staff_attendance.manage',
+    'staff_attendance.decide',
+    'staff_leave.manage',
+    'staff_leave.decide',
+    'salaries.view',
+    'salaries.manage',
+    'payroll.prepare',
+  ],
+  campus_services: ['notices.view', 'staff.self'],
+  general_staff: ['notices.view', 'staff.self'],
 };
 
 export type RoleOverrides = Partial<Record<RoleId, Permission[]>>;

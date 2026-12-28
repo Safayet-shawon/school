@@ -21,4 +21,7 @@ export interface LedgerPosting {
 export const boundaryAccounts = {
   suppliersPayable: '2000',
   salariesPayable: '2010',
+  /** What was kept back from salaries for others, until the school hands it on. */
+  payrollDeductionsPayable: '2020',
+  salaryExpense: '5300',
 } as const;

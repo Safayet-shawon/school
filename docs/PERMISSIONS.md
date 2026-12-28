@@ -241,6 +241,32 @@ Each is checked on its own. The name of a role never opens anything.
 - **Payments of others.** One guardian does not see an online payment that another guardian started. Both see the receipt.
 - **Reasons and notes** of staff never reach a family. An invoice shows what was taken off, not why.
 
+### Staff and payroll
+
+| Permission                | Allows                                                | Administrator, principal | HR officer | Accounts officer | Other staff |
+| ------------------------- | ----------------------------------------------------- | ------------------------ | ---------- | ---------------- | ----------- |
+| `staff.self`              | Their own duty, attendance, leave, tasks and payslips | Yes                      | Yes        | Yes              | Yes         |
+| `employees.view`          | Directory, details, contacts, duties                  | Yes                      | Yes        | No               | No          |
+| `employees.manage`        | Change details, schedules, duties and tasks           | Yes                      | Yes        | No               | No          |
+| `staff_attendance.view`   | Reports, corrections, inbox and rules                 | Yes                      | Yes        | No               | No          |
+| `staff_attendance.manage` | Held events, simulated events, rules                  | Yes                      | Yes        | No               | No          |
+| `staff_attendance.decide` | Decide about corrections                              | Yes                      | Yes        | No               | No          |
+| `staff_leave.manage`      | Kinds of leave                                        | Yes                      | Yes        | No               | No          |
+| `staff_leave.decide`      | See and decide about leave requests                   | Yes                      | Yes        | No               | No          |
+| `salaries.view`           | Salaries and their history                            | Yes                      | Yes        | No               | No          |
+| `salaries.manage`         | Set salaries and what they are made of                | Yes                      | Yes        | No               | No          |
+| `payroll.prepare`         | Draft, review, submit, publish                        | Yes                      | Yes        | No               | No          |
+| `payroll.approve`         | Approve, return, reverse                              | Yes                      | No         | No               | No          |
+| `payroll.disburse`        | See net amounts to pay, record and reverse a payout   | Yes                      | No         | Yes              | No          |
+
+- **Three people for one payroll.** Holding all three permissions is not enough: the API compares the persons, so whoever prepared a payroll neither approves it nor pays it out, and whoever approved it does not pay it out.
+- **Own record.** Nobody changes their own employment, schedule or salary, reviews their own line, decides about their own request or pays themselves.
+- **Salaries** are only in `/hr/employees/{employeeId}/salary`, `/payroll` and the own payslips. The directory, people, search, overview without `payroll.prepare`, notifications and audit records carry no amount. The accounts office gets net amounts, not how they came about.
+- **`staff.self`** means the person of the session. No address or field takes another person, and a payslip that is not published answers 404, the same as one that does not exist.
+- **Students and guardians** have none of these. A parent who also works here has them through the role as staff.
+- **The history** names whose record it was only for the full administrator and the principal.
+- These checks run in a simulated API. They show the rules and are not the security of a production system.
+
 ### Students and guardians
 
 Ownership is separate from the permissions above, and no staff permission is involved.

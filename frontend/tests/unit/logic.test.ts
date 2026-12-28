@@ -19,6 +19,8 @@ import planningBn from '@messages/academic-planning/bn.json';
 import planningEn from '@messages/academic-planning/en.json';
 import financeBn from '@messages/finance/bn.json';
 import financeEn from '@messages/finance/en.json';
+import hrBn from '@messages/hr/bn.json';
+import hrEn from '@messages/hr/en.json';
 import teachingBn from '@messages/teaching/bn.json';
 import teachingEn from '@messages/teaching/en.json';
 
@@ -82,6 +84,7 @@ describe('agreed scope', () => {
       planningEn,
       teachingEn,
       financeEn,
+      hrEn,
       records,
     ]);
     expect(everything).not.toMatch(
@@ -94,6 +97,7 @@ describe('agreed scope', () => {
       planningBn,
       teachingBn,
       financeBn,
+      hrBn,
       records,
     ]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);

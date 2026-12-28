@@ -1,5 +1,95 @@
 # Phase log
 
+## Phase 10: HR, Payroll and Staff Portal
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/10-hr-payroll-staff`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. Phase 09 is built at the same time in its own worktree and is merged first; none of its code is in here. Phase 11 has not started.
+
+Everything is a frontend on fictional records. No device is connected and no salary is sent.
+
+### Completed
+
+| Part         | What it holds                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Contract     | `/hr`, `/payroll` and `/me/staff`: 47 paths                                                         |
+| Records      | Employment, schedules, tasks, device events, corrections, leave, rules, salaries, payrolls, payouts |
+| HR office    | 14 pages, from today's exceptions to the guided payroll                                             |
+| Approval     | Payroll pages for the principal and the administrator                                               |
+| Payout       | Two pages in the accounts office, on the ledger of Phase 08                                         |
+| Staff portal | Six pages in every workspace of staff                                                               |
+
+### Decisions
+
+- **No second register.** An employee is the existing account, with employment details beside it.
+- **A missing punch is never made up.** The day has no hours until a correction is approved.
+- **Three persons for one payroll**: prepared, approved, paid. Persons are compared, not roles.
+- **Deductions are suggested, then decided.** Nothing is taken without a name and a decision.
+- **Approval copies.** An approved payroll no longer reads attendance, leave, salaries or rules.
+- **Owed is not paid.** Approval posts the accrual. Only a recorded payout touches cash or bank.
+- **The accounts office sees net amounts**, not base pay, allowances or attendance.
+- **One portal, many workspaces.** A teacher, an accountant and a store keeper find their own work at the same place.
+
+### Assumptions to confirm with the school
+
+- 10 minutes until late, a clock may be 10 minutes off, 45 days to ask for a correction, base ÷ 30 for a day, no deduction for late arrivals
+- The kinds of leave and their yearly days
+- The names of allowances and the provident fund
+- That the principal approves and the accounts office pays
+
+### Shared files changed
+
+All of it is added beside what was there.
+
+| File                                                                 | Change                                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `contracts/openapi.yaml`, `src/api/{schema.gen,types,query-keys}.ts` | New paths, schemas and keys. After a merge, generate `schema.gen.ts` again                          |
+| `platform/finance/ledger-boundary.ts`, `mocks/fixtures/finance.ts`   | Accounts 2020 and 5300                                                                              |
+| `mocks/access.ts`, `access/permission-groups.ts`                     | 13 permissions and two groups                                                                       |
+| `mocks/{handlers,data/types,data/seed,data/names,data/audit}.ts`     | Records, handlers and names of resources                                                            |
+| `platform/navigation/{nav-items,workspaces}.ts`                      | Menus of HR, payroll and own work. `hr` is ready                                                    |
+| `i18n/{request.ts,types.d.ts}`, `[locale]/layout.tsx`, `messages/*`  | The words of `Hr`, menu labels, names of permissions and fields                                     |
+| `shared/forms/use-error-text.ts`, `shared/records/form-drawer.tsx`   | Look into `Hr.errors` first, which exists only on the pages of this phase                           |
+| `shared/forms/fields.tsx`                                            | A date can be optional                                                                              |
+| `shared/finance/parts.tsx`                                           | A step can bring its own problem words                                                              |
+| `shared/shell/notification-center.tsx`                               | Notifications about staff matters                                                                   |
+| `tests/e2e/dashboard.spec.ts`                                        | Expects the first page of HR in place of its introduction                                           |
+| `tests/unit/{access,administration,logic}.test.ts`                   | Lists name the new permissions and pages. The check for excluded modules also reads the words of HR |
+
+### Test results
+
+Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
+
+| Check                                    | Result                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Install with a frozen lockfile           | Pass                                                                                           |
+| Contract and generated types agree       | Pass                                                                                           |
+| Type check, lint, formatting             | Pass                                                                                           |
+| Unit and contract tests                  | 1,591 of 1,591 pass                                                                            |
+| Production build, and `test:live`        | Pass. No demo data in 337 browser files                                                        |
+| Browser tests, desktop and phone         | 666 of 669 in the full run. The other 3 passed when repeated, see below                        |
+| Accessibility and width of the new pages | 27 pages, both languages, 1440, 1024, 768, 390 and 360px: no axe violation, no sideways scroll |
+| Firefox and WebKit                       | Not run here. They run in CI                                                                   |
+
+**The full browser run was not green.** Three finance tests of Phase 08 waited more than 15 seconds for the page after a payment had started, all at the same moment, with the processor at 100%. The code of that page is unchanged. Without other load the whole finance file passed, 10 of 10, on the same build. The cause was not proven beyond that.
+
+**One older test was changed.** `dashboard.spec.ts` expected the introduction "This workspace opens in Phase 10" at `/hr`. That page is what this phase replaces, so the test now expects the first page of HR. No test was removed or skipped.
+
+### Known limitations
+
+- **The simulated API is not security.** It shows the rules. The backend has to enforce them again.
+- **Handing withheld amounts on** to a fund or an office is not included. Account 2020 keeps its balance.
+- **No tax, overtime, bonus rules or bank file.** An addition by hand covers a single month.
+- **A payroll for one person** shows its total in the ledger, where everybody with `finance.view` can read it. Larger payrolls show sums only.
+- **Half days** of leave, breaks inside a duty, and two duties on one day are not modelled.
+- **Ending an employment** does not close the account. The school office does that under People.
+- **Entries of a payroll** are reversed from the payroll, not from the ledger page.
+- **The demo day** is 17 November 2026, so October is the month to prepare.
+- All Bangla text needs a native reader's review.
+
+### Questions for the review
+
+- Should a payout be possible before the payslips are published? It is now, once the payroll is approved.
+- Should HR see the reason of a leave, or only its kind and dates?
+
 ## Phase 08: Finance and Accounting
 
 Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/08-finance-accounting`, started from the merge of Phase 06 at `1b05328`. Nothing is merged or deployed. The portals of Phase 07 are merged into the branch and connected. Phase 09 has not started.
@@ -69,7 +159,22 @@ Every amount, account and rule is a sample.
 
 ### Test results
 
-@@RESULTS@@
+Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
+
+| Check                                    | Result                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Install with a frozen lockfile           | Pass                                                                                           |
+| Contract and generated types agree       | Pass                                                                                           |
+| Type check, lint, formatting             | Pass                                                                                           |
+| Unit and contract tests                  | 1,591 of 1,591 pass                                                                            |
+| Production build, and `test:live`        | Pass. No demo data in 337 browser files                                                        |
+| Browser tests, desktop and phone         | 666 of 669 in the full run. The other 3 passed when repeated, see below                        |
+| Accessibility and width of the new pages | 27 pages, both languages, 1440, 1024, 768, 390 and 360px: no axe violation, no sideways scroll |
+| Firefox and WebKit                       | Not run here. They run in CI                                                                   |
+
+**The full browser run was not green.** Three finance tests of Phase 08 waited more than 15 seconds for the page after a payment had started, all at the same moment, with the processor at 100%. The code of that page is unchanged. Without other load the whole finance file passed, 10 of 10, on the same build. The cause was not proven beyond that.
+
+**One older test was changed.** `dashboard.spec.ts` expected the introduction "This workspace opens in Phase 10" at `/hr`. That page is what this phase replaces, so the test now expects the first page of HR. No test was removed or skipped.
 
 ### Known limitations
 

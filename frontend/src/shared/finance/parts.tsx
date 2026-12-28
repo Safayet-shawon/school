@@ -143,6 +143,8 @@ interface MoneyStepProps<T> {
   facts: unknown;
   send: (reason: string, submissionKey: string) => Promise<T>;
   record?: QueryKey;
+  /** Where to look first for the words of a refusal. */
+  words?: Parameters<typeof useRefusal>[0];
   done: string;
   onDone?: (result: T) => void;
 }
@@ -162,10 +164,11 @@ export function MoneyStep<T>({
   facts,
   send,
   record,
+  words = 'Finance.errors',
   done,
   onDone,
 }: MoneyStepProps<T>) {
-  const refusal = useRefusal('Finance.errors');
+  const refusal = useRefusal(words);
   const keyFor = useSubmissionKey();
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);

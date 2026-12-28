@@ -45,7 +45,8 @@ The answers of a form are never part of an address and are not kept in the brows
 | `/student/fees/*`                  | Student                           | Phase 08 | Own fees and receipts |
 | `/guardian/children/<id>/fees/*`   | Guardian                          | Phase 08 | Fees and payment      |
 | `/inventory`                       | Inventory officer                 | Phase 09 | Introduction          |
-| `/hr`                              | HR officer                        | Phase 10 | Introduction          |
+| `/hr`, `/hr/*`                     | HR officer                        | Phase 10 | Working pages         |
+| `/<workspace>/my-work/*`           | Everybody who works here          | Phase 10 | Own work and payslips |
 | `/campus`                          | Campus services                   | Phase 11 | Introduction          |
 | `/platform`                        | Zerosoft26 administrator          | Phase 14 | Introduction          |
 | `/<workspace>/notices`             | Every school workspace            |          | Notices, read only    |
@@ -246,6 +247,31 @@ Filters, tabs and the chosen student are in the address.
 | `/guardian/children/<studentId>/fees/pay`, `/<paymentId>` | The simulated payment                       | Verified link                               |
 
 Students open the fees from their menu, guardians from the pages of each child. Both first pages lead there too.
+
+## Staff, payroll and the staff portal
+
+Filters, tabs and months are in the address.
+
+| Path                                                                          | Page                                                            | Permission                                                  |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
+| `/hr`                                                                         | Today, exceptions, what waits, payroll                          | `employees.view`                                            |
+| `/hr/employees`, `/<employeeId>`, `?tab=`                                     | Directory; details, schedule, duties, attendance, leave, salary | `employees.view`, each tab with its own permission          |
+| `/hr/duties`                                                                  | Duties and tasks                                                | `employees.view`, changes `employees.manage`                |
+| `/hr/attendance`, `?tab=month`                                                | Daily and monthly report                                        | `staff_attendance.view`                                     |
+| `/hr/attendance/corrections`                                                  | Corrections                                                     | `staff_attendance.view`, decision `staff_attendance.decide` |
+| `/hr/attendance/events`                                                       | Device inbox, simulated                                         | `staff_attendance.view`, steps `staff_attendance.manage`    |
+| `/hr/leave`, `?tab=types`                                                     | Leave requests and kinds of leave                               | `staff_leave.decide`, kinds `staff_leave.manage`            |
+| `/hr/payroll`, `/new`, `/<runId>`                                             | Payrolls, a new one, one payroll                                | `payroll.prepare`                                           |
+| `/hr/payroll/<runId>/payslips/<employeeId>`                                   | A payslip to print                                              | `payroll.prepare`                                           |
+| `/hr/salary-setup`                                                            | What a salary is made of                                        | `salaries.view`, changes `salaries.manage`                  |
+| `/hr/rules`                                                                   | Rules for attendance and pay                                    | `staff_attendance.view`, changes `staff_attendance.manage`  |
+| `/admin/payroll`, `/leadership/payroll`, `/<runId>`, `/payslips/<employeeId>` | Payrolls to approve                                             | `payroll.approve`                                           |
+| `/finance/salaries`, `/<runId>`                                               | Approved salaries to pay out                                    | `payroll.disburse`                                          |
+| `/<workspace>/my-work`                                                        | Own day, month, tasks, leave, latest payslip                    | `staff.self`                                                |
+| `/<workspace>/my-work/attendance`, `/leave`, `/tasks`                         | Own calendar and corrections, leave, tasks                      | `staff.self`                                                |
+| `/<workspace>/my-work/payslips`, `/<runId>`                                   | Own published payslips                                          | `staff.self`                                                |
+
+`<workspace>` is any workspace of staff: `admin`, `leadership`, `teacher`, `examinations`, `finance`, `inventory`, `hr` or `campus`.
 
 ## Internal
 

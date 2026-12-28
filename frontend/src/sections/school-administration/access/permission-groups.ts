@@ -97,6 +97,23 @@ export const permissionGroups = {
     'finance.reconcile',
     'finance.export',
   ],
+  staff: [
+    'staff.self',
+    'employees.view',
+    'employees.manage',
+    'staff_attendance.view',
+    'staff_attendance.manage',
+    'staff_attendance.decide',
+    'staff_leave.manage',
+    'staff_leave.decide',
+  ],
+  payroll: [
+    'salaries.view',
+    'salaries.manage',
+    'payroll.prepare',
+    'payroll.approve',
+    'payroll.disburse',
+  ],
   people: ['members.view', 'members.manage', 'access.delegate'],
   records: ['imports.manage', 'audit.view'],
 } as const satisfies Record<string, readonly Permission[]>;

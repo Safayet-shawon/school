@@ -15,10 +15,11 @@ import { policySeeds, settingsSeed } from '../fixtures/settings';
 import { academicSeeds, recordId } from '../fixtures/structure';
 import { studentSeeds } from '../fixtures/students';
 import { addTeaching, noTeaching } from '../fixtures/teaching';
+import { addStaff, noStaff } from '../fixtures/staff';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 11;
+export const datasetVersion = 12;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -172,6 +173,7 @@ export function createDataset(slug: string): Dataset {
     ...noDiscipline(),
     ...noExaminations(),
     ...noFinance(),
+    ...noStaff(),
     guardianRequests: [],
     familyRequests: [],
     failedLogins: {},
@@ -181,6 +183,7 @@ export function createDataset(slug: string): Dataset {
   addDiscipline(dataset, id);
   addExaminations(dataset, id);
   addFinance(dataset, id);
+  addStaff(dataset, id);
   addGuardianRequests(dataset, id);
   return dataset;
 }

@@ -252,6 +252,50 @@ For a future PostgreSQL schema, each with `institution_id`: `fee_category`, `fee
 
 Unique keys: one charge for a student, category and period; one receipt for a payment; one transaction number for a provider; one entry for a source and its ID; one reversal for an entry; one submission key for a person.
 
+## Staff, payroll and the staff portal
+
+```
+Account (people) ── Employment details ── Schedules, by date
+      │
+      ├── Device events ── workday ── status, hours ── Correction
+      ├── Leave request ── workday
+      └── Salary, by month ── Payroll line ── Payroll ── approved copy ── Journal (accrual)
+                                                              └── Payout ── Journal (payout)
+```
+
+- **One register of people.** An employee is the account that Phase 01 already keeps. HR adds employment details beside it, under the same ID. Name, ID, position and department stay in the account, so timetables, classes and roles never point to a second person.
+- **`platform/staff`** holds the rules as pure functions: `attendance.ts` counts a workday, `payroll.ts` works out a line. They know nothing of screens or records.
+- **A workday** carries the date its duty starts on, in Asia/Dhaka. A duty that ends at or before its start ends on the next date and still belongs to the first one. A punch up to four hours before a duty belongs to it.
+- **Hours come only from pairs**: an arrival and its own departure. A missing punch gives the day the status `incomplete` and adds no minutes. Nothing is ever filled in. A correction adds its punches beside those of the device, marked as coming from a person.
+- **Nothing is saved twice.** Statuses, hours, leave balances and what is still to pay are worked out from the records at every request. An approved payroll is the one exception: it keeps a full copy of its lines, so that later changes never reach it.
+- **Payroll and ledger.** `src/mocks/data/payroll.ts` uses `postFromOutside` of Phase 08 and never touches a journal itself. It compares the content before it posts: the same source with other amounts is refused, not ignored.
+- **`shared/staff`** and **`shared/my-work`** hold what several workspaces open: calendars, a payroll, a payslip, and the staff portal. The rest is in `sections/hr`, and the payout in `sections/finance`.
+- **The staff portal** is one folder, `[workspace]/my-work`, that answers in every workspace of staff. The API reads only from the session whose record it is; no address names a person.
+
+### From a fingerprint device to a workday, later
+
+```
+Device ── trusted adapter ── signed event ── API: check, replay protection ── inbox ── workday
+```
+
+Today only the inbox and what follows exist, with events the HR office makes up on a page that says so. An event holds: event ID, school, device, employee reference, time, direction where known, time sent, time received and what became of it. **There are no fingerprints, no templates and no device credentials anywhere, and no field for them.** Comparing fingerprints stays inside the device.
+
+The backend still has to build: authentication of each device or adapter with its own key and a way to withdraw it, signatures, a window against replays, a unique key for school, device and event, clock synchronisation and an alarm when a clock drifts, a queue for devices that were offline, a written purpose and period of keeping for punches, and a decision of the school about consent. The rules here (duplicate, unknown, wrong clock) are an example, not a security control.
+
+### For the backend
+
+Tables: `employment`, `duty_schedule`, `duty_day`, `staff_task`, `device`, `device_event`, `attendance_correction`, `staff_leave_type`, `staff_leave`, `staff_policy`, `pay_component`, `salary`, `salary_line`, `payroll_run`, `payroll_line`, `payroll_approval`, `payroll_payout`, `payroll_payout_line`. Every table carries the school. Salaries and payroll belong in a schema of their own, with a database role that no other module uses, and reading them is worth a log entry.
+
+| One transaction       | What it holds                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Receiving an event    | Unique key for the event, the event, what became of it                                    |
+| Deciding a correction | Lock on the request, the day compared with the one that was shown, the punches, the audit |
+| Approving a payroll   | Lock on the payroll, persons compared, the copy of the lines, the accrual entry           |
+| Recording a payout    | Lock on the payroll and the money account, what is left for each person, the entry        |
+| Reversing either      | Lock, the opposite entry, the state                                                       |
+
+Unique keys: one live payroll line for a person and month; one entry for a source and its ID; one payroll component name for a school.
+
 ## Boundaries prepared for the backend
 
 | Concern           | Where it connects                                                                       |
