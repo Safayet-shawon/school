@@ -86,6 +86,17 @@ export const permissionGroups = {
     'papers.manage',
     'papers.review',
   ],
+  finance: [
+    'finance.view',
+    'finance.configure',
+    'finance.bill',
+    'finance.collect',
+    'finance.adjust',
+    'finance.approve',
+    'finance.account',
+    'finance.reconcile',
+    'finance.export',
+  ],
   people: ['members.view', 'members.manage', 'access.delegate'],
   records: ['imports.manage', 'audit.view'],
 } as const satisfies Record<string, readonly Permission[]>;

@@ -29,9 +29,17 @@ export function mappingName(data: Dataset, mapping: { subjectId: string; classId
 export const publicActor = 'public';
 const applicant: LocalizedText = { en: 'Family, online', bn: 'পরিবার, অনলাইনে' };
 
+/** A demonstration payment provider reports without an account at the school. */
+export const providerActor = 'provider';
+const provider: LocalizedText = { en: 'Payment simulation', bn: 'পেমেন্ট সিমুলেশন' };
+
 /** Who did something, also when it was a family without an account. */
 export const actorName = (data: Dataset, id: string): LocalizedText =>
-  id === publicActor ? applicant : (data.people[id]?.name ?? plain('—'));
+  id === publicActor
+    ? applicant
+    : id === providerActor
+      ? provider
+      : (data.people[id]?.name ?? plain('—'));
 
 /** The name behind an ID, whichever kind of record it is. Audit entries keep names, not IDs. */
 export function nameOfId(data: Dataset, id: string): LocalizedText | undefined {
@@ -115,4 +123,18 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   admit_card: { en: 'admit card', bn: 'প্রবেশপত্র' },
   exam_question: { en: 'examination question', bn: 'পরীক্ষার প্রশ্ন' },
   question_paper: { en: 'question paper', bn: 'প্রশ্নপত্র' },
+  fee_category: { en: 'fee category', bn: 'ফির খাত' },
+  fee_structure: { en: 'fee structure', bn: 'ফি কাঠামো' },
+  invoice_batch: { en: 'batch of invoices', bn: 'একসঙ্গে তৈরি ইনভয়েস' },
+  invoice: { en: 'invoice', bn: 'ইনভয়েস' },
+  payment: { en: 'payment', bn: 'পেমেন্ট' },
+  concession: { en: 'discount or scholarship', bn: 'ছাড় বা বৃত্তি' },
+  refund: { en: 'refund', bn: 'ফেরত' },
+  fee_reminder: { en: 'fee reminder', bn: 'ফির তাগাদা' },
+  ledger_account: { en: 'ledger account', bn: 'হিসাবের খাত' },
+  money_entry: { en: 'income or expense', bn: 'আয় বা ব্যয়' },
+  journal_entry: { en: 'journal entry', bn: 'জাবেদা দাখিলা' },
+  settlement: { en: 'settlement', bn: 'নিষ্পত্তি' },
+  finance_exception: { en: 'transaction to check', bn: 'যাচাইযোগ্য লেনদেন' },
+  finance_export: { en: 'finance export', bn: 'আর্থিক তথ্য এক্সপোর্ট' },
 };

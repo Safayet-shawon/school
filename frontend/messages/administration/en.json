@@ -275,7 +275,21 @@
     "invigilation": "Invigilation duty",
     "admit_card": "Admit card",
     "exam_question": "Examination question",
-    "question_paper": "Question paper"
+    "question_paper": "Question paper",
+    "fee_category": "Fee category",
+    "fee_structure": "Fee structure",
+    "invoice_batch": "Batch of invoices",
+    "invoice": "Invoice",
+    "payment": "Payment",
+    "concession": "Discount or scholarship",
+    "refund": "Refund",
+    "fee_reminder": "Fee reminder",
+    "ledger_account": "Ledger account",
+    "money_entry": "Income or expense",
+    "journal_entry": "Journal entry",
+    "settlement": "Settlement",
+    "finance_exception": "Transaction to check",
+    "finance_export": "Finance export"
   },
   "profile": {
     "description": "The school’s official details. They appear on every page and document.",
@@ -978,7 +992,17 @@
     "perm_questions_manage": "Write questions",
     "perm_papers_manage": "Prepare question papers",
     "perm_papers_review": "Review question papers",
-    "group_examinations": "Examinations"
+    "group_examinations": "Examinations",
+    "perm_finance_view": "See fees, payments and accounts",
+    "perm_finance_configure": "Set up fees",
+    "perm_finance_bill": "Issue and cancel invoices",
+    "perm_finance_collect": "Take payments and pay refunds",
+    "perm_finance_adjust": "Ask for discounts and refunds",
+    "perm_finance_approve": "Decide on discounts and refunds",
+    "perm_finance_account": "Write income, expenses and journal entries",
+    "perm_finance_reconcile": "Compare settlements and settle exceptions",
+    "perm_finance_export": "Export financial reports",
+    "group_finance": "Fees and accounts"
   },
   "access": {
     "description": "Who was given which access, by whom, and until when.",

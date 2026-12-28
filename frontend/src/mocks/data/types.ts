@@ -79,6 +79,7 @@ import type {
   WeeklyNeedUpdate,
 } from '@/api/types';
 import type { ExaminationData } from './exam-types';
+import type { FinanceData } from './finance-types';
 import type { SectionFacts } from '@/platform/access/scopes';
 import type { RoleOverrides } from '../access';
 
@@ -659,7 +660,14 @@ export interface StudentData {
 }
 
 export interface Dataset
-  extends AcademicData, StudentData, PlanningData, TeachingData, DisciplineData, ExaminationData {
+  extends
+    AcademicData,
+    StudentData,
+    PlanningData,
+    TeachingData,
+    DisciplineData,
+    ExaminationData,
+    FinanceData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;

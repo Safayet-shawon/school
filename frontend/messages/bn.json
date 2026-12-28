@@ -233,7 +233,20 @@
     "nav_exam_questions": "প্রশ্নব্যাংক",
     "nav_exam_papers": "প্রশ্নপত্র",
     "nav_own_exams": "নম্বর ও পরীক্ষা",
-    "nav_own_duties": "আমার পরীক্ষার দায়িত্ব"
+    "nav_own_duties": "আমার পরীক্ষার দায়িত্ব",
+    "group_finance_fees": "ফি",
+    "group_finance_books": "হিসাব",
+    "nav_finance_collect": "টাকা গ্রহণ",
+    "nav_finance_invoices": "ইনভয়েস",
+    "nav_finance_payments": "পেমেন্ট ও রসিদ",
+    "nav_finance_dues": "বকেয়া ও তাগাদা",
+    "nav_finance_requests": "ছাড় ও ফেরত",
+    "nav_finance_setup": "ফি নির্ধারণ",
+    "nav_finance_entries": "আয় ও ব্যয়",
+    "nav_finance_ledger": "হিসাব ও খতিয়ান",
+    "nav_finance_reconciliation": "লেনদেন মেলানো",
+    "nav_finance_reports": "আর্থিক প্রতিবেদন",
+    "nav_finance_approvals": "ফি অনুমোদন"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",

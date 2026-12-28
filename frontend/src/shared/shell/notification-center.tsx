@@ -12,6 +12,7 @@ import {
   KeyRound,
   LifeBuoy,
   Megaphone,
+  Wallet,
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
@@ -39,6 +40,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   discipline: LifeBuoy,
   timetable: CalendarClock,
   examination: FileCheck,
+  finance: Wallet,
 };
 
 export function NotificationCenter() {
