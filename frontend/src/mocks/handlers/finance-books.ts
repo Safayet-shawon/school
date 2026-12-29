@@ -39,7 +39,7 @@ import {
   receiptView,
   settlementView,
 } from '../data/finance-views';
-import { booksFor, seesPayroll, type Books } from '../data/ledger-access';
+import { booksFor, cannotTake, seesPayroll, type Books } from '../data/ledger-access';
 import {
   balanceOf,
   balancesOf,
@@ -421,6 +421,14 @@ const sources = [
   'reversal',
   'supplier_payment',
   'payroll',
+  'supplier_invoice',
+  'supplier_adjustment',
+  'purchase_return',
+  'stock_opening',
+  'stock_issue',
+  'stock_adjustment',
+  'store_sale',
+  'store_return',
 ];
 
 const reportOf = <T extends object>(
@@ -528,8 +536,9 @@ export const financeBooksHandlers = [
       );
       if (same) fields.reference = 'duplicate';
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
-      if (body.kind === 'expense' && balanceOf(data, money!.id) < body.amountMinor) {
-        return conflict('amountMinor', 'not_enough_money');
+      if (body.kind === 'expense') {
+        const bar = cannotTake(context.session, data, money!.id, body.amountMinor);
+        if (bar) return conflict('amountMinor', bar);
       }
       const by = doing(context, clock.now);
       const { id, number } = nextDocument(data, body.kind === 'income' ? 'INC' : 'EXP', by.at);
@@ -613,11 +622,12 @@ export const financeBooksHandlers = [
       }
       if (!isBalanced(body.lines)) fields.lines = 'unbalanced';
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
-      const lacking = body.lines.findIndex((line) => {
+      for (const [index, line] of body.lines.entries()) {
         const { money } = data.ledgerAccounts.find((row) => row.id === line.accountId)!;
-        return money && line.creditMinor > balanceOf(data, line.accountId);
-      });
-      if (lacking >= 0) return conflict(`lines.${lacking}.creditMinor`, 'not_enough_money');
+        if (!money || line.creditMinor === 0) continue;
+        const bar = cannotTake(context.session, data, line.accountId, line.creditMinor);
+        if (bar) return conflict(`lines.${index}.creditMinor`, bar);
+      }
       const by = doing(context, clock.now);
       const { id } = nextDocument(data, 'MAN', by.at);
       const row = post(data, {
@@ -655,11 +665,12 @@ export const financeBooksHandlers = [
       if (!row || (row.source === 'payroll' && !seesPayroll(context.session))) return missing();
       if (reversalOf(data, row.id)) return conflict('status', 'reversed');
       if (!canReverse(data, row)) return conflict('status', 'own_way_back');
-      const lacking = row.lines.some((line) => {
+      for (const line of row.lines) {
         const { money } = data.ledgerAccounts.find((item) => item.id === line.accountId)!;
-        return money && line.debitMinor > balanceOf(data, line.accountId);
-      });
-      if (lacking) return conflict('status', 'not_enough_money');
+        if (!money || line.debitMinor === 0) continue;
+        const bar = cannotTake(context.session, data, line.accountId, line.debitMinor);
+        if (bar) return conflict('status', bar);
+      }
       const entry = reverse(data, row, {
         ...doing(context, clock.now),
         reason: body.reason.trim(),

@@ -535,7 +535,7 @@ const payouts = [
         return conflict('moneyAccountId', 'not_enough_money');
       }
       const payout: PayrollPayoutRow = {
-        ...nextDocument(data, 'SPY', clock.now),
+        ...nextDocument(data, 'PYO', clock.now),
         version: 1,
         runId: row.id,
         on: body.on,

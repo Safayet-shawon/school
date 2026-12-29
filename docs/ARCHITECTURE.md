@@ -238,7 +238,7 @@ Provider statement ── Settlement ── Exception
 - **Sums are worked out** from invoices, allocations and the ledger. None is saved, so a dashboard cannot disagree with the list it leads to.
 - **`shared/finance`** holds what the office, leadership and families share. The rest is in `sections/finance`.
 
-**For Phase 09 and Phase 10.** `platform/finance/ledger-boundary.ts` names the way in for payments to suppliers and for salaries: a balanced posting with the source `supplier_payment` or `payroll` and the ID of the record there. Accounts 2000 and 2010 are ready for them. Handing over the same payment twice gives back the first entry. Those phases keep their own records and approvals.
+**For Phase 09 and Phase 10.** `platform/finance/ledger-boundary.ts` names the way in for goods, suppliers and the shop, and for salaries: a balanced posting with its source, such as `supplier_payment` or `payroll`, and the ID of the record there. Accounts 2000 and 2010 are ready for them. Handing over the same payment twice gives back the first entry. Those phases keep their own records and approvals.
 
 For a future PostgreSQL schema, each with `institution_id`: `fee_category`, `fee_structure`, `fee_structure_item`, `invoice`, `invoice_line`, `invoice_adjustment`, `payment`, `payment_allocation`, `payment_event`, `receipt`, `concession`, `refund`, `fee_reminder`, `ledger_account`, `journal`, `journal_line`, `money_entry`, `settlement`, `settlement_line`, `finance_exception`, `sent_request`. Amounts are `bigint` in poisha. The database user may only add to journals, their lines, receipts and events. A deferred constraint checks that every journal balances.
 
@@ -251,6 +251,27 @@ For a future PostgreSQL schema, each with `institution_id`: `fee_category`, `fee
 | Settling a statement   | Lock on the payments of that provider, the lines, the exceptions, the ledger entry         |
 
 Unique keys: one charge for a student, category and period; one receipt for a payment; one transaction number for a provider; one entry for a source and its ID; one reversal for an entry; one submission key for a person.
+
+## Inventory, purchasing and the shop
+
+- **`platform/inventory`** holds the arithmetic without records or screens: `costing` (lots, shares of a value, discounts) and `rules` (what a next step may be). `asset-boundary` names what the asset register of Phase 11 may read.
+- **`mocks/data/stock`, `procurement`, `stock-work`** are the operations. A handler checks who asks and calls one of them. The demo records go through the same operations, so figures and ledger agree from the first day.
+- **One way into the ledger.** Every operation hands a finished posting to `ledger-boundary`. No file of this phase writes a journal row, and a unit test reads the code to make sure.
+- **All or nothing.** An operation runs on a copy of the records and is saved only if it ends without a refusal. Stock, papers, ledger and audit are never half done.
+- **`sections/inventory`** holds the pages once, for three workspaces. `paths.ts` knows the address of a paper in each.
+- **The counter** keeps the cart in the browser and sends items, quantities and the prices it showed. The API prices, checks and books. Each customer starts with a new submission key, so pressing twice sells once and two equal sales stay two.
+- **A scanner** types like a keyboard: the code and Enter. No driver and no hardware is involved.
+
+For a future PostgreSQL schema, each with `institution_id`: `stock_item`, `stock_category`, `stock_unit`, `stock_location`, `stock_lot`, `stock_movement`, `stock_movement_lot`, `stock_issue`, `stock_transfer`, `stock_count`, `stock_adjustment`, `supplier`, `supplier_payment_information`, `requisition`, `quotation_request`, `quotation`, `purchase_order`, `goods_received`, `purchase_return`, `supplier_invoice`, `supplier_payment`, `payable_adjustment`, `store_sale`, `store_sale_lot`, `store_return`, and lines where a paper has them. The database user may only add to movements.
+
+| One transaction        | What it holds                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| Receiving goods        | Lock on the order lines, the delivery, new lots without value, movements                        |
+| Approving an invoice   | Lock on the order lines and the lots, the person compared, cost of the lots, the ledger entry   |
+| Paying a supplier      | Lock on the invoice, the person compared with the approver, the balance, the payment, the entry |
+| Selling                | Lock on the lots in their order, price and discount, the sale, movements, receipt, both entries |
+| Approving a refund     | Lock on the sale, what is left to bring back, original cost of the lots, both entries           |
+| Approving a correction | Lock on the lots, the person compared, movements, the ledger entry                              |
 
 ## Staff, payroll and the staff portal
 
@@ -270,6 +291,7 @@ Account (people) ── Employment details ── Schedules, by date
 - **Nothing is saved twice.** Statuses, hours, leave balances and what is still to pay are worked out from the records at every request. An approved payroll is the one exception: it keeps a full copy of its lines, so that later changes never reach it.
 - **Payroll and ledger.** `src/mocks/data/payroll.ts` uses `postFromOutside` of Phase 08 and never touches a journal itself. It compares the content before it posts: the same source with other amounts is refused, not ignored.
 - **Who reads payroll in the books** is decided in one place, `booksFor` in `src/mocks/data/ledger-access.ts`. It takes payroll entries out before anything is counted, so no total can give them away. Every finance answer that counts the ledger starts from it. A backend does the same with a row policy on the journal, not with a filter in each query.
+- **Who may take money out** is decided beside it, by `cannotTake`. It answers `balance_hidden` before it looks at the amount, and otherwise compares the amount with the whole ledger. A new way of paying has to ask it. A payment to a supplier and a refund of the shop ask `balanceHidden` first, because they count the money together with the goods.
 - **`shared/staff`** and **`shared/my-work`** hold what several workspaces open: calendars, a payroll, a payslip, and the staff portal. The rest is in `sections/hr`, and the payout in `sections/finance`.
 - **The staff portal** is one folder, `[workspace]/my-work`, that answers in every workspace of staff. The API reads only from the session whose record it is; no address names a person.
 

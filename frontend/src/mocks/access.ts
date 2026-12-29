@@ -101,6 +101,18 @@ export const everything: readonly Permission[] = [
   'finance.account',
   'finance.reconcile',
   'finance.export',
+  'inventory.view',
+  'inventory.manage',
+  'inventory.approve',
+  'procurement.view',
+  'procurement.request',
+  'procurement.manage',
+  'procurement.receive',
+  'procurement.approve',
+  'suppliers.payment',
+  'store.sell',
+  'store.authorize',
+  'store.report',
   'staff.self',
   'employees.view',
   'employees.manage',
@@ -243,7 +255,30 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     // Pays what somebody else approved, and keeps the books that hold it.
     'payroll.disburse',
   ],
-  inventory: ['notices.view', 'staff.self'],
+  // Keeps the stock, buys and runs the shop counter. Approving any of it belongs to somebody else.
+  inventory: [
+    'notices.view',
+    'staff.self',
+    'inventory.view',
+    'inventory.manage',
+    'procurement.view',
+    'procurement.request',
+    'procurement.manage',
+    'procurement.receive',
+    'store.sell',
+    'store.report',
+  ],
+  // Asks for goods and buys them. Taking them in is left to whoever keeps the stock.
+  procurement: [
+    'notices.view',
+    'staff.self',
+    'inventory.view',
+    'procurement.view',
+    'procurement.request',
+    'procurement.manage',
+  ],
+  // Sells at the counter and sees only the own sales.
+  cashier: ['notices.view', 'staff.self', 'store.sell'],
   // Prepares the payroll. Approving it and paying it out belong to two other people.
   hr: [
     'notices.view',

@@ -69,6 +69,11 @@ const pages = () => [
   '/finance/settlements?pageSize=100',
   '/finance/exceptions?pageSize=100',
   '/finance/options',
+  '/procurement/invoices?pageSize=100',
+  '/procurement/payable-adjustments?pageSize=100',
+  '/procurement/report',
+  '/store/sales?pageSize=100',
+  '/store/report',
 ];
 const files: [string, object][] = [
   ['ledger', {}],
@@ -185,26 +190,35 @@ describe('the books without a payroll permission', () => {
     const data = records();
     const account = (code: string) => data.ledgerAccounts.find((row) => row.code === code)!.id;
     const expense = data.ledgerAccounts.find((row) => row.type === 'expense' && !row.system)!;
-    const entry = await ok(
+    const income = data.ledgerAccounts.find((row) => row.type === 'income' && !row.system)!;
+    const send = (kind: 'income' | 'expense', code: string, reference: string) =>
       post(
         '/finance/entries',
         {
-          kind: 'expense',
-          accountId: expense.id,
-          moneyAccountId: account('1000'),
+          kind,
+          accountId: (kind === 'income' ? income : expense).id,
+          moneyAccountId: account(code),
           amountMinor: 10_000,
           on: '2026-11-17',
-          reference: 'BILL-77',
+          reference,
           party: 'Paper shop',
           note: '',
           submissionKey: key(),
         },
         officer,
-      ),
-      201,
-    );
-    const list: JournalPage = await ok(get('/finance/journals?q=BILL-77', officer));
-    expect(list.items.map((row) => row.id)).toEqual([entry.journalId]);
+      );
+    // Out of the cash, which no salary was paid from, and into every account.
+    for (const [kind, code, reference] of [
+      ['expense', '1000', 'BILL-77'],
+      ['income', '1010', 'RENT-77'],
+    ] as const) {
+      const entry = await ok(send(kind, code, reference), 201);
+      const list: JournalPage = await ok(get(`/finance/journals?q=${reference}`, officer));
+      expect(list.items.map((row) => row.id)).toEqual([entry.journalId]);
+    }
+    // Not out of the bank: how much is left there would tell what the salaries were.
+    const refused = await send('expense', '1010', 'BILL-78');
+    expect([refused.status, refused.body.fields]).toEqual([409, { amountMinor: 'balance_hidden' }]);
   });
 });
 

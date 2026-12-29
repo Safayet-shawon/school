@@ -9,6 +9,8 @@ import { useFormat } from '@/i18n/use-format';
  * the words of `Hr`, and there a code such as "twice" means something of its own.
  */
 const places = [
+  // Only the pages about goods load these words, and there they come first.
+  'Inventory.errors',
   'Hr.errors',
   'Planning.errors',
   'Apply.errors',

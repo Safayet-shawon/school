@@ -14,8 +14,8 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 | 05    | Discipline management                   | Approved                       |
 | 06    | Examination management                  | Approved                       |
 | 07    | Student and guardian portals            | Approved                       |
-| 08    | Finance and accounting                  | Waiting for independent review |
-| 09    | Inventory, procurement and POS          | Not started                    |
+| 08    | Finance and accounting                  | Approved and merged            |
+| 09    | Inventory, procurement and POS          | Waiting for independent review |
 | 10    | HR and staff management                 | Not started                    |
 | 11    | Approved campus services                | Not started                    |
 | 12    | AI features                             | Not started                    |
@@ -41,6 +41,21 @@ Leave for **staff** stays, because it belongs to HR.
 ## People
 
 Students, guardians, teachers, accountants, office staff, administrators and leadership. Some have little experience with software, so screens use familiar words, labelled icons, one clear main action and large touch targets.
+
+## What Phase 09 contains
+
+| Part       | What works                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Stock      | Items with codes and barcodes, stores, lots with their cost, a history nobody can change, warnings when goods run low    |
+| Work       | Hand out, move between stores, count, report damage. A correction counts only after another person agrees                |
+| Purchases  | Request, prices of several suppliers side by side, choice with a reason, order to print, goods in one or more parts      |
+| Matching   | Order, accepted goods and invoice on one page. Every difference is settled by a person before anything is owed           |
+| Payment    | The accountant pays approved invoices, in parts if needed. Goods sent back lower what is owed                            |
+| Shop       | A counter for keyboard, scanner and thumb, sales to students and others, receipt for a small printer, goods brought back |
+| Reports    | Value of the stock, spending by supplier, revenue, cost and gross profit, each beside the figure of the ledger           |
+| Leadership | One list of everything that waits for a decision                                                                         |
+
+It stops there on purpose. No payment service, scanner driver or printer driver is connected, and nothing is sent to a supplier. The register of assets belongs to Phase 11: it finds equipment that was handed out through one prepared list.
 
 ## What Phase 10 contains
 

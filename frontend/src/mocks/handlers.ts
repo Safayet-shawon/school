@@ -55,6 +55,10 @@ import { financeBillingHandlers } from './handlers/finance-billing';
 import { financeBooksHandlers } from './handlers/finance-books';
 import { financeDecisionHandlers } from './handlers/finance-decisions';
 import { financePaymentHandlers } from './handlers/finance-payments';
+import { inventoryPayablesHandlers } from './handlers/inventory-payables';
+import { inventoryPurchasingHandlers } from './handlers/inventory-purchasing';
+import { inventoryStockHandlers } from './handlers/inventory-stock';
+import { inventoryStoreHandlers } from './handlers/inventory-store';
 import { ownRecordHandlers } from './handlers/own-records';
 import { peopleHandlers } from './handlers/people';
 import { planningHandlers } from './handlers/planning';
@@ -363,6 +367,10 @@ export const handlers = [
   ...financePaymentHandlers,
   ...financeDecisionHandlers,
   ...financeBooksHandlers,
+  ...inventoryStockHandlers,
+  ...inventoryPurchasingHandlers,
+  ...inventoryPayablesHandlers,
+  ...inventoryStoreHandlers,
   ...portalHandlers,
   ...guardianRequestHandlers,
   ...hrPeopleHandlers,

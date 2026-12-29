@@ -44,7 +44,10 @@ The answers of a form are never part of an address and are not kept in the brows
 | `/finance`, `/finance/*`           | Accounts officer                  | Phase 08 | Working pages         |
 | `/student/fees/*`                  | Student                           | Phase 08 | Own fees and receipts |
 | `/guardian/children/<id>/fees/*`   | Guardian                          | Phase 08 | Fees and payment      |
-| `/inventory`                       | Inventory officer                 | Phase 09 | Introduction          |
+| `/inventory`, `/inventory/*`       | Inventory officer, buyer, cashier | Phase 09 | Working pages         |
+| `/finance/payables/*`              | Accounts officer                  | Phase 09 | Working pages         |
+| `/admin/purchasing/*`              | School administrator              | Phase 09 | Working pages         |
+| `/leadership/purchasing/*`         | Principal                         | Phase 09 | Working pages         |
 | `/hr`, `/hr/*`                     | HR officer                        | Phase 10 | Working pages         |
 | `/<workspace>/my-work/*`           | Everybody who works here          | Phase 10 | Own work and payslips |
 | `/campus`                          | Campus services                   | Phase 11 | Introduction          |
@@ -247,6 +250,28 @@ Filters, tabs and the chosen student are in the address.
 | `/guardian/children/<studentId>/fees/pay`, `/<paymentId>` | The simulated payment                       | Verified link                               |
 
 Students open the fees from their menu, guardians from the pages of each child. Both first pages lead there too.
+
+## Inventory, purchasing and the shop
+
+| Address, below `/inventory`                            | Page                                                             | Needs                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
+| `/`                                                    | What runs low, what comes, what waits. A cashier goes to `/sell` | `inventory.view`                                  |
+| `/items`, `/<itemId>`                                  | Catalogue, and one item with its stores, lots and history        | `inventory.view`, changes `inventory.manage`      |
+| `/movements`                                           | Every change of the stock                                        | `inventory.view`                                  |
+| `/issues`, `?tab=moves`, `?tab=equipment`              | Goods handed out, moved, and equipment                           | `inventory.view`, new `inventory.manage`          |
+| `/adjustments`, `/<adjustmentId>`                      | Counts and corrections                                           | `inventory.view`, decide `inventory.approve`      |
+| `/setup`                                               | Stores, categories and units                                     | `inventory.view`, changes `inventory.manage`      |
+| `/requisitions`, `/new?itemId=`, `/<id>`, `/<id>/edit` | Purchase requests                                                | `procurement.view`, write `procurement.request`   |
+| `/quotations`, `/<requestId>`                          | Prices side by side, and the choice                              | `procurement.view`, write `procurement.manage`    |
+| `/orders`, `/<orderId>`                                | Orders, to print. Receiving and invoices start here              | `procurement.view`, receive `procurement.receive` |
+| `/deliveries`, `?tab=returns`                          | Goods received and sent back                                     | `procurement.view`                                |
+| `/invoices`, `/<invoiceId>`                            | The comparison of three papers                                   | `procurement.view`                                |
+| `/suppliers`, `/<supplierId>`                          | Suppliers and their account                                      | `procurement.view`                                |
+| `/sell`                                                | The counter                                                      | `store.sell`                                      |
+| `/sales`, `/<saleId>`                                  | Sales, receipts, goods brought back                              | `store.sell`                                      |
+| `/reports`, `?tab=purchases`, `?tab=shop`              | Value of the stock, spending, revenue and profit                 | `inventory.view`                                  |
+
+The same pages stand where other people work. `/finance/payables` holds the supplier invoices with `orders/<id>`, `suppliers` and `reports`, for `finance.view`. `/admin/purchasing` and `/leadership/purchasing` start with everything that waits for a decision and hold each paper, `returns`, `suppliers` and `reports`, for `procurement.approve`.
 
 ## Staff, payroll and the staff portal
 

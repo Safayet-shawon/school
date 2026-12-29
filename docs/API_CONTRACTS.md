@@ -139,6 +139,29 @@ Outside of it, for families: `GET /me/fees` for a student, `GET /me/children/{st
 
 Every kind of academic record works the same way: `GET` lists, `POST` creates, `PUT /{recordId}` changes, `DELETE /{recordId}` removes, and `POST /{recordId}/status` archives, restores or moves it on.
 
+### Inventory, purchasing and the shop
+
+| Path                                                                                             | Purpose                                                              |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `GET /inventory/overview`, `/approvals`, `/report`                                               | What runs low, what waits, and the value of the stock                |
+| `/inventory/setup`, `/categories`, `/units`, `/locations`, each with `/{entryId}`                | The short lists                                                      |
+| `/inventory/items`, `/{itemId}`                                                                  | The catalogue, with what there is in each store and each lot         |
+| `GET /inventory/movements`                                                                       | Every change of the stock. There is no way to change or remove one   |
+| `/inventory/issues`, `/transfers`, `/counts`                                                     | Goods handed out, moved between stores, counted                      |
+| `/inventory/adjustments`, `/{adjustmentId}`, `…/decision`                                        | Corrections: asked for by one person, decided by another             |
+| `GET /inventory/asset-references`                                                                | Equipment that was handed out, for the asset register of Phase 11    |
+| `/procurement/requisitions`, `/{requisitionId}`, `…/submission`, `…/decision`, `…/cancellation`  | Purchase requests                                                    |
+| `/procurement/quotation-requests`, `…/quotations`, `…/selection`, `…/decision`, `…/cancellation` | Prices of several suppliers, and the choice                          |
+| `/procurement/orders`, `…/submission`, `…/decision`, `…/dispatch`, `…/cancellation`              | Purchase orders                                                      |
+| `/procurement/deliveries`, `/procurement/returns`, `…/decision`                                  | Goods received, and goods sent back                                  |
+| `/procurement/invoices`, `…/decision`, `…/payments`                                              | Supplier invoices: compared, approved, paid                          |
+| `/procurement/payable-adjustments`, `…/decision`                                                 | A correction of what is owed                                         |
+| `/procurement/suppliers`, `/{supplierId}`, `…/payment-information`                               | Suppliers, their account with the school, and their bank details     |
+| `GET /procurement/report`, `/store/report`                                                       | Spending by supplier. Sales, cost and gross profit                   |
+| `GET /store/catalog`, `/store/students`                                                          | What the counter needs to sell, and nothing more                     |
+| `/store/sales`, `/{saleId}`, `…/payment`, `…/cancellation`, `…/returns`                          | Sales, the simulated answer of a payment service, goods brought back |
+| `/store/returns`, `/{returnId}/decision`                                                         | Decisions about refunds of the shop                                  |
+
 ### Staff, payroll and the staff portal
 
 | Path                                                                                     | Purpose                                                    |
@@ -446,6 +469,72 @@ Every other step answers 409. States of invoices are worked out and never saved.
 | `payments`                                             | Only online payments the reader started. Empty for students          |
 | `canPay`                                               | True for a guardian with a verified link. Students only read         |
 
+## Inventory, purchasing and the shop: the rules
+
+**Stock** is the sum of movements, and movements are never changed. A mistake gets a second movement. Every movement names one item, one store, the lots it touched and the paper behind it. No store and no lot can fall below zero.
+
+| Number      | What it counts                                                              |
+| ----------- | --------------------------------------------------------------------------- |
+| `onHand`    | Everything that lies in the store                                           |
+| `notValued` | Of it, goods that were accepted but whose invoice is not approved           |
+| `reserved`  | Of it, goods held for a sale whose payment is not confirmed                 |
+| `available` | `onHand − notValued − reserved`. Only this can be sold, handed out or moved |
+
+**Cost is first in, first out, and nothing else.** Each delivery makes its own lot. The oldest lot is used first, by the time it was received, then by its number. Moving goods between stores keeps cost and age.
+
+- A lot holds a whole number of poisha for all its pieces, not a price for one. Taking `n` pieces takes the share of the pieces so far, rounded half up, less what was taken before. The last piece takes whatever is left, so a lot always ends at exactly zero.
+- Goods brought back return to the lots they came from, at the cost that was booked for them. Bringing back two and then one restores the same amount as bringing back three.
+- A discount is spread over the lines of a sale by their value, and the last line takes the rest. The same rule gives the refund of a part of a line.
+
+**Accepting goods is not knowing their cost.** A delivery puts goods into the store as a lot without a value. They are counted, and they are not for sale. Approving the invoice gives the lot its cost, for the approved quantity.
+
+```
+Request      draft → submitted → approved | rejected          draft, submitted, approved → cancelled
+Prices       open → selection_submitted → approved | open     open → cancelled
+Order        draft → submitted → approved → sent → partially_received → completed      what did not come → cancelled
+Invoice      waiting → approved | rejected                    approved: unpaid → partially_paid → paid
+Sale         pending → completed | failed | cancelled         cash: completed at once
+Correction, return, refund    requested → approved | rejected
+```
+
+- **An order never changes the stock.** Only accepted goods do. Rejected and damaged goods are written down and never become stock.
+- **A delivery** cannot bring more than is still to come. The number on the delivery note is accepted once for each supplier.
+- **An invoice** is compared line by line with the order and with accepted goods that were not invoiced yet. It may be saved with a difference, but it is owed only after a person decided the quantity and the price of every line, with a reason. More than was accepted cannot be approved, so the same goods are never invoiced twice. The number of an invoice is accepted once for each supplier.
+- **Paying** is a second step by a second person, in parts if needed, and never above what is due or what the account holds.
+- **Sending goods back** takes the lots of that delivery at their own cost. The amount is set off against the invoice of these goods first, then against the oldest open one. It does not reopen the order.
+- **A sale in cash** is completed at once. **Every other payment** starts as `pending`: the goods are held, nothing is sold, nothing is in the ledger and there is no receipt. Confirmed, it sells. Refused or cancelled, it lets the goods go. Nobody lets go of forgotten ones: the backend has to end a pending sale after a time the school chooses.
+- **The price** comes from the catalogue. The browser sends the price it showed, and another one now answers 422 with `price_changed`.
+- **Taking back** starts from the sale, never above what was sold less what came back, waiting requests included. Damaged goods do not go back into stock, and their cost stays an expense. Undoing a whole sale is possible on the same day only. The money goes back the way it came.
+- **A sale to a student** names the student. It is no school fee: it appears in no invoice of the family.
+
+**The ledger** is the one of finance. Each step hands over one balanced posting, and the pair of source and ID can exist only once.
+
+| Step                       | Debit                     | Credit                  | Source and ID                         |
+| -------------------------- | ------------------------- | ----------------------- | ------------------------------------- |
+| Stock at the start         | 1200 Inventory            | 3000 Opening balance    | `stock_opening`                       |
+| Goods accepted             | nothing                   | nothing                 |                                       |
+| Invoice approved           | 1200 Inventory            | 2000 Owed to suppliers  | `supplier_invoice`, the invoice       |
+| Supplier paid              | 2000 Owed to suppliers    | 1000 Cash or 1010 Bank  | `supplier_payment`, the payment       |
+| Goods sent back            | 2000 Owed to suppliers    | 1200 Inventory          | `purchase_return`, the return         |
+| Less, or more, to pay      | 2000, or 5210 Adjustments | 5210, or 2000           | `supplier_adjustment`, the correction |
+| Handed out                 | 5220 Supplies used        | 1200 Inventory          | `stock_issue`, the issue              |
+| Stock corrected: less      | 5210 Adjustments          | 1200 Inventory          | `stock_adjustment`, with `:loss`      |
+| Stock corrected: more      | 1200 Inventory            | 5210 Adjustments        | `stock_adjustment`, with `:found`     |
+| Sold: money                | 1000 Cash or 1010 Bank    | 4200 Sales of the shop  | `store_sale`, with `:revenue`         |
+| Sold: goods                | 5200 Cost of goods sold   | 1200 Inventory          | `store_sale`, with `:cost`            |
+| Brought back: money        | 4200 Sales of the shop    | 1000 Cash or 1010 Bank  | `store_return`, with `:refund`        |
+| Brought back in good order | 1200 Inventory            | 5200 Cost of goods sold | `store_return`, with `:cost`          |
+
+The reports work the figures out from the papers and show the ledger beside them, with `agrees`. The ledger page of finance cannot reverse these entries: that would leave the stock behind.
+
+**What the backend has to prove**
+
+- Every permission, the comparison of persons, and the school of every ID, again and on its own.
+- One transaction for each step, with locks on the lots, the order lines and the invoice it touches. Two counters must not sell the last piece twice.
+- Unique keys: source and ID in the ledger; supplier with invoice number; supplier with delivery note; person with `submissionKey`.
+- An end for pending sales, and an answer of a payment service that is checked with the service itself.
+- Bank details of suppliers encrypted, with a record of who read them.
+
 ## Staff and payroll: the rules
 
 All figures below are **example rules of the demonstration**, kept in `/hr/policy` with a first day and a reason. They are not labour law.
@@ -510,6 +599,8 @@ Settlement, beside it:  unpaid → partly_paid → paid
 | Reversal of either | `payroll:<runId or settlementId>:reversal` | The opposite of the entry         |                                                                   |
 
 The entry of an approval carries the last day of its month. The same ID with the same content gives back the first entry. The same ID with other content answers 409 and saves nothing. **Who reads it.** `/finance/accounts`, `/finance/journals`, `/finance/reports/statement`, the `ledger` of `/finance/overview` and the files `ledger` and `statement` leave payroll out for somebody without a payroll permission. What remains is balanced, because every payroll entry is. `payrollIncluded` says which of the two an answer is, and a file says it in its last line. Filters and search find nothing of payroll then, and reversing a payroll entry answers 404 like an unknown one. Whether an account holds enough money is always checked against the whole ledger.
+
+**Paying out of an account that is not seen in full.** Somebody without a payroll permission sees too much money in an account that salaries were paid from. A refusal for lack of money would tell them how much too much. So every request of theirs that takes money out of such an account answers 409 with `balance_hidden`, whatever the amount is, and saves nothing: an expense, a journal, turning an entry round, a cash refund, a supplier payment, and a refund of the shop. Accounts without payroll entries, and money that comes in, are not affected. For everybody else the check is the one from before, `not_enough_money`.
 
 Handing the withheld amounts on to a fund is not part of this phase, so 2020 keeps its balance.
 

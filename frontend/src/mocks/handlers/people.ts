@@ -72,6 +72,8 @@ export const roleNames: Record<RoleId, LocalizedText> = {
   guardian: { en: 'Guardian', bn: 'অভিভাবক' },
   finance: { en: 'Accountant', bn: 'হিসাবরক্ষক' },
   inventory: { en: 'Inventory officer', bn: 'স্টোর কর্মকর্তা' },
+  procurement: { en: 'Purchasing officer', bn: 'ক্রয় কর্মকর্তা' },
+  cashier: { en: 'Shop cashier', bn: 'দোকানের ক্যাশিয়ার' },
   hr: { en: 'HR officer', bn: 'মানবসম্পদ কর্মকর্তা' },
   campus_services: { en: 'Campus services', bn: 'ক্যাম্পাস সেবা' },
   general_staff: { en: 'General staff', bn: 'সাধারণ কর্মী' },

@@ -17,8 +17,8 @@ import { useMoment } from '@/shared/records/use-moment';
 import { moveMonth } from './query';
 
 /** One step that is asked once more. A refusal is explained in the words of the staff pages. */
-export function StaffStep<T>(props: Omit<ComponentProps<typeof MoneyStep<T>>, 'words'>) {
-  return <MoneyStep {...props} words="Hr.errors" />;
+export function StaffStep<T>(props: Omit<ComponentProps<typeof MoneyStep<T>>, 'errors'>) {
+  return <MoneyStep {...props} errors="Hr.errors" />;
 }
 
 /** Who a record is about: the name, then the ID and the title, always in this order. */

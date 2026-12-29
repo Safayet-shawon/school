@@ -15,6 +15,7 @@ import {
   Megaphone,
   Wallet,
   MessageSquareText,
+  Package,
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   timetable: CalendarClock,
   examination: FileCheck,
   finance: Wallet,
+  inventory: Package,
   guardian_request: MessageSquareText,
   staff: BriefcaseBusiness,
 };

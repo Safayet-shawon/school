@@ -64,7 +64,8 @@ const accounts: Account[] = [
     true,
   ],
   ['1100', text('Fees receivable', 'প্রাপ্য ফি'), 'asset', null, true],
-  // Kept ready for Phase 09 and Phase 10.
+  ['1200', text('Goods in stock', 'মজুত পণ্য'), 'asset', null, true],
+  // Written to by Phase 09 and Phase 10.
   ['2000', text('Suppliers payable', 'সরবরাহকারীর পাওনা'), 'liability', null, true],
   ['2010', text('Salaries payable', 'বেতন বাবদ দেনা'), 'liability', null, true],
   [
@@ -81,10 +82,14 @@ const accounts: Account[] = [
   ['4030', text('Other fee income', 'অন্যান্য ফি বাবদ আয়'), 'income', null, false],
   ['4100', text('Hall rent', 'মিলনায়তন ভাড়া'), 'income', null, false],
   ['4110', text('Donations', 'অনুদান'), 'income', null, false],
+  ['4200', text('School store sales', 'স্কুল স্টোরের বিক্রি'), 'income', null, true],
   ['5100', text('Electricity and water', 'বিদ্যুৎ ও পানি'), 'expense', null, false],
   ['5110', text('Repairs', 'মেরামত'), 'expense', null, false],
   ['5120', text('Stationery and printing', 'কাগজপত্র ও ছাপা'), 'expense', null, false],
   ['5130', text('Events', 'অনুষ্ঠান'), 'expense', null, false],
+  ['5200', text('Cost of goods sold', 'বিক্রীত পণ্যের ক্রয়মূল্য'), 'expense', null, true],
+  ['5210', text('Stock corrections', 'মজুত সমন্বয়'), 'expense', null, true],
+  ['5220', text('Supplies used in the school', 'স্কুলে ব্যবহৃত সামগ্রী'), 'expense', null, true],
   ['5300', text('Salaries', 'বেতন ও ভাতা'), 'expense', null, true],
   ['5900', text('Discounts and scholarships given', 'প্রদত্ত ছাড় ও বৃত্তি'), 'expense', null, true],
 ];

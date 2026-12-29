@@ -30,7 +30,8 @@ import {
   refundView,
   reminderView,
 } from '../data/finance-views';
-import { balanceOf, moneyAccountOf, nextDocument } from '../data/ledger';
+import { moneyAccountOf, nextDocument } from '../data/ledger';
+import { cannotTake } from '../data/ledger-access';
 import type { Dataset } from '../data/types';
 import { filtersOf } from '../filters';
 import { fieldsProblem, paginate, queryOf } from '../http';
@@ -378,14 +379,14 @@ export const financeDecisionHandlers = [
     permission: 'finance.collect',
     shape: { version: shape.version, submissionKey: shape.submissionKey },
     find: (data, _, { refundId }) => data.refunds.find((row) => row.id === refundId),
-    refusal: ({ data, row }): Refusal | null => {
+    refusal: ({ context, data, row }): Refusal | null => {
       if (row.status !== 'approved') return { fields: { status: 'state' } };
       const { method } = paymentBy(data, row.paymentId)!;
-      const held = balanceOf(data, moneyAccountOf(data, method).id);
       // A drawer cannot give out more notes than are in it.
-      return method === 'cash' && held < row.amountMinor
-        ? { fields: { amountMinor: 'not_enough_money' } }
-        : null;
+      if (method !== 'cash') return null;
+      const drawer = moneyAccountOf(data, method).id;
+      const bar = cannotTake(context.session, data, drawer, row.amountMinor);
+      return bar ? { fields: { amountMinor: bar } } : null;
     },
     versionOf: (row) => row.version,
     run: ({ context, data, row }) => {

@@ -76,12 +76,7 @@ export const workspaces: readonly WorkspaceDefinition[] = [
     areas: [],
   },
   { slug: 'finance', phase: '08', ready: true, areas: [] },
-  {
-    slug: 'inventory',
-    phase: '09',
-    ready: false,
-    areas: ['stock', 'purchasing', 'store'],
-  },
+  { slug: 'inventory', phase: '09', ready: true, areas: [] },
   {
     slug: 'hr',
     phase: '10',
@@ -119,6 +114,8 @@ export const workspaceOfRole: Record<RoleId, WorkspaceId> = {
   guardian: 'guardian',
   finance: 'finance',
   inventory: 'inventory',
+  procurement: 'inventory',
+  cashier: 'inventory',
   hr: 'hr',
   campus_services: 'campus',
   general_staff: 'campus',

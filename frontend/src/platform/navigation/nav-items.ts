@@ -43,15 +43,22 @@ import {
   MessageSquareText,
   Megaphone,
   NotebookPen,
+  Package,
+  PackageCheck,
+  PackageMinus,
   Palette,
   Plane,
   ReceiptText,
   Scale,
+  ScanBarcode,
   ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
   SlidersHorizontal,
   TrendingUp,
   Table2,
   Timer,
+  Truck,
   UserRoundCheck,
   Users,
   UsersRound,
@@ -146,6 +153,22 @@ export type NavKey =
   | 'finance_reconciliation'
   | 'finance_reports'
   | 'finance_approvals'
+  | 'finance_payables'
+  | 'store_sell'
+  | 'store_sales'
+  | 'stock_items'
+  | 'stock_movements'
+  | 'stock_issues'
+  | 'stock_adjustments'
+  | 'stock_reports'
+  | 'stock_setup'
+  | 'requisitions'
+  | 'quotations'
+  | 'purchase_orders'
+  | 'deliveries'
+  | 'supplier_invoices'
+  | 'suppliers'
+  | 'inventory_approvals'
   | 'finance_salaries'
   | 'hr_employees'
   | 'hr_duties'
@@ -184,6 +207,9 @@ export type NavGroupKey =
   | 'activity'
   | 'finance_fees'
   | 'finance_books'
+  | 'store'
+  | 'stock'
+  | 'purchasing'
   | 'hr_people'
   | 'hr_time'
   | 'hr_pay'
@@ -218,6 +244,7 @@ const office = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const controller = { slugs: ['examinations'] } as const;
 const heads = { slugs: ['admin', 'leadership'], anywhere: true } as const;
 const finance = { slugs: ['finance'] } as const;
+const inventory = { slugs: ['inventory'] } as const;
 const hr = { slugs: ['hr'] } as const;
 const ownWork = {
   slugs: ['admin', 'leadership', 'teacher', 'examinations', 'finance', 'inventory', 'hr', 'campus'],
@@ -655,6 +682,13 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     icon: BookOpen,
     rules: [
       {
+        key: 'finance_payables',
+        path: '/payables',
+        icon: Truck,
+        permission: 'finance.view',
+        ...finance,
+      },
+      {
         key: 'finance_entries',
         path: '/entries',
         icon: ArrowLeftRight,
@@ -681,6 +715,129 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         icon: BarChart3,
         permission: 'finance.view',
         ...finance,
+      },
+    ],
+  },
+  {
+    key: 'store',
+    icon: ShoppingCart,
+    rules: [
+      {
+        key: 'store_sell',
+        path: '/sell',
+        icon: ScanBarcode,
+        permission: 'store.sell',
+        ...inventory,
+      },
+      {
+        key: 'store_sales',
+        path: '/sales',
+        icon: ReceiptText,
+        permission: 'store.sell',
+        ...inventory,
+      },
+    ],
+  },
+  {
+    key: 'stock',
+    icon: Package,
+    rules: [
+      {
+        key: 'stock_items',
+        path: '/items',
+        icon: Package,
+        permission: 'inventory.view',
+        ...inventory,
+      },
+      {
+        key: 'stock_movements',
+        path: '/movements',
+        icon: History,
+        permission: 'inventory.view',
+        ...inventory,
+      },
+      {
+        key: 'stock_issues',
+        path: '/issues',
+        icon: PackageMinus,
+        permission: 'inventory.view',
+        ...inventory,
+      },
+      {
+        key: 'stock_adjustments',
+        path: '/adjustments',
+        icon: ClipboardCheck,
+        permission: 'inventory.view',
+        ...inventory,
+      },
+      {
+        key: 'stock_reports',
+        path: '/reports',
+        icon: BarChart3,
+        permission: 'inventory.view',
+        ...inventory,
+      },
+      {
+        key: 'stock_setup',
+        path: '/setup',
+        icon: SlidersHorizontal,
+        permission: 'inventory.view',
+        ...inventory,
+      },
+    ],
+  },
+  {
+    key: 'purchasing',
+    icon: ShoppingBag,
+    rules: [
+      {
+        key: 'requisitions',
+        path: '/requisitions',
+        icon: ClipboardList,
+        permission: 'procurement.view',
+        ...inventory,
+      },
+      {
+        key: 'quotations',
+        path: '/quotations',
+        icon: Scale,
+        permission: 'procurement.view',
+        ...inventory,
+      },
+      {
+        key: 'purchase_orders',
+        path: '/orders',
+        icon: FileCheck,
+        permission: 'procurement.view',
+        ...inventory,
+      },
+      {
+        key: 'deliveries',
+        path: '/deliveries',
+        icon: PackageCheck,
+        permission: 'procurement.view',
+        ...inventory,
+      },
+      {
+        key: 'supplier_invoices',
+        path: '/invoices',
+        icon: ReceiptText,
+        permission: 'procurement.view',
+        ...inventory,
+      },
+      {
+        key: 'suppliers',
+        path: '/suppliers',
+        icon: Truck,
+        permission: 'procurement.view',
+        ...inventory,
+      },
+      {
+        key: 'inventory_approvals',
+        path: '/purchasing',
+        icon: ShoppingBag,
+        permission: 'procurement.approve',
+        slugs: ['admin', 'leadership'],
       },
     ],
   },

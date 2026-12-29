@@ -528,7 +528,7 @@ function addSeptember(data: Dataset, person: (key: PersonKey) => string) {
   data.payrollRuns.push(run);
 
   const pay = (day: string, byId: string, reference: string, own: boolean) => {
-    const { id, number } = nextDocument(data, 'SPY', at(day));
+    const { id, number } = nextDocument(data, 'PYO', at(day));
     const payout: PayrollPayoutRow = {
       id,
       version: 1,
