@@ -261,7 +261,9 @@ Each is checked on its own. The name of a role never opens anything.
 
 - **Three people for one payroll.** Holding all three permissions is not enough: the API compares the persons, so whoever prepared a payroll neither approves it nor pays it out, and whoever approved it does not pay it out.
 - **Own record.** Nobody changes their own employment, schedule or salary, reviews their own line, decides about their own request or pays themselves.
-- **Salaries** are only in `/hr/employees/{employeeId}/salary`, `/payroll` and the own payslips. The directory, people, search, overview without `payroll.prepare`, notifications and audit records carry no amount. The accounts office gets net amounts, not how they came about.
+- **Salaries** are only in `/hr/employees/{employeeId}/salary`, `/payroll` and the own payslips. The directory, people, search, overview without `payroll.prepare`, notifications and audit records carry no amount. Under `/payroll`, the accounts office gets net amounts, not how they came about.
+- **The books and payroll.** `finance.view` alone does not open payroll. Without `payroll.prepare`, `payroll.approve` or `payroll.disburse`, every finance answer is worked out without payroll entries: entries, balances, statement, overview and CSV. Hiding only the lines would not be enough, because a payroll can be about one person and a total gives the rest away. The answer says `payrollIncluded: false`, and the page says it in words.
+- **With one of the three** the ledger is complete. Whoever keeps the books therefore sees what a payroll cost and what was withheld in one sum. For a payroll of one person, that is this person's.
 - **`staff.self`** means the person of the session. No address or field takes another person, and a payslip that is not published answers 404, the same as one that does not exist.
 - **Students and guardians** have none of these. A parent who also works here has them through the role as staff.
 - **The history** names whose record it was only for the full administrator and the principal.

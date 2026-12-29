@@ -240,7 +240,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'finance.reconcile',
     'finance.export',
     'staff.self',
-    // Pays what somebody else approved, and sees net amounts only.
+    // Pays what somebody else approved, and keeps the books that hold it.
     'payroll.disburse',
   ],
   inventory: ['notices.view', 'staff.self'],

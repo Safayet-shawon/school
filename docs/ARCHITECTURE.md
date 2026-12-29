@@ -269,6 +269,7 @@ Account (people) ── Employment details ── Schedules, by date
 - **Hours come only from pairs**: an arrival and its own departure. A missing punch gives the day the status `incomplete` and adds no minutes. Nothing is ever filled in. A correction adds its punches beside those of the device, marked as coming from a person.
 - **Nothing is saved twice.** Statuses, hours, leave balances and what is still to pay are worked out from the records at every request. An approved payroll is the one exception: it keeps a full copy of its lines, so that later changes never reach it.
 - **Payroll and ledger.** `src/mocks/data/payroll.ts` uses `postFromOutside` of Phase 08 and never touches a journal itself. It compares the content before it posts: the same source with other amounts is refused, not ignored.
+- **Who reads payroll in the books** is decided in one place, `booksFor` in `src/mocks/data/ledger-access.ts`. It takes payroll entries out before anything is counted, so no total can give them away. Every finance answer that counts the ledger starts from it. A backend does the same with a row policy on the journal, not with a filter in each query.
 - **`shared/staff`** and **`shared/my-work`** hold what several workspaces open: calendars, a payroll, a payslip, and the staff portal. The rest is in `sections/hr`, and the payout in `sections/finance`.
 - **The staff portal** is one folder, `[workspace]/my-work`, that answers in every workspace of staff. The API reads only from the session whose record it is; no address names a person.
 

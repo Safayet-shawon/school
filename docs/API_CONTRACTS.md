@@ -509,7 +509,9 @@ Settlement, beside it:  unpaid → partly_paid → paid
 | Payout             | `payroll:<settlementId>:payout`            | 2010 Salaries payable             | 1000 Cash or 1010 Bank                                            |
 | Reversal of either | `payroll:<runId or settlementId>:reversal` | The opposite of the entry         |                                                                   |
 
-The entry of an approval carries the last day of its month. The same ID with the same content gives back the first entry. The same ID with other content answers 409 and saves nothing. Handing the withheld amounts on to a fund is not part of this phase, so 2020 keeps its balance.
+The entry of an approval carries the last day of its month. The same ID with the same content gives back the first entry. The same ID with other content answers 409 and saves nothing. **Who reads it.** `/finance/accounts`, `/finance/journals`, `/finance/reports/statement`, the `ledger` of `/finance/overview` and the files `ledger` and `statement` leave payroll out for somebody without a payroll permission. What remains is balanced, because every payroll entry is. `payrollIncluded` says which of the two an answer is, and a file says it in its last line. Filters and search find nothing of payroll then, and reversing a payroll entry answers 404 like an unknown one. Whether an account holds enough money is always checked against the whole ledger.
+
+Handing the withheld amounts on to a fund is not part of this phase, so 2020 keeps its balance.
 
 ## Imports
 

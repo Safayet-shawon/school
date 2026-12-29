@@ -12,7 +12,9 @@
     "action": "Action",
     "open": "Open",
     "export": "Save as CSV",
-    "takaHint": "In taka, for example 1500 or 1500.50"
+    "takaHint": "In taka, for example 1500 or 1500.50",
+    "withoutPayroll": "Payroll is not included",
+    "withoutPayrollBody": "These entries and totals leave salaries out. Seeing them needs a payroll permission."
   },
   "simulation": {
     "title": "Simulation, no real money moves",

@@ -13113,6 +13113,8 @@ export interface components {
             balanceMinor: components["schemas"]["SignedMinor"];
         };
         LedgerAccountList: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             accounts: components["schemas"]["LedgerAccount"][];
             debitMinor: components["schemas"]["Minor"];
             creditMinor: components["schemas"]["Minor"];
@@ -13202,6 +13204,8 @@ export interface components {
             createdBy: components["schemas"]["LocalizedText"];
         };
         JournalPage: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             items: components["schemas"]["JournalEntry"][];
             pageInfo: components["schemas"]["PageInfo"];
         };
@@ -13298,6 +13302,8 @@ export interface components {
             netMinor: components["schemas"]["SignedMinor"];
         };
         IncomeStatement: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             /** Format: date */
             from: string;
             /** Format: date */
@@ -13358,6 +13364,8 @@ export interface components {
             expenseMinor: components["schemas"]["SignedMinor"] | null;
         };
         FinanceLedgerTotals: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             incomeMinor: components["schemas"]["SignedMinor"];
             expenseMinor: components["schemas"]["SignedMinor"];
             netMinor: components["schemas"]["SignedMinor"];

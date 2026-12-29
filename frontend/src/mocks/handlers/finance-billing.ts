@@ -38,6 +38,7 @@ import {
   studentView,
 } from '../data/finance-views';
 import type { FeeStructureRow } from '../data/finance-types';
+import { booksFor } from '../data/ledger-access';
 import { plain } from '../data/names';
 import type { Dataset } from '../data/types';
 import { filtersOf } from '../filters';
@@ -240,7 +241,8 @@ export const financeBillingHandlers = [
   reading('/finance/overview', 'finance.view', (context, request) => {
     const wrong = monthFilter(request);
     if (wrong) return wrong;
-    return overviewOf(deskOf(context.read()), queryOf(request));
+    const { data, payrollIncluded } = booksFor(context.session, context.read());
+    return overviewOf(deskOf(data), queryOf(request), payrollIncluded);
   }),
 
   reading('/finance/options', 'finance.view', (context) => {

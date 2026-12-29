@@ -191,6 +191,63 @@ test('addresses of the HR office open for nobody else', async ({ page, context }
   }
 });
 
+test('the books leave payroll out for somebody without a payroll permission', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180_000);
+  await setDemo(context, { account: 'usr_farhana' });
+  await openReady(page, '/en/admin');
+  type Role = { id: string; version: number; permissions: string[] };
+  const { body: roles } = await answerOf<Role[]>(page, '/access/roles');
+  const { version, permissions } = roles.find(({ id }) => id === 'finance')!;
+  const changed = await page.request.put('/api/v1/access/roles/finance', {
+    data: {
+      version,
+      permissions: permissions.filter((permission) => !permission.startsWith('payroll.')),
+      reason: 'The second person of the office does not pay salaries',
+    },
+  });
+  expect(changed.ok()).toBe(true);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const books = [
+    '/finance',
+    '/finance/ledger',
+    '/finance/ledger?tab=accounts',
+    '/finance/reports?tab=statement',
+  ];
+  await signInAs(context, 'usr_jahangir');
+  for (const [locale, note] of [
+    ['en', 'Payroll is not included'],
+    ['bn', 'বেতন ধরা হয়নি'],
+  ] as const) {
+    for (const path of books) {
+      await openReady(page, `/${locale}${path}`);
+      await expect(main(page).getByText(note), path).toBeVisible();
+      for (const width of [1440, 1024, 768, 390, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await horizontalOverflow(page), `${path} ${width}`).toBeLessThanOrEqual(0);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
+    }
+  }
+  await openReady(page, '/en/finance/ledger?source=payroll');
+  await expect(main(page).getByText(/PRL-|Salaries of/)).toHaveCount(0);
+  await booksBalance(page);
+
+  // The principal decides about payrolls, and reads the same books in full.
+  await signInAs(context, 'usr_mahbub');
+  const { body } = await answerOf<{ items: unknown[]; payrollIncluded: boolean }>(
+    page,
+    '/finance/journals?source=payroll',
+  );
+  expect(body.payrollIncluded).toBe(true);
+  expect(body.items.length).toBeGreaterThan(0);
+});
+
 const pages = [
   ['/hr', 'usr_anis'],
   ['/hr/employees', 'usr_anis'],

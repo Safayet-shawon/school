@@ -21,6 +21,7 @@ import {
   useStatement,
 } from '@/shared/finance/queries';
 import { monthsOfYear, periodOf, statementOf } from '@/shared/finance/query';
+import { PayrollNote } from '@/shared/finance/parts';
 import { useMoney, useMonthName } from '@/shared/finance/use-money';
 import { useNamed } from '@/shared/finance/use-scope-filters';
 import { useDates } from '@/shared/forms/use-dates';
@@ -294,6 +295,7 @@ function StatementBody({ data }: { data: IncomeStatement }) {
     );
   return (
     <>
+      <PayrollNote included={data.payrollIncluded} className="mb-4" />
       <div className="grid items-start gap-6 lg:grid-cols-2 print:grid-cols-2">
         <Rows
           caption={t('income')}

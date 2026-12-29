@@ -36,6 +36,18 @@ export function SimulationNote({ className }: { className?: string }) {
   );
 }
 
+/** Stands wherever books are shown to somebody who may not see what salaries cost. */
+export function PayrollNote({ included, className }: { included: boolean; className?: string }) {
+  const t = useTranslations('Finance.common');
+  if (included) return null;
+  return (
+    <div role="note" className={cn('rounded-control bg-canvas px-4 py-3 text-label', className)}>
+      <p className="font-semibold">{t('withoutPayroll')}</p>
+      <p className="text-ink-secondary">{t('withoutPayrollBody')}</p>
+    </div>
+  );
+}
+
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link

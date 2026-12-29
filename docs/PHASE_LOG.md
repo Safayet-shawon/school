@@ -56,7 +56,7 @@ All of it is added beside what was there.
 
 ### Test results
 
-Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
+Of the first delivery, `e736620`. Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
 
 | Check                                    | Result                                                                                         |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -69,16 +69,48 @@ Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
 | Accessibility and width of the new pages | 27 pages, both languages, 1440, 1024, 768, 390 and 360px: no axe violation, no sideways scroll |
 | Firefox and WebKit                       | Not run here. They run in CI                                                                   |
 
-**The full browser run was not green.** Three finance tests of Phase 08 waited more than 15 seconds for the page after a payment had started, all at the same moment, with the processor at 100%. The code of that page is unchanged. Without other load the whole finance file passed, 10 of 10, on the same build. The cause was not proven beyond that.
+**The full browser run was not green.** Three finance tests of Phase 08 waited more than 15 seconds for the page after a payment had started, all at the same moment, with the processor at 100%. The code of that page is unchanged. Without other load the whole finance file passed, 10 of 10, on the same build. The cause was found later, see the corrections below.
 
 **One older test was changed.** `dashboard.spec.ts` expected the introduction "This workspace opens in Phase 10" at `/hr`. That page is what this phase replaces, so the test now expects the first page of HR. No test was removed or skipped.
+
+### Corrections after the independent review
+
+**Payroll could be read through the ledger.** With `finance.view` alone, `/finance/journals?source=payroll` showed the entries of a payroll. For a payroll of one person, those are that person's cost, net pay and deductions. The same amounts could be worked out from balances, the income statement, the overview and two CSV files.
+
+- `booksFor` now takes payroll out of the books for everybody without `payroll.prepare`, `payroll.approve` or `payroll.disburse`, before anything is counted. See [Permissions](PERMISSIONS.md#staff-and-payroll).
+- Totals for people with one of these permissions, the entries themselves and the payout did not change.
+- `hr-ledger-privacy.test.ts` reads every finance list, report and file as a person without the permission, before and after a payroll of one person is approved, paid and reversed. The answers have to be the same, letter by letter. With the correction switched off, 5 of its 12 tests fail. A browser test checks the four pages in both languages.
+- `payrollIncluded` is new in four answers of `contracts/openapi.yaml`. The finance pages for the ledger, the reports and the overview show a note.
+
+**The three failed browser tests** of the first run were reproduced by keeping three processor cores busy. The payment is accepted at once. The next page then waits in the line of the one server process, behind pages that the menu fetches ahead. A profile showed that most of that time goes into Next.js loading the code of pages from disk when they are opened for the first time. The next page took this long in three rounds, each with a new server and three browsers:
+
+| Under full load           | Round 1 | Round 2 | Round 3 |
+| ------------------------- | ------- | ------- | ------- |
+| Before Phase 10 (13510fb) | 8.6 s   | 6.4 s   | 6.9 s   |
+| Phase 10                  | 15.0 s  | 7.8 s   | 7.9 s   |
+
+So the wait is older than this phase, and this phase makes it about a second longer, with more demo records and more code to load. The limit of the test is 15 seconds. The first round was the first start after a build. No limit and no expectation was changed.
+
+**All checks were run again** with the correction, on the same computer.
+
+| Check                                                | Result                                                |
+| ---------------------------------------------------- | ----------------------------------------------------- |
+| Frozen install, generated types, types, lint, format | Pass                                                  |
+| Unit and contract tests                              | 1,603 of 1,603 pass, in two halves, one of them twice |
+| Live build and `test:live`                           | Pass. No demo data in 338 browser files               |
+| Browser tests, desktop and phone                     | 669 of 670 in the full run. All finance tests passed  |
+| Firefox and WebKit                                   | Not run here. They run in CI                          |
+
+- **Unit tests.** In the first run of one half, two tests went over their 15 seconds while the tests of another phase ran on the same computer. That half was run again alone, and all 799 passed.
+- **The one failed browser test** is `portal.spec.ts:70`, from Phase 07. The browser gave up loading a page (`ERR_ABORTED`). The test changes the person while the page of the person before is still open. The shell then draws that page again on purpose, and the picture of the failure shows that page without access. This most likely cancelled the load. Repeated ten times, it passed ten times. Neither the test nor the shell was changed in this phase.
 
 ### Known limitations
 
 - **The simulated API is not security.** It shows the rules. The backend has to enforce them again.
 - **Handing withheld amounts on** to a fund or an office is not included. Account 2020 keeps its balance.
 - **No tax, overtime, bonus rules or bank file.** An addition by hand covers a single month.
-- **A payroll for one person** shows its total in the ledger, where everybody with `finance.view` can read it. Larger payrolls show sums only.
+- **Whoever keeps the books and pays salaries** sees the cost and the withheld sum of each payroll. For a payroll of one person, that is this person's.
+- **Money checks use the whole ledger.** Somebody with `finance.account` and no payroll permission can be told that an account holds too little, although the balance they see is higher. By trying payments they could estimate what payroll took. Every payment that goes through is recorded.
 - **Half days** of leave, breaks inside a duty, and two duties on one day are not modelled.
 - **Ending an employment** does not close the account. The school office does that under People.
 - **Entries of a payroll** are reversed from the payroll, not from the ledger page.
@@ -159,22 +191,7 @@ Every amount, account and rule is a sample.
 
 ### Test results
 
-Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
-
-| Check                                    | Result                                                                                         |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Install with a frozen lockfile           | Pass                                                                                           |
-| Contract and generated types agree       | Pass                                                                                           |
-| Type check, lint, formatting             | Pass                                                                                           |
-| Unit and contract tests                  | 1,591 of 1,591 pass                                                                            |
-| Production build, and `test:live`        | Pass. No demo data in 337 browser files                                                        |
-| Browser tests, desktop and phone         | 666 of 669 in the full run. The other 3 passed when repeated, see below                        |
-| Accessibility and width of the new pages | 27 pages, both languages, 1440, 1024, 768, 390 and 360px: no axe violation, no sideways scroll |
-| Firefox and WebKit                       | Not run here. They run in CI                                                                   |
-
-**The full browser run was not green.** Three finance tests of Phase 08 waited more than 15 seconds for the page after a payment had started, all at the same moment, with the processor at 100%. The code of that page is unchanged. Without other load the whole finance file passed, 10 of 10, on the same build. The cause was not proven beyond that.
-
-**One older test was changed.** `dashboard.spec.ts` expected the introduction "This workspace opens in Phase 10" at `/hr`. That page is what this phase replaces, so the test now expects the first page of HR. No test was removed or skipped.
+@@RESULTS@@
 
 ### Known limitations
 

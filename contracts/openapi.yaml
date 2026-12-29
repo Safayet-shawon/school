@@ -20677,7 +20677,11 @@ components:
         - accounts
         - debitMinor
         - creditMinor
+        - payrollIncluded
       properties:
+        payrollIncluded:
+          type: boolean
+          description: False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included.
         accounts:
           type: array
           items:
@@ -20936,7 +20940,11 @@ components:
       required:
         - items
         - pageInfo
+        - payrollIncluded
       properties:
+        payrollIncluded:
+          type: boolean
+          description: False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included.
         items:
           type: array
           items:
@@ -21247,7 +21255,11 @@ components:
         - expenseMinor
         - netMinor
         - months
+        - payrollIncluded
       properties:
+        payrollIncluded:
+          type: boolean
+          description: False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included.
         from:
           type: string
           format: date
@@ -21417,7 +21429,11 @@ components:
         - incomeMinor
         - expenseMinor
         - netMinor
+        - payrollIncluded
       properties:
+        payrollIncluded:
+          type: boolean
+          description: False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included.
         incomeMinor:
           $ref: '#/components/schemas/SignedMinor'
         expenseMinor:
