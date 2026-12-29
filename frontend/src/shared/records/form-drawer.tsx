@@ -134,6 +134,7 @@ export function ProblemAlert({
   // A refusal of the whole step names no field of the form, so its reason stands here.
   const why = Object.values(problem.fields)
     .flatMap((code) => [
+      `Inventory.errors.${code}`,
       `Discipline.errors.${code}`,
       `Examinations.errors.${code}`,
       `Finance.errors.${code}`,

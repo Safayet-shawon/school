@@ -39,9 +39,21 @@
     "reversed": "Reversed",
     "paid": "Paid out"
   },
-  "method": { "cash": "Cash", "bkash": "bKash", "nagad": "Nagad", "bank": "Bank payment" },
-  "channel": { "desk": "At the desk", "online": "Online" },
-  "schedule": { "monthly": "Every month", "term": "Every term", "once": "Once" },
+  "method": {
+    "cash": "Cash",
+    "bkash": "bKash",
+    "nagad": "Nagad",
+    "bank": "Bank payment"
+  },
+  "channel": {
+    "desk": "At the desk",
+    "online": "Online"
+  },
+  "schedule": {
+    "monthly": "Every month",
+    "term": "Every term",
+    "once": "Once"
+  },
   "adjustment": {
     "discount": "Discount",
     "scholarship": "Scholarship",
@@ -470,7 +482,11 @@
     "about": "What the school charges for and how much each class pays.",
     "structures": "Fee structures",
     "categories": "Kinds of fees",
-    "status": { "draft": "Draft", "active": "Active", "archived": "Archived" },
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
     "kind": {
       "admission": "Admission",
       "tuition": "Tuition",
@@ -567,7 +583,15 @@
       "manual": "Written by hand",
       "reversal": "Reversal",
       "supplier_payment": "Supplier payment",
-      "payroll": "Salaries"
+      "payroll": "Salaries",
+      "supplier_invoice": "Supplier invoice",
+      "supplier_adjustment": "Correction of a supplier balance",
+      "purchase_return": "Goods sent back",
+      "stock_opening": "Stock at the start",
+      "stock_issue": "Goods handed out",
+      "stock_adjustment": "Stock correction",
+      "store_sale": "Shop sale",
+      "store_return": "Shop return"
     },
     "debit": "Debit",
     "credit": "Credit",

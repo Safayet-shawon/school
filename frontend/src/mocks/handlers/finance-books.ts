@@ -409,6 +409,14 @@ const sources = [
   'reversal',
   'supplier_payment',
   'payroll',
+  'supplier_invoice',
+  'supplier_adjustment',
+  'purchase_return',
+  'stock_opening',
+  'stock_issue',
+  'stock_adjustment',
+  'store_sale',
+  'store_return',
 ];
 
 const reportOf = <T extends object>(

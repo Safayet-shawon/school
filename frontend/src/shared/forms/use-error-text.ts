@@ -6,6 +6,8 @@ import { useFormat } from '@/i18n/use-format';
 
 /** Where a page may keep the words for a problem, the closest first. */
 const places = [
+  // Only the pages about goods load these words, and there they come first.
+  'Inventory.errors',
   'Planning.errors',
   'Apply.errors',
   'Admin.errors',

@@ -19,6 +19,8 @@ import planningBn from '@messages/academic-planning/bn.json';
 import planningEn from '@messages/academic-planning/en.json';
 import financeBn from '@messages/finance/bn.json';
 import financeEn from '@messages/finance/en.json';
+import inventoryBn from '@messages/inventory/bn.json';
+import inventoryEn from '@messages/inventory/en.json';
 import teachingBn from '@messages/teaching/bn.json';
 import teachingEn from '@messages/teaching/en.json';
 
@@ -82,6 +84,7 @@ describe('agreed scope', () => {
       planningEn,
       teachingEn,
       financeEn,
+      inventoryEn,
       records,
     ]);
     expect(everything).not.toMatch(
@@ -94,6 +97,7 @@ describe('agreed scope', () => {
       planningBn,
       teachingBn,
       financeBn,
+      inventoryBn,
       records,
     ]);
     expect(bangla).not.toMatch(/পরিবহন|গ্রন্থাগার|লাইব্রেরি|ছাড়পত্র|সনদ|প্রশংসাপত্র/);
@@ -137,6 +141,7 @@ describe('languages', () => {
     ['admission and student records', recordsEn, recordsBn],
     ['academic planning', planningEn, planningBn],
     ['teaching', teachingEn, teachingBn],
+    ['stock, purchases and the shop', inventoryEn, inventoryBn],
   ])('%s', (_, english, translated) => {
     const bangla = new Map(flatten(translated));
 

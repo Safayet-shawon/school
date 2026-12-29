@@ -45,8 +45,15 @@
     "nagad": "নগদ (মোবাইল)",
     "bank": "ব্যাংক পেমেন্ট"
   },
-  "channel": { "desk": "অফিসে", "online": "অনলাইনে" },
-  "schedule": { "monthly": "প্রতি মাসে", "term": "প্রতি টার্মে", "once": "একবার" },
+  "channel": {
+    "desk": "অফিসে",
+    "online": "অনলাইনে"
+  },
+  "schedule": {
+    "monthly": "প্রতি মাসে",
+    "term": "প্রতি টার্মে",
+    "once": "একবার"
+  },
   "adjustment": {
     "discount": "ছাড়",
     "scholarship": "বৃত্তি",
@@ -475,7 +482,11 @@
     "about": "স্কুল কিসের জন্য ফি নেয় এবং কোন শ্রেণি কত দেয়।",
     "structures": "ফি কাঠামো",
     "categories": "ফির ধরন",
-    "status": { "draft": "খসড়া", "active": "চালু", "archived": "সংরক্ষিত" },
+    "status": {
+      "draft": "খসড়া",
+      "active": "চালু",
+      "archived": "সংরক্ষিত"
+    },
     "kind": {
       "admission": "ভর্তি",
       "tuition": "বেতন",
@@ -572,7 +583,15 @@
       "manual": "হাতে লেখা",
       "reversal": "উল্টো ভুক্তি",
       "supplier_payment": "সরবরাহকারীর পাওনা",
-      "payroll": "বেতন-ভাতা"
+      "payroll": "বেতন-ভাতা",
+      "supplier_invoice": "সরবরাহকারীর ইনভয়েস",
+      "supplier_adjustment": "সরবরাহকারীর পাওনা সংশোধন",
+      "purchase_return": "পণ্য ফেরত পাঠানো",
+      "stock_opening": "প্রারম্ভিক মজুত",
+      "stock_issue": "পণ্য বিতরণ",
+      "stock_adjustment": "মজুত সংশোধন",
+      "store_sale": "দোকানের বিক্রি",
+      "store_return": "দোকানে ফেরত"
     },
     "debit": "ডেবিট",
     "credit": "ক্রেডিট",
