@@ -254,7 +254,7 @@ function Invoice({ row }: { row: SupplierInvoice }) {
   );
 }
 
-/** What was ordered, what arrived and what is asked for, on one line. */
+/** What was ordered, what arrived and what is asked for, on one line. Closer together until there is room. */
 function Match({ row }: { row: SupplierInvoice }) {
   const t = useTranslations('Inventory.invoices');
   const format = useFormat();
@@ -338,7 +338,7 @@ function Match({ row }: { row: SupplierInvoice }) {
       <CardHeader title={t('match')} description={t('matchBody')} />
       <DataTable
         caption={t('match')}
-        columns={columns}
+        columns={columns.map((column) => ({ ...column, className: 'md:px-1 lg:px-2 xl:px-4' }))}
         rows={row.lines}
         getKey={(line) => line.id}
       />
