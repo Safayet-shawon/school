@@ -72,7 +72,20 @@ The payroll door, its account and its rules are as Phase 08 left them.
 
 ### Test results
 
-@@P9@@
+Run on Windows with installed Chrome, on port 3109, after the last change of the code.
+
+| Check                                | Result                                             |
+| ------------------------------------ | -------------------------------------------------- |
+| Install with the frozen lockfile     | passes                                             |
+| `api:types`                          | no difference to the committed file                |
+| Types, lint, formatting              | clean                                              |
+| Unit and integration tests           | 1547 of 1547 pass, 63 files                        |
+| Browser tests in Chrome, old and new | 726 of 726 pass                                    |
+| Production build, demo and live      | both pass                                          |
+| `test:live`                          | 359 browser files, no demo data and no mock routes |
+| Firefox and WebKit                   | not run here. They run in CI                       |
+
+The first complete browser run passed 722 of 726. Three failures were a mistake of this phase: the words of the stores reached every page and replaced other messages. They now stay on their own pages, and a unit test watches it. The fourth was a page load that the browser cancelled in `portal.spec.ts`. It passed three times alone and in the second complete run, and its cause was not found.
 
 ### Known limitations
 

@@ -196,6 +196,12 @@ describe('the forms', () => {
   });
 });
 
+describe('the words of the stores', () => {
+  it('stay out of every other page, where they would replace the words for a problem', () => {
+    expect(readFileSync('src/app/[locale]/layout.tsx', 'utf8')).toContain('Inventory: undefined');
+  });
+});
+
 describe('the way into the ledger', () => {
   const read = (path: string) => readFileSync(path, 'utf8');
 
