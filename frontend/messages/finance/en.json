@@ -12,7 +12,9 @@
     "action": "Action",
     "open": "Open",
     "export": "Save as CSV",
-    "takaHint": "In taka, for example 1500 or 1500.50"
+    "takaHint": "In taka, for example 1500 or 1500.50",
+    "withoutPayroll": "Payroll is not included",
+    "withoutPayrollBody": "These entries and totals leave salaries out. Seeing them needs a payroll permission, and so does paying out of an account that salaries were paid from."
   },
   "simulation": {
     "title": "Simulation, no real money moves",
@@ -762,6 +764,7 @@
     "not_confirmed": "Only a confirmed payment can be refunded",
     "above_refundable": "This is more than what can still be paid back",
     "not_enough_money": "There is not enough money in this account",
+    "balance_hidden": "You cannot see everything that is in this account, so somebody who can has to record this payment",
     "nothing_due": "Nothing is due for this student any more",
     "reminded_today": "A reminder was already made today",
     "nothing_queued": "No reminders are waiting",

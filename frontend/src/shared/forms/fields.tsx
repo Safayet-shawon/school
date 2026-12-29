@@ -154,9 +154,11 @@ export function DateField({
   name,
   label,
   hint,
+  required = true,
   className,
   ...props
 }: Common & Omit<ComponentProps<'input'>, 'name' | 'type'>) {
+  const common = useTranslations('Common');
   const format = useFormat();
   const { register, watch, error } = useControl(name);
   const value = watch(name) as string;
@@ -170,7 +172,8 @@ export function DateField({
           : hint
       }
       error={error}
-      required
+      required={required}
+      optionalText={required ? undefined : common('optional')}
       className={className}
     >
       <DateInput {...props} {...register(name)} />

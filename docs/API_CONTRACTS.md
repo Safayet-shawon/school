@@ -162,6 +162,29 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 | `/store/sales`, `/{saleId}`, `…/payment`, `…/cancellation`, `…/returns`                          | Sales, the simulated answer of a payment service, goods brought back |
 | `/store/returns`, `/{returnId}/decision`                                                         | Decisions about refunds of the shop                                  |
 
+### Staff, payroll and the staff portal
+
+| Path                                                                                     | Purpose                                                    |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `GET /hr/overview`                                                                       | Today, exceptions and what waits                           |
+| `/hr/employees`, `/{employeeId}`, `…/schedules`                                          | Directory, employment details, schedules by date           |
+| `GET /hr/employees/{employeeId}/attendance`                                              | One month of one person, day by day                        |
+| `/hr/employees/{employeeId}/salary`                                                      | Salary and its history. In no other answer about a person  |
+| `/hr/tasks`, `/{taskId}/status`                                                          | Duties and tasks                                           |
+| `GET /hr/attendance/daily`, `/monthly`                                                   | Reports                                                    |
+| `/hr/attendance/corrections`, `/{correctionId}/decision`                                 | Corrections, with the day before and after                 |
+| `/hr/attendance/events`, `/{eventId}/decision`                                           | Inbox of simulated device events                           |
+| `/hr/leave/requests`, `/{leaveId}/decision`, `/hr/leave/types`                           | Leave of staff                                             |
+| `/hr/policy`, `/hr/pay-components`                                                       | Rules for attendance and pay, and what a salary is made of |
+| `POST /hr/exports`                                                                       | CSV. Each list needs the permission of its own page        |
+| `GET /payroll/candidates`, `/payroll/runs`, `/{runId}`                                   | Who can be paid for a month, and payrolls                  |
+| `/payroll/runs/{runId}/lines/{employeeId}`, `…/refresh`                                  | Review one person, work everything out again               |
+| `/payroll/runs/{runId}/submission`, `…/decision`, `…/publication`                        | The steps                                                  |
+| `/payroll/runs/{runId}/cancellation`, `…/reversal`                                       | Drop a draft, take an approval back                        |
+| `GET /payroll/runs/{runId}/payslips/{employeeId}`                                        | A payslip, for those who prepare or approve                |
+| `/payroll/payables`, `/{runId}`, `…/settlements`, `/payroll/settlements/{id}/reversal`   | What the accounts office pays. Net amounts only            |
+| `/me/staff`, `…/attendance`, `…/corrections`, `…/leave`, `…/tasks`, `…/payslips/{runId}` | The person who asks, and nobody else                       |
+
 ### Student and guardian portals
 
 | Path                                                                                           | Purpose                                              |
@@ -511,6 +534,75 @@ The reports work the figures out from the papers and show the ledger beside them
 - Unique keys: source and ID in the ledger; supplier with invoice number; supplier with delivery note; person with `submissionKey`.
 - An end for pending sales, and an answer of a payment service that is checked with the service itself.
 - Bank details of suppliers encrypted, with a record of who read them.
+
+## Staff and payroll: the rules
+
+All figures below are **example rules of the demonstration**, kept in `/hr/policy` with a first day and a reason. They are not labour law.
+
+**A day**
+
+| Status         | When                                                                        |
+| -------------- | --------------------------------------------------------------------------- |
+| `off`          | No duty: weekend, holiday, or no schedule for that weekday                  |
+| `scheduled`    | The duty is not over, and nobody has come yet                               |
+| `working`      | An arrival without its departure, and the duty is not over                  |
+| `present`      | Every arrival has its departure                                             |
+| `late`         | The same, but arrived after the minutes that are allowed (10)               |
+| `incomplete`   | The duty is over and an arrival or a departure is missing                   |
+| `absent`       | The duty is over and nothing arrived                                        |
+| `on_leave`     | Approved leave                                                              |
+| `not_recorded` | Before the school began to record attendance. Counts for and against nobody |
+
+Hours are the sum of complete pairs. A device that sends no direction gets one from the order of the day, and the day says so. Early departure is measured but never leads to a deduction.
+
+**An event** is kept whatever becomes of it: `accepted`, `duplicate` (same ID, same content), `conflicting` (same ID, other content), `unknown_employee`, `unknown_device`, `wrong_school`, `invalid_time`, `clock_difference` (more than 10 minutes, waits for a person) or `dismissed`. Only `accepted` ones count, sorted by their own time, so an event that arrives late still finds its place. Accepting a held event never changes its time.
+
+**Corrections and leave**
+
+- A request shows the day before and after. If the day changed meanwhile, the decision answers 409 and it is asked for again.
+- **Nobody decides about themselves**, nor about a request they made for somebody else. The person is compared, not the role.
+- Leave counts days with duty only. It may not overlap a waiting or approved request, belongs to one calendar year, and cannot exceed what is left, waiting requests included.
+- An approved leave turns its duty days into `on_leave` at once. A half-worked day is not split.
+
+**Salary.** Base, allowances and withheld amounts, valid from a month. A new one never changes an old one. Nobody sets their own.
+
+```
+gross      = base + allowances + additions
+not earned = applied attendance deductions + deductions by hand
+withheld   = deductions of the salary, such as a provident fund
+net        = gross − not earned − withheld
+```
+
+One day is `base ÷ 30`, rounded to the nearest poisha. Attendance only **suggests** a deduction: it shows the days, the base and the divisor, and takes nothing until HR has applied it. Leaving it out needs a reason. An undecided one stops the payroll from being submitted, and so does a net amount below zero.
+
+**A payroll**
+
+```
+draft ⇄ submitted → approved → published          draft, returned → cancelled
+          └→ returned → submitted                  approved, published → reversed
+Settlement, beside it:  unpaid → partly_paid → paid
+```
+
+- One person is in one live payroll of a month. Only months that are over can be paid.
+- A draft says `outdated` when attendance, leave, a salary or the rules changed. It has to be worked out again before it goes on.
+- Whoever prepared, reviewed or submitted it does not approve it. Neither does anybody who got an adjustment in it, or was spared a deduction. Neither those who prepared it nor whoever approved it pay it out, and whoever approved it does not reverse it.
+- **Approval keeps a copy** with a revision number. Nothing changes it later. It says that money is owed, never that it was paid.
+- A payslip appears for its person with `published`. It shows the reason of every deduction.
+- A payout names people and amounts, up to what is left for each and what the account holds. Nobody pays themselves. It can be reversed by somebody else, and a payroll can be reversed once no payout stands.
+
+**In the ledger**, always through `postFromOutside` with the source `payroll`:
+
+| Event              | Source ID                                  | Debit                             | Credit                                                            |
+| ------------------ | ------------------------------------------ | --------------------------------- | ----------------------------------------------------------------- |
+| Approval           | `payroll:<runId>:accrual`                  | 5300 Salaries: gross − not earned | 2010 Salaries payable: net, 2020 Withheld from salaries: withheld |
+| Payout             | `payroll:<settlementId>:payout`            | 2010 Salaries payable             | 1000 Cash or 1010 Bank                                            |
+| Reversal of either | `payroll:<runId or settlementId>:reversal` | The opposite of the entry         |                                                                   |
+
+The entry of an approval carries the last day of its month. The same ID with the same content gives back the first entry. The same ID with other content answers 409 and saves nothing. **Who reads it.** `/finance/accounts`, `/finance/journals`, `/finance/reports/statement`, the `ledger` of `/finance/overview` and the files `ledger` and `statement` leave payroll out for somebody without a payroll permission. What remains is balanced, because every payroll entry is. `payrollIncluded` says which of the two an answer is, and a file says it in its last line. Filters and search find nothing of payroll then, and reversing a payroll entry answers 404 like an unknown one. Whether an account holds enough money is always checked against the whole ledger.
+
+**Paying out of an account that is not seen in full.** Somebody without a payroll permission sees too much money in an account that salaries were paid from. A refusal for lack of money would tell them how much too much. So every request of theirs that takes money out of such an account answers 409 with `balance_hidden`, whatever the amount is, and saves nothing: an expense, a journal, turning an entry round, a cash refund, a supplier payment, and a refund of the shop. Accounts without payroll entries, and money that comes in, are not affected. For everybody else the check is the one from before, `not_enough_money`.
+
+Handing the withheld amounts on to a fund is not part of this phase, so 2020 keeps its balance.
 
 ## Imports
 

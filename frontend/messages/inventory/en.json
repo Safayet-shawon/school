@@ -948,6 +948,7 @@
     "same_place": "Choose another store",
     "not_enough_stock": "There is not that much available",
     "not_enough_money": "There is not that much money in this account",
+    "balance_hidden": "You cannot see everything that is in this account, so somebody who can has to record this payment",
     "moved": "The stock changed while you counted. Start this count again.",
     "cost_needed": "Nobody knows the cost yet. Write the cost of one.",
     "above_ordered": "This is more than is still to come",

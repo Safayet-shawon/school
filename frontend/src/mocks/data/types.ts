@@ -82,6 +82,7 @@ import type { GuardianRequest } from '@/api/types';
 import type { ExaminationData } from './exam-types';
 import type { FinanceData } from './finance-types';
 import type { InventoryData } from './inventory-types';
+import type { StaffData } from './staff-types';
 import type { SectionFacts } from '@/platform/access/scopes';
 import type { RoleOverrides } from '../access';
 
@@ -686,6 +687,7 @@ export interface Dataset
     ExaminationData,
     FinanceData,
     InventoryData,
+    StaffData,
     PortalData {
   version: number;
   institution: string;

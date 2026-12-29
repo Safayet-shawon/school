@@ -21,7 +21,7 @@ import { useCan } from '@/platform/workspace-context';
 import { useChange } from '@/shared/academic-planning/queries';
 import { useSubmissionKey } from '@/shared/discipline/queries';
 import { MoneyField } from '@/shared/finance/money-field';
-import { MoneyStep } from '@/shared/finance/parts';
+import { MoneyStep, PayrollNote } from '@/shared/finance/parts';
 import { useFinanceOptions, useJournals, useLedgerAccounts } from '@/shared/finance/queries';
 import { journalKeys, journalQueryOf } from '@/shared/finance/query';
 import { useMoney } from '@/shared/finance/use-money';
@@ -115,7 +115,9 @@ function Journal() {
             key: 'source',
             label: t('source'),
             all: t('allSources'),
-            options: sources.map((value) => ({ value, label: t(`sources.${value}`) })),
+            options: sources
+              .filter((value) => value !== 'payroll' || query.data?.payrollIncluded !== false)
+              .map((value) => ({ value, label: t(`sources.${value}`) })),
           },
           { key: 'from', label: words('common.from'), kind: 'day', later: true },
           { key: 'to', label: words('common.to'), kind: 'day', later: true },
@@ -130,26 +132,29 @@ function Journal() {
         ) : null}
       </ListToolbar>
       <QueryView query={query} loading={<SkeletonRows rows={6} label={common('loading')} />}>
-        {(data) =>
-          data.items.length === 0 ? (
-            <EmptyList
-              filtered={list.filtered}
-              onClear={list.clear}
-              icon={BookOpenCheck}
-              title={t('none')}
-              description={t('noneBody')}
-            />
-          ) : (
-            <div aria-busy={query.isPlaceholderData} className="aria-busy:opacity-60">
-              <ul className="divide-y divide-line">
-                {data.items.map((entry) => (
-                  <Posting key={entry.id} entry={entry} />
-                ))}
-              </ul>
-              <ListPagination pageInfo={data.pageInfo} onPageChange={list.setPage} />
-            </div>
-          )
-        }
+        {(data) => (
+          <>
+            <PayrollNote included={data.payrollIncluded} className="mx-4 mb-4 md:mx-6" />
+            {data.items.length === 0 ? (
+              <EmptyList
+                filtered={list.filtered}
+                onClear={list.clear}
+                icon={BookOpenCheck}
+                title={t('none')}
+                description={t('noneBody')}
+              />
+            ) : (
+              <div aria-busy={query.isPlaceholderData} className="aria-busy:opacity-60">
+                <ul className="divide-y divide-line">
+                  {data.items.map((entry) => (
+                    <Posting key={entry.id} entry={entry} />
+                  ))}
+                </ul>
+                <ListPagination pageInfo={data.pageInfo} onPageChange={list.setPage} />
+              </div>
+            )}
+          </>
+        )}
       </QueryView>
     </Card>
   );
@@ -449,6 +454,7 @@ function Accounts() {
       <QueryView query={query} loading={<SkeletonRows rows={8} label={common('loading')} />}>
         {(data) => (
           <>
+            <PayrollNote included={data.payrollIncluded} className="mx-4 my-4 md:mx-6" />
             <TotalsLine
               items={[
                 [t('debit'), money(data.debitMinor)],

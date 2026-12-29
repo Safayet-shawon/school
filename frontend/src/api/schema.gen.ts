@@ -8164,6 +8164,1011 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/hr/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What HR has to look at today */
+        get: operations["getHrOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/employees": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Everybody who works at the school. Never a salary. */
+        get: operations["listEmployees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/employees/{employeeId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        /** The employment record of one person */
+        get: operations["getEmployee"];
+        /** Change employment details. Title and department are those of the existing account. */
+        put: operations["updateEmployee"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/employees/{employeeId}/schedules": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new duty schedule from a day on. Earlier days keep the one they had. */
+        post: operations["setStaffSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/employees/{employeeId}/attendance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        /** One month of one person */
+        get: operations["getEmployeeAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/employees/{employeeId}/salary": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        /** The salary of one person with its history */
+        get: operations["getEmployeeSalary"];
+        put?: never;
+        /** A new salary from a month on. Never the own one. */
+        post: operations["setEmployeeSalary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/tasks": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Duties and tasks */
+        get: operations["listStaffTasks"];
+        put?: never;
+        /** Give somebody a duty or a task */
+        post: operations["assignStaffTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/tasks/{taskId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel or move a task */
+        post: operations["moveStaffTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/attendance/daily": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Everybody on one day */
+        get: operations["getStaffDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/attendance/monthly": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Everybody over one month */
+        get: operations["getStaffMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/attendance/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests to put a punch right */
+        get: operations["listStaffCorrections"];
+        put?: never;
+        /** Ask for a correction for somebody who cannot do it. Somebody else decides. */
+        post: operations["requestCorrectionFor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/attendance/corrections/{correctionId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked or whom it is about. */
+        post: operations["decideStaffCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/attendance/events": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The inbox of simulated device events */
+        get: operations["listDeviceEvents"];
+        put?: never;
+        /** Hand over one synthetic event. The answer says what became of it. */
+        post: operations["simulateDeviceEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/attendance/events/{eventId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or dismiss an event held for its clock. The time is never adjusted. */
+        post: operations["decideDeviceEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/leave/requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Leave requests of staff */
+        get: operations["listStaffLeave"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/leave/requests/{leaveId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                leaveId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never the own request. */
+        post: operations["decideStaffLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/leave/types": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Kinds of leave this school gives */
+        get: operations["listLeaveTypes"];
+        put?: never;
+        /** Add a kind of leave */
+        post: operations["addLeaveType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/leave/types/{typeId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or archive a kind of leave */
+        put: operations["updateLeaveType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/policy": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules for attendance and deductions */
+        get: operations["getStaffPolicy"];
+        put?: never;
+        /** New rules from a day on. Days before it keep theirs. */
+        post: operations["setStaffPolicy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/pay-components": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Allowances and deductions a salary can have */
+        get: operations["listPayComponents"];
+        put?: never;
+        /** Add an allowance or a deduction */
+        post: operations["addPayComponent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/pay-components/{componentId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename or archive it */
+        put: operations["updatePayComponent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hr/exports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A list as a file. Each list needs the permission of its own page. */
+        post: operations["exportHrReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Payrolls */
+        get: operations["listPayrollRuns"];
+        put?: never;
+        /** Work out the pay of a finished month. One person is in one payroll of a month. */
+        post: operations["startPayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/candidates": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can be paid for a month, and why somebody cannot */
+        get: operations["listPayrollCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        /** One payroll with every line */
+        get: operations["getPayrollRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Work it out again from attendance, leave and salaries */
+        post: operations["refreshPayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/lines/{employeeId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Decide about deductions and add adjustments. Never on the own line. */
+        put: operations["reviewPayrollLine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/submission": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand it over for approval */
+        post: operations["submitPayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or return it. Never by anybody who worked on it. */
+        post: operations["decidePayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/publication": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show everybody their own payslip */
+        post: operations["publishPayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drop a draft */
+        post: operations["cancelPayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/reversal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn an approved payroll round before anything was paid */
+        post: operations["reversePayrollRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{runId}/payslips/{employeeId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        /** The payslip of one person, for people who may see salaries */
+        get: operations["getPayslip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/payables": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Approved payrolls and what is still to pay. Net amounts only. */
+        get: operations["listPayrollPayables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/payables/{runId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        /** What is still to pay of one payroll */
+        get: operations["getPayrollPayable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/payables/{runId}/settlements": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down a payout, whole or in part, and post it to the ledger */
+        post: operations["settlePayroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/settlements/{settlementId}/reversal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                settlementId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn a payout round. Never by the person who made it. */
+        post: operations["reversePayrollSettlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** My work: today, my duties, my leave */
+        get: operations["getOwnStaffHome"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/attendance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** My attendance of one month */
+        get: operations["getOwnStaffAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/corrections": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** My requests to put a punch right */
+        get: operations["listOwnCorrections"];
+        put?: never;
+        /** Ask for a missing or wrong punch to be put right */
+        post: operations["requestOwnCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/corrections/{correctionId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a request nobody decided yet */
+        post: operations["cancelOwnCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/leave": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** My leave and what is left of it */
+        get: operations["getOwnStaffLeave"];
+        put?: never;
+        /** Ask for leave */
+        post: operations["requestOwnLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/leave/{leaveId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                leaveId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a request, or leave that has not begun */
+        post: operations["cancelOwnLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/tasks": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** My duties and tasks */
+        get: operations["listOwnTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/tasks/{taskId}/status": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say how far a task is */
+        post: operations["moveOwnTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/payslips": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** My published payslips */
+        get: operations["listOwnPayslips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff/payslips/{runId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        /** One published payslip of mine */
+        get: operations["getOwnPayslip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8194,7 +9199,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "procurement" | "cashier" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -8481,13 +9486,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request" | "staff";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips";
             /** @description The child a guardian reads about. Left out when the link is no longer in force. */
             studentId?: string;
         };
@@ -8523,7 +9528,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return";
         RecordBase: {
             id: string;
             version: number;
@@ -12887,7 +13892,7 @@ export interface components {
          */
         MoneyKind: "cash" | "bank" | "clearing";
         /**
-         * @description What a journal entry was written for. The sources from `supplier_payment` on come from other parts of the school through one door. `payroll` is kept for Phase 10, and nothing writes it yet.
+         * @description What a journal entry was written for. The sources from `supplier_payment` on come from other parts of the school through one door. `payroll` comes from the payrolls of Phase 10.
          * @enum {string}
          */
         LedgerSource: "opening" | "invoice" | "invoice_cancellation" | "concession" | "concession_reversal" | "payment" | "refund" | "settlement" | "entry" | "manual" | "reversal" | "supplier_payment" | "payroll" | "supplier_invoice" | "supplier_adjustment" | "purchase_return" | "stock_opening" | "stock_issue" | "stock_adjustment" | "store_sale" | "store_return";
@@ -13433,6 +14438,8 @@ export interface components {
             balanceMinor: components["schemas"]["SignedMinor"];
         };
         LedgerAccountList: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             accounts: components["schemas"]["LedgerAccount"][];
             debitMinor: components["schemas"]["Minor"];
             creditMinor: components["schemas"]["Minor"];
@@ -13522,6 +14529,8 @@ export interface components {
             createdBy: components["schemas"]["LocalizedText"];
         };
         JournalPage: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             items: components["schemas"]["JournalEntry"][];
             pageInfo: components["schemas"]["PageInfo"];
         };
@@ -13618,6 +14627,8 @@ export interface components {
             netMinor: components["schemas"]["SignedMinor"];
         };
         IncomeStatement: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             /** Format: date */
             from: string;
             /** Format: date */
@@ -13678,6 +14689,8 @@ export interface components {
             expenseMinor: components["schemas"]["SignedMinor"] | null;
         };
         FinanceLedgerTotals: {
+            /** @description False for somebody without a payroll permission. Payroll entries are then left out of everything in this answer, totals included. */
+            payrollIncluded: boolean;
             incomeMinor: components["schemas"]["SignedMinor"];
             expenseMinor: components["schemas"]["SignedMinor"];
             netMinor: components["schemas"]["SignedMinor"];
@@ -15123,6 +16136,882 @@ export interface components {
                 quantity: number;
                 revenueMinor: number;
             }[];
+        };
+        /** @enum {string} */
+        EmploymentType: "permanent" | "probation" | "contract" | "part_time";
+        /** @enum {string} */
+        EmploymentStatus: "active" | "on_notice" | "ended";
+        /** @enum {string} */
+        StaffDayStatus: "off" | "scheduled" | "working" | "present" | "late" | "absent" | "on_leave" | "incomplete" | "not_recorded";
+        /** @enum {string} */
+        StaffDayIssue: "missing_in" | "missing_out" | "in_twice" | "direction_inferred" | "out_of_order" | "corrected";
+        /** @enum {string} */
+        PunchDirection: "in" | "out";
+        /** @enum {string} */
+        StaffEventStatus: "accepted" | "duplicate" | "conflicting" | "unknown_employee" | "unknown_device" | "wrong_school" | "invalid_time" | "clock_difference" | "dismissed";
+        /** @enum {string} */
+        StaffRequestStatus: "pending" | "approved" | "rejected" | "cancelled";
+        /** @enum {string} */
+        StaffTaskKind: "duty" | "task";
+        /** @enum {string} */
+        StaffTaskStatus: "assigned" | "in_progress" | "done" | "cancelled";
+        /** @enum {string} */
+        PayComponentKind: "allowance" | "deduction";
+        /** @enum {string} */
+        PayrollStatus: "draft" | "submitted" | "returned" | "approved" | "published" | "reversed" | "cancelled";
+        /** @enum {string} */
+        PayrollSettlementStatus: "unpaid" | "partly_paid" | "paid";
+        /** @enum {string} */
+        AttendanceDeductionKind: "absence" | "unpaid_leave" | "late_arrivals";
+        /** @enum {string} */
+        AttendanceDeductionDecision: "proposed" | "applied" | "waived";
+        /** @enum {string} */
+        PayrollIssueCode: "no_salary" | "net_below_zero" | "deduction_undecided" | "correction_waiting" | "leave_waiting" | "clock_event_waiting" | "incomplete_days" | "part_month";
+        /** @description A person who already works here. The ID is the ID of the membership; no second register of staff exists. */
+        StaffRef: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            employeeId: string;
+            title: components["schemas"]["LocalizedText"];
+            department: components["schemas"]["LocalizedText"];
+        };
+        StaffHistoryLine: {
+            /** @enum {string} */
+            action: "created" | "updated" | "submitted" | "returned" | "approved" | "rejected" | "cancelled" | "started" | "completed" | "reopened" | "refreshed" | "reviewed" | "published" | "settled" | "reversed";
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["LocalizedText"];
+            note: string;
+        };
+        /** @description A duty that ends at or before the time it starts ends on the next day. It counts for the day it starts on. */
+        StaffShiftDay: {
+            weekday: components["schemas"]["Weekday"];
+            startsAt: string;
+            endsAt: string;
+        };
+        StaffSchedule: {
+            id: string;
+            /** Format: date */
+            from: string;
+            days: components["schemas"]["StaffShiftDay"][];
+            note: string;
+            setBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            setAt: string;
+        };
+        StaffScheduleInput: {
+            version: number;
+            /** Format: date */
+            from: string;
+            days: components["schemas"]["StaffShiftDay"][];
+            note: string;
+            submissionKey: string;
+        };
+        EmployeeSummary: components["schemas"]["StaffRef"] & {
+            category: components["schemas"]["UserCategory"];
+            employmentType: components["schemas"]["EmploymentType"] | null;
+            employmentStatus: components["schemas"]["EmploymentStatus"] | null;
+            /** Format: date */
+            joinedOn: string | null;
+            /** @description Whether HR has written down the employment details yet */
+            complete: boolean;
+        };
+        EmployeePage: {
+            items: components["schemas"]["EmployeeSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            departments: components["schemas"]["LocalizedText"][];
+        };
+        EmployeeContacts: {
+            phone: string;
+            email: string;
+            address: string;
+            emergencyName: string;
+            emergencyPhone: string;
+        };
+        LeaveBalance: {
+            type: components["schemas"]["NamedRef"];
+            paid: boolean;
+            yearlyDays: number | null;
+            takenDays: number;
+            pendingDays: number;
+            remainingDays: number | null;
+        };
+        Employee: components["schemas"]["EmployeeSummary"] & {
+            version: number;
+            /** Format: date */
+            endedOn: string | null;
+            contacts: components["schemas"]["EmployeeContacts"];
+            roles: components["schemas"]["RoleId"][];
+            schedule: components["schemas"]["StaffSchedule"] | null;
+            schedules: components["schemas"]["StaffSchedule"][];
+            responsibilities: components["schemas"]["StaffTask"][];
+            leave: components["schemas"]["LeaveBalance"][];
+            history: components["schemas"]["StaffHistoryLine"][];
+            own: boolean;
+            may: {
+                edit: boolean;
+                schedule: boolean;
+                assign: boolean;
+                salary: boolean;
+            };
+        };
+        EmployeeInput: {
+            version: number;
+            title: components["schemas"]["LocalizedText"];
+            department: components["schemas"]["LocalizedText"];
+            employmentType: components["schemas"]["EmploymentType"];
+            employmentStatus: components["schemas"]["EmploymentStatus"];
+            /** Format: date */
+            joinedOn: string;
+            /** Format: date */
+            endedOn: string | null;
+            contacts: components["schemas"]["EmployeeContacts"];
+            reason: string;
+            submissionKey: string;
+        };
+        StaffTask: {
+            id: string;
+            version: number;
+            employee: components["schemas"]["StaffRef"];
+            kind: components["schemas"]["StaffTaskKind"];
+            title: components["schemas"]["LocalizedText"];
+            details: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            until: string | null;
+            status: components["schemas"]["StaffTaskStatus"];
+            overdue: boolean;
+            assignedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            assignedAt: string;
+            history: components["schemas"]["StaffHistoryLine"][];
+            own: boolean;
+            may: {
+                progress: boolean;
+                cancel: boolean;
+            };
+        };
+        StaffTaskPage: {
+            items: components["schemas"]["StaffTask"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StaffTaskInput: {
+            employeeId: string;
+            kind: components["schemas"]["StaffTaskKind"];
+            title: components["schemas"]["LocalizedText"];
+            details: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            until: string | null;
+            submissionKey: string;
+        };
+        StaffTaskProgress: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            status: "assigned" | "in_progress" | "done" | "cancelled";
+            note: string;
+        };
+        StaffShift: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            overnight: boolean;
+        };
+        StaffPunch: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            direction: components["schemas"]["PunchDirection"];
+            /** @enum {string} */
+            source: "device" | "correction";
+            device: components["schemas"]["LocalizedText"] | null;
+            /** @description The device named no direction, so it follows from the punch before it */
+            inferred: boolean;
+            outOfOrder: boolean;
+            /** @description An approved correction leaves this punch out. The raw event stays as it was received. */
+            ignored: boolean;
+        };
+        StaffDay: {
+            /** Format: date */
+            date: string;
+            status: components["schemas"]["StaffDayStatus"];
+            shift: components["schemas"]["StaffShift"] | null;
+            /** @enum {string|null} */
+            closed: "weekend" | "holiday" | "free" | null;
+            /** Format: date-time */
+            firstIn: string | null;
+            /** Format: date-time */
+            lastOut: string | null;
+            /** @description Only from an arrival with its own departure. A missing punch adds nothing. */
+            workedMinutes: number;
+            lateMinutes: number;
+            earlyMinutes: number;
+            issues: components["schemas"]["StaffDayIssue"][];
+            leave: components["schemas"]["LocalizedText"] | null;
+            punches: components["schemas"]["StaffPunch"][];
+            correctionWaiting: boolean;
+        };
+        StaffDayRow: {
+            employee: components["schemas"]["StaffRef"];
+            day: components["schemas"]["StaffDay"];
+        };
+        StaffDayCounts: {
+            expected: number;
+            present: number;
+            late: number;
+            working: number;
+            absent: number;
+            onLeave: number;
+            incomplete: number;
+            scheduled: number;
+            off: number;
+        };
+        StaffDailyPage: {
+            items: components["schemas"]["StaffDayRow"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            /** Format: date */
+            date: string;
+            counts: components["schemas"]["StaffDayCounts"];
+            departments: components["schemas"]["LocalizedText"][];
+        };
+        StaffMonthSummary: {
+            month: string;
+            dutyDays: number;
+            presentDays: number;
+            lateDays: number;
+            absentDays: number;
+            paidLeaveDays: number;
+            unpaidLeaveDays: number;
+            incompleteDays: number;
+            notRecordedDays: number;
+            workedMinutes: number;
+            lateMinutes: number;
+            earlyMinutes: number;
+        };
+        StaffMonthRow: {
+            employee: components["schemas"]["StaffRef"];
+            summary: components["schemas"]["StaffMonthSummary"];
+        };
+        StaffMonthPage: {
+            items: components["schemas"]["StaffMonthRow"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            month: string;
+            departments: components["schemas"]["LocalizedText"][];
+        };
+        StaffAttendanceMonth: {
+            employee: components["schemas"]["StaffRef"];
+            month: string;
+            summary: components["schemas"]["StaffMonthSummary"];
+            days: components["schemas"]["StaffDay"][];
+            own: boolean;
+            /** Format: date */
+            correctionsFrom: string;
+        };
+        StaffAddedPunch: {
+            time: string;
+            nextDay: boolean;
+            direction: components["schemas"]["PunchDirection"];
+        };
+        StaffCorrectionInput: {
+            /** Format: date */
+            date: string;
+            additions: components["schemas"]["StaffAddedPunch"][];
+            ignored: string[];
+            reason: string;
+            submissionKey: string;
+        };
+        StaffCorrectionForInput: components["schemas"]["StaffCorrectionInput"] & {
+            employeeId: string;
+        };
+        StaffDayResult: {
+            status: components["schemas"]["StaffDayStatus"];
+            /** Format: date-time */
+            firstIn: string | null;
+            /** Format: date-time */
+            lastOut: string | null;
+            workedMinutes: number;
+        };
+        StaffCorrection: {
+            id: string;
+            version: number;
+            employee: components["schemas"]["StaffRef"];
+            /** Format: date */
+            date: string;
+            additions: components["schemas"]["StaffAddedPunch"][];
+            ignored: components["schemas"]["StaffPunch"][];
+            reason: string;
+            status: components["schemas"]["StaffRequestStatus"];
+            before: components["schemas"]["StaffDayResult"];
+            after: components["schemas"]["StaffDayResult"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string;
+            /** @description The reader asked for it, or it is about the reader, so somebody else has to decide */
+            own: boolean;
+            may: {
+                decide: boolean;
+                cancel: boolean;
+            };
+        };
+        StaffCorrectionPage: {
+            items: components["schemas"]["StaffCorrection"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        StaffDecision: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            note: string;
+        };
+        StaffCancellation: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        StaffDeviceEvent: {
+            id: string;
+            version: number;
+            /** @description Given by the device. The same ID with the same content is a repeated delivery; with other content it is refused. */
+            eventId: string;
+            schoolRef: string;
+            deviceId: string;
+            device: components["schemas"]["LocalizedText"] | null;
+            employeeRef: string;
+            employee: components["schemas"]["StaffRef"] | null;
+            /** @description As the device wrote it. It may not be a time at all. */
+            at: string;
+            sentAt: string;
+            direction: components["schemas"]["PunchDirection"] | null;
+            /** Format: date-time */
+            receivedAt: string;
+            status: components["schemas"]["StaffEventStatus"];
+            outOfOrder: boolean;
+            differenceMinutes: number | null;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string;
+            own: boolean;
+            may: {
+                decide: boolean;
+            };
+        };
+        StaffDevice: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        StaffDeviceEventPage: {
+            items: components["schemas"]["StaffDeviceEvent"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            schoolRef: string;
+            /**
+             * Format: date-time
+             * @description The clock of the school, which device times are held against
+             */
+            now: string;
+            devices: components["schemas"]["StaffDevice"][];
+        };
+        /** @description A synthetic event for the demonstration. It holds no fingerprint, no template and no device credential. */
+        StaffDeviceEventInput: {
+            eventId: string;
+            schoolRef: string;
+            deviceId: string;
+            employeeRef: string;
+            at: string;
+            sentAt: string;
+            direction: components["schemas"]["PunchDirection"] | null;
+        };
+        StaffEventDecision: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "accepted" | "dismissed";
+            note: string;
+        };
+        LeaveType: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            paid: boolean;
+            yearlyDays: number | null;
+            status: components["schemas"]["RecordStatus"];
+        };
+        LeaveTypeList: {
+            items: components["schemas"]["LeaveType"][];
+        };
+        LeaveTypeInput: {
+            name: components["schemas"]["LocalizedText"];
+            paid: boolean;
+            yearlyDays: number | null;
+            submissionKey: string;
+        };
+        LeaveTypeUpdate: {
+            name: components["schemas"]["LocalizedText"];
+            paid: boolean;
+            yearlyDays: number | null;
+            status: components["schemas"]["RecordStatus"];
+            version: number;
+            submissionKey: string;
+        };
+        StaffLeaveInput: {
+            typeId: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            reason: string;
+            submissionKey: string;
+        };
+        StaffLeave: {
+            id: string;
+            version: number;
+            employee: components["schemas"]["StaffRef"];
+            type: components["schemas"]["NamedRef"];
+            paid: boolean;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @description Only days with a duty. Weekends and holidays inside the leave are not counted. */
+            days: number;
+            reason: string;
+            status: components["schemas"]["StaffRequestStatus"];
+            balance: components["schemas"]["LeaveBalance"] | null;
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string;
+            /** @description The reader asked for it, or it is about the reader, so somebody else has to decide */
+            own: boolean;
+            may: {
+                decide: boolean;
+                cancel: boolean;
+            };
+        };
+        StaffLeavePage: {
+            items: components["schemas"]["StaffLeave"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        OwnStaffLeave: {
+            year: string;
+            balances: components["schemas"]["LeaveBalance"][];
+            items: components["schemas"]["StaffLeave"][];
+        };
+        StaffPolicyRevision: {
+            id: string;
+            /** Format: date */
+            from: string;
+            graceMinutes: number;
+            clockDifferenceMinutes: number;
+            correctionDays: number;
+            unpaidDayDivisor: number;
+            latesPerDay: number | null;
+            reason: string;
+            setBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            setAt: string;
+        };
+        /** @description Example rules of a demonstration school. They are not labour law, and a school sets its own. */
+        StaffPolicy: {
+            current: components["schemas"]["StaffPolicyRevision"];
+            revisions: components["schemas"]["StaffPolicyRevision"][];
+            /** Format: date */
+            attendanceFrom: string;
+            may: {
+                edit: boolean;
+            };
+        };
+        StaffPolicyInput: {
+            /** Format: date */
+            from: string;
+            graceMinutes: number;
+            clockDifferenceMinutes: number;
+            correctionDays: number;
+            unpaidDayDivisor: number;
+            latesPerDay: number | null;
+            reason: string;
+            submissionKey: string;
+        };
+        PayComponent: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            kind: components["schemas"]["PayComponentKind"];
+            status: components["schemas"]["RecordStatus"];
+        };
+        PayComponentList: {
+            items: components["schemas"]["PayComponent"][];
+            may: {
+                edit: boolean;
+            };
+        };
+        PayComponentInput: {
+            name: components["schemas"]["LocalizedText"];
+            kind: components["schemas"]["PayComponentKind"];
+            submissionKey: string;
+        };
+        PayComponentUpdate: {
+            name: components["schemas"]["LocalizedText"];
+            status: components["schemas"]["RecordStatus"];
+            version: number;
+            submissionKey: string;
+        };
+        SalaryLineInput: {
+            componentId: string;
+            amountMinor: components["schemas"]["PositiveMinor"];
+        };
+        SalaryLine: {
+            component: components["schemas"]["NamedRef"];
+            kind: components["schemas"]["PayComponentKind"];
+            amountMinor: components["schemas"]["Minor"];
+        };
+        SalaryRevision: {
+            id: string;
+            month: string;
+            baseMinor: components["schemas"]["Minor"];
+            lines: components["schemas"]["SalaryLine"][];
+            grossMinor: components["schemas"]["Minor"];
+            deductionMinor: components["schemas"]["Minor"];
+            netMinor: components["schemas"]["SignedMinor"];
+            reason: string;
+            setBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            setAt: string;
+        };
+        EmployeeSalary: {
+            employee: components["schemas"]["StaffRef"];
+            version: number;
+            current: components["schemas"]["SalaryRevision"] | null;
+            revisions: components["schemas"]["SalaryRevision"][];
+            earliestMonth: string;
+            own: boolean;
+            may: {
+                change: boolean;
+            };
+        };
+        SalaryInput: {
+            version: number;
+            month: string;
+            baseMinor: components["schemas"]["PositiveMinor"];
+            lines: components["schemas"]["SalaryLineInput"][];
+            reason: string;
+            submissionKey: string;
+        };
+        PayrollIssue: {
+            code: components["schemas"]["PayrollIssueCode"];
+            blocking: boolean;
+        };
+        PayAmount: {
+            name: components["schemas"]["LocalizedText"];
+            amountMinor: components["schemas"]["Minor"];
+        };
+        /** @description A suggestion of the written policy. It takes nothing from anybody until HR applies it. */
+        AttendanceDeduction: {
+            kind: components["schemas"]["AttendanceDeductionKind"];
+            days: number;
+            baseMinor: components["schemas"]["Minor"];
+            divisor: number;
+            amountMinor: components["schemas"]["Minor"];
+            decision: components["schemas"]["AttendanceDeductionDecision"];
+            reason: string;
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+        };
+        PayAdjustment: {
+            /** @enum {string} */
+            kind: "addition" | "deduction";
+            amountMinor: components["schemas"]["Minor"];
+            reason: string;
+            by: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            at: string;
+        };
+        PayrollLine: {
+            employee: components["schemas"]["StaffRef"];
+            baseMinor: components["schemas"]["Minor"];
+            allowances: components["schemas"]["PayAmount"][];
+            withheld: components["schemas"]["PayAmount"][];
+            attendanceDeductions: components["schemas"]["AttendanceDeduction"][];
+            adjustments: components["schemas"]["PayAdjustment"][];
+            attendance: components["schemas"]["StaffMonthSummary"];
+            grossMinor: components["schemas"]["Minor"];
+            deductionMinor: components["schemas"]["Minor"];
+            netMinor: components["schemas"]["SignedMinor"];
+            issues: components["schemas"]["PayrollIssue"][];
+            own: boolean;
+        };
+        PayrollRunSummary: {
+            id: string;
+            version: number;
+            reference: string;
+            month: string;
+            status: components["schemas"]["PayrollStatus"];
+            employees: number;
+            grossMinor: components["schemas"]["Minor"];
+            deductionMinor: components["schemas"]["Minor"];
+            netMinor: components["schemas"]["SignedMinor"];
+            settledMinor: components["schemas"]["Minor"];
+            settlement: components["schemas"]["PayrollSettlementStatus"] | null;
+            preparedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            preparedAt: string;
+        };
+        PayrollRunPage: {
+            items: components["schemas"]["PayrollRunSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            nextMonth: string | null;
+        };
+        PayrollRun: components["schemas"]["PayrollRunSummary"] & {
+            lines: components["schemas"]["PayrollLine"][];
+            withheldMinor: components["schemas"]["Minor"];
+            /** @description Attendance, leave, salary or policy changed after this was worked out. It has to be worked out again first. */
+            outdated: boolean;
+            /** @description Goes up by one with every approval of this payroll. Approved figures are a copy that nothing changes. */
+            revision: number;
+            journalNumber: string | null;
+            history: components["schemas"]["StaffHistoryLine"][];
+            /** @enum {string|null} */
+            waitsFor: "contributed" | "own_pay_changed" | "approved_by_you" | null;
+            may: {
+                edit: boolean;
+                submit: boolean;
+                decide: boolean;
+                publish: boolean;
+                reverse: boolean;
+                cancel: boolean;
+            };
+        };
+        PayrollCandidate: {
+            employee: components["schemas"]["StaffRef"];
+            /** @enum {string|null} */
+            reason: "details_missing" | "no_salary" | "not_yet_joined" | "ended" | "in_other_run" | null;
+        };
+        PayrollCandidates: {
+            month: string;
+            months: string[];
+            items: components["schemas"]["PayrollCandidate"][];
+        };
+        PayrollRunInput: {
+            month: string;
+            employeeIds: string[];
+            submissionKey: string;
+        };
+        PayrollCommand: {
+            version: number;
+            submissionKey: string;
+        };
+        PayrollReviewDecision: {
+            kind: components["schemas"]["AttendanceDeductionKind"];
+            /** @enum {string} */
+            decision: "applied" | "waived";
+            reason: string;
+        };
+        PayAdjustmentInput: {
+            /** @enum {string} */
+            kind: "addition" | "deduction";
+            amountMinor: components["schemas"]["PositiveMinor"];
+            reason: string;
+        };
+        PayrollLineReview: {
+            version: number;
+            submissionKey: string;
+            decisions: components["schemas"]["PayrollReviewDecision"][];
+            adjustments: components["schemas"]["PayAdjustmentInput"][];
+        };
+        PayrollDecision: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            decision: "approved" | "returned";
+            note: string;
+        };
+        PayrollReason: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        PayslipPayment: {
+            reference: string;
+            /** Format: date */
+            on: string;
+            amountMinor: components["schemas"]["Minor"];
+        };
+        Payslip: {
+            runId: string;
+            reference: string;
+            month: string;
+            /** Format: date-time */
+            publishedAt: string;
+            employee: components["schemas"]["StaffRef"];
+            baseMinor: components["schemas"]["Minor"];
+            allowances: components["schemas"]["PayAmount"][];
+            additions: components["schemas"]["PayAmount"][];
+            deductions: components["schemas"]["PayAmount"][];
+            grossMinor: components["schemas"]["Minor"];
+            deductionMinor: components["schemas"]["Minor"];
+            netMinor: components["schemas"]["Minor"];
+            attendance: components["schemas"]["StaffMonthSummary"];
+            settledMinor: components["schemas"]["Minor"];
+            settlement: components["schemas"]["PayrollSettlementStatus"];
+            payments: components["schemas"]["PayslipPayment"][];
+        };
+        PayslipSummary: {
+            runId: string;
+            reference: string;
+            month: string;
+            /** Format: date-time */
+            publishedAt: string;
+            netMinor: components["schemas"]["Minor"];
+            settlement: components["schemas"]["PayrollSettlementStatus"];
+        };
+        PayslipList: {
+            items: components["schemas"]["PayslipSummary"][];
+        };
+        PayrollPayableSummary: {
+            runId: string;
+            version: number;
+            reference: string;
+            month: string;
+            /** Format: date-time */
+            approvedAt: string;
+            employees: number;
+            netMinor: components["schemas"]["Minor"];
+            settledMinor: components["schemas"]["Minor"];
+            outstandingMinor: components["schemas"]["Minor"];
+            settlement: components["schemas"]["PayrollSettlementStatus"];
+            published: boolean;
+        };
+        PayrollPayablePage: {
+            items: components["schemas"]["PayrollPayableSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PayrollPayableLine: {
+            employee: components["schemas"]["StaffRef"];
+            netMinor: components["schemas"]["Minor"];
+            settledMinor: components["schemas"]["Minor"];
+            outstandingMinor: components["schemas"]["Minor"];
+            own: boolean;
+        };
+        PayrollPaidLine: {
+            employee: components["schemas"]["StaffRef"];
+            amountMinor: components["schemas"]["Minor"];
+        };
+        PayrollPayout: {
+            id: string;
+            version: number;
+            number: string;
+            /** Format: date */
+            on: string;
+            reference: string;
+            account: components["schemas"]["NamedRef"];
+            totalMinor: components["schemas"]["Minor"];
+            lines: components["schemas"]["PayrollPaidLine"][];
+            paidBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            paidAt: string;
+            journalNumber: string;
+            reversedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            reversedAt: string | null;
+            reversalReason: string;
+            may: {
+                reverse: boolean;
+            };
+        };
+        PayrollMoneyAccount: {
+            id: string;
+            code: string;
+            name: components["schemas"]["LocalizedText"];
+            balanceMinor: components["schemas"]["SignedMinor"];
+        };
+        PayrollPayable: components["schemas"]["PayrollPayableSummary"] & {
+            lines: components["schemas"]["PayrollPayableLine"][];
+            payouts: components["schemas"]["PayrollPayout"][];
+            accounts: components["schemas"]["PayrollMoneyAccount"][];
+            journalNumber: string;
+            /** @enum {string|null} */
+            waitsFor: "contributed" | "approved_by_you" | null;
+            may: {
+                settle: boolean;
+            };
+        };
+        PayrollPaidLineInput: {
+            employeeId: string;
+            amountMinor: components["schemas"]["PositiveMinor"];
+        };
+        /** @description Writes down a payout for the demonstration. No money is sent to anybody. */
+        PayrollPayoutInput: {
+            version: number;
+            submissionKey: string;
+            moneyAccountId: string;
+            /** Format: date */
+            on: string;
+            reference: string;
+            lines: components["schemas"]["PayrollPaidLineInput"][];
+        };
+        HrOverview: {
+            /** Format: date */
+            date: string;
+            employees: number;
+            detailsMissing: number;
+            today: components["schemas"]["StaffDayCounts"];
+            waiting: {
+                corrections: number;
+                leave: number;
+                clockEvents: number;
+                deviceProblems: number;
+            };
+            onLeave: components["schemas"]["StaffRef"][];
+            exceptions: components["schemas"]["StaffDayRow"][];
+            tasksOverdue: number;
+            payroll: {
+                nextMonth: string | null;
+                latest: components["schemas"]["PayrollRunSummary"] | null;
+            } | null;
+        };
+        StaffDutyDay: {
+            /** Format: date */
+            date: string;
+            shift: components["schemas"]["StaffShift"] | null;
+            /** @enum {string|null} */
+            closed: "weekend" | "holiday" | "free" | null;
+            leave: components["schemas"]["LocalizedText"] | null;
+        };
+        StaffHome: {
+            employee: components["schemas"]["StaffRef"];
+            employmentType: components["schemas"]["EmploymentType"] | null;
+            /** Format: date */
+            joinedOn: string | null;
+            today: components["schemas"]["StaffDay"];
+            upcoming: components["schemas"]["StaffDutyDay"][];
+            schedule: components["schemas"]["StaffSchedule"] | null;
+            month: components["schemas"]["StaffMonthSummary"];
+            balances: components["schemas"]["LeaveBalance"][];
+            tasks: components["schemas"]["StaffTask"][];
+            waiting: {
+                corrections: number;
+                leave: number;
+            };
+            latestPayslip: components["schemas"]["PayslipSummary"] | null;
+        };
+        /** @enum {string} */
+        HrReportKind: "employees" | "attendance_daily" | "attendance_monthly" | "leave" | "payroll";
+        HrExportInput: {
+            report: components["schemas"]["HrReportKind"];
+            filters: {
+                [key: string]: string;
+            };
         };
     };
     responses: {
@@ -28774,6 +30663,1644 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoreReport"];
+                };
+            };
+        };
+    };
+    getHrOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listEmployees: {
+        parameters: {
+            query?: {
+                q?: string;
+                department?: string;
+                status?: components["schemas"]["EmploymentStatus"];
+                type?: components["schemas"]["EmploymentType"];
+                category?: "leadership" | "teacher" | "staff";
+                complete?: "yes" | "no";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEmployee: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateEmployee: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setStaffSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEmployeeAttendance: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAttendanceMonth"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEmployeeSalary: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeSalary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setEmployeeSalary: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalaryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeSalary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStaffTasks: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["StaffTaskStatus"];
+                kind?: components["schemas"]["StaffTaskKind"];
+                employeeId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTaskPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignStaffTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffTaskInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTask"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveStaffTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffTaskProgress"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTask"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStaffDay: {
+        parameters: {
+            query?: {
+                date?: string;
+                q?: string;
+                department?: string;
+                status?: components["schemas"]["StaffDayStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDailyPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStaffMonth: {
+        parameters: {
+            query?: {
+                month?: string;
+                q?: string;
+                department?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMonthPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStaffCorrections: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StaffRequestStatus"];
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCorrectionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestCorrectionFor: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCorrectionForInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideStaffCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDeviceEvents: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StaffEventStatus"];
+                date?: string;
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDeviceEventPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    simulateDeviceEvent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffDeviceEventInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDeviceEvent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideDeviceEvent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffEventDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDeviceEvent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStaffLeave: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StaffRequestStatus"];
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeavePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideStaffLeave: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                leaveId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeave"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLeaveTypes: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveTypeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addLeaveType: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveTypeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveType"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateLeaveType: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveTypeUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveType"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStaffPolicy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPolicy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setStaffPolicy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPolicyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPolicy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayComponents: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayComponentList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addPayComponent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayComponentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayComponent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updatePayComponent: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                componentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayComponentUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayComponent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportHrReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HrExportInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceExport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayrollRuns: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PayrollStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startPayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollRunInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayrollCandidates: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollCandidates"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    refreshPayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewPayrollLine: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollLineReview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitPayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishPayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelPayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reversePayrollRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPayslip: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payslip"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayrollPayables: {
+        parameters: {
+            query?: {
+                settlement?: components["schemas"]["PayrollSettlementStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPayablePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPayrollPayable: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPayable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    settlePayroll: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollPayoutInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPayable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reversePayrollSettlement: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                settlementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPayable"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnStaffHome: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffHome"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnStaffAttendance: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAttendanceMonth"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnCorrections: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCorrectionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestOwnCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelOwnCorrection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                correctionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCorrection"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnStaffLeave: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnStaffLeave"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestOwnLeave: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffLeaveInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeave"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelOwnLeave: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                leaveId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeave"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnTasks: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTaskPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveOwnTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffTaskProgress"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTask"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnPayslips: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayslipList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnPayslip: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payslip"];
                 };
             };
             default: components["responses"]["Problem"];

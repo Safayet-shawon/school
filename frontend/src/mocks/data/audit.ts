@@ -83,6 +83,17 @@ export const personalRecords: ReadonlySet<AuditResource> = new Set<AuditResource
   'store_sale',
   'store_return',
   'supplier_payment_info',
+  // About somebody who works here, so only the full history says whose record it was.
+  'employee',
+  'staff_schedule',
+  'staff_task',
+  'staff_correction',
+  'staff_event',
+  'staff_leave',
+  'salary',
+  'payroll',
+  'payroll_settlement',
+  'hr_export',
 ]);
 
 interface Entry {

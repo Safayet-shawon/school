@@ -135,6 +135,7 @@ export function ProblemAlert({
   const why = Object.values(problem.fields)
     .flatMap((code) => [
       `Inventory.errors.${code}`,
+      `Hr.errors.${code}`,
       `Discipline.errors.${code}`,
       `Examinations.errors.${code}`,
       `Finance.errors.${code}`,

@@ -4,6 +4,7 @@ import type {
   FinanceDecision,
   LocalizedText,
   Permission,
+  Session,
 } from '@/api/types';
 import { clock } from '../clock';
 import { audit } from '../data/audit';
@@ -143,6 +144,7 @@ interface Decided<Row> {
     data: Dataset,
     row: Row,
     decision: { decision: 'approved' | 'rejected'; note: string; at: string; byId: string },
+    session: Session,
   ) => Refusal | null | void;
   resource: AuditResource;
   target: AppNotification['target'];
@@ -185,7 +187,8 @@ export const decision = <Row extends { id: string; version: number; number: stri
     run: ({ context, data, body, row }) => {
       const by = doing(context, clock.now);
       const note = body.note.trim();
-      const refusal = carryOut(data, row, { decision: body.decision, note, ...by });
+      const decided = { decision: body.decision, note, ...by };
+      const refusal = carryOut(data, row, decided, context.session);
       if (refusal) return refused(refusal);
       row.version += 1;
       audit(data, context.session, {

@@ -270,6 +270,35 @@ Each is checked on its own. The name of a role never opens anything.
 - **Every check is in the handler.** `steps` and `mayDecide` in an answer only help the page to leave a button out.
 - **Teachers, students, guardians** and every other role get 403. An ID of another school answers 404, like one that does not exist.
 
+### Staff and payroll
+
+| Permission                | Allows                                                | Administrator, principal | HR officer | Accounts officer | Other staff |
+| ------------------------- | ----------------------------------------------------- | ------------------------ | ---------- | ---------------- | ----------- |
+| `staff.self`              | Their own duty, attendance, leave, tasks and payslips | Yes                      | Yes        | Yes              | Yes         |
+| `employees.view`          | Directory, details, contacts, duties                  | Yes                      | Yes        | No               | No          |
+| `employees.manage`        | Change details, schedules, duties and tasks           | Yes                      | Yes        | No               | No          |
+| `staff_attendance.view`   | Reports, corrections, inbox and rules                 | Yes                      | Yes        | No               | No          |
+| `staff_attendance.manage` | Held events, simulated events, rules                  | Yes                      | Yes        | No               | No          |
+| `staff_attendance.decide` | Decide about corrections                              | Yes                      | Yes        | No               | No          |
+| `staff_leave.manage`      | Kinds of leave                                        | Yes                      | Yes        | No               | No          |
+| `staff_leave.decide`      | See and decide about leave requests                   | Yes                      | Yes        | No               | No          |
+| `salaries.view`           | Salaries and their history                            | Yes                      | Yes        | No               | No          |
+| `salaries.manage`         | Set salaries and what they are made of                | Yes                      | Yes        | No               | No          |
+| `payroll.prepare`         | Draft, review, submit, publish                        | Yes                      | Yes        | No               | No          |
+| `payroll.approve`         | Approve, return, reverse                              | Yes                      | No         | No               | No          |
+| `payroll.disburse`        | See net amounts to pay, record and reverse a payout   | Yes                      | No         | Yes              | No          |
+
+- **Three people for one payroll.** Holding all three permissions is not enough: the API compares the persons, so whoever prepared a payroll neither approves it nor pays it out, and whoever approved it does not pay it out.
+- **Own record.** Nobody changes their own employment, schedule or salary, reviews their own line, decides about their own request or pays themselves.
+- **Salaries** are only in `/hr/employees/{employeeId}/salary`, `/payroll` and the own payslips. The directory, people, search, overview without `payroll.prepare`, notifications and audit records carry no amount. Under `/payroll`, the accounts office gets net amounts, not how they came about.
+- **The books and payroll.** `finance.view` alone does not open payroll. Without `payroll.prepare`, `payroll.approve` or `payroll.disburse`, every finance answer is worked out without payroll entries: entries, balances, statement, overview and CSV. Hiding only the lines would not be enough, because a payroll can be about one person and a total gives the rest away. The answer says `payrollIncluded: false`, and the page says it in words.
+- **Paying out.** Money leaves an account that salaries were paid from only through somebody who sees all of it. Without one of the three permissions the answer is always the same refusal, `balance_hidden`, so nobody finds the real balance by trying amounts. Every role that pays today has one of them. It matters when a school makes a role that pays suppliers or expenses and must not see salaries: give it an account of its own that no salary is paid from.
+- **With one of the three** the ledger is complete. Whoever keeps the books therefore sees what a payroll cost and what was withheld in one sum. For a payroll of one person, that is this person's.
+- **`staff.self`** means the person of the session. No address or field takes another person, and a payslip that is not published answers 404, the same as one that does not exist.
+- **Students and guardians** have none of these. A parent who also works here has them through the role as staff.
+- **The history** names whose record it was only for the full administrator and the principal.
+- These checks run in a simulated API. They show the rules and are not the security of a production system.
+
 ### Students and guardians
 
 Ownership is separate from the permissions above, and no staff permission is involved.

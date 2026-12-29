@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
   BellOff,
+  BriefcaseBusiness,
   CalendarCheck,
   CalendarClock,
   ClipboardList,
@@ -45,6 +46,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   finance: Wallet,
   inventory: Package,
   guardian_request: MessageSquareText,
+  staff: BriefcaseBusiness,
 };
 
 export function useNotifications() {

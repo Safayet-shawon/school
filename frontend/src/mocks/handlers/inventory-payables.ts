@@ -21,7 +21,8 @@ import {
   supplierInvoiceView,
   supplierView,
 } from '../data/inventory-views';
-import { nextDocument } from '../data/ledger';
+import { accountOf, codes, nextDocument } from '../data/ledger';
+import { balanceHidden } from '../data/ledger-access';
 import { plain } from '../data/names';
 import { matchOf, payableOf, statusOfInvoice } from '../data/procurement';
 import { approveInvoice, correctPayable, paySupplier, no } from '../data/stock-work';
@@ -405,6 +406,10 @@ export const inventoryPayablesHandlers = [
     },
     versionOf: (row) => row.version,
     run: ({ context, data, body, row }) => {
+      const { id } = accountOf(data, codes[body.from]);
+      if (balanceHidden(context.session, data, id)) {
+        return refused(no('amountMinor', 'balance_hidden'));
+      }
       const refusal = paySupplier(data, row, body, doing(context, clock.now));
       if (refusal) return refused(refusal);
       row.version += 1;

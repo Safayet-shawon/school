@@ -108,7 +108,8 @@ test('switches between authorised workspaces', async ({ page }) => {
   await page.getByRole('button', { name: /Workspace School administration/ }).click();
   await page.getByRole('menuitemradio', { name: 'HR and staff' }).click();
   await expect(page).toHaveURL('/en/hr');
-  await expect(page.getByText('This workspace opens in Phase 10')).toBeVisible();
+  // Phase 10 built it. Until then an introduction stood here.
+  await expect(page.getByRole('heading', { name: 'HR today', level: 1 })).toBeVisible();
 });
 
 test('demo controls change the account and the school', async ({ page }) => {

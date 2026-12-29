@@ -13,7 +13,7 @@ import { Link } from '@/i18n/navigation';
 import { useFormat } from '@/i18n/use-format';
 import { useCan } from '@/platform/workspace-context';
 import { PaymentBadge } from '@/shared/finance/badges';
-import { Figure, Figures } from '@/shared/finance/parts';
+import { Figure, Figures, PayrollNote } from '@/shared/finance/parts';
 import { useFinanceOptions, useFinanceOverview } from '@/shared/finance/queries';
 import { drill, scopeKeys, scopeOf } from '@/shared/finance/query';
 import { useMoney } from '@/shared/finance/use-money';
@@ -96,6 +96,7 @@ function Overview({ data, scope }: { data: FinanceOverview; scope: FinanceScope 
   const day = { from: data.today.on, to: data.today.on };
   return (
     <>
+      <PayrollNote included={data.ledger?.payrollIncluded ?? true} />
       <Figures>
         <Figure
           label={t('collected')}

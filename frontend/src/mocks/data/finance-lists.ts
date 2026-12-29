@@ -175,7 +175,7 @@ export function monthsOf(data: Dataset, yearId: string | null) {
   return { year, months };
 }
 
-export function overviewOf(desk: Desk, query: Query): FinanceOverview {
+export function overviewOf(desk: Desk, query: Query, payrollIncluded: boolean): FinanceOverview {
   const { data } = desk;
   const categoryId = query.get('categoryId');
   const month = query.get('month');
@@ -219,6 +219,7 @@ export function overviewOf(desk: Desk, query: Query): FinanceOverview {
           incomeMinor: result.incomeMinor,
           expenseMinor: result.expenseMinor,
           netMinor: result.netMinor,
+          payrollIncluded,
         }
       : null,
     months: months.map((key) => {

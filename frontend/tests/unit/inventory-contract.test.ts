@@ -150,7 +150,7 @@ describe('roles', () => {
         expect(roleTemplates[role], `${role} ${permission}`).not.toContain(permission);
       }
     }
-    expect(roleTemplates.cashier).toEqual(['notices.view', 'store.sell']);
+    expect(roleTemplates.cashier).toEqual(['notices.view', 'staff.self', 'store.sell']);
     expect(roleTemplates.procurement).not.toContain('procurement.receive');
     expect([workspaceOfRole.cashier, workspaceOfRole.procurement]).toEqual([
       'inventory',

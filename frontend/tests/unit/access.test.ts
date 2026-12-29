@@ -122,6 +122,8 @@ describe('delegated administrators', () => {
       'cover.assign',
       'dashboard.view',
       'notices.view',
+      // Phase 10: everybody who works here reads their own duty, leave and payslips.
+      'staff.self',
     ]);
     const caller = { account: 'usr_kamrul' };
     expect((await call('/dashboard/summary', caller)).status).toBe(200);
@@ -153,7 +155,11 @@ describe('delegated administrators', () => {
       [assignment],
       (_, permission) => permission !== 'approvals.decide',
     );
-    expect(grants.map((grant) => grant.permission)).toEqual(['notices.view', 'approvals.view']);
+    expect(grants.map((grant) => grant.permission)).toEqual([
+      'notices.view',
+      'staff.self',
+      'approvals.view',
+    ]);
   });
 });
 
@@ -187,6 +193,8 @@ describe('navigation', () => {
   it('shows a page only to people who may open it', () => {
     const keys = (session: Session) =>
       navItemsFor(workspacesFor(session)[0]!, session).map((item) => item.key);
+    // Phase 10: at the end for everybody who works here, and for nobody else.
+    const ownWork = ['my_work', 'my_attendance', 'my_leave', 'my_tasks', 'my_payslips'];
     expect(keys(admin)).toEqual([
       'overview',
       'approvals',
@@ -209,6 +217,7 @@ describe('navigation', () => {
       'exam_corrections',
       'finance_approvals',
       'inventory_approvals',
+      'payroll_approvals',
       'academics',
       'timetables',
       'routines',
@@ -233,9 +242,10 @@ describe('navigation', () => {
       'policies',
       'imports',
       'activity',
+      ...ownWork,
     ]);
     // Assigning a substitute was delegated, and Phase 03 gave that its page.
-    expect(keys(delegated)).toEqual(['overview', 'notices', 'substitutes']);
+    expect(keys(delegated)).toEqual(['overview', 'notices', 'substitutes', ...ownWork]);
     expect(keys(teacher)).toEqual([
       'overview',
       'own_classes',
@@ -253,6 +263,7 @@ describe('navigation', () => {
       'routines',
       'syllabus',
       'planning',
+      ...ownWork,
     ]);
     // Their own record, and nothing that belongs to staff.
     expect(keys(at('rajarbag', 'usr_tahmid'))).toEqual([

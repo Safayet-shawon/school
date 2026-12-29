@@ -503,7 +503,7 @@ export function completeSale(data: Dataset, row: SaleRow, doing: Doing): Refusal
  * Cash goes to the drawer. Every other way of the counter is paid out to the school bank account
  * directly. It stays away from the clearing accounts, which belong to the reconciliation of fees.
  */
-const saleMoney = ({ method }: Pick<SaleRow, 'method'>) =>
+export const saleMoney = ({ method }: Pick<SaleRow, 'method'>) =>
   method === 'cash' ? codes.cash : codes.bank;
 
 /** How much of a sold line came back already, counting only what was approved. */

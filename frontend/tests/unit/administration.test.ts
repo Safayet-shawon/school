@@ -244,6 +244,9 @@ describe('roles', () => {
       'finance.account',
       'finance.reconcile',
       'finance.export',
+      // Phase 10: their own work, and paying out what somebody else approved.
+      'staff.self',
+      'payroll.disburse',
     ]);
   });
 

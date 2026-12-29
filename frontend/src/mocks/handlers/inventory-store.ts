@@ -20,7 +20,8 @@ import {
   statusOfSale,
   storeStudentView,
 } from '../data/inventory-views';
-import { nextDocument } from '../data/ledger';
+import { accountOf, nextDocument } from '../data/ledger';
+import { balanceHidden } from '../data/ledger-access';
 import { plain } from '../data/names';
 import { levelOf, stockOf } from '../data/stock';
 import {
@@ -29,6 +30,7 @@ import {
   openSale,
   refundFor,
   returnedOf,
+  saleMoney,
   saleTotal,
   takeBack,
   no,
@@ -396,8 +398,10 @@ export const inventoryStoreHandlers = [
     rows: (data) => store(data).saleReturns,
     waiting: (row) => row.status === 'requested',
     askedBy: (row) => [row.requestedById],
-    carryOut: (data, row, decided) => {
+    carryOut: (data, row, decided, session) => {
       if (decided.decision === 'approved') {
+        const { id } = accountOf(data, saleMoney(saleOf(data, row.saleId)));
+        if (balanceHidden(session, data, id)) return no('amountMinor', 'balance_hidden');
         const refusal = takeBack(data, row, { at: decided.at, byId: decided.byId });
         if (refusal) return refusal;
       }

@@ -182,3 +182,33 @@ test('an incident is reported and its work reviewed in the next class', async ({
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(work.getByRole('button', { name: 'Review the work' })).toHaveCount(0);
 });
+
+test('the shop sells and the payroll opens, in both languages', async ({ page, context }) => {
+  test.slow();
+  await signInAs(context, 'usr_selina');
+  await openReady(page, '/en/inventory/sell');
+  const search = main(page).getByRole('searchbox', { name: 'Search or scan' });
+  await search.fill('BK-MAT-09');
+  await search.press('Enter');
+  await expect(search).toHaveValue('');
+  await main(page).getByLabel('Cash received').fill('200');
+  await page.keyboard.press('F9');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cash received, sell' }).click();
+  await expect(main(page).getByText(/Give back/)).toBeVisible();
+
+  for (const [account, path] of [
+    ['usr_selina', '/bn/inventory/sell'],
+    ['usr_anis', '/bn/hr/payroll'],
+    ['usr_anis', '/en/hr/attendance'],
+    ['usr_jahangir', '/bn/finance/salaries'],
+    ['usr_jahangir', '/en/finance/payables'],
+  ] as const) {
+    await signInAs(context, account);
+    await openReady(page, path);
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await horizontalOverflow(page), `${path} at ${width}px`).toBeLessThanOrEqual(0);
+      expect(await tablesTooWide(page), `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});

@@ -19,6 +19,8 @@ import planningBn from '@messages/academic-planning/bn.json';
 import planningEn from '@messages/academic-planning/en.json';
 import financeBn from '@messages/finance/bn.json';
 import financeEn from '@messages/finance/en.json';
+import hrBn from '@messages/hr/bn.json';
+import hrEn from '@messages/hr/en.json';
 import inventoryBn from '@messages/inventory/bn.json';
 import inventoryEn from '@messages/inventory/en.json';
 import teachingBn from '@messages/teaching/bn.json';
@@ -84,6 +86,7 @@ describe('agreed scope', () => {
       planningEn,
       teachingEn,
       financeEn,
+      hrEn,
       inventoryEn,
       records,
     ]);
@@ -97,6 +100,7 @@ describe('agreed scope', () => {
       planningBn,
       teachingBn,
       financeBn,
+      hrBn,
       inventoryBn,
       records,
     ]);

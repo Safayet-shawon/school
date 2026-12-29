@@ -18,6 +18,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     { default: Finance },
     { default: Inventory },
     { default: Portal },
+    { default: Hr },
     { timeZone },
   ] = await Promise.all([
     import(`../../messages/${locale}.json`),
@@ -30,6 +31,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`../../messages/finance/${locale}.json`),
     import(`../../messages/inventory/${locale}.json`),
     import(`../../messages/portal/${locale}.json`),
+    import(`../../messages/hr/${locale}.json`),
     getInstitution(),
   ]);
   const messages = {
@@ -42,6 +44,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     Finance,
     Inventory,
     Portal,
+    Hr,
     ...records,
   };
   return { locale, messages, formats, timeZone };

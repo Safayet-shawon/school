@@ -4,10 +4,14 @@ import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { useFormat } from '@/i18n/use-format';
 
-/** Where a page may keep the words for a problem, the closest first. */
+/**
+ * Where a page may keep the words for a problem, the closest first. Only pages about staff load
+ * the words of `Hr`, and there a code such as "twice" means something of its own.
+ */
 const places = [
   // Only the pages about goods load these words, and there they come first.
   'Inventory.errors',
+  'Hr.errors',
   'Planning.errors',
   'Apply.errors',
   'Admin.errors',

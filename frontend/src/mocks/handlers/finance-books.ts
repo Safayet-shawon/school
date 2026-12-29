@@ -39,6 +39,7 @@ import {
   receiptView,
   settlementView,
 } from '../data/finance-views';
+import { booksFor, cannotTake, seesPayroll, type Books } from '../data/ledger-access';
 import {
   balanceOf,
   balancesOf,
@@ -71,7 +72,7 @@ const within = (day: string, query: Query) =>
 
 /* ---------------------------------------------------------------- Lists */
 
-function accountsOf(data: Dataset) {
+function accountsOf({ data, payrollIncluded }: Books) {
   const balances = balancesOf(data);
   const accounts = [...data.ledgerAccounts]
     .sort((a, b) => a.code.localeCompare(b.code))
@@ -83,6 +84,7 @@ function accountsOf(data: Dataset) {
     accounts,
     debitMinor: sumOf(accounts, (row) => row.debitMinor),
     creditMinor: sumOf(accounts, (row) => row.creditMinor),
+    payrollIncluded,
   };
 }
 
@@ -152,7 +154,7 @@ function daily(data: Dataset, on: string): DailyCollection {
   };
 }
 
-function statement(data: Dataset, query: Query): IncomeStatement {
+function statement({ data, payrollIncluded }: Books, query: Query): IncomeStatement {
   const chosen = query.get('month');
   const { year, months } = monthsOf(data, query.get('yearId'));
   const from = chosen ? `${chosen}-01` : year.startsOn;
@@ -160,6 +162,7 @@ function statement(data: Dataset, query: Query): IncomeStatement {
   return {
     from,
     to,
+    payrollIncluded,
     ...resultOf(data, from, to),
     months: (chosen ? [chosen] : months).map((month) => {
       const { incomeMinor, expenseMinor, netMinor } = resultOf(data, `${month}-01`, `${month}-31`);
@@ -253,18 +256,19 @@ const table = (columns: Head[], rows: string[][]) => ({
 
 /** Every report counts with the function of its own page, so a file never says something else. */
 function rowsFor(
-  data: Dataset,
+  books: Books,
   report: FinanceExportInput['report'],
   query: Query,
 ): Pick<FinanceExport, 'columns' | 'rows'> {
+  const { data } = books;
   const desk = deskOf(data);
   if (report === 'invoices') {
-    const books = invoicesMatching(desk, query);
-    const totals = invoiceTotals(books, query.get('categoryId'));
+    const invoices = invoicesMatching(desk, query);
+    const totals = invoiceTotals(invoices, query.get('categoryId'));
     return table(
       ['number', 'id', 'student', 'issued', 'due_on', 'status', 'billed', 'paid', 'due'],
       [
-        ...books
+        ...invoices
           .map((book) => invoiceSummary(desk, book))
           .map((row) => [
             row.number,
@@ -326,7 +330,7 @@ function rowsFor(
     );
   }
   if (report === 'statement') {
-    const result = statement(data, query);
+    const result = statement(books, query);
     const lines = (kind: string, rows: IncomeStatement['income']) =>
       rows.map((row) => [kind, row.code, row.account.name.en, plainTaka(row.amountMinor)]);
     return table(
@@ -335,6 +339,7 @@ function rowsFor(
         ...lines('income', result.income),
         ...lines('expense', result.expenses),
         ['net', '', '', plainTaka(result.netMinor)],
+        ...withoutPayroll(books, 3),
       ],
     );
   }
@@ -375,19 +380,26 @@ function rowsFor(
   const journals = journalsMatching(data, query).map((row) => journalView(data, row));
   return table(
     ['number', 'date', 'narration', 'code', 'account', 'debit', 'credit'],
-    journals.flatMap((row) =>
-      row.lines.map((line) => [
-        row.number,
-        row.on,
-        row.narration.en,
-        line.code,
-        line.name.en,
-        plainTaka(line.debitMinor),
-        plainTaka(line.creditMinor),
-      ]),
-    ),
+    [
+      ...journals.flatMap((row) =>
+        row.lines.map((line) => [
+          row.number,
+          row.on,
+          row.narration.en,
+          line.code,
+          line.name.en,
+          plainTaka(line.debitMinor),
+          plainTaka(line.creditMinor),
+        ]),
+      ),
+      ...withoutPayroll(books, 6),
+    ],
   );
 }
+
+/** A file leaves the page that explains it, so it says itself what it does not hold. */
+const withoutPayroll = ({ payrollIncluded }: Books, blanks: number) =>
+  payrollIncluded ? [] : [['Payroll is not included', ...Array.from({ length: blanks }, () => '')]];
 
 const total = (blanks: number, amounts: number[]) => [
   ['Total', ...Array.from({ length: blanks }, () => ''), ...amounts.map(plainTaka)],
@@ -429,7 +441,9 @@ const reportOf = <T extends object>(
   });
 
 export const financeBooksHandlers = [
-  reading('/finance/accounts', 'finance.view', (context) => accountsOf(context.read())),
+  reading('/finance/accounts', 'finance.view', (context) =>
+    accountsOf(booksFor(context.session, context.read())),
+  ),
 
   creation<LedgerAccountInput, Dataset['ledgerAccounts'][number]>({
     path: '/finance/accounts',
@@ -464,7 +478,8 @@ export const financeBooksHandlers = [
       });
       return row;
     },
-    view: ({ data, row }) => accountsOf(data).accounts.find((item) => item.id === row.id)!,
+    view: ({ context, data, row }) =>
+      accountsOf(booksFor(context.session, data)).accounts.find((item) => item.id === row.id)!,
   }),
 
   reading('/finance/entries', 'finance.view', (context, request) => {
@@ -521,8 +536,9 @@ export const financeBooksHandlers = [
       );
       if (same) fields.reference = 'duplicate';
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
-      if (body.kind === 'expense' && balanceOf(data, money!.id) < body.amountMinor) {
-        return conflict('amountMinor', 'not_enough_money');
+      if (body.kind === 'expense') {
+        const bar = cannotTake(context.session, data, money!.id, body.amountMinor);
+        if (bar) return conflict('amountMinor', bar);
       }
       const by = doing(context, clock.now);
       const { id, number } = nextDocument(data, body.kind === 'income' ? 'INC' : 'EXP', by.at);
@@ -569,10 +585,10 @@ export const financeBooksHandlers = [
   reading('/finance/journals', 'finance.view', (context, request) => {
     const wrong = filtersOf(request, { source: sources }, ['from', 'to']);
     if (wrong) return wrong;
-    const data = context.read();
+    const { data, payrollIncluded } = booksFor(context.session, context.read());
     const rows = context.empty ? [] : journalsMatching(data, queryOf(request));
     const { items, pageInfo } = paginate(rows, request);
-    return { items: items.map((row) => journalView(data, row)), pageInfo };
+    return { items: items.map((row) => journalView(data, row)), pageInfo, payrollIncluded };
   }),
 
   creation<JournalInput, JournalRow>({
@@ -606,11 +622,12 @@ export const financeBooksHandlers = [
       }
       if (!isBalanced(body.lines)) fields.lines = 'unbalanced';
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
-      const lacking = body.lines.findIndex((line) => {
+      for (const [index, line] of body.lines.entries()) {
         const { money } = data.ledgerAccounts.find((row) => row.id === line.accountId)!;
-        return money && line.creditMinor > balanceOf(data, line.accountId);
-      });
-      if (lacking >= 0) return conflict(`lines.${lacking}.creditMinor`, 'not_enough_money');
+        if (!money || line.creditMinor === 0) continue;
+        const bar = cannotTake(context.session, data, line.accountId, line.creditMinor);
+        if (bar) return conflict(`lines.${index}.creditMinor`, bar);
+      }
       const by = doing(context, clock.now);
       const { id } = nextDocument(data, 'MAN', by.at);
       const row = post(data, {
@@ -644,14 +661,16 @@ export const financeBooksHandlers = [
     find: (data, _, id) => data.journals.find((row) => row.id === id),
     create: ({ context, data, body, params }) => {
       const row = data.journals.find((item) => item.id === params.journalId);
-      if (!row) return missing();
+      // Somebody who may not read the entry does not learn that it is there.
+      if (!row || (row.source === 'payroll' && !seesPayroll(context.session))) return missing();
       if (reversalOf(data, row.id)) return conflict('status', 'reversed');
       if (!canReverse(data, row)) return conflict('status', 'own_way_back');
-      const lacking = row.lines.some((line) => {
+      for (const line of row.lines) {
         const { money } = data.ledgerAccounts.find((item) => item.id === line.accountId)!;
-        return money && line.debitMinor > balanceOf(data, line.accountId);
-      });
-      if (lacking) return conflict('status', 'not_enough_money');
+        if (!money || line.debitMinor === 0) continue;
+        const bar = cannotTake(context.session, data, line.accountId, line.debitMinor);
+        if (bar) return conflict('status', bar);
+      }
       const entry = reverse(data, row, {
         ...doing(context, clock.now),
         reason: body.reason.trim(),
@@ -776,7 +795,9 @@ export const financeBooksHandlers = [
   }),
 
   reportOf('/finance/reports/daily', (data, query) => daily(data, query.get('on') ?? today())),
-  reportOf('/finance/reports/statement', statement),
+  reportOf('/finance/reports/statement', (data, query, { session }) =>
+    statement(booksFor(session, data), query),
+  ),
   reportOf('/finance/reports/concessions', concessions),
 
   http.post(url('/finance/exports'), async (info) => {
@@ -807,7 +828,7 @@ export const financeBooksHandlers = [
     const wrong = dayFilters(query);
     if (wrong) return wrong;
     return context.change((data) => {
-      const file = rowsFor(data, body.report, query);
+      const file = rowsFor(booksFor(context.session, data), body.report, query);
       audit(data, context.session, {
         action: 'created',
         resource: 'finance_export',

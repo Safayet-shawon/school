@@ -1,8 +1,190 @@
 # Phase log
 
+## Phase 09 and Phase 10 together
+
+Status: **joined on `phase/10-hr-payroll-staff`. Waiting for independent review. Not approved.** `origin/phase/09-inventory-procurement-pos` at `4215633` is merged into Phase 10 at `26601d5`. Nothing is merged into main or deployed. Phase 11 has not started.
+
+### How the conflicts were resolved
+
+28 files had conflicts, and both sides were kept in every one of them. The table also names files that git joined by itself and that were read again. A script then compared both branches with the result: every line either phase had added is still there, except the ones changed on purpose below.
+
+| Files                                                      | Resolution                                                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `contracts/openapi.yaml`, `src/api/schema.gen.ts`          | Both sets of paths, schemas and permissions, version 0.13.0. The types are generated, not merged  |
+| `mocks/data/{seed,types,names,audit}.ts`, `handlers.ts`    | Both kinds of records. Goods are added first, then staff, on the finance records of Phase 08      |
+| `mocks/access.ts`, `permission-groups.ts`                  | All permissions and roles                                                                         |
+| `ledger-boundary.ts`, `mocks/fixtures/finance.ts`          | All accounts and sources, one way in for each phase, one ledger                                   |
+| `nav-items.ts`, `workspaces.ts`, `notification-center.tsx` | Menus and notifications of both                                                                   |
+| `i18n/*`, `messages/*`, `use-error-text.ts`                | Words of both in both languages. Each phase keeps its problem words on its own pages              |
+| Tests and documents                                        | All tests of both. Lists that name every role, permission or page now hold those of both, in full |
+
+**Five things that would have gone wrong without any conflict marker:**
+
+- **Both had used `datasetVersion` 12.** A browser with old demo records of one phase would have kept them. It is 13 now.
+- **Both had numbered payments `SPY-`.** Supplier payments and salary payouts would have shared one series, and a gap in it would tell a reader of supplier payments when salaries were paid. Payouts are now `PYO-`.
+- **Both had given the same step in `shared/finance/parts.tsx` the same option under two names.** There is one now, `errors`.
+- **Buyer and cashier are new roles in Phase 09.** They work here like everybody else, so they also get their own staff portal, `staff.self`.
+- **Two more ways to pay came with Phase 09.** They follow the rule below from the start.
+
+### Payments no longer tell a hidden balance
+
+Until now, somebody without a payroll permission could try amounts until `not_enough_money` stopped, and so find out what the salaries had taken. Now money leaves an account that salaries were paid from only through somebody who sees all of it. Everybody else gets one answer for every amount, `balance_hidden`. The check of the real balance is unchanged for those who pay. The rule and the six requests it covers are in [API contracts](API_CONTRACTS.md).
+
+### Tests for both
+
+- `combined-acceptance.test.ts`: a purchase, its payment, sales, a return, a payroll and its payout in one school, with the ledger, the statement and the stock compared after each stage. Also repeated requests, one account that both draw on, privacy, other schools, menus, and the new rule before and after a payout.
+- `combined.spec.ts`: the same way through the pages, the new refusal, both workspaces one after the other, and six pages on every width in both languages.
+- `browsers.spec.ts` has one more test about the shop and the payroll, for Chromium, Firefox and WebKit.
+
+Two expectations of older tests changed, both because of a decision above. The cashier's exact list of permissions has `staff.self` in it. The restricted accounts officer of `hr-ledger-privacy.test.ts` pays an expense out of the cash, as before, and is now also tested to be refused at the bank.
+
+### Test results
+
+Run on 29 December 2026 on Windows 10 with the joined code, on a production build at port 3110.
+
+| Check                                        | Result                                                                                             |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Generated types, types, lint, format         | Pass                                                                                               |
+| Unit and contract tests                      | 1,782 of 1,782 pass, in two halves                                                                 |
+| Live build and `test:live`, demo build       | Pass. No demo data in 385 browser files                                                            |
+| New browser tests for both phases, in Chrome | 9 of 9 pass                                                                                        |
+| Firefox and WebKit                           | 20 of 21 pass. One fails in WebKit on Windows, see below                                           |
+| All browser tests, desktop and phone         | 782 tests. Not finished here when this was committed. The run on GitHub in pull request 10 decides |
+
+- **The one that fails** is dragging a lesson in the routine builder, in WebKit on Windows. It fails there every time. The log of Phase 05 describes the same failure with the code of Phase 04, and that code is not changed here.
+- **In a first run** of the unit tests three tests went over their 15 seconds, while other checks ran on the same computer. They passed alone and in the complete run above.
+
+### Known limitations of both together
+
+- **That an account is used for salaries can be noticed**: the refusal itself says that not everything is shown. How much was paid cannot.
+- **A role that pays suppliers and must not see salaries** needs an account of its own that no salary is paid from. Which account pays a supplier is fixed to cash or bank for now.
+- The limitations of each phase are listed with it below.
+
+## Phase 10: HR, Payroll and Staff Portal
+
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/10-hr-payroll-staff`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. This section describes the phase as it was built, without Phase 09. How the two were joined is described above.
+
+Everything is a frontend on fictional records. No device is connected and no salary is sent.
+
+### Completed
+
+| Part         | What it holds                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Contract     | `/hr`, `/payroll` and `/me/staff`: 47 paths                                                         |
+| Records      | Employment, schedules, tasks, device events, corrections, leave, rules, salaries, payrolls, payouts |
+| HR office    | 14 pages, from today's exceptions to the guided payroll                                             |
+| Approval     | Payroll pages for the principal and the administrator                                               |
+| Payout       | Two pages in the accounts office, on the ledger of Phase 08                                         |
+| Staff portal | Six pages in every workspace of staff                                                               |
+
+### Decisions
+
+- **No second register.** An employee is the existing account, with employment details beside it.
+- **A missing punch is never made up.** The day has no hours until a correction is approved.
+- **Three persons for one payroll**: prepared, approved, paid. Persons are compared, not roles.
+- **Deductions are suggested, then decided.** Nothing is taken without a name and a decision.
+- **Approval copies.** An approved payroll no longer reads attendance, leave, salaries or rules.
+- **Owed is not paid.** Approval posts the accrual. Only a recorded payout touches cash or bank.
+- **The accounts office sees net amounts**, not base pay, allowances or attendance.
+- **One portal, many workspaces.** A teacher, an accountant and a store keeper find their own work at the same place.
+
+### Assumptions to confirm with the school
+
+- 10 minutes until late, a clock may be 10 minutes off, 45 days to ask for a correction, base ÷ 30 for a day, no deduction for late arrivals
+- The kinds of leave and their yearly days
+- The names of allowances and the provident fund
+- That the principal approves and the accounts office pays
+
+### Shared files changed
+
+All of it is added beside what was there.
+
+| File                                                                 | Change                                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `contracts/openapi.yaml`, `src/api/{schema.gen,types,query-keys}.ts` | New paths, schemas and keys. After a merge, generate `schema.gen.ts` again                          |
+| `platform/finance/ledger-boundary.ts`, `mocks/fixtures/finance.ts`   | Accounts 2020 and 5300                                                                              |
+| `mocks/access.ts`, `access/permission-groups.ts`                     | 13 permissions and two groups                                                                       |
+| `mocks/{handlers,data/types,data/seed,data/names,data/audit}.ts`     | Records, handlers and names of resources                                                            |
+| `platform/navigation/{nav-items,workspaces}.ts`                      | Menus of HR, payroll and own work. `hr` is ready                                                    |
+| `i18n/{request.ts,types.d.ts}`, `[locale]/layout.tsx`, `messages/*`  | The words of `Hr`, menu labels, names of permissions and fields                                     |
+| `shared/forms/use-error-text.ts`, `shared/records/form-drawer.tsx`   | Look into `Hr.errors` first, which exists only on the pages of this phase                           |
+| `shared/forms/fields.tsx`                                            | A date can be optional                                                                              |
+| `shared/finance/parts.tsx`                                           | A step can bring its own problem words                                                              |
+| `shared/shell/notification-center.tsx`                               | Notifications about staff matters                                                                   |
+| `tests/e2e/dashboard.spec.ts`                                        | Expects the first page of HR in place of its introduction                                           |
+| `tests/unit/{access,administration,logic}.test.ts`                   | Lists name the new permissions and pages. The check for excluded modules also reads the words of HR |
+
+### Test results
+
+Of the first delivery, `e736620`. Run on 29 December 2026, Windows 10, Chrome, on a production build at port 3110.
+
+| Check                                    | Result                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Install with a frozen lockfile           | Pass                                                                                           |
+| Contract and generated types agree       | Pass                                                                                           |
+| Type check, lint, formatting             | Pass                                                                                           |
+| Unit and contract tests                  | 1,591 of 1,591 pass                                                                            |
+| Production build, and `test:live`        | Pass. No demo data in 337 browser files                                                        |
+| Browser tests, desktop and phone         | 666 of 669 in the full run. The other 3 passed when repeated, see below                        |
+| Accessibility and width of the new pages | 27 pages, both languages, 1440, 1024, 768, 390 and 360px: no axe violation, no sideways scroll |
+| Firefox and WebKit                       | Not run here. They run in CI                                                                   |
+
+**The full browser run was not green.** Three finance tests of Phase 08 waited more than 15 seconds for the page after a payment had started, all at the same moment, with the processor at 100%. The code of that page is unchanged. Without other load the whole finance file passed, 10 of 10, on the same build. The cause was found later, see the corrections below.
+
+**One older test was changed.** `dashboard.spec.ts` expected the introduction "This workspace opens in Phase 10" at `/hr`. That page is what this phase replaces, so the test now expects the first page of HR. No test was removed or skipped.
+
+### Corrections after the independent review
+
+**Payroll could be read through the ledger.** With `finance.view` alone, `/finance/journals?source=payroll` showed the entries of a payroll. For a payroll of one person, those are that person's cost, net pay and deductions. The same amounts could be worked out from balances, the income statement, the overview and two CSV files.
+
+- `booksFor` now takes payroll out of the books for everybody without `payroll.prepare`, `payroll.approve` or `payroll.disburse`, before anything is counted. See [Permissions](PERMISSIONS.md#staff-and-payroll).
+- Totals for people with one of these permissions, the entries themselves and the payout did not change.
+- `hr-ledger-privacy.test.ts` reads every finance list, report and file as a person without the permission, before and after a payroll of one person is approved, paid and reversed. The answers have to be the same, letter by letter. With the correction switched off, 5 of its 12 tests fail. A browser test checks the four pages in both languages.
+- `payrollIncluded` is new in four answers of `contracts/openapi.yaml`. The finance pages for the ledger, the reports and the overview show a note.
+
+**The three failed browser tests** of the first run were reproduced by keeping three processor cores busy. The payment is accepted at once. The next page then waits in the line of the one server process, behind pages that the menu fetches ahead. A profile showed that most of that time goes into Next.js loading the code of pages from disk when they are opened for the first time. The next page took this long in three rounds, each with a new server and three browsers:
+
+| Under full load           | Round 1 | Round 2 | Round 3 |
+| ------------------------- | ------- | ------- | ------- |
+| Before Phase 10 (13510fb) | 8.6 s   | 6.4 s   | 6.9 s   |
+| Phase 10                  | 15.0 s  | 7.8 s   | 7.9 s   |
+
+So the wait is older than this phase, and this phase makes it about a second longer, with more demo records and more code to load. The limit of the test is 15 seconds. The first round was the first start after a build. No limit and no expectation was changed.
+
+**All checks were run again** with the correction, on the same computer.
+
+| Check                                                | Result                                                |
+| ---------------------------------------------------- | ----------------------------------------------------- |
+| Frozen install, generated types, types, lint, format | Pass                                                  |
+| Unit and contract tests                              | 1,603 of 1,603 pass, in two halves, one of them twice |
+| Live build and `test:live`                           | Pass. No demo data in 338 browser files               |
+| Browser tests, desktop and phone                     | 669 of 670 in the full run. All finance tests passed  |
+| Firefox and WebKit                                   | Not run here. They run in CI                          |
+
+- **Unit tests.** In the first run of one half, two tests went over their 15 seconds while the tests of another phase ran on the same computer. That half was run again alone, and all 799 passed.
+- **The one failed browser test** is `portal.spec.ts:70`, from Phase 07. The browser gave up loading a page (`ERR_ABORTED`). The test changes the person while the page of the person before is still open. The shell then draws that page again on purpose, and the picture of the failure shows that page without access. This most likely cancelled the load. Repeated ten times, it passed ten times. Neither the test nor the shell was changed in this phase.
+
+### Known limitations
+
+- **The simulated API is not security.** It shows the rules. The backend has to enforce them again.
+- **Handing withheld amounts on** to a fund or an office is not included. Account 2020 keeps its balance.
+- **No tax, overtime, bonus rules or bank file.** An addition by hand covers a single month.
+- **Whoever keeps the books and pays salaries** sees the cost and the withheld sum of each payroll. For a payroll of one person, that is this person's.
+- **Money checks gave the hidden balance away** to somebody who tried amounts. This was solved when the two phases were joined, see above.
+- **Half days** of leave, breaks inside a duty, and two duties on one day are not modelled.
+- **Ending an employment** does not close the account. The school office does that under People.
+- **Entries of a payroll** are reversed from the payroll, not from the ledger page.
+- **The demo day** is 17 November 2026, so October is the month to prepare.
+- All Bangla text needs a native reader's review.
+
+### Questions for the review
+
+- Should a payout be possible before the payslips are published? It is now, once the payroll is approved.
+- Should HR see the reason of a leave, or only its kind and dates?
+
 ## Phase 09: Inventory, Procurement and POS
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/09-inventory-procurement-pos`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. Phase 10 is built at the same time on its own branch and is not part of this one.
+Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/09-inventory-procurement-pos`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. This section describes the phase as it was built, without Phase 10.
 
 Everything is a frontend on fictional records. No payment service is connected, no money moves and nothing is sent to a supplier.
 

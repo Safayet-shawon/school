@@ -40,4 +40,8 @@ export const boundaryAccounts = {
   goodsSold: '5200',
   stockAdjustments: '5210',
   suppliesUsed: '5220',
+  // Phase 10.
+  /** What was kept back from salaries for others, until the school hands it on. */
+  payrollDeductionsPayable: '2020',
+  salaryExpense: '5300',
 } as const;

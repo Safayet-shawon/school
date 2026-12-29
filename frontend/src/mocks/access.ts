@@ -113,13 +113,27 @@ export const everything: readonly Permission[] = [
   'store.sell',
   'store.authorize',
   'store.report',
+  'staff.self',
+  'employees.view',
+  'employees.manage',
+  'staff_attendance.view',
+  'staff_attendance.manage',
+  'staff_attendance.decide',
+  'staff_leave.manage',
+  'staff_leave.decide',
+  'salaries.view',
+  'salaries.manage',
+  'payroll.prepare',
+  'payroll.approve',
+  'payroll.disburse',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   school_admin: everything,
-  delegated_admin: ['notices.view'],
+  delegated_admin: ['notices.view', 'staff.self'],
   principal: everything,
   assistant_head: [
+    'staff.self',
     'attendance.view',
     'attendance.export',
     'attendance.report',
@@ -152,6 +166,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   // A class teacher follows the whole section. Changing plans and progress comes with a subject.
   class_teacher: [
+    'staff.self',
     'attendance.view',
     'attendance.record',
     'attendance.submit',
@@ -179,6 +194,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   // Only the lessons of the subject. The register of another subject stays out of sight.
   subject_teacher: [
+    'staff.self',
     'attendance.view',
     'attendance.record',
     'attendance.submit',
@@ -206,6 +222,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   ],
   // Runs examinations and checks marks. Entering, approving and correcting them belongs to others.
   exam_controller: [
+    'staff.self',
     'notices.view',
     'exams.view',
     'exams.manage',
@@ -234,10 +251,14 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'finance.account',
     'finance.reconcile',
     'finance.export',
+    'staff.self',
+    // Pays what somebody else approved, and keeps the books that hold it.
+    'payroll.disburse',
   ],
   // Keeps the stock, buys and runs the shop counter. Approving any of it belongs to somebody else.
   inventory: [
     'notices.view',
+    'staff.self',
     'inventory.view',
     'inventory.manage',
     'procurement.view',
@@ -250,16 +271,31 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   // Asks for goods and buys them. Taking them in is left to whoever keeps the stock.
   procurement: [
     'notices.view',
+    'staff.self',
     'inventory.view',
     'procurement.view',
     'procurement.request',
     'procurement.manage',
   ],
   // Sells at the counter and sees only the own sales.
-  cashier: ['notices.view', 'store.sell'],
-  hr: ['notices.view'],
-  campus_services: ['notices.view'],
-  general_staff: ['notices.view'],
+  cashier: ['notices.view', 'staff.self', 'store.sell'],
+  // Prepares the payroll. Approving it and paying it out belong to two other people.
+  hr: [
+    'notices.view',
+    'staff.self',
+    'employees.view',
+    'employees.manage',
+    'staff_attendance.view',
+    'staff_attendance.manage',
+    'staff_attendance.decide',
+    'staff_leave.manage',
+    'staff_leave.decide',
+    'salaries.view',
+    'salaries.manage',
+    'payroll.prepare',
+  ],
+  campus_services: ['notices.view', 'staff.self'],
+  general_staff: ['notices.view', 'staff.self'],
 };
 
 export type RoleOverrides = Partial<Record<RoleId, Permission[]>>;
