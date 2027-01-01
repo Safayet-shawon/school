@@ -30,7 +30,7 @@ export function WorkspaceSwitcher() {
   const name = (
     <span className="min-w-0 text-left">
       <span className="block text-caption text-ink-muted">{t('workspace')}</span>
-      <span className="block truncate text-label font-semibold">{names(workspace.slug)}</span>
+      <span className="block text-label font-semibold">{names(workspace.slug)}</span>
     </span>
   );
 

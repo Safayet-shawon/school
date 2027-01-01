@@ -27,7 +27,7 @@ export function MenuDrawer({
   const t = useTranslations('Shell');
   const common = useTranslations('Common');
   const localized = useLocalized();
-  const { session, workspace } = useWorkspace();
+  const { institution, session, workspace } = useWorkspace();
   const { title } = usePersonDetails();
   const language = useLanguageSwitch();
   const signOut = useSignOut();
@@ -52,6 +52,10 @@ export function MenuDrawer({
           <p className="text-label text-ink-secondary">{title}</p>
         </div>
       </div>
+      {/* In full, because the bar at the top has room for the short name only. */}
+      <p className="border-t border-line px-5 py-3 text-label font-semibold wrap-anywhere">
+        {localized(institution.name)}
+      </p>
       {groups.length > 0 ? (
         <nav aria-label={t('mainNav')} className="border-t border-line px-3 py-3">
           {single.map((item) => (

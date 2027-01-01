@@ -43,12 +43,12 @@ export function DashboardPage() {
       </div>
       <SchoolDayPanel />
       <SummaryStrip />
-      <div className="grid items-start gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 gap-4 md:gap-5">
+      <div className="grid grid-cols-1 items-start gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:gap-5">
           {holds(session, 'attendance.view') ? <AttendanceCard /> : null}
           {can('approvals.view') ? <ApprovalsCard className="max-md:order-first" /> : null}
         </div>
-        <div className="grid min-w-0 gap-4 md:gap-5 md:max-xl:grid-cols-2 md:max-xl:items-start">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:gap-5 md:max-xl:grid-cols-2 md:max-xl:items-start">
           {can('notices.view') ? <NoticesCard className="md:max-xl:col-span-2" /> : null}
           <StaffCard />
           <ActivityCard />
@@ -67,7 +67,11 @@ function QuickActions() {
   const mayPublish = can('notices.publish');
   if (!mayExport && !mayPublish) return null;
   return (
-    <div role="group" aria-label={t('title')} className="flex shrink-0 gap-2">
+    <div
+      role="group"
+      aria-label={t('title')}
+      className="flex shrink-0 gap-2 sm:max-w-full sm:flex-wrap"
+    >
       {mayExport ? (
         <Button
           variant="secondary"
