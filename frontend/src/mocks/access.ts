@@ -22,6 +22,8 @@ export const everything: readonly Permission[] = [
   'cover.assign',
   'notices.view',
   'notices.publish',
+  'notices.draft',
+  'leadership.view',
   'settings.view',
   'settings.manage',
   'academics.view',
@@ -150,6 +152,8 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
   principal: everything,
   assistant_head: [
     'staff.self',
+    'leadership.view',
+    'notices.draft',
     'attendance.view',
     'attendance.export',
     'attendance.report',

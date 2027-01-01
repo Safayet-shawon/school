@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.15.0
+  version: 0.16.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11 and 12 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12 and 13 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -13504,6 +13504,284 @@ paths:
                   $ref: '#/components/schemas/AiPublishedReport'
         default:
           $ref: '#/components/responses/Problem'
+  /leadership/overview:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getLeadershipOverview
+      summary: Figures and exceptions for the part of the school this person leads
+      parameters:
+        - { name: period, in: query, schema: { $ref: '#/components/schemas/LeadershipPeriod' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: sectionId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/LeadershipOverview' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /leadership/reports/{area}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getLeadershipReport
+      summary: One area of the school in a period. Only what its own pages would show as well.
+      parameters:
+        - {
+            name: area,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/LeadershipArea' },
+          }
+        - { name: period, in: query, schema: { $ref: '#/components/schemas/LeadershipPeriod' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: sectionId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/LeadershipReport' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /leadership/exports:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: exportLeadershipReport
+      summary: A report as rows. It needs the export permission of its own area.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/LeadershipExportRequest' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/FinanceExport' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /approval-centre:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listApprovalCentre
+      summary: Requests of every area this person decides on. Each one stays in its own area; nothing is copied.
+      parameters:
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/ApprovalState' } }
+        - { name: domain, in: query, schema: { $ref: '#/components/schemas/ApprovalDomain' } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ApprovalCentrePage' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /approval-centre/{kind}/{recordId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getApprovalCentreItem
+      summary: One request with its facts and its history. Decisions go to the address of its own area.
+      parameters:
+        - {
+            name: kind,
+            in: path,
+            required: true,
+            schema: { $ref: '#/components/schemas/ApprovalCentreKind' },
+          }
+        - { name: recordId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ApprovalCentreDetail' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/options:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getCommunicationOptions
+      summary: Who may be addressed, and the templates to start from
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CommunicationOptions' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/notices:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listCommunicationNotices
+      summary: Notices at every stage. Somebody who may only draft sees the own ones.
+      parameters:
+        - { name: stage, in: query, schema: { $ref: '#/components/schemas/CommunicationStage' } }
+        - { name: audience, in: query, schema: { $ref: '#/components/schemas/Audience' } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/CommunicationNoticePage' } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: draftCommunicationNotice
+      summary: Start a draft. Nobody receives it yet.
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              { schema: { $ref: '#/components/schemas/CommunicationNoticeCreation' } },
+          }
+      responses:
+        '201':
+          description: Created
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CommunicationNotice' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/notices/{noticeId}:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getCommunicationNotice
+      summary: One notice with its reach and its history
+      parameters:
+        - { name: noticeId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CommunicationNotice' } } }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: changeCommunicationNotice
+      summary: Change a draft
+      parameters:
+        - { name: noticeId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              { schema: { $ref: '#/components/schemas/CommunicationNoticeChange' } },
+          }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CommunicationNotice' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/notices/{noticeId}/steps:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: moveCommunicationNotice
+      summary: Send for review, approve, return, publish or archive. With a later date it is scheduled.
+      parameters:
+        - { name: noticeId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/CommunicationStepInput' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CommunicationNotice' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/reach:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: previewCommunicationReach
+      summary: How many people a choice would reach. Nothing is saved.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/CommunicationTarget' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CommunicationReach' } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/deliveries:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: listCommunicationDeliveries
+      summary: Simulated messages for notices and for published guardian reports. Nothing leaves the school.
+      parameters:
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: '#/components/schemas/CommunicationDeliveryStatus' },
+          }
+        - {
+            name: channel,
+            in: query,
+            schema: { $ref: '#/components/schemas/CommunicationChannel' },
+          }
+        - { name: source, in: query, schema: { $ref: '#/components/schemas/CommunicationSource' } }
+        - { name: sourceId, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/CommunicationDeliveryPage' } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /communications/deliveries/retry:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    post:
+      operationId: retryCommunicationDeliveries
+      summary: Try failed messages again. A delivered message is never sent twice.
+      requestBody:
+        required: true
+        content:
+          { application/json: { schema: { $ref: '#/components/schemas/CommunicationRetry' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/CommunicationRetryResult' } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/communication-preferences:
+    parameters: [{ $ref: '#/components/parameters/ExpectedContext' }]
+    get:
+      operationId: getCommunicationPreferences
+      summary: The own choice of messages
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/CommunicationPreferences' } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: changeCommunicationPreferences
+      summary: Change the own choice of messages
+      requestBody:
+        required: true
+        content:
+          {
+            application/json: { schema: { $ref: '#/components/schemas/CommunicationPreferences' } },
+          }
+      responses:
+        '200':
+          description: OK
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/CommunicationPreferences' } },
+            }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     ExpectedContext:
@@ -13727,6 +14005,8 @@ components:
           ai.reports,
           ai.assistant,
           ai.configure,
+          leadership.view,
+          notices.draft,
         ]
     PlatformPermission:
       type: string
@@ -14131,6 +14411,8 @@ components:
             enum:
               [
                 approvals,
+                approval_centre,
+                communications,
                 notices,
                 overview,
                 applications,
@@ -14330,6 +14612,7 @@ components:
             settlement,
             finance_exception,
             finance_export,
+            leadership_export,
             employee,
             staff_schedule,
             staff_task,
@@ -36419,3 +36702,726 @@ components:
           type: string
           minLength: 8
           maxLength: 64
+    LeadershipArea:
+      { type: string, enum: [academic, attendance, discipline, finance, inventory, staff] }
+    LeadershipDomain:
+      {
+        type: string,
+        enum: [academic, attendance, discipline, finance, inventory, staff, assets, ai],
+      }
+    LeadershipPeriod: { type: string, enum: [day, week, month, custom] }
+    LeadershipUnit: { type: string, enum: [count, percent, money, score] }
+    LeadershipMeasure:
+      {
+        type: string,
+        enum:
+          [
+            attendance_rate,
+            registers_missing,
+            pass_rate,
+            average_marks,
+            average_gpa,
+            results_published,
+            marks_unfinished,
+            incidents,
+            open_cases,
+            resolved_cases,
+            clearance_reviews,
+            collected,
+            billed,
+            outstanding,
+            overdue,
+            refunded,
+            income,
+            expense,
+            stock_value,
+            low_stock,
+            requests_made,
+            orders_made,
+            orders_late,
+            invoices_to_match,
+            staff_present,
+            staff_absent,
+            staff_on_leave,
+            staff_late,
+            staff_days_present,
+            staff_days_absent,
+            assets_in_use,
+            assets_missing,
+            assets_damaged,
+            verifications_due,
+            reports_published,
+            students_attended,
+            students_counted,
+            students,
+            amount,
+            quantity,
+          ],
+      }
+    LeadershipMetric:
+      type: object
+      required: [key, domain, unit, value, before, attention]
+      additionalProperties: false
+      properties:
+        key: { $ref: '#/components/schemas/LeadershipMeasure' }
+        domain: { $ref: '#/components/schemas/LeadershipDomain' }
+        unit: { $ref: '#/components/schemas/LeadershipUnit' }
+        value: { type: [number, 'null'] }
+        before:
+          {
+            type: [number, 'null'],
+            description: The same figure in the period before. Null where records cannot tell.,
+          }
+        attention: { type: boolean }
+    LeadershipTrend:
+      type: object
+      required: [measure, unit, target, points]
+      additionalProperties: false
+      properties:
+        measure: { $ref: '#/components/schemas/LeadershipMeasure' }
+        unit: { $ref: '#/components/schemas/LeadershipUnit' }
+        target: { type: [number, 'null'] }
+        points:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [from, to, value],
+                additionalProperties: false,
+                properties:
+                  {
+                    from: { type: string, format: date },
+                    to: { type: string, format: date },
+                    value: { type: [number, 'null'] },
+                  },
+              },
+          }
+    LeadershipTableKey:
+      {
+        type: string,
+        enum:
+          [
+            sections,
+            classes,
+            subjects,
+            examinations,
+            categories,
+            methods,
+            months,
+            departments,
+            requisitions,
+          ],
+      }
+    LeadershipTable:
+      type: object
+      required: [key, columns, rows]
+      additionalProperties: false
+      properties:
+        key: { $ref: '#/components/schemas/LeadershipTableKey' }
+        columns:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [key, unit],
+                additionalProperties: false,
+                properties:
+                  {
+                    key: { $ref: '#/components/schemas/LeadershipMeasure' },
+                    unit: { $ref: '#/components/schemas/LeadershipUnit' },
+                  },
+              },
+          }
+        rows:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [id, name, values],
+                additionalProperties: false,
+                properties:
+                  {
+                    id: { type: string },
+                    name: { $ref: '#/components/schemas/LocalizedText' },
+                    values: { type: array, items: { type: [number, 'null'] } },
+                  },
+              },
+          }
+    LeadershipOverview:
+      type: object
+      required:
+        [today, period, from, to, whole, sections, sectionId, metrics, exceptions, trend, approvals]
+      additionalProperties: false
+      properties:
+        today: { type: string, format: date }
+        period: { $ref: '#/components/schemas/LeadershipPeriod' }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        whole:
+          { type: boolean, description: False when this person leads only a part of the school }
+        sections: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        sectionId: { oneOf: [{ type: string }, { type: 'null' }] }
+        metrics: { type: array, items: { $ref: '#/components/schemas/LeadershipMetric' } }
+        exceptions: { type: array, items: { $ref: '#/components/schemas/LeadershipMetric' } }
+        trend: { oneOf: [{ $ref: '#/components/schemas/LeadershipTrend' }, { type: 'null' }] }
+        approvals:
+          {
+            type: object,
+            required: [pending, decidable, oldest],
+            additionalProperties: false,
+            properties:
+              {
+                pending: { type: integer },
+                decidable: { type: integer },
+                oldest: { type: array, items: { $ref: '#/components/schemas/ApprovalCentreItem' } },
+              },
+          }
+    LeadershipReport:
+      type: object
+      required:
+        [
+          area,
+          areas,
+          period,
+          from,
+          to,
+          whole,
+          sections,
+          sectionId,
+          metrics,
+          trend,
+          tables,
+          mayExport,
+        ]
+      additionalProperties: false
+      properties:
+        area: { $ref: '#/components/schemas/LeadershipArea' }
+        areas: { type: array, items: { $ref: '#/components/schemas/LeadershipArea' } }
+        period: { $ref: '#/components/schemas/LeadershipPeriod' }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        whole: { type: boolean }
+        sections: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        sectionId: { oneOf: [{ type: string }, { type: 'null' }] }
+        metrics: { type: array, items: { $ref: '#/components/schemas/LeadershipMetric' } }
+        trend: { oneOf: [{ $ref: '#/components/schemas/LeadershipTrend' }, { type: 'null' }] }
+        tables: { type: array, items: { $ref: '#/components/schemas/LeadershipTable' } }
+        mayExport: { type: boolean }
+    LeadershipExportRequest:
+      type: object
+      required: [area, period, from, to, sectionId]
+      additionalProperties: false
+      properties:
+        area: { $ref: '#/components/schemas/LeadershipArea' }
+        period: { $ref: '#/components/schemas/LeadershipPeriod' }
+        from: { oneOf: [{ type: string, format: date }, { type: 'null' }] }
+        to: { oneOf: [{ type: string, format: date }, { type: 'null' }] }
+        sectionId: { oneOf: [{ type: string }, { type: 'null' }] }
+    ApprovalState: { type: string, enum: [pending, approved, rejected] }
+    ApprovalDomain:
+      {
+        type: string,
+        enum:
+          [
+            general,
+            examinations,
+            discipline,
+            attendance,
+            procurement,
+            finance,
+            payroll,
+            staff,
+            assets,
+            notices,
+          ],
+      }
+    ApprovalCentreKind:
+      {
+        type: string,
+        enum:
+          [
+            general,
+            marks_register,
+            mark_adjustment,
+            result_correction,
+            incident_correction,
+            attendance_correction,
+            requisition,
+            quotation,
+            order,
+            supplier_invoice,
+            purchase_return,
+            stock_adjustment,
+            payable_adjustment,
+            sale_return,
+            concession,
+            refund,
+            payroll,
+            staff_leave,
+            staff_correction,
+            asset_disposal,
+            notice,
+          ],
+      }
+    ApprovalCentreItem:
+      type: object
+      description: One request as its own area keeps it. It is no record of its own.
+      required:
+        [
+          kind,
+          domain,
+          id,
+          parentId,
+          version,
+          reference,
+          title,
+          requestedBy,
+          requestedAt,
+          reason,
+          amountMinor,
+          state,
+          decidedBy,
+          decidedAt,
+          note,
+          mayDecide,
+          blocked,
+          onRecord,
+        ]
+      additionalProperties: false
+      properties:
+        kind: { $ref: '#/components/schemas/ApprovalCentreKind' }
+        domain: { $ref: '#/components/schemas/ApprovalDomain' }
+        id: { type: string }
+        parentId: { oneOf: [{ type: string }, { type: 'null' }] }
+        version: { type: [integer, 'null'] }
+        reference: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        requestedBy: { $ref: '#/components/schemas/LocalizedText' }
+        requestedAt: { type: string, format: date-time }
+        reason: { type: string }
+        amountMinor: { type: [integer, 'null'] }
+        state: { $ref: '#/components/schemas/ApprovalState' }
+        decidedBy: { oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }] }
+        decidedAt: { type: [string, 'null'], format: date-time }
+        note: { type: string }
+        mayDecide: { type: boolean }
+        blocked:
+          {
+            type: [string, 'null'],
+            description: Why this person cannot decide it now,
+            as a short code,
+          }
+        onRecord:
+          {
+            type: boolean,
+            description: True when the decision needs the whole record in front of the person,
+          }
+    ApprovalCentrePage:
+      type: object
+      required: [items, pageInfo, waiting]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ApprovalCentreItem' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+        waiting:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [domain, count],
+                additionalProperties: false,
+                properties:
+                  {
+                    domain: { $ref: '#/components/schemas/ApprovalDomain' },
+                    count: { type: integer },
+                  },
+              },
+          }
+    ApprovalCentreDetail:
+      type: object
+      required: [item, facts, history]
+      additionalProperties: false
+      properties:
+        item: { $ref: '#/components/schemas/ApprovalCentreItem' }
+        facts:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [label, value],
+                additionalProperties: false,
+                properties:
+                  {
+                    label: { $ref: '#/components/schemas/LocalizedText' },
+                    value: { $ref: '#/components/schemas/LocalizedText' },
+                  },
+              },
+          }
+        history:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [at, by, action, note],
+                additionalProperties: false,
+                properties:
+                  {
+                    at: { type: string, format: date-time },
+                    by: { $ref: '#/components/schemas/LocalizedText' },
+                    action: { type: string },
+                    note: { type: string },
+                  },
+              },
+          }
+    CommunicationStage: { type: string, enum: [draft, in_review, scheduled, published, archived] }
+    CommunicationChannel: { type: string, enum: [sms, email, push] }
+    CommunicationSource: { type: string, enum: [notice, guardian_report] }
+    CommunicationDeliveryStatus: { type: string, enum: [delivered, failed, off, stopped] }
+    CommunicationTarget:
+      type: object
+      description: Who a notice is for. Classes and sections narrow the audience, roles narrow the staff.
+      required: [audience, classIds, sectionIds, roles, channels]
+      additionalProperties: false
+      properties:
+        audience: { $ref: '#/components/schemas/Audience' }
+        classIds: { type: array, items: { type: string } }
+        sectionIds: { type: array, items: { type: string } }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        channels: { type: array, items: { $ref: '#/components/schemas/CommunicationChannel' } }
+    CommunicationNoticeCreation:
+      type: object
+      required:
+        [
+          submissionKey,
+          audience,
+          classIds,
+          sectionIds,
+          roles,
+          channels,
+          title,
+          body,
+          publishOn,
+          important,
+          templateId,
+        ]
+      additionalProperties: false
+      properties:
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        audience: { $ref: '#/components/schemas/Audience' }
+        classIds: { type: array, items: { type: string } }
+        sectionIds: { type: array, items: { type: string } }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        channels: { type: array, items: { $ref: '#/components/schemas/CommunicationChannel' } }
+        title:
+          {
+            type: object,
+            required: [en, bn],
+            additionalProperties: false,
+            properties:
+              { en: { type: string, maxLength: 90 }, bn: { type: string, maxLength: 90 } },
+          }
+        body:
+          {
+            type: object,
+            required: [en, bn],
+            additionalProperties: false,
+            properties:
+              { en: { type: string, maxLength: 4000 }, bn: { type: string, maxLength: 4000 } },
+          }
+        publishOn: { type: string, format: date }
+        important: { type: boolean }
+        templateId: { oneOf: [{ type: string }, { type: 'null' }] }
+    CommunicationNoticeChange:
+      type: object
+      required:
+        [
+          version,
+          audience,
+          classIds,
+          sectionIds,
+          roles,
+          channels,
+          title,
+          body,
+          publishOn,
+          important,
+          templateId,
+        ]
+      additionalProperties: false
+      properties:
+        version: { type: integer }
+        audience: { $ref: '#/components/schemas/Audience' }
+        classIds: { type: array, items: { type: string } }
+        sectionIds: { type: array, items: { type: string } }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        channels: { type: array, items: { $ref: '#/components/schemas/CommunicationChannel' } }
+        title:
+          {
+            type: object,
+            required: [en, bn],
+            additionalProperties: false,
+            properties:
+              { en: { type: string, maxLength: 90 }, bn: { type: string, maxLength: 90 } },
+          }
+        body:
+          {
+            type: object,
+            required: [en, bn],
+            additionalProperties: false,
+            properties:
+              { en: { type: string, maxLength: 4000 }, bn: { type: string, maxLength: 4000 } },
+          }
+        publishOn: { type: string, format: date }
+        important: { type: boolean }
+        templateId: { oneOf: [{ type: string }, { type: 'null' }] }
+    CommunicationStepInput:
+      type: object
+      required: [version, submissionKey, step, note]
+      additionalProperties: false
+      properties:
+        version: { type: integer }
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        step: { type: string, enum: [submit, approve, return, publish, archive] }
+        note: { type: string, maxLength: 500 }
+    CommunicationReach:
+      type: object
+      required: [people, students, guardians, staff, channels]
+      additionalProperties: false
+      properties:
+        people: { type: integer }
+        students: { type: integer }
+        guardians: { type: integer }
+        staff: { type: integer }
+        channels:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [channel, reached, off],
+                additionalProperties: false,
+                properties:
+                  {
+                    channel: { $ref: '#/components/schemas/CommunicationChannel' },
+                    reached: { type: integer },
+                    off: { type: integer },
+                  },
+              },
+          }
+    CommunicationNotice:
+      type: object
+      required:
+        [
+          id,
+          version,
+          stage,
+          audience,
+          classIds,
+          sectionIds,
+          roles,
+          channels,
+          title,
+          body,
+          publishOn,
+          important,
+          templateId,
+          targets,
+          author,
+          changedAt,
+          reach,
+          deliveries,
+          history,
+          may,
+        ]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        stage: { $ref: '#/components/schemas/CommunicationStage' }
+        audience: { $ref: '#/components/schemas/Audience' }
+        classIds: { type: array, items: { type: string } }
+        sectionIds: { type: array, items: { type: string } }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        channels: { type: array, items: { $ref: '#/components/schemas/CommunicationChannel' } }
+        title:
+          {
+            type: object,
+            required: [en, bn],
+            additionalProperties: false,
+            properties:
+              { en: { type: string, maxLength: 90 }, bn: { type: string, maxLength: 90 } },
+          }
+        body:
+          {
+            type: object,
+            required: [en, bn],
+            additionalProperties: false,
+            properties:
+              { en: { type: string, maxLength: 4000 }, bn: { type: string, maxLength: 4000 } },
+          }
+        publishOn: { type: string, format: date }
+        important: { type: boolean }
+        templateId: { oneOf: [{ type: string }, { type: 'null' }] }
+        targets: { type: array, items: { $ref: '#/components/schemas/LocalizedText' } }
+        author: { $ref: '#/components/schemas/LocalizedText' }
+        changedAt: { type: string, format: date-time }
+        reach: { $ref: '#/components/schemas/CommunicationReach' }
+        deliveries:
+          {
+            type: object,
+            required: [delivered, failed, off, stopped],
+            additionalProperties: false,
+            properties:
+              {
+                delivered: { type: integer },
+                failed: { type: integer },
+                off: { type: integer },
+                stopped: { type: integer },
+              },
+          }
+        history:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [at, by, step, note],
+                additionalProperties: false,
+                properties:
+                  {
+                    at: { type: string, format: date-time },
+                    by: { $ref: '#/components/schemas/LocalizedText' },
+                    step:
+                      {
+                        type: string,
+                        enum: [draft, change, submit, approve, return, publish, archive],
+                      },
+                    note: { type: string },
+                  },
+              },
+          }
+        may:
+          {
+            type: object,
+            required: [edit, submit, decide, publish, archive],
+            additionalProperties: false,
+            properties:
+              {
+                edit: { type: boolean },
+                submit: { type: boolean },
+                decide: { type: boolean },
+                publish: { type: boolean },
+                archive: { type: boolean },
+              },
+          }
+    CommunicationNoticePage:
+      type: object
+      required: [items, pageInfo]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CommunicationNotice' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+    CommunicationTemplate:
+      type: object
+      required: [id, name, audience, title, body]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        audience: { $ref: '#/components/schemas/Audience' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        body: { $ref: '#/components/schemas/LocalizedText' }
+    CommunicationOptions:
+      type: object
+      required: [today, whole, publishes, classes, roles, templates]
+      additionalProperties: false
+      properties:
+        today: { type: string, format: date, description: The date at the school. }
+        whole: { type: boolean, description: False when a class or a section must be named }
+        publishes: { type: boolean }
+        classes:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [id, name, whole, sections],
+                additionalProperties: false,
+                properties:
+                  {
+                    id: { type: string },
+                    name: { $ref: '#/components/schemas/LocalizedText' },
+                    whole: { type: boolean },
+                    sections: { type: array, items: { $ref: '#/components/schemas/NamedRef' } },
+                  },
+              },
+          }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleId' } }
+        templates: { type: array, items: { $ref: '#/components/schemas/CommunicationTemplate' } }
+    CommunicationDelivery:
+      type: object
+      required:
+        [id, source, sourceId, title, channel, recipient, status, attempts, at, mayRetry, simulated]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        source: { $ref: '#/components/schemas/CommunicationSource' }
+        sourceId: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        channel: { $ref: '#/components/schemas/CommunicationChannel' }
+        recipient: { $ref: '#/components/schemas/LocalizedText' }
+        status: { $ref: '#/components/schemas/CommunicationDeliveryStatus' }
+        attempts: { type: integer }
+        at: { type: string, format: date-time }
+        mayRetry: { type: boolean }
+        simulated: { type: boolean, const: true }
+    CommunicationDeliveryPage:
+      type: object
+      required: [items, pageInfo, totals]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CommunicationDelivery' } }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+        totals:
+          {
+            type: object,
+            required: [delivered, failed, off, stopped],
+            additionalProperties: false,
+            properties:
+              {
+                delivered: { type: integer },
+                failed: { type: integer },
+                off: { type: integer },
+                stopped: { type: integer },
+              },
+          }
+    CommunicationRetry:
+      type: object
+      required: [submissionKey, deliveryIds]
+      additionalProperties: false
+      properties:
+        submissionKey: { type: string, minLength: 8, maxLength: 64 }
+        deliveryIds: { type: array, minItems: 1, maxItems: 100, items: { type: string } }
+    CommunicationRetryResult:
+      type: object
+      required: [delivered, failed, stopped]
+      additionalProperties: false
+      properties:
+        delivered: { type: integer }
+        failed: { type: integer }
+        stopped: { type: integer }
+    CommunicationPreferences:
+      type: object
+      required: [version, sms, email, push]
+      additionalProperties: false
+      properties:
+        version: { type: integer }
+        sms: { type: boolean }
+        email: { type: boolean }
+        push: { type: boolean }

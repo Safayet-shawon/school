@@ -311,8 +311,13 @@ const worked = (data: Dataset, member: MemberRow, from: string, to: string) => {
   return (row?.joinedOn ?? '') <= to && (row?.endedOn ?? '9999') >= from;
 };
 
-export function dayRowsFor(data: Dataset, params: Params, date: string): StaffDayRow[] {
-  const book = attendanceBook(data);
+/** With one book for many days, the records are sorted once and not for every day. */
+export function dayRowsFor(
+  data: Dataset,
+  params: Params,
+  date: string,
+  book = attendanceBook(data),
+): StaffDayRow[] {
   return peopleFor(data, params)
     .filter((member) => worked(data, member, date, date))
     .map((member) => ({ employee: staffRef(data, member), day: book.day(member, date) }));

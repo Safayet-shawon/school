@@ -10,6 +10,11 @@ import { useNav } from './use-nav';
 const itemStyles =
   'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-medium text-ink-secondary focus-visible:-outline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-primary data-active:font-semibold data-active:text-primary';
 
+/** Names that would not fit under an icon have a shorter one. */
+const shortened = ['school_messages', 'approval_centre', 'communications'] as const;
+const short = (key: string): key is (typeof shortened)[number] =>
+  (shortened as readonly string[]).includes(key);
+
 export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: boolean }) {
   const t = useTranslations('Shell');
   // Three pages fit next to "More", which lists the rest.
@@ -45,7 +50,7 @@ export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
               className={itemStyles}
             >
               <Icon className="size-5.5" strokeWidth={1.75} aria-hidden />
-              {t(key === 'school_messages' ? 'short_school_messages' : `nav_${key}`)}
+              {t(short(key) ? `short_${key}` : `nav_${key}`)}
             </Link>
           </li>
         ))}

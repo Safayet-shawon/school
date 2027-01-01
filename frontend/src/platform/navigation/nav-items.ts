@@ -77,6 +77,9 @@ export type NavKey =
   | 'overview'
   | 'approvals'
   | 'notices'
+  | 'approval_centre'
+  | 'analytics'
+  | 'communications'
   | 'record'
   | 'children'
   | 'own_classes'
@@ -212,6 +215,7 @@ export type NavKey =
 
 export type NavGroupKey =
   | 'main'
+  | 'leadership'
   | 'studies'
   | 'progress'
   | 'admission'
@@ -315,6 +319,33 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       { key: 'own_classes', path: '/classes', icon: UsersRound, slugs: ['teacher'] },
       { key: 'notices', path: '/notices', icon: Megaphone, permission: 'notices.view' },
       { key: 'own_calendar', path: '/calendar', icon: CalendarDays, ...family },
+    ],
+  },
+  {
+    key: 'leadership',
+    icon: ChartNoAxesCombined,
+    rules: [
+      {
+        key: 'approval_centre',
+        path: '/approval-centre',
+        icon: ListChecks,
+        permission: 'leadership.view',
+        ...heads,
+      },
+      {
+        key: 'analytics',
+        path: '/analytics',
+        icon: ChartNoAxesCombined,
+        permission: 'leadership.view',
+        ...heads,
+      },
+      {
+        key: 'communications',
+        path: '/communications',
+        icon: MessagesSquare,
+        permission: 'notices.draft',
+        ...heads,
+      },
     ],
   },
   // A guardian finds the same pages under each child, never under a menu that names no child.
@@ -1325,6 +1356,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
 
 /** What people reach for on a phone many times a day. Elsewhere it is the first group. */
 const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
+  leadership: ['overview', 'approval_centre', 'communications'],
   teacher: ['overview', 'registers', 'own_classes'],
   student: ['overview', 'own_routine', 'own_homework'],
   guardian: ['overview', 'children', 'school_messages'],

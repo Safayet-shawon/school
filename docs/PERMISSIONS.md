@@ -74,25 +74,27 @@ One set of saved records serves both the pages and the API: `frontend/src/mocks/
 
 ## Permissions
 
-| Permission                           | Allows                          | Administrator, principal | Others                                           |
-| ------------------------------------ | ------------------------------- | ------------------------ | ------------------------------------------------ |
-| `dashboard.view`                     | School figures                  | Yes                      | If delegated                                     |
-| `attendance.view`                    | Registers and attendance        | Yes                      | Assistant head: shift. Teachers: see below       |
-| `attendance.export`                  | Attendance download             | Yes                      | Assistant head: shift                            |
-| `approvals.view`, `approvals.decide` | See and decide requests         | Yes                      | If delegated                                     |
-| `cover.assign`                       | Send a teacher to a class       | Yes                      | Assistant head: shift. Or if delegated           |
-| `notices.view`                       | Read notices addressed to them  | Yes                      | Every member                                     |
-| `notices.publish`                    | Publish, and see scheduled ones | Yes                      | If delegated                                     |
-| `settings.view`, `settings.manage`   | Institution, colours, campuses  | Yes                      | If delegated                                     |
-| `academics.view`, `academics.manage` | Years, classes, subjects, rooms | Yes                      | View: assistant head, class and subject teachers |
-| `calendar.view`, `calendar.manage`   | Calendar                        | Yes                      | If delegated                                     |
-| `policies.view`, `policies.manage`   | Policies                        | Yes                      | If delegated                                     |
-| `members.view`                       | See accounts and access         | Yes                      | View: assistant head, class teacher              |
-| `members.manage`                     | Accounts and what roles allow   | Yes                      | Never                                            |
-| `access.delegate`                    | Give and end access             | Yes                      | Never                                            |
-| `imports.manage`                     | Import files                    | Yes                      | If delegated                                     |
-| `audit.view`                         | Activity history                | Yes                      | If delegated                                     |
-| `platform.*`                         | Institutions, plans and billing | No                       | Zerosoft26 staff                                 |
+| Permission                           | Allows                              | Administrator, principal | Others                                           |
+| ------------------------------------ | ----------------------------------- | ------------------------ | ------------------------------------------------ |
+| `dashboard.view`                     | School figures                      | Yes                      | If delegated                                     |
+| `attendance.view`                    | Registers and attendance            | Yes                      | Assistant head: shift. Teachers: see below       |
+| `attendance.export`                  | Attendance download                 | Yes                      | Assistant head: shift                            |
+| `approvals.view`, `approvals.decide` | See and decide requests             | Yes                      | If delegated                                     |
+| `cover.assign`                       | Send a teacher to a class           | Yes                      | Assistant head: shift. Or if delegated           |
+| `notices.view`                       | Read notices addressed to them      | Yes                      | Every member                                     |
+| `notices.publish`                    | Publish, and see scheduled ones     | Yes                      | If delegated                                     |
+| `notices.draft`                      | Write notices, see messages         | Yes                      | Assistant head: shift                            |
+| `leadership.view`                    | Dashboard, reports, approval centre | Yes                      | Assistant head: shift                            |
+| `settings.view`, `settings.manage`   | Institution, colours, campuses      | Yes                      | If delegated                                     |
+| `academics.view`, `academics.manage` | Years, classes, subjects, rooms     | Yes                      | View: assistant head, class and subject teachers |
+| `calendar.view`, `calendar.manage`   | Calendar                            | Yes                      | If delegated                                     |
+| `policies.view`, `policies.manage`   | Policies                            | Yes                      | If delegated                                     |
+| `members.view`                       | See accounts and access             | Yes                      | View: assistant head, class teacher              |
+| `members.manage`                     | Accounts and what roles allow       | Yes                      | Never                                            |
+| `access.delegate`                    | Give and end access                 | Yes                      | Never                                            |
+| `imports.manage`                     | Import files                        | Yes                      | If delegated                                     |
+| `audit.view`                         | Activity history                    | Yes                      | If delegated                                     |
+| `platform.*`                         | Institutions, plans and billing     | No                       | Zerosoft26 staff                                 |
 
 ### Admission and students
 

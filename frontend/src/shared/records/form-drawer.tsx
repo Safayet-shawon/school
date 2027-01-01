@@ -140,6 +140,7 @@ export function ProblemAlert({
       `Discipline.errors.${code}`,
       `Examinations.errors.${code}`,
       `Finance.errors.${code}`,
+      `Leadership.errors.${code}`,
     ])
     .find((key) => words.has(key as 'Discipline.errors.resolved'));
   const marked =

@@ -85,6 +85,7 @@ import type { FinanceData } from './finance-types';
 import type { InventoryData } from './inventory-types';
 import type { StaffData } from './staff-types';
 import type { AiData } from './ai/types';
+import type { CommunicationData, NoticeHub } from './communications/types';
 import type { SectionFacts } from '@/platform/access/scopes';
 import type { RoleOverrides } from '../access';
 
@@ -99,6 +100,8 @@ export interface ApprovalRecord extends Omit<Approval, 'requestedBy'> {
 
 export interface NoticeRecord extends Omit<Notice, 'author' | 'state'> {
   authorId: string;
+  /** What the communication hub adds. Without it the notice was published right away. */
+  hub?: NoticeHub;
 }
 
 export interface ActivityRecord extends Omit<ActivityEntry, 'actor'> {
@@ -692,7 +695,8 @@ export interface Dataset
     AssetData,
     StaffData,
     PortalData,
-    AiData {
+    AiData,
+    CommunicationData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;

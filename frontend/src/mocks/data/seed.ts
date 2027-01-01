@@ -19,10 +19,11 @@ import { studentSeeds } from '../fixtures/students';
 import { addTeaching, noTeaching } from '../fixtures/teaching';
 import { addStaff, noStaff } from '../fixtures/staff';
 import { noAi } from '../fixtures/ai';
+import { addCommunications, noCommunications } from '../fixtures/communications';
 import type { AssignmentRow, Dataset } from './types';
 
 /** Raise this when the shape changes. Saved data from another version is dropped. */
-export const datasetVersion = 15;
+export const datasetVersion = 16;
 
 const departments: Partial<Record<UserCategory, { en: string; bn: string }>> = {
   leadership: { en: 'Administration', bn: 'প্রশাসন' },
@@ -180,6 +181,7 @@ export function createDataset(slug: string): Dataset {
     ...noStaff(),
     ...noAssets(),
     ...noAi(),
+    ...noCommunications(),
     guardianRequests: [],
     familyRequests: [],
     failedLogins: {},
@@ -193,5 +195,6 @@ export function createDataset(slug: string): Dataset {
   addStaff(dataset, id);
   addGuardianRequests(dataset, id);
   addAssets(dataset, id);
+  addCommunications(dataset, id);
   return dataset;
 }

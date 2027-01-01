@@ -93,6 +93,7 @@ export const queryKeys = (context: string) => {
     notices: {
       all: notices,
       list: (query: NoticeQuery) => [...notices, query] as const,
+      preferences: [...notices, 'preferences'] as const,
     },
     admin: {
       all: admin,
@@ -299,6 +300,11 @@ export const queryKeys = (context: string) => {
       assets: {
         list: (name: string, query: object) => [...admin, 'assets', name, query] as const,
         one: (name: string, id: string) => [...admin, 'assets', name, 'one', id] as const,
+      },
+      /** Figures, decisions and notices of the heads. They follow every change elsewhere. */
+      leadership: {
+        list: (name: string, query: object) => [...admin, 'leadership', name, query] as const,
+        one: (name: string, id: string) => [...admin, 'leadership', name, 'one', id] as const,
       },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */

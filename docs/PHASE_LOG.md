@@ -1,5 +1,9 @@
 # Phase log
 
+## Phase 13: Leadership, analytics, central approvals and communications
+
+Status: **on `phase/13-leadership-communications`. Waiting for independent review. Not merged, not deployed.** What it does, its rules and its limits are in [its own document](PHASE_13_LEADERSHIP.md). Contract 0.16.0, `datasetVersion` 16. Phase 14 is developed beside it and will have taken the same next numbers, so whoever joins both gives them the next free ones.
+
 ## Phase 09 and Phase 10 together
 
 Status: **joined on `phase/10-hr-payroll-staff`. Waiting for independent review. Not approved.** `origin/phase/09-inventory-procurement-pos` at `4215633` is merged into Phase 10 at `26601d5`. Nothing is merged into main or deployed. Phase 11 has not started.
