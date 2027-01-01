@@ -6,8 +6,7 @@ import type { TimetableEntry, TimetableSubject } from '@/api/types';
 import { cn } from '@/design-system/lib/cn';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
-
-export const dragType = 'application/x-lesson';
+import { letGo, pickUp } from './drag';
 
 interface SubjectStripProps {
   subjects: readonly TimetableSubject[];
@@ -43,11 +42,13 @@ export function SubjectStrip({ subjects, entries, held, onHold }: SubjectStripPr
                 aria-describedby="strip-help"
                 onClick={() => onHold(held === subject.id ? null : subject.id)}
                 onDragStart={(event) => {
-                  event.dataTransfer.setData(dragType, JSON.stringify({ subjectId: subject.id }));
-                  event.dataTransfer.effectAllowed = 'copy';
+                  pickUp(event, { subjectId: subject.id }, 'copy');
                   onHold(subject.id);
                 }}
-                onDragEnd={() => onHold(null)}
+                onDragEnd={() => {
+                  letGo();
+                  onHold(null);
+                }}
                 className="flex min-h-13 cursor-grab items-center gap-2 rounded-control border border-line bg-surface py-1.5 pr-3 pl-1.5 text-left transition-[border-color,box-shadow] hover:border-primary-line hover:shadow-card active:cursor-grabbing aria-pressed:border-primary aria-pressed:shadow-[inset_0_0_0_1px_var(--color-primary)]"
               >
                 <GripVertical className="size-4 shrink-0 text-ink-muted" aria-hidden />

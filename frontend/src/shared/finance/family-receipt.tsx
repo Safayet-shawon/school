@@ -6,7 +6,7 @@ import { Card } from '@/design-system/components/card';
 import { SkeletonRows, StateMessage } from '@/design-system/components/states';
 import { PrintButton } from '@/shared/academic-planning/print-parts';
 import { QueryView } from '@/shared/shell/query-view';
-import { feesPath } from './family-fees';
+import { feesPath } from './fee-summary';
 import { BackLink } from './parts';
 import { useFamilyFees } from './queries';
 import { ReceiptPaper } from './receipt-paper';

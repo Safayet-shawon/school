@@ -21,7 +21,7 @@ import { Facts } from '@/shared/forms/facts';
 import { PageHeader } from '@/shared/records/page-header';
 import { QueryView } from '@/shared/shell/query-view';
 import { PaymentBadge } from './badges';
-import { feesPath } from './family-fees';
+import { feesPath } from './fee-summary';
 import { AllocationList, chosenTotal, InvoiceChoice, openOf, planOf } from './invoice-choice';
 import { BackLink, SimulationNote } from './parts';
 import { PaymentTimeline, ProviderDesk } from './payment-parts';

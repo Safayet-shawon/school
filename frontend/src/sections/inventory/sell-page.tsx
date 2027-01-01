@@ -1,6 +1,6 @@
 'use client';
 
-import { Minus, PackageSearch, Plus, ShoppingCart, Trash2 } from 'lucide-react';
+import { ArrowDown, Minus, PackageSearch, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { toProblem } from '@/api/problem';
@@ -97,6 +97,7 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
   const keys = useInventoryKeys();
   const keyFor = useSubmissionKey();
   const search = useRef<HTMLInputElement>(null);
+  const counter = useRef<HTMLDivElement>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [student, setStudent] = useState<StoreStudent | null>(null);
   const [customer, setCustomer] = useState('');
@@ -149,7 +150,15 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
     bill.lines.length > 0 && bill.short.length === 0 && Object.keys(bill.problems).length === 0;
   const toReview = () => {
     setChecked(true);
-    if (!ready) return;
+    if (!ready) {
+      // The first field that is wrong gets the cursor, once its message is there.
+      if (bill.lines.length > 0) {
+        requestAnimationFrame(() =>
+          counter.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus(),
+        );
+      }
+      return;
+    }
     sell.reset();
     setReview(true);
   };
@@ -192,24 +201,55 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
   if (saleId) return <Finished saleId={saleId} onNext={onNext} />;
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-      <Card>
-        {catalog.locations.length > 1 ? (
-          <div className="px-4 pt-4 md:px-6">
-            <Field label={t('shop')}>
-              <Select
-                options={named(catalog.locations)}
-                value={locationId}
-                onValueChange={onLocation}
-              />
-            </Field>
-          </div>
+      <div>
+        <Card>
+          {catalog.locations.length > 1 ? (
+            <div className="px-4 pt-4 md:px-6">
+              <Field label={t('shop')}>
+                <Select
+                  options={named(catalog.locations)}
+                  value={locationId}
+                  onValueChange={onLocation}
+                />
+              </Field>
+            </div>
+          ) : null}
+          <Shelf
+            items={catalog.items}
+            cart={cart}
+            search={search}
+            onAdd={change}
+            onSaid={setSaid}
+          />
+          <p
+            role="status"
+            className={cn(
+              'min-h-10 border-t border-line px-4 py-2 text-label md:px-6',
+              // Without a keyboard the keys are of no use.
+              !said && 'pointer-coarse:sr-only',
+            )}
+          >
+            {said || t('keys')}
+          </p>
+        </Card>
+        {bill.lines.length > 0 ? (
+          <CartBar
+            count={bill.lines.length}
+            total={money(bill.totalMinor)}
+            onOpen={() => {
+              counter.current?.focus({ preventScroll: true });
+              counter.current?.scrollIntoView({ block: 'start' });
+            }}
+          />
         ) : null}
-        <Shelf items={catalog.items} cart={cart} search={search} onAdd={change} onSaid={setSaid} />
-        <p role="status" className="min-h-10 border-t border-line px-4 py-2 text-label md:px-6">
-          {said || t('keys')}
-        </p>
-      </Card>
-      <div className="grid gap-4">
+      </div>
+      <div
+        ref={counter}
+        role="group"
+        tabIndex={-1}
+        aria-label={t('cartAndPayment')}
+        className="grid scroll-mt-20 gap-4 outline-none"
+      >
         <Card>
           <CardHeader
             title={t('cart')}
@@ -274,7 +314,7 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
             />
           ) : null}
           <Button size="lg" className="w-full" onClick={toReview}>
-            {t('review')} <span className="text-label font-normal">F9</span>
+            {t('review')} <span className="text-label font-normal pointer-coarse:hidden">F9</span>
           </Button>
         </Card>
       </div>
@@ -297,6 +337,33 @@ function Counter({ catalog, locationId, onLocation, onStale, onNext }: CounterPr
           <Alert live tone="danger" title={refusal(sell.error)} className="mt-3" />
         ) : null}
       </ConfirmDialog>
+    </div>
+  );
+}
+
+/**
+ * Where the cart stands below the goods, this stays at the foot of the screen while somebody
+ * chooses, so the sum is always in sight and the payment one press away.
+ */
+function CartBar({ count, total, onOpen }: { count: number; total: string; onOpen: () => void }) {
+  const t = useTranslations('Inventory.sell');
+  return (
+    <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 pt-3 md:bottom-4 lg:hidden">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-14 w-full items-center gap-3 rounded-control bg-primary px-4 py-2 text-left text-white transition-colors hover:bg-primary-hover"
+      >
+        <ShoppingCart className="size-5 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-label">{t('cartCount', { count })}</span>
+          <span className="block text-lead font-semibold tabular-nums">{total}</span>
+        </span>
+        <span className="flex items-center gap-1.5 text-right font-semibold">
+          {t('toCart')}
+          <ArrowDown className="size-4.5 shrink-0" aria-hidden />
+        </span>
+      </button>
     </div>
   );
 }
@@ -331,7 +398,12 @@ function Shelf({ items, cart, search, onAdd, onSaid }: ShelfProps) {
   const found = searchCatalog(items, typed);
   const at = Math.min(marked, found.length - 1);
   const add = (item: CatalogItem) => onAdd(item, quantityOf(cart, item.id) + 1);
-  useEffect(() => search.current?.focus(), [search]);
+  useEffect(() => {
+    // On a phone this would open the keyboard over the goods that can simply be tapped.
+    if (!window.matchMedia('(pointer: coarse) and (width < 48rem)').matches) {
+      search.current?.focus();
+    }
+  }, [search]);
   return (
     <>
       <div className="px-4 py-4 md:px-6">
@@ -365,7 +437,7 @@ function Shelf({ items, cart, search, onAdd, onSaid }: ShelfProps) {
             }
           }}
         />
-        <p id={`${id}-help`} className="mt-1.5 text-caption text-ink-muted">
+        <p id={`${id}-help`} className="mt-1.5 text-caption text-ink-muted pointer-coarse:sr-only">
           {t('searchHelp')}
         </p>
       </div>
@@ -374,10 +446,11 @@ function Shelf({ items, cart, search, onAdd, onSaid }: ShelfProps) {
       ) : (
         <ul
           aria-label={t('goods')}
-          className="grid max-h-[28rem] gap-2 overflow-y-auto px-4 pb-4 sm:grid-cols-2 md:px-6 xl:grid-cols-3"
+          className="grid max-h-[28rem] gap-2 overflow-y-auto px-4 pb-4 min-[22.5rem]:grid-cols-2 md:px-6 xl:grid-cols-3"
         >
           {found.map((item, index) => {
-            const left = item.available - quantityOf(cart, item.id);
+            const taken = quantityOf(cart, item.id);
+            const left = item.available - taken;
             return (
               <li key={item.id} id={`${id}-${index}`}>
                 <button
@@ -386,6 +459,7 @@ function Shelf({ items, cart, search, onAdd, onSaid }: ShelfProps) {
                   onClick={() => add(item)}
                   className={cn(
                     'flex h-full w-full flex-col rounded-control border border-line p-3 text-left transition-colors hover:border-primary-line hover:bg-primary-soft disabled:bg-sunken disabled:hover:border-line',
+                    taken > 0 && 'border-primary-line',
                     typed.trim() && index === at && 'border-primary bg-primary-soft',
                   )}
                 >
@@ -397,6 +471,12 @@ function Shelf({ items, cart, search, onAdd, onSaid }: ShelfProps) {
                       {left > 0 ? t('left', { count: format.number(left) }) : t('soldOut')}
                     </span>
                   </span>
+                  {taken > 0 ? (
+                    <span className="mt-1.5 flex items-center gap-1.5 text-label font-semibold text-primary">
+                      <ShoppingCart className="size-4 shrink-0" aria-hidden />
+                      {t('taken', { count: taken })}
+                    </span>
+                  ) : null}
                 </button>
               </li>
             );

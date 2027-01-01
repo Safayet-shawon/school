@@ -169,6 +169,8 @@ test('a week is edited with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.getByRole('option', { name: /^Physics/ }).focus();
   await page.keyboard.press('Enter');
+  // The list gives the focus back once it has closed. Before that, the next key would open it again.
+  await expect(subject).toBeFocused();
   await form.getByRole('button', { name: 'Add lesson' }).focus();
   await page.keyboard.press('Enter');
   await expect(form).toBeHidden();

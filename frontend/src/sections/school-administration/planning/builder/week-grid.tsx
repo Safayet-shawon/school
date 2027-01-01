@@ -11,7 +11,7 @@ import { useDates } from '@/shared/forms/use-dates';
 import type { Lookup } from '@/shared/records/reference';
 import { useWeekdays } from '@/shared/records/use-weekdays';
 import { boardDays, boardRows, isAt, slotKey, type Slot } from './board';
-import { dragType } from './subject-strip';
+import { holdsLesson, letGo, pickUp, putDown, type Carried } from './drag';
 import type { Editor } from './use-editor';
 
 export type Severity = 'blocking' | 'warning';
@@ -34,7 +34,7 @@ interface WeekGridProps {
   /** The teacher of the subject in hand, to show when that teacher is free. */
   held: { subjectId: string; teacherId: string | null } | null;
   onOpen: (slot: Slot, entry?: TimetableEntry) => void;
-  onDrop: (slot: Slot, what: { subjectId?: string; entryId?: string }) => void;
+  onDrop: (slot: Slot, what: Carried) => void;
   onRemove: (entry: TimetableEntry) => void;
 }
 
@@ -189,7 +189,7 @@ export function WeekGrid({
                       onDragOver={
                         editable
                           ? (event) => {
-                              if (!event.dataTransfer.types.includes(dragType)) return;
+                              if (!holdsLesson(event)) return;
                               event.preventDefault();
                               setOver(key);
                             }
@@ -197,12 +197,12 @@ export function WeekGrid({
                       }
                       onDragLeave={() => setOver((now) => (now === key ? null : now))}
                       onDrop={(event) => {
-                        const sent = event.dataTransfer.getData(dragType);
+                        const sent = putDown(event);
                         setOver(null);
                         setDragged(null);
                         if (!editable || !sent) return;
                         event.preventDefault();
-                        onDrop(slot, JSON.parse(sent) as { subjectId?: string; entryId?: string });
+                        onDrop(slot, sent);
                       }}
                     >
                       <Cell
@@ -229,6 +229,7 @@ export function WeekGrid({
                         onPress={() => onOpen(slot, own)}
                         onDragStart={setDragged}
                         onDragEnd={() => {
+                          letGo();
                           setDragged(null);
                           setOver(null);
                         }}
@@ -355,8 +356,7 @@ function Cell({
             onClick: onPress,
             draggable: true,
             onDragStart: (event: React.DragEvent) => {
-              event.dataTransfer.setData(dragType, JSON.stringify({ entryId: entry.id }));
-              event.dataTransfer.effectAllowed = 'move';
+              pickUp(event, { entryId: entry.id }, 'move');
               onDragStart(entry);
             },
             onDragEnd,

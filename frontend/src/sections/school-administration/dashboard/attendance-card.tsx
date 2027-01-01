@@ -162,7 +162,7 @@ function ClassList({ report }: { report: AttendanceReport }) {
           <li
             key={item.id}
             className={cn(
-              'grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_1fr_auto]',
+              'grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]',
               index >= shownOnPhones && !all && 'max-sm:hidden',
             )}
           >

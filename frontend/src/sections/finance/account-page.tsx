@@ -8,7 +8,7 @@ import { SkeletonRows } from '@/design-system/components/states';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
 import { useCan } from '@/platform/workspace-context';
-import { FeeSummary } from '@/shared/finance/family-fees';
+import { FeeSummary } from '@/shared/finance/fee-summary';
 import { FeeInvoices, FeeReceipts } from '@/shared/finance/fee-invoices';
 import { BackLink, usePlace } from '@/shared/finance/parts';
 import { useFeeAccount } from '@/shared/finance/queries';

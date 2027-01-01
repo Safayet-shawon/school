@@ -96,7 +96,10 @@ export function SearchInput({
         aria-label={label}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
-        className="px-11 [&::-webkit-search-cancel-button]:hidden"
+        className={cn(
+          'pl-11 text-ellipsis placeholder:text-ellipsis [&::-webkit-search-cancel-button]:hidden',
+          value && 'pr-11',
+        )}
         {...props}
       />
       {value ? (

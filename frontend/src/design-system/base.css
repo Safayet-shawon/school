@@ -86,6 +86,25 @@
     );
   }
 
+  /* A row that goes on beyond the edge fades there. use-scroll-row.ts says on which side. */
+  .scroll-row {
+    --fade: 2.5rem;
+  }
+  .scroll-row[data-more='after'] {
+    mask-image: linear-gradient(to left, transparent, black var(--fade));
+  }
+  .scroll-row[data-more='before'] {
+    mask-image: linear-gradient(to right, transparent, black var(--fade));
+  }
+  .scroll-row[data-more='both'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade) calc(100% - var(--fade)),
+      transparent
+    );
+  }
+
   /* Tables turn into stacked records on narrow screens. */
   @media (width < 48rem) {
     .stack-table,

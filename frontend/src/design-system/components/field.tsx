@@ -95,5 +95,6 @@ export function useFieldControl() {
   };
 }
 
+/** On a phone the text is 16px: iOS enlarges the whole page for a field with smaller text. */
 export const controlStyles =
-  'w-full rounded-control border border-line-strong bg-surface px-3.5 text-body text-ink transition-[border-color,box-shadow] duration-(--dur-fast) placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/20';
+  'w-full rounded-control border border-line-strong bg-surface px-3.5 text-[1rem] md:text-body text-ink transition-[border-color,box-shadow] duration-(--dur-fast) placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/20';
