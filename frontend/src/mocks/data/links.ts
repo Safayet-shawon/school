@@ -47,6 +47,19 @@ export function dependenciesOf(data: Dataset, resource: AuditResource, id: strin
     }
   };
 
+  /** Assets that stand there. One that was disposed of keeps its last place as history. */
+  const assets = (uses: (row: Dataset['assets']['records'][number]) => boolean) => {
+    for (const row of data.assets.records) {
+      if (!uses(row)) continue;
+      found.push({
+        resource: 'asset',
+        id: row.id,
+        name: { en: `${row.tag} ${row.name.en}`, bn: `${row.tag} ${row.name.bn}` },
+        active: row.disposedAt === null,
+      });
+    }
+  };
+
   /** Admissions that offer this record. A closed one stays as history. */
   const cycles = (uses: (row: Dataset['cycles'][number]) => boolean) => {
     for (const row of data.cycles) {
@@ -69,6 +82,7 @@ export function dependenciesOf(data: Dataset, resource: AuditResource, id: strin
     case 'campus':
       cycles((row) => row.offers.some((offer) => offer.campusIds.includes(id)));
       add('room', data.rooms, (row) => row.campusId === id, own);
+      assets((row) => row.campusId === id);
       add('section', data.sections, (row) => row.campusId === id, section);
       roles((scope) => scope.kind === 'campus' && scope.campusId === id);
       break;
@@ -130,6 +144,7 @@ export function dependenciesOf(data: Dataset, resource: AuditResource, id: strin
       break;
     case 'room':
       add('section', data.sections, (row) => row.roomId === id, section);
+      assets((row) => row.roomId === id);
       break;
     default:
   }

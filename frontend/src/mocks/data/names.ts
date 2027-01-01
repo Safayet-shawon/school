@@ -169,4 +169,11 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   payroll_settlement: { en: 'salary payout', bn: 'বেতন পরিশোধ' },
   hr_export: { en: 'HR export', bn: 'কর্মীর তথ্য এক্সপোর্ট' },
   guardian_request: { en: 'request of a guardian', bn: 'অভিভাবকের অনুরোধ' },
+  asset: { en: 'asset', bn: 'সম্পদ' },
+  asset_category: { en: 'asset category', bn: 'সম্পদের ধরন' },
+  asset_settings: { en: 'asset settings', bn: 'সম্পদের সেটিংস' },
+  asset_maintenance: { en: 'asset maintenance', bn: 'সম্পদ রক্ষণাবেক্ষণ' },
+  asset_verification: { en: 'asset check', bn: 'সম্পদ যাচাই' },
+  asset_disposal: { en: 'asset disposal', bn: 'সম্পদ বাতিল' },
+  asset_export: { en: 'asset export', bn: 'সম্পদের তথ্য এক্সপোর্ট' },
 };

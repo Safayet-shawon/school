@@ -194,7 +194,25 @@ describe('navigation', () => {
     const keys = (session: Session) =>
       navItemsFor(workspacesFor(session)[0]!, session).map((item) => item.key);
     // Phase 10: at the end for everybody who works here, and for nobody else.
-    const ownWork = ['my_work', 'my_attendance', 'my_leave', 'my_tasks', 'my_payslips'];
+    const ownWork = [
+      'my_work',
+      'my_attendance',
+      'my_leave',
+      'my_tasks',
+      'my_payslips',
+      'my_assets',
+    ];
+    const assets = [
+      'assets',
+      'asset_register',
+      'asset_registration',
+      'asset_maintenance',
+      'asset_verifications',
+      'asset_disposals',
+      'asset_history',
+      'asset_reports',
+      'asset_setup',
+    ];
     expect(keys(admin)).toEqual([
       'overview',
       'approvals',
@@ -242,6 +260,7 @@ describe('navigation', () => {
       'policies',
       'imports',
       'activity',
+      ...assets,
       ...ownWork,
     ]);
     // Assigning a substitute was delegated, and Phase 03 gave that its page.

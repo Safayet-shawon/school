@@ -300,7 +300,18 @@
     "group_hr_people": "কর্মী",
     "group_hr_time": "সময় ও ছুটি",
     "group_hr_pay": "বেতন",
-    "group_my_work": "আমার কাজ"
+    "group_my_work": "আমার কাজ",
+    "nav_assets": "সম্পদের সারসংক্ষেপ",
+    "nav_asset_register": "সম্পদ রেজিস্টার",
+    "nav_asset_registration": "সম্পদ নিবন্ধন",
+    "nav_asset_maintenance": "রক্ষণাবেক্ষণ",
+    "nav_asset_verifications": "সরেজমিন যাচাই",
+    "nav_asset_disposals": "সম্পদ বাতিল",
+    "nav_asset_history": "সম্পদের ইতিহাস",
+    "nav_asset_reports": "সম্পদের প্রতিবেদন",
+    "nav_asset_setup": "সম্পদের সেটিংস",
+    "nav_my_assets": "আমার সম্পদ",
+    "group_assets": "স্কুলের সম্পদ"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",

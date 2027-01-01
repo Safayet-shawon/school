@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Armchair,
   Bell,
   BellOff,
   BriefcaseBusiness,
@@ -47,6 +48,7 @@ const icons: Record<AppNotification['kind'], LucideIcon> = {
   inventory: Package,
   guardian_request: MessageSquareText,
   staff: BriefcaseBusiness,
+  asset: Armchair,
 };
 
 export function useNotifications() {

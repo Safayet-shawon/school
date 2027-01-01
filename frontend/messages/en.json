@@ -300,7 +300,18 @@
     "group_hr_people": "Staff",
     "group_hr_time": "Time and leave",
     "group_hr_pay": "Salaries",
-    "group_my_work": "My work"
+    "group_my_work": "My work",
+    "nav_assets": "Asset overview",
+    "nav_asset_register": "Asset register",
+    "nav_asset_registration": "Register assets",
+    "nav_asset_maintenance": "Maintenance",
+    "nav_asset_verifications": "Physical checks",
+    "nav_asset_disposals": "Disposals",
+    "nav_asset_history": "Asset history",
+    "nav_asset_reports": "Asset reports",
+    "nav_asset_setup": "Asset settings",
+    "nav_my_assets": "My assets",
+    "group_assets": "School assets"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

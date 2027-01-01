@@ -126,6 +126,15 @@ export const everything: readonly Permission[] = [
   'payroll.prepare',
   'payroll.approve',
   'payroll.disburse',
+  'assets.view',
+  'assets.manage',
+  'assets.assign',
+  'assets.maintain',
+  'assets.verify',
+  'assets.request_disposal',
+  'assets.approve_disposal',
+  'assets.costs',
+  'assets.export',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -294,7 +303,19 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'salaries.manage',
     'payroll.prepare',
   ],
-  campus_services: ['notices.view', 'staff.self'],
+  // Keeps the register of assets. Agreeing to a disposal belongs to somebody else.
+  campus_services: [
+    'notices.view',
+    'staff.self',
+    'assets.view',
+    'assets.manage',
+    'assets.assign',
+    'assets.maintain',
+    'assets.verify',
+    'assets.request_disposal',
+    'assets.costs',
+    'assets.export',
+  ],
   general_staff: ['notices.view', 'staff.self'],
 };
 

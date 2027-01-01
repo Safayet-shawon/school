@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.13.0
+  version: 0.14.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 and 10 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10 and 11 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -11361,6 +11361,1112 @@ paths:
                 $ref: '#/components/schemas/Payslip'
         default:
           $ref: '#/components/responses/Problem'
+  /assets/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAssetOverview
+      summary: Figures about the assets this person may see
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/setup:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAssetSetup
+      summary: Categories, places and settings for forms and filters
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/settings:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    put:
+      operationId: changeAssetSettings
+      summary: How tags start and how often assets are checked
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetSettingsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/categories:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: addAssetCategory
+      summary: Add a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: changeAssetCategory
+      summary: Change or archive a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/custodians:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetCustodians
+      summary: People who may be given an asset, by name and title only
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetCustodianPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/sources:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetSources
+      summary: Goods the store handed out that belong in the register
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - done
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetSourcePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/registrations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: registerAssetsFromSource
+      summary: Register units of one line of an issue. Moves no stock and posts nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetSourceInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetRegistration'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssets
+      summary: The register. Without a status it leaves out what was disposed of.
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetStatus'
+        - name: custody
+          in: query
+          schema:
+            type: string
+            enum:
+              - assigned
+              - unassigned
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            $ref: '#/components/schemas/Department'
+        - name: campusId
+          in: query
+          schema:
+            type: string
+        - name: roomId
+          in: query
+          schema:
+            type: string
+        - name: condition
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetCondition'
+        - name: method
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetMethod'
+        - name: custodianId
+          in: query
+          schema:
+            type: string
+        - name: verification
+          in: query
+          schema:
+            type: string
+            enum:
+              - due
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - tag
+              - name
+              - newest
+              - value
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: registerAssetByHand
+      summary: Register something the store never issued, with where the facts come from
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetManualInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAsset
+      summary: One asset with its whole history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: changeAsset
+      summary: Correct the description of an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetChangeInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/cost:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: correctAssetCost
+      summary: Correct the cost of an asset that was registered by hand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCostInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/documents:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: addAssetDocument
+      summary: Note where a paper about the asset is kept
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetDocumentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/assignment:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: assignAsset
+      summary: Give it to one person or one department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetAssignInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/return:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: returnAsset
+      summary: Take it back from whoever has it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetReturnInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/transfer:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: transferAsset
+      summary: Move it, hand it to somebody else, or both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetTransferInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/incidents:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reportAssetIncident
+      summary: Record damage, loss or theft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetIncidentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/recovery:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recoverAsset
+      summary: Record that a missing asset is back
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetRecoveryInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/mine:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listOwnAssets
+      summary: What the person who is signed in was given
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnAssetList'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/mine/{assetId}/acknowledgment:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: acknowledgeOwnAsset
+      summary: Confirm having received it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnAsset'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/events:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetEvents
+      summary: What happened to assets, the newest first
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetEventKind'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetEventPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetMaintenance
+      summary: Planned, running and finished work
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - scheduled
+              - reported
+              - in_progress
+              - completed
+              - cancelled
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetMaintenanceKind'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenancePage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addAssetMaintenance
+      summary: Plan work or report a fault
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance/{jobId}/start:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: startAssetMaintenance
+      summary: Start the work
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceStart'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance/{jobId}/completion:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: completeAssetMaintenance
+      summary: Finish the work and say how the asset is now
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceDone'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance/{jobId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAssetMaintenance
+      summary: Call the work off
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetVerifications
+      summary: Checks of what is really there
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetVerificationStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerificationPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: startAssetVerification
+      summary: Start a check of one campus, room, department or category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetVerificationInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAssetVerification
+      summary: One check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/lines:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listAssetVerificationLines
+      summary: The assets of one check
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: show
+          in: query
+          schema:
+            type: string
+            enum:
+              - waiting
+              - found
+              - missing
+              - damaged
+              - unresolved
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerificationLinePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/findings:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recordAssetFinding
+      summary: Say what was found. `version` is the one of the line.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetFindingInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/finish:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: finishAssetVerification
+      summary: End the counting. What was missing or damaged then has to be reviewed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/resolutions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: resolveAssetFinding
+      summary: Settle one difference. `version` is the one of the line.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetResolutionInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAssetVerification
+      summary: Call the check off. What was written down stays.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetDisposals
+      summary: Requests to take assets out of use for good
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetDisposalStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposalPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestAssetDisposal
+      summary: Ask to take an asset out of use for good
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetDisposalInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAssetDisposal
+      summary: One request
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideAssetDisposal
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}/completion:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: completeAssetDisposal
+      summary: Record that the approved disposal was carried out
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAssetDisposal
+      summary: Withdraw the request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/exports:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: exportAssets
+      summary: A report as rows, limited to what this person may see
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetExportRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceExport'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     ExpectedContext:
@@ -11568,6 +12674,15 @@ components:
           payroll.prepare,
           payroll.approve,
           payroll.disburse,
+          assets.view,
+          assets.manage,
+          assets.assign,
+          assets.maintain,
+          assets.verify,
+          assets.request_disposal,
+          assets.approve_disposal,
+          assets.costs,
+          assets.export,
         ]
     PlatformPermission:
       type: string
@@ -11960,6 +13075,7 @@ components:
                 inventory,
                 guardian_request,
                 staff,
+                asset,
               ],
           }
         title: { $ref: '#/components/schemas/LocalizedText' }
@@ -12014,6 +13130,11 @@ components:
                 my_leave,
                 my_tasks,
                 my_payslips,
+                assets,
+                asset_maintenance,
+                asset_verifications,
+                asset_disposals,
+                my_assets,
               ],
           }
         studentId:
@@ -12197,6 +13318,13 @@ components:
             payable_adjustment,
             store_sale,
             store_return,
+            asset,
+            asset_category,
+            asset_settings,
+            asset_maintenance,
+            asset_verification,
+            asset_disposal,
+            asset_export,
           ],
       }
     RecordBase:
@@ -30252,6 +31380,1984 @@ components:
       properties:
         report:
           $ref: '#/components/schemas/HrReportKind'
+        filters:
+          type: object
+          additionalProperties:
+            type: string
+    AssetStatus:
+      type: string
+      enum:
+        - in_use
+        - available
+        - maintenance
+        - damaged
+        - missing
+        - disposed
+      description: Follows from the records of the asset and is never set by hand. The first that fits counts, from disposed, missing, maintenance and damaged to in use and available.
+    AssetCondition:
+      type: string
+      enum:
+        - new
+        - good
+        - fair
+        - poor
+        - damaged
+    AssetMethod:
+      type: string
+      enum:
+        - procurement
+        - earlier_purchase
+        - donation
+        - government
+        - other
+      description: How the school came to have it. Only `procurement` follows from an issue of the store. All others are written by hand, with where the facts come from.
+    AssetRef:
+      type: object
+      required:
+        - id
+        - tag
+        - name
+      properties:
+        id:
+          type: string
+        tag:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+    AssetCustodian:
+      type: object
+      description: Somebody who works here and may be given an asset. Nothing else about them belongs to this register.
+      required:
+        - id
+        - name
+        - title
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+    AssetCategory:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - usefulLifeMonths
+        - residualPercent
+        - status
+        - assets
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        usefulLifeMonths:
+          oneOf:
+            - type: integer
+            - type: 'null'
+          description: For the informational estimate only. Without it there is no estimate.
+        residualPercent:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        assets:
+          type: integer
+    AssetSettings:
+      type: object
+      required:
+        - version
+        - tagPrefix
+        - verifyEveryMonths
+      properties:
+        version:
+          type: integer
+        tagPrefix:
+          type: string
+        verifyEveryMonths:
+          type: integer
+    AssetRoom:
+      type: object
+      required:
+        - id
+        - name
+        - code
+        - building
+        - campusId
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        code:
+          type: string
+        building:
+          type: string
+        campusId:
+          type: string
+    AssetSetup:
+      type: object
+      description: What forms and filters offer. Campuses and rooms only where this person may see assets.
+      required:
+        - settings
+        - categories
+        - campuses
+        - rooms
+      properties:
+        settings:
+          $ref: '#/components/schemas/AssetSettings'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetCategory'
+        campuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetRoom'
+    AssetPlace:
+      type: object
+      required:
+        - campus
+        - room
+        - place
+      properties:
+        campus:
+          $ref: '#/components/schemas/NamedRef'
+        room:
+          oneOf:
+            - $ref: '#/components/schemas/AssetRoom'
+            - type: 'null'
+        place:
+          type: string
+    AssetCustody:
+      type: object
+      description: One custodian for one stretch of time. An asset never has two that are open.
+      required:
+        - id
+        - kind
+        - person
+        - department
+        - since
+        - by
+        - purpose
+        - expectedReturnOn
+        - acknowledgedAt
+        - condition
+        - endedAt
+        - endedBy
+        - endNote
+        - endCondition
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - person
+            - department
+        person:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCustodian'
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+        since:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/NamedRef'
+        purpose:
+          type: string
+        expectedReturnOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        acknowledgedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        endedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        endedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        endNote:
+          type: string
+        endCondition:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCondition'
+            - type: 'null'
+    Asset:
+      type: object
+      required:
+        - id
+        - version
+        - tag
+        - name
+        - category
+        - serialNumber
+        - status
+        - condition
+        - department
+        - place
+        - custody
+        - method
+        - acquiredOn
+        - costMinor
+        - estimatedValueMinor
+        - warrantyUntil
+        - nextMaintenanceOn
+        - lastVerifiedOn
+        - verificationDue
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        tag:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        serialNumber:
+          type: string
+        status:
+          $ref: '#/components/schemas/AssetStatus'
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        department:
+          $ref: '#/components/schemas/Department'
+        place:
+          $ref: '#/components/schemas/AssetPlace'
+        custody:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCustody'
+            - type: 'null'
+        method:
+          $ref: '#/components/schemas/AssetMethod'
+        acquiredOn:
+          type: string
+          format: date
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+          description: Null when nobody knows it, and for everybody who may not see what assets cost.
+        estimatedValueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        nextMaintenanceOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        lastVerifiedOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        verificationDue:
+          type: boolean
+    AssetPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Asset'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetOrigin:
+      type: object
+      required:
+        - sourceId
+        - unit
+        - units
+        - issue
+        - purchase
+        - note
+        - registeredBy
+        - registeredAt
+      properties:
+        sourceId:
+          oneOf:
+            - type: string
+            - type: 'null'
+          description: The ID of the line of the issue, which never changes
+        unit:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        units:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        issue:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        purchase:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        note:
+          type: string
+        registeredBy:
+          $ref: '#/components/schemas/NamedRef'
+        registeredAt:
+          type: string
+          format: date-time
+    AssetEstimate:
+      type: object
+      description: Informational only. It follows no tax rule, posts nothing and appears in no financial report.
+      required:
+        - method
+        - usefulLifeMonths
+        - residualPercent
+        - residualMinor
+        - monthsUsed
+        - writtenDownMinor
+        - valueMinor
+        - on
+      properties:
+        method:
+          type: string
+          enum:
+            - straight_line
+        usefulLifeMonths:
+          type: integer
+        residualPercent:
+          type: integer
+        residualMinor:
+          $ref: '#/components/schemas/Minor'
+        monthsUsed:
+          type: integer
+        writtenDownMinor:
+          $ref: '#/components/schemas/Minor'
+        valueMinor:
+          $ref: '#/components/schemas/Minor'
+        on:
+          type: string
+          format: date
+    AssetDocumentKind:
+      type: string
+      enum:
+        - invoice
+        - warranty
+        - manual
+        - photo
+        - other
+    AssetDocument:
+      type: object
+      description: Says where a paper is kept. No file is stored here.
+      required:
+        - id
+        - title
+        - kind
+        - reference
+        - addedAt
+        - addedBy
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetDocumentKind'
+        reference:
+          type: string
+        addedAt:
+          type: string
+          format: date-time
+        addedBy:
+          $ref: '#/components/schemas/NamedRef'
+    AssetIncidentKind:
+      type: string
+      enum:
+        - damage
+        - loss
+        - theft
+    AssetIncident:
+      type: object
+      required:
+        - id
+        - kind
+        - happenedOn
+        - description
+        - reportedAt
+        - reportedBy
+        - settledAt
+        - settledNote
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetIncidentKind'
+        happenedOn:
+          type: string
+          format: date
+        description:
+          type: string
+        reportedAt:
+          type: string
+          format: date-time
+        reportedBy:
+          $ref: '#/components/schemas/NamedRef'
+        settledAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        settledNote:
+          type: string
+    AssetEventKind:
+      type: string
+      enum:
+        - registered
+        - edited
+        - cost_corrected
+        - document_added
+        - assigned
+        - acknowledged
+        - returned
+        - transferred
+        - maintenance_planned
+        - fault_reported
+        - maintenance_started
+        - maintenance_completed
+        - maintenance_cancelled
+        - verified
+        - damaged
+        - missing
+        - recovered
+        - disposal_requested
+        - disposal_approved
+        - disposal_rejected
+        - disposal_cancelled
+        - disposed
+    AssetEvent:
+      type: object
+      description: One line of the history. Nothing ever changes or removes it, and it never names an amount.
+      required:
+        - id
+        - kind
+        - asset
+        - at
+        - by
+        - note
+        - from
+        - to
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetEventKind'
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/NamedRef'
+        note:
+          type: string
+        from:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        to:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    AssetEventPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetEvent'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetAction:
+      type: string
+      enum:
+        - edit
+        - correct_cost
+        - add_document
+        - assign
+        - return
+        - transfer
+        - report_incident
+        - recover
+        - plan_maintenance
+        - request_disposal
+    AssetDetail:
+      type: object
+      required:
+        - asset
+        - description
+        - manufacturer
+        - model
+        - origin
+        - costVisible
+        - currency
+        - estimate
+        - documents
+        - custodies
+        - maintenance
+        - incidents
+        - disposals
+        - events
+        - may
+      properties:
+        asset:
+          $ref: '#/components/schemas/Asset'
+        description:
+          type: string
+        manufacturer:
+          type: string
+        model:
+          type: string
+        origin:
+          $ref: '#/components/schemas/AssetOrigin'
+        costVisible:
+          type: boolean
+        currency:
+          $ref: '#/components/schemas/Currency'
+        estimate:
+          oneOf:
+            - $ref: '#/components/schemas/AssetEstimate'
+            - type: 'null'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDocument'
+        custodies:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetCustody'
+        maintenance:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMaintenance'
+        incidents:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetIncident'
+        disposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDisposal'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetEvent'
+        may:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetAction'
+          description: What this person may do with it right now
+    AssetSource:
+      type: object
+      description: One line of an issue from the store. Says nothing about suppliers, their invoices or what was paid.
+      required:
+        - id
+        - item
+        - quantity
+        - registeredUnits
+        - remaining
+        - issuedOn
+        - issue
+        - purchase
+        - department
+        - recipient
+        - valueMinor
+        - registeredMinor
+      properties:
+        id:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        registeredUnits:
+          type: array
+          items:
+            type: integer
+        remaining:
+          type: integer
+        issuedOn:
+          type: string
+          format: date
+        issue:
+          $ref: '#/components/schemas/DocumentRef'
+        purchase:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        department:
+          $ref: '#/components/schemas/Department'
+        recipient:
+          type: string
+        valueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        registeredMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+    AssetSourcePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetSource'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetRegistration:
+      type: object
+      required:
+        - id
+        - assets
+      properties:
+        id:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetRef'
+    AssetUnitInput:
+      type: object
+      required:
+        - unit
+        - serialNumber
+        - tag
+      properties:
+        unit:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        serialNumber:
+          type: string
+          maxLength: 60
+        tag:
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 30
+            - type: 'null'
+    AssetSourceInput:
+      type: object
+      required:
+        - sourceId
+        - name
+        - categoryId
+        - manufacturer
+        - model
+        - condition
+        - department
+        - campusId
+        - roomId
+        - place
+        - warrantyUntil
+        - units
+        - submissionKey
+      properties:
+        sourceId:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        categoryId:
+          type: string
+        manufacturer:
+          type: string
+          maxLength: 120
+        model:
+          type: string
+          maxLength: 120
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        department:
+          $ref: '#/components/schemas/Department'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        units:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/AssetUnitInput'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetManualInput:
+      type: object
+      required:
+        - name
+        - description
+        - categoryId
+        - tag
+        - serialNumber
+        - manufacturer
+        - model
+        - condition
+        - department
+        - campusId
+        - roomId
+        - place
+        - acquiredOn
+        - method
+        - costMinor
+        - provenance
+        - warrantyUntil
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        description:
+          type: string
+          maxLength: 500
+        categoryId:
+          type: string
+        tag:
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 30
+            - type: 'null'
+        serialNumber:
+          type: string
+          maxLength: 60
+        manufacturer:
+          type: string
+          maxLength: 120
+        model:
+          type: string
+          maxLength: 120
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        department:
+          $ref: '#/components/schemas/Department'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        acquiredOn:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+            - earlier_purchase
+            - donation
+            - government
+            - other
+        costMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+        provenance:
+          type: string
+          minLength: 1
+          maxLength: 500
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetChangeInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - name
+        - description
+        - categoryId
+        - serialNumber
+        - manufacturer
+        - model
+        - department
+        - warrantyUntil
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        description:
+          type: string
+          maxLength: 500
+        categoryId:
+          type: string
+        serialNumber:
+          type: string
+          maxLength: 60
+        manufacturer:
+          type: string
+          maxLength: 120
+        model:
+          type: string
+          maxLength: 120
+        department:
+          $ref: '#/components/schemas/Department'
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetCostInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - costMinor
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        costMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetDocumentInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - title
+        - kind
+        - reference
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        kind:
+          $ref: '#/components/schemas/AssetDocumentKind'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 200
+    AssetCustodyTarget:
+      type: object
+      required:
+        - kind
+        - custodianId
+        - department
+      properties:
+        kind:
+          type: string
+          enum:
+            - person
+            - department
+        custodianId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+    AssetAssignInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - custodian
+        - purpose
+        - expectedReturnOn
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        custodian:
+          $ref: '#/components/schemas/AssetCustodyTarget'
+        purpose:
+          type: string
+          maxLength: 500
+        expectedReturnOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+    AssetReturnInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - condition
+        - campusId
+        - roomId
+        - place
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 500
+    AssetTransferInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - campusId
+        - roomId
+        - place
+        - custodian
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        custodian:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCustodyTarget'
+            - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetIncidentInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - kind
+        - happenedOn
+        - description
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        kind:
+          $ref: '#/components/schemas/AssetIncidentKind'
+        happenedOn:
+          type: string
+          format: date
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetRecoveryInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - condition
+        - campusId
+        - roomId
+        - place
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetCategoryInput:
+      type: object
+      required:
+        - name
+        - usefulLifeMonths
+        - residualPercent
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        usefulLifeMonths:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 600
+            - type: 'null'
+        residualPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetCategoryChange:
+      type: object
+      required:
+        - version
+        - name
+        - usefulLifeMonths
+        - residualPercent
+        - status
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        usefulLifeMonths:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 600
+            - type: 'null'
+        residualPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetSettingsInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - tagPrefix
+        - verifyEveryMonths
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        tagPrefix:
+          type: string
+          minLength: 1
+          maxLength: 10
+        verifyEveryMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+    AssetCustodianPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetCustodian'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    OwnAsset:
+      type: object
+      required:
+        - id
+        - version
+        - tag
+        - name
+        - category
+        - condition
+        - place
+        - since
+        - purpose
+        - expectedReturnOn
+        - acknowledgedAt
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        tag:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        place:
+          $ref: '#/components/schemas/AssetPlace'
+        since:
+          type: string
+          format: date-time
+        purpose:
+          type: string
+        expectedReturnOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        acknowledgedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+    OwnAssetList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnAsset'
+    AssetMaintenanceKind:
+      type: string
+      enum:
+        - preventive
+        - repair
+        - inspection
+    AssetMaintenanceStatus:
+      type: string
+      enum:
+        - scheduled
+        - reported
+        - in_progress
+        - completed
+        - cancelled
+    AssetMaintenance:
+      type: object
+      description: Costs are notes of this register. They are never posted to the ledger.
+      required:
+        - id
+        - version
+        - number
+        - kind
+        - status
+        - asset
+        - description
+        - dueOn
+        - overdue
+        - provider
+        - repeatMonths
+        - estimatedCostMinor
+        - costMinor
+        - createdAt
+        - createdBy
+        - startedAt
+        - completedOn
+        - closedAt
+        - closedBy
+        - result
+        - condition
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetMaintenanceKind'
+        status:
+          $ref: '#/components/schemas/AssetMaintenanceStatus'
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        description:
+          type: string
+        dueOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        overdue:
+          type: boolean
+        provider:
+          type: string
+        repeatMonths:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        estimatedCostMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          $ref: '#/components/schemas/NamedRef'
+        startedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        completedOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        closedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        result:
+          type: string
+        condition:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCondition'
+            - type: 'null'
+    AssetMaintenancePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMaintenance'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetMaintenanceInput:
+      type: object
+      required:
+        - assetId
+        - kind
+        - description
+        - dueOn
+        - provider
+        - repeatMonths
+        - estimatedCostMinor
+        - submissionKey
+      properties:
+        assetId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetMaintenanceKind'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        dueOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        provider:
+          type: string
+          maxLength: 120
+        repeatMonths:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 60
+            - type: 'null'
+        estimatedCostMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetMaintenanceStart:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - provider
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        provider:
+          type: string
+          maxLength: 120
+    AssetMaintenanceDone:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - completedOn
+        - result
+        - condition
+        - costMinor
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        completedOn:
+          type: string
+          format: date
+        result:
+          type: string
+          minLength: 1
+          maxLength: 500
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        costMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+    AssetVerificationStatus:
+      type: string
+      enum:
+        - open
+        - review
+        - closed
+        - cancelled
+    AssetFinding:
+      type: string
+      enum:
+        - found
+        - missing
+        - damaged
+    AssetResolution:
+      type: string
+      enum:
+        - confirm_missing
+        - located
+        - confirm_damaged
+        - no_damage
+    AssetVerification:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - title
+        - status
+        - campus
+        - room
+        - department
+        - category
+        - startedAt
+        - startedBy
+        - finishedAt
+        - closedAt
+        - cancelReason
+        - expected
+        - found
+        - missing
+        - damaged
+        - waiting
+        - unresolved
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/AssetVerificationStatus'
+        campus:
+          $ref: '#/components/schemas/NamedRef'
+        room:
+          oneOf:
+            - $ref: '#/components/schemas/AssetRoom'
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        startedAt:
+          type: string
+          format: date-time
+        startedBy:
+          $ref: '#/components/schemas/NamedRef'
+        finishedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        cancelReason:
+          type: string
+        expected:
+          type: integer
+        found:
+          type: integer
+        missing:
+          type: integer
+        damaged:
+          type: integer
+        waiting:
+          type: integer
+        unresolved:
+          type: integer
+    AssetVerificationPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetVerification'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetVerificationLine:
+      type: object
+      required:
+        - version
+        - asset
+        - expectedPlace
+        - expectedCustodian
+        - finding
+        - note
+        - checkedAt
+        - checkedBy
+        - resolution
+        - resolutionNote
+        - resolvedAt
+        - resolvedBy
+      properties:
+        version:
+          type: integer
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        expectedPlace:
+          $ref: '#/components/schemas/AssetPlace'
+        expectedCustodian:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        finding:
+          oneOf:
+            - $ref: '#/components/schemas/AssetFinding'
+            - type: 'null'
+        note:
+          type: string
+        checkedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        checkedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        resolution:
+          oneOf:
+            - $ref: '#/components/schemas/AssetResolution'
+            - type: 'null'
+        resolutionNote:
+          type: string
+        resolvedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        resolvedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+    AssetVerificationLinePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetVerificationLine'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetVerificationInput:
+      type: object
+      required:
+        - title
+        - campusId
+        - roomId
+        - department
+        - categoryId
+        - submissionKey
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+        categoryId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetFindingInput:
+      type: object
+      required:
+        - assetId
+        - version
+        - submissionKey
+        - finding
+        - note
+      properties:
+        assetId:
+          type: string
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        finding:
+          $ref: '#/components/schemas/AssetFinding'
+        note:
+          type: string
+          maxLength: 500
+    AssetResolutionInput:
+      type: object
+      required:
+        - assetId
+        - version
+        - submissionKey
+        - resolution
+        - note
+      properties:
+        assetId:
+          type: string
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        resolution:
+          $ref: '#/components/schemas/AssetResolution'
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetDisposalMethod:
+      type: string
+      enum:
+        - sale
+        - scrap
+        - donation
+        - write_off
+    AssetDisposalStatus:
+      type: string
+      enum:
+        - requested
+        - approved
+        - rejected
+        - cancelled
+        - completed
+    AssetDisposal:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - asset
+        - method
+        - status
+        - reason
+        - support
+        - requestedAt
+        - requestedBy
+        - decidedAt
+        - decidedBy
+        - decisionNote
+        - closedAt
+        - closedBy
+        - closingNote
+        - costMinor
+        - estimatedValueMinor
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        method:
+          $ref: '#/components/schemas/AssetDisposalMethod'
+        status:
+          $ref: '#/components/schemas/AssetDisposalStatus'
+        reason:
+          type: string
+        support:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        requestedBy:
+          $ref: '#/components/schemas/NamedRef'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        decisionNote:
+          type: string
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        closedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        closingNote:
+          type: string
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        estimatedValueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        may:
+          type: array
+          items:
+            type: string
+            enum:
+              - decide
+              - complete
+              - cancel
+    AssetDisposalPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDisposal'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetDisposalInput:
+      type: object
+      required:
+        - assetId
+        - method
+        - reason
+        - support
+        - submissionKey
+      properties:
+        assetId:
+          type: string
+        method:
+          $ref: '#/components/schemas/AssetDisposalMethod'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        support:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetGroup:
+      type: object
+      required:
+        - id
+        - name
+        - assets
+        - costMinor
+        - estimatedValueMinor
+      properties:
+        id:
+          type: string
+        name:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        assets:
+          type: integer
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        estimatedValueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+    AssetOverview:
+      type: object
+      description: Counted from the same assets the register shows this person. Registered means everything that was not disposed of.
+      required:
+        - today
+        - registered
+        - inUse
+        - available
+        - assigned
+        - unassigned
+        - maintenance
+        - damaged
+        - missing
+        - disposed
+        - verificationDue
+        - disposalsWaiting
+        - values
+        - byCategory
+        - byDepartment
+        - byCampus
+        - byRoom
+        - upcoming
+        - recent
+      properties:
+        today:
+          type: string
+          format: date
+        registered:
+          type: integer
+        inUse:
+          type: integer
+        available:
+          type: integer
+        assigned:
+          type: integer
+        unassigned:
+          type: integer
+        maintenance:
+          type: integer
+        damaged:
+          type: integer
+        missing:
+          type: integer
+        disposed:
+          type: integer
+        verificationDue:
+          type: integer
+        disposalsWaiting:
+          type: integer
+        values:
+          oneOf:
+            - type: object
+              required:
+                - costMinor
+                - estimatedValueMinor
+                - withoutCost
+                - withoutEstimate
+                - maintenanceMinor
+              properties:
+                costMinor:
+                  $ref: '#/components/schemas/Minor'
+                estimatedValueMinor:
+                  $ref: '#/components/schemas/Minor'
+                withoutCost:
+                  type: integer
+                withoutEstimate:
+                  type: integer
+                maintenanceMinor:
+                  $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        byCategory:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        byDepartment:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        byCampus:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        byRoom:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        upcoming:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMaintenance'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetEvent'
+    AssetReportKind:
+      type: string
+      enum:
+        - register
+        - custody
+        - maintenance
+        - verification
+        - disposals
+        - history
+    AssetExportRequest:
+      type: object
+      required:
+        - report
+        - filters
+      properties:
+        report:
+          $ref: '#/components/schemas/AssetReportKind'
         filters:
           type: object
           additionalProperties:

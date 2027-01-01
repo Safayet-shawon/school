@@ -130,6 +130,15 @@ export const narrowPermissions: readonly Permission[] = [
   'result_corrections.decide',
   'questions.manage',
   'papers.manage',
+  'assets.view',
+  'assets.manage',
+  'assets.assign',
+  'assets.maintain',
+  'assets.verify',
+  'assets.request_disposal',
+  'assets.approve_disposal',
+  'assets.costs',
+  'assets.export',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

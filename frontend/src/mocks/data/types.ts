@@ -79,6 +79,7 @@ import type {
   WeeklyNeedUpdate,
 } from '@/api/types';
 import type { GuardianRequest } from '@/api/types';
+import type { AssetData } from './asset-types';
 import type { ExaminationData } from './exam-types';
 import type { FinanceData } from './finance-types';
 import type { InventoryData } from './inventory-types';
@@ -687,6 +688,7 @@ export interface Dataset
     ExaminationData,
     FinanceData,
     InventoryData,
+    AssetData,
     StaffData,
     PortalData {
   version: number;

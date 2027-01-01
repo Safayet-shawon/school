@@ -279,6 +279,11 @@ export const queryKeys = (context: string) => {
         list: (name: string, query: object) => [...admin, 'inventory', name, query] as const,
         one: (name: string, id: string) => [...admin, 'inventory', name, 'one', id] as const,
       },
+      /** The register of assets and the work on them. */
+      assets: {
+        list: (name: string, query: object) => [...admin, 'assets', name, query] as const,
+        one: (name: string, id: string) => [...admin, 'assets', name, 'one', id] as const,
+      },
     },
     /** What a student or a guardian reads. Never shares a key with what staff read. */
     own: {

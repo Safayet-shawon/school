@@ -9169,6 +9169,797 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Figures about the assets this person may see */
+        get: operations["getAssetOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/setup": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories, places and settings for forms and filters */
+        get: operations["getAssetSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/settings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** How tags start and how often assets are checked */
+        put: operations["changeAssetSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/categories": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a category */
+        post: operations["addAssetCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or archive a category */
+        put: operations["changeAssetCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/custodians": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** People who may be given an asset, by name and title only */
+        get: operations["listAssetCustodians"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/sources": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods the store handed out that belong in the register */
+        get: operations["listAssetSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/registrations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register units of one line of an issue. Moves no stock and posts nothing. */
+        post: operations["registerAssetsFromSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The register. Without a status it leaves out what was disposed of. */
+        get: operations["listAssets"];
+        put?: never;
+        /** Register something the store never issued, with where the facts come from */
+        post: operations["registerAssetByHand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        /** One asset with its whole history */
+        get: operations["getAsset"];
+        /** Correct the description of an asset */
+        put: operations["changeAsset"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/cost": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct the cost of an asset that was registered by hand */
+        post: operations["correctAssetCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/documents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note where a paper about the asset is kept */
+        post: operations["addAssetDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/assignment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give it to one person or one department */
+        post: operations["assignAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/return": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take it back from whoever has it */
+        post: operations["returnAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/transfer": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move it, hand it to somebody else, or both */
+        post: operations["transferAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/incidents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record damage, loss or theft */
+        post: operations["reportAssetIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/recovery": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a missing asset is back */
+        post: operations["recoverAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/mine": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What the person who is signed in was given */
+        get: operations["listOwnAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/mine/{assetId}/acknowledgment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm having received it */
+        post: operations["acknowledgeOwnAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/events": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What happened to assets, the newest first */
+        get: operations["listAssetEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Planned, running and finished work */
+        get: operations["listAssetMaintenance"];
+        put?: never;
+        /** Plan work or report a fault */
+        post: operations["addAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance/{jobId}/start": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the work */
+        post: operations["startAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance/{jobId}/completion": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the work and say how the asset is now */
+        post: operations["completeAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance/{jobId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call the work off */
+        post: operations["cancelAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Checks of what is really there */
+        get: operations["listAssetVerifications"];
+        put?: never;
+        /** Start a check of one campus, room, department or category */
+        post: operations["startAssetVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        /** One check */
+        get: operations["getAssetVerification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/lines": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        /** The assets of one check */
+        get: operations["listAssetVerificationLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/findings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say what was found. `version` is the one of the line. */
+        post: operations["recordAssetFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/finish": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the counting. What was missing or damaged then has to be reviewed. */
+        post: operations["finishAssetVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/resolutions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle one difference. `version` is the one of the line. */
+        post: operations["resolveAssetFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call the check off. What was written down stays. */
+        post: operations["cancelAssetVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests to take assets out of use for good */
+        get: operations["listAssetDisposals"];
+        put?: never;
+        /** Ask to take an asset out of use for good */
+        post: operations["requestAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        /** One request */
+        get: operations["getAssetDisposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decideAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}/completion": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the approved disposal was carried out */
+        post: operations["completeAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw the request */
+        post: operations["cancelAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/exports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A report as rows, limited to what this person may see */
+        post: operations["exportAssets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9199,7 +9990,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "procurement" | "cashier" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse" | "assets.view" | "assets.manage" | "assets.assign" | "assets.maintain" | "assets.verify" | "assets.request_disposal" | "assets.approve_disposal" | "assets.costs" | "assets.export";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -9486,13 +10277,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request" | "staff";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request" | "staff" | "asset";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips" | "assets" | "asset_maintenance" | "asset_verifications" | "asset_disposals" | "my_assets";
             /** @description The child a guardian reads about. Left out when the link is no longer in force. */
             studentId?: string;
         };
@@ -9528,7 +10319,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return" | "asset" | "asset_category" | "asset_settings" | "asset_maintenance" | "asset_verification" | "asset_disposal" | "asset_export";
         RecordBase: {
             id: string;
             version: number;
@@ -17009,6 +17800,590 @@ export interface components {
         HrReportKind: "employees" | "attendance_daily" | "attendance_monthly" | "leave" | "payroll";
         HrExportInput: {
             report: components["schemas"]["HrReportKind"];
+            filters: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * @description Follows from the records of the asset and is never set by hand. The first that fits counts, from disposed, missing, maintenance and damaged to in use and available.
+         * @enum {string}
+         */
+        AssetStatus: "in_use" | "available" | "maintenance" | "damaged" | "missing" | "disposed";
+        /** @enum {string} */
+        AssetCondition: "new" | "good" | "fair" | "poor" | "damaged";
+        /**
+         * @description How the school came to have it. Only `procurement` follows from an issue of the store. All others are written by hand, with where the facts come from.
+         * @enum {string}
+         */
+        AssetMethod: "procurement" | "earlier_purchase" | "donation" | "government" | "other";
+        AssetRef: {
+            id: string;
+            tag: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        /** @description Somebody who works here and may be given an asset. Nothing else about them belongs to this register. */
+        AssetCustodian: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            title: components["schemas"]["LocalizedText"];
+        };
+        AssetCategory: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            /** @description For the informational estimate only. Without it there is no estimate. */
+            usefulLifeMonths: number | null;
+            residualPercent: number;
+            status: components["schemas"]["RecordStatus"];
+            assets: number;
+        };
+        AssetSettings: {
+            version: number;
+            tagPrefix: string;
+            verifyEveryMonths: number;
+        };
+        AssetRoom: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            code: string;
+            building: string;
+            campusId: string;
+        };
+        /** @description What forms and filters offer. Campuses and rooms only where this person may see assets. */
+        AssetSetup: {
+            settings: components["schemas"]["AssetSettings"];
+            categories: components["schemas"]["AssetCategory"][];
+            campuses: components["schemas"]["NamedRef"][];
+            rooms: components["schemas"]["AssetRoom"][];
+        };
+        AssetPlace: {
+            campus: components["schemas"]["NamedRef"];
+            room: components["schemas"]["AssetRoom"] | null;
+            place: string;
+        };
+        /** @description One custodian for one stretch of time. An asset never has two that are open. */
+        AssetCustody: {
+            id: string;
+            /** @enum {string} */
+            kind: "person" | "department";
+            person: components["schemas"]["AssetCustodian"] | null;
+            department: components["schemas"]["Department"] | null;
+            /** Format: date-time */
+            since: string;
+            by: components["schemas"]["NamedRef"];
+            purpose: string;
+            expectedReturnOn: string | null;
+            acknowledgedAt: string | null;
+            condition: components["schemas"]["AssetCondition"];
+            endedAt: string | null;
+            endedBy: components["schemas"]["NamedRef"] | null;
+            endNote: string;
+            endCondition: components["schemas"]["AssetCondition"] | null;
+        };
+        Asset: {
+            id: string;
+            version: number;
+            tag: string;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["NamedRef"];
+            serialNumber: string;
+            status: components["schemas"]["AssetStatus"];
+            condition: components["schemas"]["AssetCondition"];
+            department: components["schemas"]["Department"];
+            place: components["schemas"]["AssetPlace"];
+            custody: components["schemas"]["AssetCustody"] | null;
+            method: components["schemas"]["AssetMethod"];
+            /** Format: date */
+            acquiredOn: string;
+            /** @description Null when nobody knows it, and for everybody who may not see what assets cost. */
+            costMinor: components["schemas"]["Minor"] | null;
+            estimatedValueMinor: components["schemas"]["Minor"] | null;
+            warrantyUntil: string | null;
+            nextMaintenanceOn: string | null;
+            lastVerifiedOn: string | null;
+            verificationDue: boolean;
+        };
+        AssetPage: {
+            items: components["schemas"]["Asset"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetOrigin: {
+            /** @description The ID of the line of the issue, which never changes */
+            sourceId: string | null;
+            unit: number | null;
+            units: number | null;
+            issue: components["schemas"]["DocumentRef"] | null;
+            purchase: components["schemas"]["DocumentRef"] | null;
+            note: string;
+            registeredBy: components["schemas"]["NamedRef"];
+            /** Format: date-time */
+            registeredAt: string;
+        };
+        /** @description Informational only. It follows no tax rule, posts nothing and appears in no financial report. */
+        AssetEstimate: {
+            /** @enum {string} */
+            method: "straight_line";
+            usefulLifeMonths: number;
+            residualPercent: number;
+            residualMinor: components["schemas"]["Minor"];
+            monthsUsed: number;
+            writtenDownMinor: components["schemas"]["Minor"];
+            valueMinor: components["schemas"]["Minor"];
+            /** Format: date */
+            on: string;
+        };
+        /** @enum {string} */
+        AssetDocumentKind: "invoice" | "warranty" | "manual" | "photo" | "other";
+        /** @description Says where a paper is kept. No file is stored here. */
+        AssetDocument: {
+            id: string;
+            title: string;
+            kind: components["schemas"]["AssetDocumentKind"];
+            reference: string;
+            /** Format: date-time */
+            addedAt: string;
+            addedBy: components["schemas"]["NamedRef"];
+        };
+        /** @enum {string} */
+        AssetIncidentKind: "damage" | "loss" | "theft";
+        AssetIncident: {
+            id: string;
+            kind: components["schemas"]["AssetIncidentKind"];
+            /** Format: date */
+            happenedOn: string;
+            description: string;
+            /** Format: date-time */
+            reportedAt: string;
+            reportedBy: components["schemas"]["NamedRef"];
+            settledAt: string | null;
+            settledNote: string;
+        };
+        /** @enum {string} */
+        AssetEventKind: "registered" | "edited" | "cost_corrected" | "document_added" | "assigned" | "acknowledged" | "returned" | "transferred" | "maintenance_planned" | "fault_reported" | "maintenance_started" | "maintenance_completed" | "maintenance_cancelled" | "verified" | "damaged" | "missing" | "recovered" | "disposal_requested" | "disposal_approved" | "disposal_rejected" | "disposal_cancelled" | "disposed";
+        /** @description One line of the history. Nothing ever changes or removes it, and it never names an amount. */
+        AssetEvent: {
+            id: string;
+            kind: components["schemas"]["AssetEventKind"];
+            asset: components["schemas"]["AssetRef"];
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["NamedRef"];
+            note: string;
+            from: components["schemas"]["LocalizedText"] | null;
+            to: components["schemas"]["LocalizedText"] | null;
+        };
+        AssetEventPage: {
+            items: components["schemas"]["AssetEvent"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        AssetAction: "edit" | "correct_cost" | "add_document" | "assign" | "return" | "transfer" | "report_incident" | "recover" | "plan_maintenance" | "request_disposal";
+        AssetDetail: {
+            asset: components["schemas"]["Asset"];
+            description: string;
+            manufacturer: string;
+            model: string;
+            origin: components["schemas"]["AssetOrigin"];
+            costVisible: boolean;
+            currency: components["schemas"]["Currency"];
+            estimate: components["schemas"]["AssetEstimate"] | null;
+            documents: components["schemas"]["AssetDocument"][];
+            custodies: components["schemas"]["AssetCustody"][];
+            maintenance: components["schemas"]["AssetMaintenance"][];
+            incidents: components["schemas"]["AssetIncident"][];
+            disposals: components["schemas"]["AssetDisposal"][];
+            events: components["schemas"]["AssetEvent"][];
+            /** @description What this person may do with it right now */
+            may: components["schemas"]["AssetAction"][];
+        };
+        /** @description One line of an issue from the store. Says nothing about suppliers, their invoices or what was paid. */
+        AssetSource: {
+            id: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            registeredUnits: number[];
+            remaining: number;
+            /** Format: date */
+            issuedOn: string;
+            issue: components["schemas"]["DocumentRef"];
+            purchase: components["schemas"]["DocumentRef"] | null;
+            department: components["schemas"]["Department"];
+            recipient: string;
+            valueMinor: components["schemas"]["Minor"] | null;
+            registeredMinor: components["schemas"]["Minor"] | null;
+        };
+        AssetSourcePage: {
+            items: components["schemas"]["AssetSource"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetRegistration: {
+            id: string;
+            assets: components["schemas"]["AssetRef"][];
+        };
+        AssetUnitInput: {
+            unit: number;
+            serialNumber: string;
+            tag: string | null;
+        };
+        AssetSourceInput: {
+            sourceId: string;
+            name: components["schemas"]["LocalizedName"];
+            categoryId: string;
+            manufacturer: string;
+            model: string;
+            condition: components["schemas"]["AssetCondition"];
+            department: components["schemas"]["Department"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            warrantyUntil: string | null;
+            units: components["schemas"]["AssetUnitInput"][];
+            submissionKey: string;
+        };
+        AssetManualInput: {
+            name: components["schemas"]["LocalizedName"];
+            description: string;
+            categoryId: string;
+            tag: string | null;
+            serialNumber: string;
+            manufacturer: string;
+            model: string;
+            condition: components["schemas"]["AssetCondition"];
+            department: components["schemas"]["Department"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            /** Format: date */
+            acquiredOn: string;
+            /** @enum {string} */
+            method: "earlier_purchase" | "donation" | "government" | "other";
+            costMinor: number | null;
+            provenance: string;
+            warrantyUntil: string | null;
+            submissionKey: string;
+        };
+        AssetChangeInput: {
+            version: number;
+            submissionKey: string;
+            name: components["schemas"]["LocalizedName"];
+            description: string;
+            categoryId: string;
+            serialNumber: string;
+            manufacturer: string;
+            model: string;
+            department: components["schemas"]["Department"];
+            warrantyUntil: string | null;
+            reason: string;
+        };
+        AssetCostInput: {
+            version: number;
+            submissionKey: string;
+            costMinor: number | null;
+            reason: string;
+        };
+        AssetDocumentInput: {
+            version: number;
+            submissionKey: string;
+            title: string;
+            kind: components["schemas"]["AssetDocumentKind"];
+            reference: string;
+        };
+        AssetCustodyTarget: {
+            /** @enum {string} */
+            kind: "person" | "department";
+            custodianId: string | null;
+            department: components["schemas"]["Department"] | null;
+        };
+        AssetAssignInput: {
+            version: number;
+            submissionKey: string;
+            custodian: components["schemas"]["AssetCustodyTarget"];
+            purpose: string;
+            expectedReturnOn: string | null;
+        };
+        AssetReturnInput: {
+            version: number;
+            submissionKey: string;
+            condition: components["schemas"]["AssetCondition"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            note: string;
+        };
+        AssetTransferInput: {
+            version: number;
+            submissionKey: string;
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            custodian: components["schemas"]["AssetCustodyTarget"] | null;
+            reason: string;
+        };
+        AssetIncidentInput: {
+            version: number;
+            submissionKey: string;
+            kind: components["schemas"]["AssetIncidentKind"];
+            /** Format: date */
+            happenedOn: string;
+            description: string;
+        };
+        AssetRecoveryInput: {
+            version: number;
+            submissionKey: string;
+            condition: components["schemas"]["AssetCondition"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            note: string;
+        };
+        AssetCategoryInput: {
+            name: components["schemas"]["LocalizedName"];
+            usefulLifeMonths: number | null;
+            residualPercent: number;
+            submissionKey: string;
+        };
+        AssetCategoryChange: {
+            version: number;
+            name: components["schemas"]["LocalizedName"];
+            usefulLifeMonths: number | null;
+            residualPercent: number;
+            status: components["schemas"]["RecordStatus"];
+            submissionKey: string;
+        };
+        AssetSettingsInput: {
+            version: number;
+            submissionKey: string;
+            tagPrefix: string;
+            verifyEveryMonths: number;
+        };
+        AssetCustodianPage: {
+            items: components["schemas"]["AssetCustodian"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        OwnAsset: {
+            id: string;
+            version: number;
+            tag: string;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["NamedRef"];
+            condition: components["schemas"]["AssetCondition"];
+            place: components["schemas"]["AssetPlace"];
+            /** Format: date-time */
+            since: string;
+            purpose: string;
+            expectedReturnOn: string | null;
+            acknowledgedAt: string | null;
+        };
+        OwnAssetList: {
+            items: components["schemas"]["OwnAsset"][];
+        };
+        /** @enum {string} */
+        AssetMaintenanceKind: "preventive" | "repair" | "inspection";
+        /** @enum {string} */
+        AssetMaintenanceStatus: "scheduled" | "reported" | "in_progress" | "completed" | "cancelled";
+        /** @description Costs are notes of this register. They are never posted to the ledger. */
+        AssetMaintenance: {
+            id: string;
+            version: number;
+            number: string;
+            kind: components["schemas"]["AssetMaintenanceKind"];
+            status: components["schemas"]["AssetMaintenanceStatus"];
+            asset: components["schemas"]["AssetRef"];
+            description: string;
+            dueOn: string | null;
+            overdue: boolean;
+            provider: string;
+            repeatMonths: number | null;
+            estimatedCostMinor: components["schemas"]["Minor"] | null;
+            costMinor: components["schemas"]["Minor"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["NamedRef"];
+            startedAt: string | null;
+            completedOn: string | null;
+            closedAt: string | null;
+            closedBy: components["schemas"]["NamedRef"] | null;
+            result: string;
+            condition: components["schemas"]["AssetCondition"] | null;
+        };
+        AssetMaintenancePage: {
+            items: components["schemas"]["AssetMaintenance"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetMaintenanceInput: {
+            assetId: string;
+            kind: components["schemas"]["AssetMaintenanceKind"];
+            description: string;
+            dueOn: string | null;
+            provider: string;
+            repeatMonths: number | null;
+            estimatedCostMinor: number | null;
+            submissionKey: string;
+        };
+        AssetMaintenanceStart: {
+            version: number;
+            submissionKey: string;
+            provider: string;
+        };
+        AssetMaintenanceDone: {
+            version: number;
+            submissionKey: string;
+            /** Format: date */
+            completedOn: string;
+            result: string;
+            condition: components["schemas"]["AssetCondition"];
+            costMinor: number | null;
+        };
+        /** @enum {string} */
+        AssetVerificationStatus: "open" | "review" | "closed" | "cancelled";
+        /** @enum {string} */
+        AssetFinding: "found" | "missing" | "damaged";
+        /** @enum {string} */
+        AssetResolution: "confirm_missing" | "located" | "confirm_damaged" | "no_damage";
+        AssetVerification: {
+            id: string;
+            version: number;
+            number: string;
+            title: string;
+            status: components["schemas"]["AssetVerificationStatus"];
+            campus: components["schemas"]["NamedRef"];
+            room: components["schemas"]["AssetRoom"] | null;
+            department: components["schemas"]["Department"] | null;
+            category: components["schemas"]["NamedRef"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            startedBy: components["schemas"]["NamedRef"];
+            finishedAt: string | null;
+            closedAt: string | null;
+            cancelReason: string;
+            expected: number;
+            found: number;
+            missing: number;
+            damaged: number;
+            waiting: number;
+            unresolved: number;
+        };
+        AssetVerificationPage: {
+            items: components["schemas"]["AssetVerification"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetVerificationLine: {
+            version: number;
+            asset: components["schemas"]["AssetRef"];
+            expectedPlace: components["schemas"]["AssetPlace"];
+            expectedCustodian: components["schemas"]["LocalizedText"] | null;
+            finding: components["schemas"]["AssetFinding"] | null;
+            note: string;
+            checkedAt: string | null;
+            checkedBy: components["schemas"]["NamedRef"] | null;
+            resolution: components["schemas"]["AssetResolution"] | null;
+            resolutionNote: string;
+            resolvedAt: string | null;
+            resolvedBy: components["schemas"]["NamedRef"] | null;
+        };
+        AssetVerificationLinePage: {
+            items: components["schemas"]["AssetVerificationLine"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetVerificationInput: {
+            title: string;
+            campusId: string;
+            roomId: string | null;
+            department: components["schemas"]["Department"] | null;
+            categoryId: string | null;
+            submissionKey: string;
+        };
+        AssetFindingInput: {
+            assetId: string;
+            version: number;
+            submissionKey: string;
+            finding: components["schemas"]["AssetFinding"];
+            note: string;
+        };
+        AssetResolutionInput: {
+            assetId: string;
+            version: number;
+            submissionKey: string;
+            resolution: components["schemas"]["AssetResolution"];
+            note: string;
+        };
+        /** @enum {string} */
+        AssetDisposalMethod: "sale" | "scrap" | "donation" | "write_off";
+        /** @enum {string} */
+        AssetDisposalStatus: "requested" | "approved" | "rejected" | "cancelled" | "completed";
+        AssetDisposal: {
+            id: string;
+            version: number;
+            number: string;
+            asset: components["schemas"]["AssetRef"];
+            method: components["schemas"]["AssetDisposalMethod"];
+            status: components["schemas"]["AssetDisposalStatus"];
+            reason: string;
+            support: string;
+            /** Format: date-time */
+            requestedAt: string;
+            requestedBy: components["schemas"]["NamedRef"];
+            decidedAt: string | null;
+            decidedBy: components["schemas"]["NamedRef"] | null;
+            decisionNote: string;
+            closedAt: string | null;
+            closedBy: components["schemas"]["NamedRef"] | null;
+            closingNote: string;
+            costMinor: components["schemas"]["Minor"] | null;
+            estimatedValueMinor: components["schemas"]["Minor"] | null;
+            may: ("decide" | "complete" | "cancel")[];
+        };
+        AssetDisposalPage: {
+            items: components["schemas"]["AssetDisposal"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetDisposalInput: {
+            assetId: string;
+            method: components["schemas"]["AssetDisposalMethod"];
+            reason: string;
+            support: string;
+            submissionKey: string;
+        };
+        AssetGroup: {
+            id: string;
+            name: components["schemas"]["LocalizedText"] | null;
+            assets: number;
+            costMinor: components["schemas"]["Minor"] | null;
+            estimatedValueMinor: components["schemas"]["Minor"] | null;
+        };
+        /** @description Counted from the same assets the register shows this person. Registered means everything that was not disposed of. */
+        AssetOverview: {
+            /** Format: date */
+            today: string;
+            registered: number;
+            inUse: number;
+            available: number;
+            assigned: number;
+            unassigned: number;
+            maintenance: number;
+            damaged: number;
+            missing: number;
+            disposed: number;
+            verificationDue: number;
+            disposalsWaiting: number;
+            values: {
+                costMinor: components["schemas"]["Minor"];
+                estimatedValueMinor: components["schemas"]["Minor"];
+                withoutCost: number;
+                withoutEstimate: number;
+                maintenanceMinor: components["schemas"]["Minor"];
+            } | null;
+            byCategory: components["schemas"]["AssetGroup"][];
+            byDepartment: components["schemas"]["AssetGroup"][];
+            byCampus: components["schemas"]["AssetGroup"][];
+            byRoom: components["schemas"]["AssetGroup"][];
+            upcoming: components["schemas"]["AssetMaintenance"][];
+            recent: components["schemas"]["AssetEvent"][];
+        };
+        /** @enum {string} */
+        AssetReportKind: "register" | "custody" | "maintenance" | "verification" | "disposals" | "history";
+        AssetExportRequest: {
+            report: components["schemas"]["AssetReportKind"];
             filters: {
                 [key: string]: string;
             };
@@ -32301,6 +33676,1225 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Payslip"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetSetup: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAssetSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCategoryChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetCustodians: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCustodianPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetSources: {
+        parameters: {
+            query?: {
+                q?: string;
+                state?: "open" | "done";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSourcePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    registerAssetsFromSource: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetSourceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetRegistration"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssets: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["AssetStatus"];
+                custody?: "assigned" | "unassigned";
+                categoryId?: string;
+                department?: components["schemas"]["Department"];
+                campusId?: string;
+                roomId?: string;
+                condition?: components["schemas"]["AssetCondition"];
+                method?: components["schemas"]["AssetMethod"];
+                custodianId?: string;
+                verification?: "due";
+                sort?: "tag" | "name" | "newest" | "value";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    registerAssetByHand: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetManualInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctAssetCost: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCostInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAssetDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetAssignInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetReturnInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    transferAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetTransferInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reportAssetIncident: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetIncidentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recoverAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetRecoveryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnAssets: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAssetList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    acknowledgeOwnAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAsset"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetEvents: {
+        parameters: {
+            query?: {
+                q?: string;
+                kind?: components["schemas"]["AssetEventKind"];
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetEventPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetMaintenance: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "open" | "scheduled" | "reported" | "in_progress" | "completed" | "cancelled";
+                kind?: components["schemas"]["AssetMaintenanceKind"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenancePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMaintenanceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMaintenanceStart"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMaintenanceDone"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetVerifications: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["AssetVerificationStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerificationPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetVerificationInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetVerificationLines: {
+        parameters: {
+            query?: {
+                q?: string;
+                show?: "waiting" | "found" | "missing" | "damaged" | "unresolved";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerificationLinePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordAssetFinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetFindingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    finishAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    resolveAssetFinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetResolutionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetDisposals: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["AssetDisposalStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposalPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetDisposalInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportAssets: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceExport"];
                 };
             };
             default: components["responses"]["Problem"];
