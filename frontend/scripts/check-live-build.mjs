@@ -30,6 +30,7 @@ const demoOnly = [
   'usr_selina',
   'Demo Paper House',
   'itm_rajarbag',
+  'A day without electricity',
   'api/demo/reset',
 ];
 const filesIn = (folder) =>

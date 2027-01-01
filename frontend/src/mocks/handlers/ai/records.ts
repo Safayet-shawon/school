@@ -24,7 +24,7 @@ import { fieldsProblem, outOfScope, queryOf, url } from '../../http';
 import type { Fields } from '../../rules/academics';
 import { coursesOf } from '../../rules/scheduling';
 import { periodProblem } from './checks';
-import { openAi } from './engine';
+import { beginAi } from './engine';
 
 function coursesFor(data: Dataset) {
   const years = new Set(data.years.filter((row) => row.status === 'active').map((row) => row.id));
@@ -142,13 +142,13 @@ function placeOf(request: Request) {
 
 export const aiRecordHandlers = [
   http.get(url('/ai/options'), async (info) => {
-    const context = await openAi(info, anyTool);
+    const context = await beginAi(info, anyTool);
     if (context instanceof Response) return context;
     return HttpResponse.json(optionsFor(context.read(), context.session));
   }),
 
   http.get(url('/ai/insights'), async (info) => {
-    const context = await openAi(info, ['ai.insights']);
+    const context = await beginAi(info, ['ai.insights']);
     if (context instanceof Response) return context;
     const place = placeOf(info.request);
     if (place instanceof Response) return place;
@@ -166,7 +166,7 @@ export const aiRecordHandlers = [
   }),
 
   http.get(url('/ai/support'), async (info) => {
-    const context = await openAi(info, ['ai.support']);
+    const context = await beginAi(info, ['ai.support']);
     if (context instanceof Response) return context;
     const place = placeOf(info.request);
     if (place instanceof Response) return place;

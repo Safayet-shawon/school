@@ -83,7 +83,7 @@ function Sheet({ draft, answers }: { draft: AiPaperDraft; answers: AiAnswerKey |
   const key = new Map(answers?.answers.map((row) => [row.itemId, row]));
   const letters = [...'abcdef'];
   return (
-    <Card className="tall-sheet mx-auto max-w-[210mm] p-5 md:p-12 print:max-w-none print:border-0 print:p-0 print:shadow-none">
+    <Card className="tall-sheet plain-letters mx-auto max-w-[210mm] p-5 md:p-12 print:max-w-none print:border-0 print:p-0 print:shadow-none">
       <header className="mb-6 border-b-2 border-signature pb-3 text-center">
         <p className="text-heading font-semibold text-signature">{localized(institution.name)}</p>
         <p className="text-label text-ink-secondary">{localized(institution.address)}</p>
@@ -105,7 +105,7 @@ function Sheet({ draft, answers }: { draft: AiPaperDraft; answers: AiAnswerKey |
         <p className="mb-5 break-words whitespace-pre-line italic">{draft.instructions}</p>
       ) : null}
       {draft.sections.map((section) => (
-        <section key={section.id} className="mb-6">
+        <section key={section.id} className="mb-6 last:mb-0">
           <h2 className="mb-1 break-after-avoid text-center font-semibold">{section.title}</h2>
           {section.instructions ? (
             <p className="mb-3 break-after-avoid text-center text-label italic">

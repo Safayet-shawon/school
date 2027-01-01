@@ -45,7 +45,7 @@ import {
   closedBecause,
   findDraft,
   nobody,
-  openAi,
+  beginAi,
   settled,
   tooMany,
   toolNames,
@@ -135,7 +135,7 @@ const busy = { fields: { job: 'too_many_running' } };
 
 export const aiJobHandlers = [
   http.get(url('/ai/overview'), async (info) => {
-    const context = await openAi(info, anyTool);
+    const context = await beginAi(info, anyTool);
     if (context instanceof Response) return context;
     const { session } = context;
     const data = settled(context);
@@ -153,7 +153,7 @@ export const aiJobHandlers = [
   }),
 
   http.get(url('/ai/usage'), async (info) => {
-    const context = await openAi(info, anyTool);
+    const context = await beginAi(info, anyTool);
     if (context instanceof Response) return context;
     return HttpResponse.json(usageOf(settled(context), context.session));
   }),
@@ -193,7 +193,7 @@ export const aiJobHandlers = [
   }),
 
   http.get(url('/ai/jobs'), async (info) => {
-    const context = await openAi(info, anyTool);
+    const context = await beginAi(info, anyTool);
     if (context instanceof Response) return context;
     const wrong = filtersOf(info.request, { tool: tools, status: statuses }, []);
     if (wrong) return wrong;
@@ -210,7 +210,7 @@ export const aiJobHandlers = [
   }),
 
   http.get(url('/ai/jobs/:jobId'), async (info) => {
-    const context = await openAi(info, anyTool);
+    const context = await beginAi(info, anyTool);
     if (context instanceof Response) return context;
     const job = findJob(settled(context), context.session, info.params.jobId);
     return job ? HttpResponse.json(jobView(job)) : missing();
@@ -333,7 +333,7 @@ export const aiJobHandlers = [
   }),
 
   http.get(url('/ai/drafts'), async (info) => {
-    const context = await openAi(info, anyTool);
+    const context = await beginAi(info, anyTool);
     if (context instanceof Response) return context;
     const wrong = filtersOf(info.request, { tool: tools, status: draftStatuses }, []);
     if (wrong) return wrong;

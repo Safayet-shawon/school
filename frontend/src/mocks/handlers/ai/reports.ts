@@ -18,6 +18,7 @@ import { studentName } from '../../data/students';
 import type { Dataset } from '../../data/types';
 import { fieldsProblem, missing, open, reasonOf, url } from '../../http';
 import { aiShapes as shapes } from '../../rules/ai-shapes';
+import { sameContent } from '../../sent-requests';
 import { forbidden, holdsRole, linksInForce } from '../own-records';
 import {
   aiAudit,
@@ -26,7 +27,7 @@ import {
   closedBecause,
   isOpen,
   needsReview,
-  openAi,
+  beginAi,
   restore,
   saveContent,
   settled,
@@ -43,7 +44,7 @@ function isOutdated(data: Dataset, session: Session, row: AiReportDraftRow) {
     from: row.from,
     to: row.to,
   });
-  return JSON.stringify(figures) !== JSON.stringify(row.figures);
+  return !sameContent(figures, row.figures);
 }
 
 /** One report for one child and one period. A second one has to replace the first openly. */
@@ -138,7 +139,7 @@ const ofStudent = (data: Dataset, session: Session, params: Record<string, strin
 
 export const aiReportHandlers = [
   http.get(url(path), async (info) => {
-    const context = await openAi(info, draftWork.permissions);
+    const context = await beginAi(info, draftWork.permissions);
     if (context instanceof Response) return context;
     const data = settled(context);
     const row = find(data, context.session, info.params as Record<string, string>);
@@ -158,7 +159,7 @@ export const aiReportHandlers = [
         key,
         text: { en: text.en.trim(), bn: text.bn.trim() },
       }));
-      if (JSON.stringify(content) === JSON.stringify(row.content)) return;
+      if (sameContent(content, row.content)) return;
       saveContent(row, content, 'edited');
       aiAudit(data, session, 'updated', 'ai_draft', row);
     },

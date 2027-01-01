@@ -33,6 +33,7 @@ import { classRef } from '../../data/students';
 import type { Dataset } from '../../data/types';
 import { fieldsProblem, missing, url } from '../../http';
 import type { Fields } from '../../rules/academics';
+import { sameContent } from '../../sent-requests';
 import { costs } from '../../rules/ai-jobs';
 import { aiShapes as shapes } from '../../rules/ai-shapes';
 import { conflict } from '../exam-commands';
@@ -46,7 +47,7 @@ import {
   closedBecause,
   isOpen,
   needsReview,
-  openAi,
+  beginAi,
   restore,
   saveContent,
   settle,
@@ -106,14 +107,16 @@ export function paperDraftView(
   };
 }
 
-const withoutOrigin = ({ origin: _, ...item }: AiItemRow) => JSON.stringify(item);
+const sameItem = ({ origin: _, ...one }: AiItemRow, { origin: _o, ...other }: AiItemRow) =>
+  sameContent(one, other);
 
 /** Forgets the bank questions of items that read differently from the ones that were saved. */
 function unlink(row: AiPaperDraftRow, before: AiPaperContentRow) {
-  const then = new Map(itemsOf(before).map((item) => [item.id, withoutOrigin(item)]));
-  const now = new Map(itemsOf(row.content).map((item) => [item.id, withoutOrigin(item)]));
+  const then = new Map(itemsOf(before).map((item) => [item.id, item]));
+  const now = new Map(itemsOf(row.content).map((item) => [item.id, item]));
   for (const id of Object.keys(row.questionIds)) {
-    if (now.get(id) !== then.get(id)) delete row.questionIds[id];
+    const [was, is] = [then.get(id), now.get(id)];
+    if (!was || !is || !sameItem(was, is)) delete row.questionIds[id];
   }
 }
 
@@ -144,7 +147,7 @@ function itemFrom(input: AiPaperItemInput, before: AiItemRow | undefined): AiIte
     answer: before.answer,
     guideline: before.guideline,
   };
-  const same = withoutOrigin(next) === withoutOrigin(before);
+  const same = sameItem(next, before);
   return same || before.origin === 'added' ? next : { ...next, origin: 'edited' };
 }
 
@@ -192,8 +195,7 @@ function saveItem(data: Dataset, session: Session, row: AiPaperDraftRow, item: A
   const content = contentOfItem(row.config, item);
   const same = similarTo(data, content).find(
     (question) =>
-      question.authorId === session.user.id &&
-      JSON.stringify(contentOf(question)) === JSON.stringify(content),
+      question.authorId === session.user.id && sameContent(contentOf(question), content),
   );
   const question =
     same ??
@@ -228,7 +230,7 @@ const path = '/ai/paper-drafts/:draftId';
 
 export const aiPaperHandlers = [
   http.get(url(path), async (info) => {
-    const context = await openAi(info, ['ai.questions']);
+    const context = await beginAi(info, ['ai.questions']);
     if (context instanceof Response) return context;
     const data = settled(context);
     const row = find(data, context.session, info.params as Record<string, string>);
@@ -245,7 +247,7 @@ export const aiPaperHandlers = [
       const content = contentFrom(data, row, body);
       if (content instanceof Response) return content;
       const before = row.content;
-      if (JSON.stringify(content) === JSON.stringify(before)) return;
+      if (sameContent(content, before)) return;
       saveContent(row, content, 'edited');
       unlink(row, before);
       aiAudit(data, session, 'updated', 'ai_draft', row);
@@ -254,7 +256,7 @@ export const aiPaperHandlers = [
 
   // Reading the answers is a step of its own, and each time leaves a line in the history.
   http.post(url(`${path}/answer-access`), async (info) => {
-    const context = await openAi(info, ['ai.questions']);
+    const context = await beginAi(info, ['ai.questions']);
     if (context instanceof Response) return context;
     return context.change((data) => {
       settle(data, context.session);
@@ -301,7 +303,7 @@ export const aiPaperHandlers = [
             : item;
         }),
       }));
-      if (JSON.stringify(sections) === JSON.stringify(before.sections)) return;
+      if (sameContent(sections, before.sections)) return;
       saveContent(row, { ...before, sections }, 'answers');
       unlink(row, before);
       aiAudit(data, session, 'updated', 'ai_answer_key', row);

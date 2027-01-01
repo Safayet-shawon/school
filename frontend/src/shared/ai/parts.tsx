@@ -208,7 +208,7 @@ export function WithAside({ children, aside }: { children: ReactNode; aside: Rea
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
       <div className="min-w-0">{children}</div>
-      <aside className="grid min-w-0 gap-4">{aside}</aside>
+      <div className="grid min-w-0 gap-4">{aside}</div>
     </div>
   );
 }

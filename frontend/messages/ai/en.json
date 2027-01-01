@@ -321,7 +321,7 @@
     "saved": "Draft saved",
     "problems": "Solve this before the review",
     "noText": "No text yet",
-    "marks": "{marks} marks",
+    "marks": "{marks, plural, one {# mark} other {# marks}}",
     "inBank": "In the question bank",
     "edit": "Edit",
     "again": "Another question",

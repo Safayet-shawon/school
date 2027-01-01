@@ -24,7 +24,7 @@ import {
   conversationOf,
   findDraft,
   nobody,
-  openAi,
+  beginAi,
   settled,
   toolNames,
   tooMany,
@@ -106,7 +106,7 @@ const mayAsk = (data: Dataset, session: Session, { from, to }: AiQuestion) =>
 
 export const aiAssistantHandlers = [
   http.get(url('/ai/conversations'), async (info) => {
-    const context = await openAi(info, permissions);
+    const context = await beginAi(info, permissions);
     if (context instanceof Response) return context;
     const { session } = context;
     const data = settled(context);
@@ -129,7 +129,7 @@ export const aiAssistantHandlers = [
   }),
 
   http.get(url('/ai/conversations/:conversationId'), async (info) => {
-    const context = await openAi(info, permissions);
+    const context = await beginAi(info, permissions);
     if (context instanceof Response) return context;
     const data = settled(context);
     const row = conversationOf(data, context.session, info.params.conversationId);

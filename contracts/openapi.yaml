@@ -11717,7 +11717,7 @@ paths:
         schema:
           type: string
     post:
-      operationId: openAiAnswerKey
+      operationId: revealAiAnswerKey
       summary: Open the answers and marking guidance. Each opening is written down.
       responses:
         '200':

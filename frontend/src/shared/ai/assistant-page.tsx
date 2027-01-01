@@ -73,7 +73,7 @@ function Conversations({ current }: { current?: string }) {
   const [page, setPage] = useState(1);
   const query = useAiConversations(page);
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader title={t('before')} />
       <QueryView query={query} loading={<SkeletonRows rows={3} label={common('loading')} />}>
         {(data) =>

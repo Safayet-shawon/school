@@ -344,12 +344,11 @@ function ItemRow({
 }) {
   const t = useTranslations('Ai.editor');
   const kinds = useTranslations('Ai');
-  const format = useFormat();
   return (
     <div className="flex items-start gap-3">
       <span className="w-6 shrink-0 font-semibold tabular-nums">{number}.</span>
       <div className="min-w-0 flex-1">
-        <p className="break-words whitespace-pre-line">{item.text || t('noText')}</p>
+        <p className="plain-letters break-words whitespace-pre-line">{item.text || t('noText')}</p>
         {item.options.length > 0 ? (
           <ol className="mt-1 grid list-[lower-alpha] gap-x-6 pl-5 sm:grid-cols-2">
             {item.options.map((option, index) => (
@@ -362,9 +361,7 @@ function ItemRow({
         <p className="mt-1.5 text-label text-ink-secondary">
           {kinds(`kind.${item.kind}`)} · {item.topic} ·{' '}
           {kinds(`paper.difficulties.${item.difficulty}`)} ·{' '}
-          <strong className="font-semibold text-ink">
-            {t('marks', { marks: format.number(item.marks) })}
-          </strong>
+          <strong className="font-semibold text-ink">{t('marks', { marks: item.marks })}</strong>
           {saved && saved.origin !== 'generated' ? ` · ${t(`origin.${saved.origin}`)}` : ''}
           {saved?.questionId ? ` · ${t('inBank')}` : ''}
         </p>

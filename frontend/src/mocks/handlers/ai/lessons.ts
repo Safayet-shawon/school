@@ -23,6 +23,7 @@ import type { Dataset } from '../../data/types';
 import { missing, url } from '../../http';
 import { costs } from '../../rules/ai-jobs';
 import { aiShapes as shapes } from '../../rules/ai-shapes';
+import { sameContent } from '../../sent-requests';
 import { conflict } from '../exam-commands';
 import { addLessonPlan } from '../planning';
 import { checkLesson } from './checks';
@@ -34,7 +35,7 @@ import {
   closedBecause,
   isOpen,
   needsReview,
-  openAi,
+  beginAi,
   restore,
   saveContent,
   settled,
@@ -119,7 +120,7 @@ const path = '/ai/lesson-drafts/:draftId';
 
 export const aiLessonHandlers = [
   http.get(url(path), async (info) => {
-    const context = await openAi(info, ['ai.lessons']);
+    const context = await beginAi(info, ['ai.lessons']);
     if (context instanceof Response) return context;
     const data = settled(context);
     const row = find(data, context.session, info.params as Record<string, string>);
@@ -134,7 +135,7 @@ export const aiLessonHandlers = [
     refusal: ({ row }) => closedBecause(row),
     run: ({ data, session, row, body }) => {
       const content = cleaned(body.content);
-      if (JSON.stringify(content) === JSON.stringify(cleaned(row.content))) return;
+      if (sameContent(content, cleaned(row.content))) return;
       saveContent(row, content, 'edited');
       aiAudit(data, session, 'updated', 'ai_draft', row);
     },

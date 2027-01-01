@@ -66,9 +66,9 @@ export function AiOverviewPage() {
       <Alert tone="info" title={t('demoTitle')} className="mb-5">
         {t('demoBody')}
       </Alert>
-      <Card className="mb-4">
+      <Card className="mb-4 overflow-hidden">
         <CardHeader title={t('tools')} />
-        <ul className="grid divide-y divide-line border-t border-line md:grid-cols-2 md:divide-y-0 xl:grid-cols-3">
+        <ul className="-mb-px grid divide-y divide-line border-t border-line md:grid-cols-2 md:divide-y-0 xl:grid-cols-3">
           {own.map(([path, , Icon]) => (
             <li key={path} className="md:border-b md:border-line">
               <Link
@@ -122,7 +122,7 @@ function Work({ data, base }: { data: AiOverview; base: string }) {
           <JobRows jobs={data.jobs} empty={t('noJobs')} />
         </Card>
       </div>
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader title={t('usage')} description={t('simulatedCredits')} />
         <div className="px-4 pb-4 md:px-6">
           <AllowanceMeter label={t('mine')} allowance={data.usage.personal} />

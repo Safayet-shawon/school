@@ -9494,7 +9494,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Open the answers and marking guidance. Each opening is written down. */
-        post: operations["openAiAnswerKey"];
+        post: operations["revealAiAnswerKey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -34258,7 +34258,7 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
-    openAiAnswerKey: {
+    revealAiAnswerKey: {
         parameters: {
             query?: never;
             header?: {

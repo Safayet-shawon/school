@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { openDraft, planPaper } from './ai-journey';
+import { openAs } from './discipline-journey';
 import { horizontalOverflow, openReady, setDemo } from './helpers';
 
 /* A phone-sized screen with touch. The size and the engine are emulated, not a real device. */
@@ -47,4 +49,13 @@ test('corrective work is reviewed by touch', async ({ page, context }) => {
   await form.locator('button[type=submit]').tap();
   await expect(form).toBeHidden();
   await expect(open).toHaveCount(0);
+});
+
+test('a simulated AI paper is planned by touch', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openAs(page, 'usr_nasrin', '/en/teacher/ai/questions');
+  await planPaper(page, { official: false });
+  await page.getByRole('main').getByRole('button', { name: 'Write the draft' }).tap();
+  await openDraft(page);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 });

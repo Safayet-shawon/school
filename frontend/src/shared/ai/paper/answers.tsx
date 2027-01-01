@@ -110,7 +110,7 @@ function AnswerForm({ draft, answers }: { draft: AiPaperDraft; answers: readonly
               const at = `answers.${changed.indexOf(answer)}`;
               return (
                 <li key={item.id} className="grid gap-4 px-4 py-4 md:px-6">
-                  <p className="break-words whitespace-pre-line">
+                  <p className="plain-letters break-words whitespace-pre-line">
                     <span className="font-semibold tabular-nums">{format.number(index + 1)}.</span>{' '}
                     {item.text}
                   </p>

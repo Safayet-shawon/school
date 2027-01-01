@@ -368,7 +368,7 @@ export function addJob(
 type Info = Parameters<typeof open>[0];
 
 /** Opens a request for whoever holds one of these permissions, perhaps only for one class. */
-export async function openAi(info: Info, permissions: readonly Permission[]) {
+export async function beginAi(info: Info, permissions: readonly Permission[]) {
   const context = await open(info, null);
   if (context instanceof Response) return context;
   return permissions.some((permission) => can(context.session, permission))
@@ -417,7 +417,7 @@ interface Setup<Body, Row> {
 export function aiChange<Body extends object, Row>(setup: Setup<Body, Row>) {
   const { path, permissions, shape, find, refusal, versionOf, run, view, status = 200 } = setup;
   return http[setup.method ?? 'post'](url(path), async (info) => {
-    const context = await openAi(info, permissions);
+    const context = await beginAi(info, permissions);
     if (context instanceof Response) return context;
     const print = printOf(info.request, await bodyForPrint(info.request));
     const body = await bodyAs<Body>(info.request, shape);

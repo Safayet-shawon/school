@@ -27,6 +27,9 @@ export function reportPeriod(data: Dataset, { period, on }: Pick<AiReportConfig,
   return { from, to: to > today() ? today() : to };
 }
 
+/** As the figures beside the text are shown, so that both say the same. */
+const oneDecimal = (percent: number) => Math.round(percent * 10) / 10;
+
 export function reportFacts(data: Dataset, session: Session, place: ReportPlace) {
   const { studentId, sectionId, from, to } = place;
   const attendance = attendanceOfStudent(data, studentId, { from, to, subjectId: null });
@@ -63,7 +66,13 @@ export function reportFacts(data: Dataset, session: Session, place: ReportPlace)
       : []),
   ];
   const sources: AiSource[] = [
-    sourceOf('attendance_registers', attendance.records.length, from, to),
+    // A register of a single lesson may exist without being counted. Only what was used is named.
+    sourceOf(
+      'attendance_registers',
+      attendance.records.filter((row) => row.counted).length,
+      from,
+      to,
+    ),
     ...(exam ? [sourceOf('published_results', 1, null, exam.publishedOn, exam.name)] : []),
     ...(marks.length > 0 ? [sourceOf('homework_marks', marks.length, from, to)] : []),
     ...(achievements.length > 0 ? [sourceOf('achievements', achievements.length, from, to)] : []),
@@ -96,22 +105,22 @@ export function writeReport(data: Dataset, session: Session, place: ReportPlace)
     text('summary', ({ t, language }) =>
       t(
         `This report tells how ${name[language]} of ${section[language]} got on at school in this period.`,
-        `এই সময়ে ${section[language]} শাখার ${name[language]} স্কুলে কেমন করেছে, এই প্রতিবেদনে তা জানানো হলো।`,
+        `এই সময়ে ${section[language]}-এর ${name[language]} স্কুলে কেমন করেছে, এই প্রতিবেদনে তা জানানো হলো।`,
       ),
     ),
     text('attendance', ({ t, n }) =>
       attendance.percent === null
         ? t('No attendance was counted in this period.', 'এই সময়ে কোনো হাজিরা গণনা করা হয়নি।')
         : t(
-            `Present on ${n(attendance.attended)} of ${n(attendance.counted)} counted days (${n(attendance.percent)}%). Away on ${n(attendance.absent)}.`,
+            `Present on ${n(attendance.attended)} of ${n(attendance.counted)} counted days (${n(attendance.percent)}%). Days away: ${n(attendance.absent)}.`,
             `গণনাযোগ্য ${n(attendance.counted)} দিনের মধ্যে ${n(attendance.attended)} দিন উপস্থিত (${n(attendance.percent)}%)। অনুপস্থিত ${n(attendance.absent)} দিন।`,
           ),
     ),
     text('progress', ({ t, n, language }) =>
       exam && subjects.length > 0
         ? t(
-            `${exam.name[language]}: ${subjects.map((item) => `${item.name[language]} ${n(item.percent)}%`).join(', ')}.`,
-            `${exam.name[language]}: ${subjects.map((item) => `${item.name[language]} ${n(item.percent)}%`).join(', ')}।`,
+            `${exam.name[language]}: ${subjects.map((item) => `${item.name[language]} ${n(oneDecimal(item.percent))}%`).join(', ')}.`,
+            `${exam.name[language]}: ${subjects.map((item) => `${item.name[language]} ${n(oneDecimal(item.percent))}%`).join(', ')}।`,
           )
         : t('There are no published results yet.', 'এখনো কোনো ফলাফল প্রকাশিত হয়নি।'),
     ),
@@ -161,8 +170,8 @@ export function writeReport(data: Dataset, session: Session, place: ReportPlace)
       return ideas.length > 0
         ? ideas.join(' ')
         : t(
-            'Let your child tell you what was interesting this week.',
-            'এ সপ্তাহে কী ভালো লেগেছে, সন্তানের কাছে শুনুন।',
+            'Let your child tell you what was interesting at school.',
+            'স্কুলে কী ভালো লেগেছে, সন্তানের কাছে শুনুন।',
           );
     }),
     text('comment', ({ t, language }) =>

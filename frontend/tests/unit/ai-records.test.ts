@@ -208,6 +208,17 @@ describe('A guardian report', () => {
     expect((await published()).body).toEqual([]);
   });
 
+  it('names as many registers as it counted days, and the numbers its figures show', async () => {
+    const draft = await newReport();
+    const text = (part: string) => draft.sections.find((row) => row.key === part)!.text.en;
+    const counted = /of (\d+) counted days/.exec(text('attendance'))![1];
+    const registers = draft.sources.find((row) => row.kind === 'attendance_registers')!;
+    expect(registers.count).toBe(Number(counted));
+    const shown = text('progress').match(/[\d.]+(?=%)/g)!;
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every((number) => /^\d+(\.\d)?$/.test(number))).toBe(true);
+  });
+
   it('is read by the linked guardian of that child alone', async () => {
     const draft = await newReport();
     const checked = await ok<AiReportDraft>(step('report', draft, 'review'));

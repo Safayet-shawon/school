@@ -288,6 +288,31 @@ describe('A paper draft', () => {
   });
 });
 
+describe('Saving a paper draft', () => {
+  it('marks only the question that was changed, and makes no version when nothing was', async () => {
+    const draft = await newPaper();
+    const unchanged = await ok<AiPaperDraft>(savePaper(draft));
+    expect(unchanged.versions).toHaveLength(1);
+    expect(itemsIn(unchanged).every(({ origin }) => origin === 'generated')).toBe(true);
+
+    const [first, ...rest] = itemsIn(unchanged);
+    const sections = unchanged.sections.map(({ id, title, instructions, items }) => ({
+      id,
+      title,
+      instructions,
+      items: items.map(({ origin: _o, hasAnswer: _h, questionId: _q, ...item }) =>
+        item.id === first!.id ? { ...item, text: 'Which of these is prime?' } : item,
+      ),
+    }));
+    const changed = await ok<AiPaperDraft>(savePaper(unchanged, { sections }));
+    expect(itemsIn(changed).map(({ origin }) => origin)).toEqual([
+      'edited',
+      ...rest.map(() => 'generated'),
+    ]);
+    expect(changed.versions).toHaveLength(2);
+  });
+});
+
 describe('Handing questions to the bank', () => {
   it('needs a review first, and the review ends with the next change', async () => {
     const draft = await newPaper();

@@ -139,6 +139,10 @@
   size: A4 landscape;
   margin: 10mm;
 }
+/* The typeface draws (c) as a copyright sign, which is wrong for the parts of a question. */
+.plain-letters {
+  font-variant-ligatures: none;
+}
 /* Something to hand out, such as a question paper: upright, with the number of each page. */
 @page tall-sheet {
   size: A4 portrait;
@@ -149,8 +153,16 @@
   }
 }
 @media print {
-  .tall-sheet {
+  /* The whole document, as a change of page type after the sheet would print an empty page. */
+  body:has(.tall-sheet) {
     page: tall-sheet;
+  }
+  /* Room for the menu of a phone is not wanted on paper, and could fill a sheet of its own. */
+  main:has(.tall-sheet) {
+    padding: 0;
+  }
+  :has(.tall-sheet) {
+    min-height: 0;
   }
   .wide-sheet {
     page: wide-sheet;
