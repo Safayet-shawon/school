@@ -33,6 +33,7 @@ import { attendanceReport, dashboardSummary } from './fixtures/school';
 import { academicOverviewHandlers } from './handlers/academic-overview';
 import { academicHandlers } from './handlers/academics';
 import { admissionHandlers } from './handlers/admissions';
+import { assetHandlers } from './handlers/assets';
 import { attendanceHandlers } from './handlers/attendance';
 import { curriculumHandlers } from './handlers/curriculum';
 import { disciplineHandlers } from './handlers/discipline';
@@ -47,6 +48,7 @@ import { hrAttendanceHandlers } from './handlers/hr-attendance';
 import { hrExportHandlers } from './handlers/hr-exports';
 import { hrPeopleHandlers } from './handlers/hr-people';
 import { myStaffHandlers } from './handlers/my-staff';
+import { aiHandlers } from './handlers/ai';
 import { payrollHandlers } from './handlers/payroll';
 import { guardianHandlers } from './handlers/guardians';
 import { portalHandlers } from './handlers/portal';
@@ -380,4 +382,6 @@ export const handlers = [
   ...hrExportHandlers,
   ...payrollHandlers,
   ...myStaffHandlers,
+  ...assetHandlers,
+  ...aiHandlers,
 ];

@@ -79,10 +79,12 @@ import type {
   WeeklyNeedUpdate,
 } from '@/api/types';
 import type { GuardianRequest } from '@/api/types';
+import type { AssetData } from './asset-types';
 import type { ExaminationData } from './exam-types';
 import type { FinanceData } from './finance-types';
 import type { InventoryData } from './inventory-types';
 import type { StaffData } from './staff-types';
+import type { AiData } from './ai/types';
 import type { SectionFacts } from '@/platform/access/scopes';
 import type { RoleOverrides } from '../access';
 
@@ -687,8 +689,10 @@ export interface Dataset
     ExaminationData,
     FinanceData,
     InventoryData,
+    AssetData,
     StaffData,
-    PortalData {
+    PortalData,
+    AiData {
   version: number;
   institution: string;
   settings: Omit<InstitutionSettings, 'defaultTheme' | 'emblem'>;

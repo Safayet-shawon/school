@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.13.0
+  version: 0.15.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 and 10 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11 and 12 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -11361,6 +11361,2149 @@ paths:
                 $ref: '#/components/schemas/Payslip'
         default:
           $ref: '#/components/responses/Problem'
+  /assets/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAssetOverview
+      summary: Figures about the assets this person may see
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/setup:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAssetSetup
+      summary: Categories, places and settings for forms and filters
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/settings:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    put:
+      operationId: changeAssetSettings
+      summary: How tags start and how often assets are checked
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetSettingsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetSetup'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/categories:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: addAssetCategory
+      summary: Add a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: changeAssetCategory
+      summary: Change or archive a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/custodians:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetCustodians
+      summary: People who may be given an asset, by name and title only
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetCustodianPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/sources:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetSources
+      summary: Goods the store handed out that belong in the register
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - done
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetSourcePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/registrations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: registerAssetsFromSource
+      summary: Register units of one line of an issue. Moves no stock and posts nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetSourceInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetRegistration'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssets
+      summary: The register. Without a status it leaves out what was disposed of.
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetStatus'
+        - name: custody
+          in: query
+          schema:
+            type: string
+            enum:
+              - assigned
+              - unassigned
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            $ref: '#/components/schemas/Department'
+        - name: campusId
+          in: query
+          schema:
+            type: string
+        - name: roomId
+          in: query
+          schema:
+            type: string
+        - name: condition
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetCondition'
+        - name: method
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetMethod'
+        - name: custodianId
+          in: query
+          schema:
+            type: string
+        - name: verification
+          in: query
+          schema:
+            type: string
+            enum:
+              - due
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - tag
+              - name
+              - newest
+              - value
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: registerAssetByHand
+      summary: Register something the store never issued, with where the facts come from
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetManualInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAsset
+      summary: One asset with its whole history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: changeAsset
+      summary: Correct the description of an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetChangeInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/cost:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: correctAssetCost
+      summary: Correct the cost of an asset that was registered by hand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCostInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/documents:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: addAssetDocument
+      summary: Note where a paper about the asset is kept
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetDocumentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/assignment:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: assignAsset
+      summary: Give it to one person or one department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetAssignInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/return:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: returnAsset
+      summary: Take it back from whoever has it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetReturnInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/transfer:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: transferAsset
+      summary: Move it, hand it to somebody else, or both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetTransferInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/incidents:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reportAssetIncident
+      summary: Record damage, loss or theft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetIncidentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/records/{assetId}/recovery:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recoverAsset
+      summary: Record that a missing asset is back
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetRecoveryInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/mine:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listOwnAssets
+      summary: What the person who is signed in was given
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnAssetList'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/mine/{assetId}/acknowledgment:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: acknowledgeOwnAsset
+      summary: Confirm having received it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnAsset'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/events:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetEvents
+      summary: What happened to assets, the newest first
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetEventKind'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetEventPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetMaintenance
+      summary: Planned, running and finished work
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - scheduled
+              - reported
+              - in_progress
+              - completed
+              - cancelled
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetMaintenanceKind'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenancePage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addAssetMaintenance
+      summary: Plan work or report a fault
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance/{jobId}/start:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: startAssetMaintenance
+      summary: Start the work
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceStart'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance/{jobId}/completion:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: completeAssetMaintenance
+      summary: Finish the work and say how the asset is now
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceDone'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/maintenance/{jobId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAssetMaintenance
+      summary: Call the work off
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMaintenance'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetVerifications
+      summary: Checks of what is really there
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetVerificationStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerificationPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: startAssetVerification
+      summary: Start a check of one campus, room, department or category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetVerificationInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAssetVerification
+      summary: One check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/lines:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listAssetVerificationLines
+      summary: The assets of one check
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: show
+          in: query
+          schema:
+            type: string
+            enum:
+              - waiting
+              - found
+              - missing
+              - damaged
+              - unresolved
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerificationLinePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/findings:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recordAssetFinding
+      summary: Say what was found. `version` is the one of the line.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetFindingInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/finish:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: finishAssetVerification
+      summary: End the counting. What was missing or damaged then has to be reviewed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/resolutions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: resolveAssetFinding
+      summary: Settle one difference. `version` is the one of the line.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetResolutionInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/verifications/{verificationId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: verificationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAssetVerification
+      summary: Call the check off. What was written down stays.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetVerification'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAssetDisposals
+      summary: Requests to take assets out of use for good
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetDisposalStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposalPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestAssetDisposal
+      summary: Ask to take an asset out of use for good
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetDisposalInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAssetDisposal
+      summary: One request
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: decideAssetDisposal
+      summary: Approve or refuse. Never by the person who asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}/completion:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: completeAssetDisposal
+      summary: Record that the approved disposal was carried out
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/disposals/{disposalId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: disposalId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAssetDisposal
+      summary: Withdraw the request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanceReasonCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetDisposal'
+        default:
+          $ref: '#/components/responses/Problem'
+  /assets/exports:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: exportAssets
+      summary: A report as rows, limited to what this person may see
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetExportRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceExport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiOverview
+      summary: The AI workspace of the signed-in person
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/options:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiOptions
+      summary: Classes, chapters, examinations and students this person may choose
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiOptions'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/usage:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiUsage
+      summary: Simulated credits of this month
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiUsage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/settings:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiSettings
+      summary: Simulated limits and the demonstration behaviour
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiSettings
+      summary: Change the limits. Nobody does so without ai.configure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiSettings'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAiJobs
+      summary: Own generations, the newest first
+      parameters:
+        - name: tool
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiTool'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiJobStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJobPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiJob
+      summary: One own generation
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs/{jobId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAiJob
+      summary: Stop a running generation. Nothing is charged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCancellation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs/{jobId}/retry:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: retryAiJob
+      summary: Try a generation again that did not complete
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiJobRetry'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createAiPaperJob
+      summary: Start a simulated draft of a question paper
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiPaperJobInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createAiLessonJob
+      summary: Start a simulated draft of a lesson plan
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiLessonJobInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createAiReportJob
+      summary: Start simulated drafts of guardian reports
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiReportJobInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/drafts:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAiDrafts
+      summary: Own drafts, the newest first
+      parameters:
+        - name: tool
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiTool'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiDraftStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiDraftPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/drafts/{draftId}/discard:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: discardAiDraft
+      summary: Put an own draft away
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiDraftSummary'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiPaperDraft
+      summary: One own paper draft, without its answers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiPaperDraft
+      summary: Save the words and the order of a paper draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiPaperDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/answer-access:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: revealAiAnswerKey
+      summary: Open the answers and marking guidance. Each opening is written down.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiAnswerKey'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/answers:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateAiAnswers
+      summary: Save answers and marking guidance
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiAnswersInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/regeneration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: regenerateAiQuestion
+      summary: Write one question again. The others stay as they are.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiItemCommand'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewAiPaperDraft
+      summary: A teacher confirms having checked every question and answer
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/restoration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAiPaperDraft
+      summary: Return to an earlier version, as a new one
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiRestoreInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/questions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: saveAiQuestions
+      summary: Save reviewed questions as drafts of the question bank
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiBankInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/question-paper:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createPaperFromAiDraft
+      summary: Hand a reviewed draft to the paper workflow, as a draft
+      description: Questions and paper are added together or not at all, by the rules of the question bank and the papers. One draft leads to one paper at most. Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiExamPaperInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiLessonDraft
+      summary: One own lesson plan draft
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiLessonDraft
+      summary: Save a lesson plan draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiLessonDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/regeneration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: regenerateAiLessonDraft
+      summary: Write the plan again, as a new version
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewAiLessonDraft
+      summary: A teacher confirms having checked the plan
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/restoration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAiLessonDraft
+      summary: Return to an earlier version, as a new one
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiRestoreInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/lesson-plan:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createLessonPlanFromAiDraft
+      summary: Save a reviewed plan as a new draft among the lesson plans
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiLessonPlanInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiReportDraft
+      summary: One own report draft
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiReportDraft
+      summary: Save the words of a report draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiReportDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewAiReportDraft
+      summary: Approve a report for the preview
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/restoration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAiReportDraft
+      summary: Return to an earlier version, as a new one
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiRestoreInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishAiReport
+      summary: Show a reviewed report to the linked guardians. No message is sent.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/withdrawal:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: withdrawAiReport
+      summary: Take a published report back
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiWithdrawal'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/insights:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiInsights
+      summary: What written rules find in the records of a class
+      parameters:
+        - name: sectionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiInsights'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/support:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiSupport
+      summary: Suggestions for helping students, with their evidence
+      parameters:
+        - name: sectionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSupport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAiConversations
+      summary: Own conversations with the management assistant
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversationPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createAiConversation
+      summary: Ask a first question
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiQuestion'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversation'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations/{conversationId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiConversation
+      summary: One own conversation. Each answer is checked against the rights of now.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversation'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations/{conversationId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: askAiAssistant
+      summary: Ask another question
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiQuestion'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversation'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations/{conversationId}/messages/{messageId}/report:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createAiManagementReport
+      summary: Turn an answer into a report draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiAnswerReport'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/ai-reports:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listOwnAiReports
+      summary: Published reports about a linked child
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AiPublishedReport'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     ExpectedContext:
@@ -11568,6 +13711,22 @@ components:
           payroll.prepare,
           payroll.approve,
           payroll.disburse,
+          assets.view,
+          assets.manage,
+          assets.assign,
+          assets.maintain,
+          assets.verify,
+          assets.request_disposal,
+          assets.approve_disposal,
+          assets.costs,
+          assets.export,
+          ai.questions,
+          ai.lessons,
+          ai.insights,
+          ai.support,
+          ai.reports,
+          ai.assistant,
+          ai.configure,
         ]
     PlatformPermission:
       type: string
@@ -11960,6 +14119,7 @@ components:
                 inventory,
                 guardian_request,
                 staff,
+                asset,
               ],
           }
         title: { $ref: '#/components/schemas/LocalizedText' }
@@ -12014,6 +14174,11 @@ components:
                 my_leave,
                 my_tasks,
                 my_payslips,
+                assets,
+                asset_maintenance,
+                asset_verifications,
+                asset_disposals,
+                my_assets,
               ],
           }
         studentId:
@@ -12197,6 +14362,18 @@ components:
             payable_adjustment,
             store_sale,
             store_return,
+            asset,
+            asset_category,
+            asset_settings,
+            asset_maintenance,
+            asset_verification,
+            asset_disposal,
+            asset_export,
+            ai_generation,
+            ai_draft,
+            ai_answer_key,
+            ai_report,
+            ai_settings,
           ],
       }
     RecordBase:
@@ -30256,3 +32433,3989 @@ components:
           type: object
           additionalProperties:
             type: string
+    AssetStatus:
+      type: string
+      enum:
+        - in_use
+        - available
+        - maintenance
+        - damaged
+        - missing
+        - disposed
+      description: Follows from the records of the asset and is never set by hand. The first that fits counts, from disposed, missing, maintenance and damaged to in use and available.
+    AssetCondition:
+      type: string
+      enum:
+        - new
+        - good
+        - fair
+        - poor
+        - damaged
+    AssetMethod:
+      type: string
+      enum:
+        - procurement
+        - earlier_purchase
+        - donation
+        - government
+        - other
+      description: How the school came to have it. Only `procurement` follows from an issue of the store. All others are written by hand, with where the facts come from.
+    AssetRef:
+      type: object
+      required:
+        - id
+        - tag
+        - name
+      properties:
+        id:
+          type: string
+        tag:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+    AssetCustodian:
+      type: object
+      description: Somebody who works here and may be given an asset. Nothing else about them belongs to this register.
+      required:
+        - id
+        - name
+        - title
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+    AssetCategory:
+      type: object
+      required:
+        - id
+        - version
+        - name
+        - usefulLifeMonths
+        - residualPercent
+        - status
+        - assets
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        usefulLifeMonths:
+          oneOf:
+            - type: integer
+            - type: 'null'
+          description: For the informational estimate only. Without it there is no estimate.
+        residualPercent:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        assets:
+          type: integer
+    AssetSettings:
+      type: object
+      required:
+        - version
+        - tagPrefix
+        - verifyEveryMonths
+      properties:
+        version:
+          type: integer
+        tagPrefix:
+          type: string
+        verifyEveryMonths:
+          type: integer
+    AssetRoom:
+      type: object
+      required:
+        - id
+        - name
+        - code
+        - building
+        - campusId
+      properties:
+        id:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        code:
+          type: string
+        building:
+          type: string
+        campusId:
+          type: string
+    AssetSetup:
+      type: object
+      description: What forms and filters offer. Campuses and rooms only where this person may see assets.
+      required:
+        - settings
+        - categories
+        - campuses
+        - rooms
+      properties:
+        settings:
+          $ref: '#/components/schemas/AssetSettings'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetCategory'
+        campuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetRoom'
+    AssetPlace:
+      type: object
+      required:
+        - campus
+        - room
+        - place
+      properties:
+        campus:
+          $ref: '#/components/schemas/NamedRef'
+        room:
+          oneOf:
+            - $ref: '#/components/schemas/AssetRoom'
+            - type: 'null'
+        place:
+          type: string
+    AssetCustody:
+      type: object
+      description: One custodian for one stretch of time. An asset never has two that are open.
+      required:
+        - id
+        - kind
+        - person
+        - department
+        - since
+        - by
+        - purpose
+        - expectedReturnOn
+        - acknowledgedAt
+        - condition
+        - endedAt
+        - endedBy
+        - endNote
+        - endCondition
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - person
+            - department
+        person:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCustodian'
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+        since:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/NamedRef'
+        purpose:
+          type: string
+        expectedReturnOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        acknowledgedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        endedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        endedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        endNote:
+          type: string
+        endCondition:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCondition'
+            - type: 'null'
+    Asset:
+      type: object
+      required:
+        - id
+        - version
+        - tag
+        - name
+        - category
+        - serialNumber
+        - status
+        - condition
+        - department
+        - place
+        - custody
+        - method
+        - acquiredOn
+        - costMinor
+        - estimatedValueMinor
+        - warrantyUntil
+        - nextMaintenanceOn
+        - lastVerifiedOn
+        - verificationDue
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        tag:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        serialNumber:
+          type: string
+        status:
+          $ref: '#/components/schemas/AssetStatus'
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        department:
+          $ref: '#/components/schemas/Department'
+        place:
+          $ref: '#/components/schemas/AssetPlace'
+        custody:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCustody'
+            - type: 'null'
+        method:
+          $ref: '#/components/schemas/AssetMethod'
+        acquiredOn:
+          type: string
+          format: date
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+          description: Null when nobody knows it, and for everybody who may not see what assets cost.
+        estimatedValueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        nextMaintenanceOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        lastVerifiedOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        verificationDue:
+          type: boolean
+    AssetPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Asset'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetOrigin:
+      type: object
+      required:
+        - sourceId
+        - unit
+        - units
+        - issue
+        - purchase
+        - note
+        - registeredBy
+        - registeredAt
+      properties:
+        sourceId:
+          oneOf:
+            - type: string
+            - type: 'null'
+          description: The ID of the line of the issue, which never changes
+        unit:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        units:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        issue:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        purchase:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        note:
+          type: string
+        registeredBy:
+          $ref: '#/components/schemas/NamedRef'
+        registeredAt:
+          type: string
+          format: date-time
+    AssetEstimate:
+      type: object
+      description: Informational only. It follows no tax rule, posts nothing and appears in no financial report.
+      required:
+        - method
+        - usefulLifeMonths
+        - residualPercent
+        - residualMinor
+        - monthsUsed
+        - writtenDownMinor
+        - valueMinor
+        - on
+      properties:
+        method:
+          type: string
+          enum:
+            - straight_line
+        usefulLifeMonths:
+          type: integer
+        residualPercent:
+          type: integer
+        residualMinor:
+          $ref: '#/components/schemas/Minor'
+        monthsUsed:
+          type: integer
+        writtenDownMinor:
+          $ref: '#/components/schemas/Minor'
+        valueMinor:
+          $ref: '#/components/schemas/Minor'
+        on:
+          type: string
+          format: date
+    AssetDocumentKind:
+      type: string
+      enum:
+        - invoice
+        - warranty
+        - manual
+        - photo
+        - other
+    AssetDocument:
+      type: object
+      description: Says where a paper is kept. No file is stored here.
+      required:
+        - id
+        - title
+        - kind
+        - reference
+        - addedAt
+        - addedBy
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetDocumentKind'
+        reference:
+          type: string
+        addedAt:
+          type: string
+          format: date-time
+        addedBy:
+          $ref: '#/components/schemas/NamedRef'
+    AssetIncidentKind:
+      type: string
+      enum:
+        - damage
+        - loss
+        - theft
+    AssetIncident:
+      type: object
+      required:
+        - id
+        - kind
+        - happenedOn
+        - description
+        - reportedAt
+        - reportedBy
+        - settledAt
+        - settledNote
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetIncidentKind'
+        happenedOn:
+          type: string
+          format: date
+        description:
+          type: string
+        reportedAt:
+          type: string
+          format: date-time
+        reportedBy:
+          $ref: '#/components/schemas/NamedRef'
+        settledAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        settledNote:
+          type: string
+    AssetEventKind:
+      type: string
+      enum:
+        - registered
+        - edited
+        - cost_corrected
+        - document_added
+        - assigned
+        - acknowledged
+        - returned
+        - transferred
+        - maintenance_planned
+        - fault_reported
+        - maintenance_started
+        - maintenance_completed
+        - maintenance_cancelled
+        - verified
+        - damaged
+        - missing
+        - recovered
+        - disposal_requested
+        - disposal_approved
+        - disposal_rejected
+        - disposal_cancelled
+        - disposed
+    AssetEvent:
+      type: object
+      description: One line of the history. Nothing ever changes or removes it, and it never names an amount.
+      required:
+        - id
+        - kind
+        - asset
+        - at
+        - by
+        - note
+        - from
+        - to
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetEventKind'
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        at:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/NamedRef'
+        note:
+          type: string
+        from:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        to:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+    AssetEventPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetEvent'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetAction:
+      type: string
+      enum:
+        - edit
+        - correct_cost
+        - add_document
+        - assign
+        - return
+        - transfer
+        - report_incident
+        - recover
+        - plan_maintenance
+        - request_disposal
+    AssetDetail:
+      type: object
+      required:
+        - asset
+        - description
+        - manufacturer
+        - model
+        - origin
+        - costVisible
+        - currency
+        - estimate
+        - documents
+        - custodies
+        - maintenance
+        - incidents
+        - disposals
+        - events
+        - may
+      properties:
+        asset:
+          $ref: '#/components/schemas/Asset'
+        description:
+          type: string
+        manufacturer:
+          type: string
+        model:
+          type: string
+        origin:
+          $ref: '#/components/schemas/AssetOrigin'
+        costVisible:
+          type: boolean
+        currency:
+          $ref: '#/components/schemas/Currency'
+        estimate:
+          oneOf:
+            - $ref: '#/components/schemas/AssetEstimate'
+            - type: 'null'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDocument'
+        custodies:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetCustody'
+        maintenance:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMaintenance'
+        incidents:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetIncident'
+        disposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDisposal'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetEvent'
+        may:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetAction'
+          description: What this person may do with it right now
+    AssetSource:
+      type: object
+      description: One line of an issue from the store. Says nothing about suppliers, their invoices or what was paid.
+      required:
+        - id
+        - item
+        - quantity
+        - registeredUnits
+        - remaining
+        - issuedOn
+        - issue
+        - purchase
+        - department
+        - recipient
+        - valueMinor
+        - registeredMinor
+      properties:
+        id:
+          type: string
+        item:
+          $ref: '#/components/schemas/ItemRef'
+        quantity:
+          type: integer
+        registeredUnits:
+          type: array
+          items:
+            type: integer
+        remaining:
+          type: integer
+        issuedOn:
+          type: string
+          format: date
+        issue:
+          $ref: '#/components/schemas/DocumentRef'
+        purchase:
+          oneOf:
+            - $ref: '#/components/schemas/DocumentRef'
+            - type: 'null'
+        department:
+          $ref: '#/components/schemas/Department'
+        recipient:
+          type: string
+        valueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        registeredMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+    AssetSourcePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetSource'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetRegistration:
+      type: object
+      required:
+        - id
+        - assets
+      properties:
+        id:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetRef'
+    AssetUnitInput:
+      type: object
+      required:
+        - unit
+        - serialNumber
+        - tag
+      properties:
+        unit:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        serialNumber:
+          type: string
+          maxLength: 60
+        tag:
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 30
+            - type: 'null'
+    AssetSourceInput:
+      type: object
+      required:
+        - sourceId
+        - name
+        - categoryId
+        - manufacturer
+        - model
+        - condition
+        - department
+        - campusId
+        - roomId
+        - place
+        - warrantyUntil
+        - units
+        - submissionKey
+      properties:
+        sourceId:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        categoryId:
+          type: string
+        manufacturer:
+          type: string
+          maxLength: 120
+        model:
+          type: string
+          maxLength: 120
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        department:
+          $ref: '#/components/schemas/Department'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        units:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/AssetUnitInput'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetManualInput:
+      type: object
+      required:
+        - name
+        - description
+        - categoryId
+        - tag
+        - serialNumber
+        - manufacturer
+        - model
+        - condition
+        - department
+        - campusId
+        - roomId
+        - place
+        - acquiredOn
+        - method
+        - costMinor
+        - provenance
+        - warrantyUntil
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        description:
+          type: string
+          maxLength: 500
+        categoryId:
+          type: string
+        tag:
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 30
+            - type: 'null'
+        serialNumber:
+          type: string
+          maxLength: 60
+        manufacturer:
+          type: string
+          maxLength: 120
+        model:
+          type: string
+          maxLength: 120
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        department:
+          $ref: '#/components/schemas/Department'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        acquiredOn:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+            - earlier_purchase
+            - donation
+            - government
+            - other
+        costMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+        provenance:
+          type: string
+          minLength: 1
+          maxLength: 500
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetChangeInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - name
+        - description
+        - categoryId
+        - serialNumber
+        - manufacturer
+        - model
+        - department
+        - warrantyUntil
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        description:
+          type: string
+          maxLength: 500
+        categoryId:
+          type: string
+        serialNumber:
+          type: string
+          maxLength: 60
+        manufacturer:
+          type: string
+          maxLength: 120
+        model:
+          type: string
+          maxLength: 120
+        department:
+          $ref: '#/components/schemas/Department'
+        warrantyUntil:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetCostInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - costMinor
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        costMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetDocumentInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - title
+        - kind
+        - reference
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        kind:
+          $ref: '#/components/schemas/AssetDocumentKind'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 200
+    AssetCustodyTarget:
+      type: object
+      required:
+        - kind
+        - custodianId
+        - department
+      properties:
+        kind:
+          type: string
+          enum:
+            - person
+            - department
+        custodianId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+    AssetAssignInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - custodian
+        - purpose
+        - expectedReturnOn
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        custodian:
+          $ref: '#/components/schemas/AssetCustodyTarget'
+        purpose:
+          type: string
+          maxLength: 500
+        expectedReturnOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+    AssetReturnInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - condition
+        - campusId
+        - roomId
+        - place
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 500
+    AssetTransferInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - campusId
+        - roomId
+        - place
+        - custodian
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        custodian:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCustodyTarget'
+            - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetIncidentInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - kind
+        - happenedOn
+        - description
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        kind:
+          $ref: '#/components/schemas/AssetIncidentKind'
+        happenedOn:
+          type: string
+          format: date
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetRecoveryInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - condition
+        - campusId
+        - roomId
+        - place
+        - note
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        place:
+          type: string
+          maxLength: 120
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetCategoryInput:
+      type: object
+      required:
+        - name
+        - usefulLifeMonths
+        - residualPercent
+        - submissionKey
+      properties:
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        usefulLifeMonths:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 600
+            - type: 'null'
+        residualPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetCategoryChange:
+      type: object
+      required:
+        - version
+        - name
+        - usefulLifeMonths
+        - residualPercent
+        - status
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedName'
+        usefulLifeMonths:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 600
+            - type: 'null'
+        residualPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        status:
+          $ref: '#/components/schemas/RecordStatus'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetSettingsInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - tagPrefix
+        - verifyEveryMonths
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        tagPrefix:
+          type: string
+          minLength: 1
+          maxLength: 10
+        verifyEveryMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+    AssetCustodianPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetCustodian'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    OwnAsset:
+      type: object
+      required:
+        - id
+        - version
+        - tag
+        - name
+        - category
+        - condition
+        - place
+        - since
+        - purpose
+        - expectedReturnOn
+        - acknowledgedAt
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        tag:
+          type: string
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/NamedRef'
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        place:
+          $ref: '#/components/schemas/AssetPlace'
+        since:
+          type: string
+          format: date-time
+        purpose:
+          type: string
+        expectedReturnOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        acknowledgedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+    OwnAssetList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnAsset'
+    AssetMaintenanceKind:
+      type: string
+      enum:
+        - preventive
+        - repair
+        - inspection
+    AssetMaintenanceStatus:
+      type: string
+      enum:
+        - scheduled
+        - reported
+        - in_progress
+        - completed
+        - cancelled
+    AssetMaintenance:
+      type: object
+      description: Costs are notes of this register. They are never posted to the ledger.
+      required:
+        - id
+        - version
+        - number
+        - kind
+        - status
+        - asset
+        - description
+        - dueOn
+        - overdue
+        - provider
+        - repeatMonths
+        - estimatedCostMinor
+        - costMinor
+        - createdAt
+        - createdBy
+        - startedAt
+        - completedOn
+        - closedAt
+        - closedBy
+        - result
+        - condition
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetMaintenanceKind'
+        status:
+          $ref: '#/components/schemas/AssetMaintenanceStatus'
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        description:
+          type: string
+        dueOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        overdue:
+          type: boolean
+        provider:
+          type: string
+        repeatMonths:
+          oneOf:
+            - type: integer
+            - type: 'null'
+        estimatedCostMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          $ref: '#/components/schemas/NamedRef'
+        startedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        completedOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        closedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        result:
+          type: string
+        condition:
+          oneOf:
+            - $ref: '#/components/schemas/AssetCondition'
+            - type: 'null'
+    AssetMaintenancePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMaintenance'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetMaintenanceInput:
+      type: object
+      required:
+        - assetId
+        - kind
+        - description
+        - dueOn
+        - provider
+        - repeatMonths
+        - estimatedCostMinor
+        - submissionKey
+      properties:
+        assetId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssetMaintenanceKind'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        dueOn:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        provider:
+          type: string
+          maxLength: 120
+        repeatMonths:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 60
+            - type: 'null'
+        estimatedCostMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetMaintenanceStart:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - provider
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        provider:
+          type: string
+          maxLength: 120
+    AssetMaintenanceDone:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - completedOn
+        - result
+        - condition
+        - costMinor
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        completedOn:
+          type: string
+          format: date
+        result:
+          type: string
+          minLength: 1
+          maxLength: 500
+        condition:
+          $ref: '#/components/schemas/AssetCondition'
+        costMinor:
+          oneOf:
+            - type: integer
+              minimum: 0
+              maximum: 10000000000
+            - type: 'null'
+    AssetVerificationStatus:
+      type: string
+      enum:
+        - open
+        - review
+        - closed
+        - cancelled
+    AssetFinding:
+      type: string
+      enum:
+        - found
+        - missing
+        - damaged
+    AssetResolution:
+      type: string
+      enum:
+        - confirm_missing
+        - located
+        - confirm_damaged
+        - no_damage
+    AssetVerification:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - title
+        - status
+        - campus
+        - room
+        - department
+        - category
+        - startedAt
+        - startedBy
+        - finishedAt
+        - closedAt
+        - cancelReason
+        - expected
+        - found
+        - missing
+        - damaged
+        - waiting
+        - unresolved
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/AssetVerificationStatus'
+        campus:
+          $ref: '#/components/schemas/NamedRef'
+        room:
+          oneOf:
+            - $ref: '#/components/schemas/AssetRoom'
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        startedAt:
+          type: string
+          format: date-time
+        startedBy:
+          $ref: '#/components/schemas/NamedRef'
+        finishedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        cancelReason:
+          type: string
+        expected:
+          type: integer
+        found:
+          type: integer
+        missing:
+          type: integer
+        damaged:
+          type: integer
+        waiting:
+          type: integer
+        unresolved:
+          type: integer
+    AssetVerificationPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetVerification'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetVerificationLine:
+      type: object
+      required:
+        - version
+        - asset
+        - expectedPlace
+        - expectedCustodian
+        - finding
+        - note
+        - checkedAt
+        - checkedBy
+        - resolution
+        - resolutionNote
+        - resolvedAt
+        - resolvedBy
+      properties:
+        version:
+          type: integer
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        expectedPlace:
+          $ref: '#/components/schemas/AssetPlace'
+        expectedCustodian:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        finding:
+          oneOf:
+            - $ref: '#/components/schemas/AssetFinding'
+            - type: 'null'
+        note:
+          type: string
+        checkedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        checkedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        resolution:
+          oneOf:
+            - $ref: '#/components/schemas/AssetResolution'
+            - type: 'null'
+        resolutionNote:
+          type: string
+        resolvedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        resolvedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+    AssetVerificationLinePage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetVerificationLine'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetVerificationInput:
+      type: object
+      required:
+        - title
+        - campusId
+        - roomId
+        - department
+        - categoryId
+        - submissionKey
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        campusId:
+          type: string
+        roomId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        department:
+          oneOf:
+            - $ref: '#/components/schemas/Department'
+            - type: 'null'
+        categoryId:
+          oneOf:
+            - type: string
+            - type: 'null'
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetFindingInput:
+      type: object
+      required:
+        - assetId
+        - version
+        - submissionKey
+        - finding
+        - note
+      properties:
+        assetId:
+          type: string
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        finding:
+          $ref: '#/components/schemas/AssetFinding'
+        note:
+          type: string
+          maxLength: 500
+    AssetResolutionInput:
+      type: object
+      required:
+        - assetId
+        - version
+        - submissionKey
+        - resolution
+        - note
+      properties:
+        assetId:
+          type: string
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        resolution:
+          $ref: '#/components/schemas/AssetResolution'
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AssetDisposalMethod:
+      type: string
+      enum:
+        - sale
+        - scrap
+        - donation
+        - write_off
+    AssetDisposalStatus:
+      type: string
+      enum:
+        - requested
+        - approved
+        - rejected
+        - cancelled
+        - completed
+    AssetDisposal:
+      type: object
+      required:
+        - id
+        - version
+        - number
+        - asset
+        - method
+        - status
+        - reason
+        - support
+        - requestedAt
+        - requestedBy
+        - decidedAt
+        - decidedBy
+        - decisionNote
+        - closedAt
+        - closedBy
+        - closingNote
+        - costMinor
+        - estimatedValueMinor
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        number:
+          type: string
+        asset:
+          $ref: '#/components/schemas/AssetRef'
+        method:
+          $ref: '#/components/schemas/AssetDisposalMethod'
+        status:
+          $ref: '#/components/schemas/AssetDisposalStatus'
+        reason:
+          type: string
+        support:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        requestedBy:
+          $ref: '#/components/schemas/NamedRef'
+        decidedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        decisionNote:
+          type: string
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        closedBy:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        closingNote:
+          type: string
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        estimatedValueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        may:
+          type: array
+          items:
+            type: string
+            enum:
+              - decide
+              - complete
+              - cancel
+    AssetDisposalPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetDisposal'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AssetDisposalInput:
+      type: object
+      required:
+        - assetId
+        - method
+        - reason
+        - support
+        - submissionKey
+      properties:
+        assetId:
+          type: string
+        method:
+          $ref: '#/components/schemas/AssetDisposalMethod'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        support:
+          type: string
+          maxLength: 500
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AssetGroup:
+      type: object
+      required:
+        - id
+        - name
+        - assets
+        - costMinor
+        - estimatedValueMinor
+      properties:
+        id:
+          type: string
+        name:
+          oneOf:
+            - $ref: '#/components/schemas/LocalizedText'
+            - type: 'null'
+        assets:
+          type: integer
+        costMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        estimatedValueMinor:
+          oneOf:
+            - $ref: '#/components/schemas/Minor'
+            - type: 'null'
+    AssetOverview:
+      type: object
+      description: Counted from the same assets the register shows this person. Registered means everything that was not disposed of.
+      required:
+        - today
+        - registered
+        - inUse
+        - available
+        - assigned
+        - unassigned
+        - maintenance
+        - damaged
+        - missing
+        - disposed
+        - verificationDue
+        - disposalsWaiting
+        - values
+        - byCategory
+        - byDepartment
+        - byCampus
+        - byRoom
+        - upcoming
+        - recent
+      properties:
+        today:
+          type: string
+          format: date
+        registered:
+          type: integer
+        inUse:
+          type: integer
+        available:
+          type: integer
+        assigned:
+          type: integer
+        unassigned:
+          type: integer
+        maintenance:
+          type: integer
+        damaged:
+          type: integer
+        missing:
+          type: integer
+        disposed:
+          type: integer
+        verificationDue:
+          type: integer
+        disposalsWaiting:
+          type: integer
+        values:
+          oneOf:
+            - type: object
+              required:
+                - costMinor
+                - estimatedValueMinor
+                - withoutCost
+                - withoutEstimate
+                - maintenanceMinor
+              properties:
+                costMinor:
+                  $ref: '#/components/schemas/Minor'
+                estimatedValueMinor:
+                  $ref: '#/components/schemas/Minor'
+                withoutCost:
+                  type: integer
+                withoutEstimate:
+                  type: integer
+                maintenanceMinor:
+                  $ref: '#/components/schemas/Minor'
+            - type: 'null'
+        byCategory:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        byDepartment:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        byCampus:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        byRoom:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetGroup'
+        upcoming:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMaintenance'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetEvent'
+    AssetReportKind:
+      type: string
+      enum:
+        - register
+        - custody
+        - maintenance
+        - verification
+        - disposals
+        - history
+    AssetExportRequest:
+      type: object
+      required:
+        - report
+        - filters
+      properties:
+        report:
+          $ref: '#/components/schemas/AssetReportKind'
+        filters:
+          type: object
+          additionalProperties:
+            type: string
+    AiTool:
+      type: string
+      enum:
+        - question_paper
+        - lesson_plan
+        - guardian_report
+        - management_report
+        - assistant
+    AiJobKind:
+      type: string
+      enum:
+        - generation
+        - regeneration
+        - question_regeneration
+        - answer
+    AiJobStatus:
+      type: string
+      enum:
+        - queued
+        - processing
+        - completed
+        - failed
+        - timed_out
+        - cancelled
+        - limit_reached
+    AiDraftStatus:
+      type: string
+      enum:
+        - draft
+        - reviewed
+        - handed_over
+        - published
+        - discarded
+      description: Nothing leaves "draft" without a person who reviewed it. An edit after the review makes it a draft again.
+    AiLanguage:
+      type: string
+      enum:
+        - en
+        - bn
+    AiDifficulty:
+      type: string
+      enum:
+        - easy
+        - medium
+        - hard
+        - mixed
+    AiJob:
+      type: object
+      description: One simulated generation. The server decides its status; a browser that closes does not stop it. Credits are simulated, kept back while it runs and charged once, when it completes.
+      required:
+        - id
+        - tool
+        - kind
+        - status
+        - title
+        - progress
+        - attempts
+        - credits
+        - charged
+        - createdAt
+        - updatedAt
+        - failure
+        - draftIds
+        - conversationId
+        - may
+      properties:
+        id:
+          type: string
+        tool:
+          $ref: '#/components/schemas/AiTool'
+        kind:
+          $ref: '#/components/schemas/AiJobKind'
+        status:
+          $ref: '#/components/schemas/AiJobStatus'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        attempts:
+          type: integer
+          minimum: 1
+        credits:
+          type: integer
+          minimum: 0
+        charged:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        failure:
+          oneOf:
+            - type: string
+              enum:
+                - simulated_failure
+                - no_access
+            - type: 'null'
+        draftIds:
+          type: array
+          items:
+            type: string
+        conversationId:
+          type:
+            - string
+            - 'null'
+        may:
+          type: object
+          required:
+            - cancel
+            - retry
+          properties:
+            cancel:
+              type: boolean
+            retry:
+              type: boolean
+    AiJobPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiJob'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AiJobRetry:
+      type: object
+      description: Names the attempt that is tried again, so that pressing twice starts one attempt.
+      required:
+        - attempt
+        - submissionKey
+      properties:
+        attempt:
+          type: integer
+          minimum: 1
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AiCancellation:
+      type: object
+      required:
+        - attempt
+      properties:
+        attempt:
+          type: integer
+          minimum: 1
+    AiAllowance:
+      type: object
+      required:
+        - used
+        - reserved
+        - limit
+        - remaining
+      properties:
+        used:
+          type: integer
+          minimum: 0
+        reserved:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+        remaining:
+          type: integer
+          minimum: 0
+    AiUsage:
+      type: object
+      description: Simulated credits of one month. Only whoever configures the tools sees the whole school.
+      required:
+        - simulated
+        - month
+        - personal
+        - institution
+        - people
+        - running
+        - mostRunning
+        - costs
+      properties:
+        simulated:
+          type: boolean
+          const: true
+        month:
+          type: string
+        personal:
+          $ref: '#/components/schemas/AiAllowance'
+        institution:
+          oneOf:
+            - $ref: '#/components/schemas/AiAllowance'
+            - type: 'null'
+        people:
+          type:
+            - array
+            - 'null'
+          items:
+            type: object
+            required:
+              - person
+              - used
+            properties:
+              person:
+                $ref: '#/components/schemas/LocalizedText'
+              used:
+                type: integer
+                minimum: 0
+        running:
+          type: integer
+          minimum: 0
+        mostRunning:
+          type: integer
+          minimum: 1
+        costs:
+          type: object
+          required:
+            - questionPaper
+            - question
+            - lessonPlan
+            - guardianReport
+            - assistant
+          properties:
+            questionPaper:
+              type: integer
+              minimum: 0
+            question:
+              type: integer
+              minimum: 0
+            lessonPlan:
+              type: integer
+              minimum: 0
+            guardianReport:
+              type: integer
+              minimum: 0
+            assistant:
+              type: integer
+              minimum: 0
+    AiScenario:
+      type: string
+      enum:
+        - normal
+        - failure_first
+        - timeout_first
+    AiSettings:
+      type: object
+      required:
+        - version
+        - personalLimit
+        - institutionLimit
+        - scenario
+      properties:
+        version:
+          type: integer
+        personalLimit:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        institutionLimit:
+          type: integer
+          minimum: 0
+          maximum: 100000
+        scenario:
+          $ref: '#/components/schemas/AiScenario'
+    AiOverview:
+      type: object
+      required:
+        - simulated
+        - usage
+        - jobs
+        - drafts
+        - toReview
+      properties:
+        simulated:
+          type: boolean
+          const: true
+        usage:
+          $ref: '#/components/schemas/AiUsage'
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiJob'
+        drafts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftSummary'
+        toReview:
+          type: integer
+          minimum: 0
+    AiDraftSummary:
+      type: object
+      description: Names a draft without any of its words and without a student.
+      required:
+        - id
+        - tool
+        - status
+        - title
+        - about
+        - version
+        - updatedAt
+      properties:
+        id:
+          type: string
+        tool:
+          $ref: '#/components/schemas/AiTool'
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        about:
+          $ref: '#/components/schemas/LocalizedText'
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    AiDraftPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AiDraftVersion:
+      type: object
+      required:
+        - number
+        - at
+        - reason
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          enum:
+            - generated
+            - edited
+            - answers
+            - regenerated
+            - restored
+    AiCourse:
+      type: object
+      description: One subject of one section, with the chapters of its approved syllabus in this school.
+      required:
+        - section
+        - class
+        - subject
+        - practical
+        - teachers
+        - forQuestions
+        - forLessons
+        - chapters
+      properties:
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        practical:
+          type: boolean
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        forQuestions:
+          type: boolean
+        forLessons:
+          type: boolean
+        chapters:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - title
+              - topics
+            properties:
+              id:
+                type: string
+              title:
+                $ref: '#/components/schemas/LocalizedText'
+              topics:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - title
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      $ref: '#/components/schemas/LocalizedText'
+    AiOptions:
+      type: object
+      description: What this person may choose from, and nothing they may not.
+      required:
+        - today
+        - courses
+        - examTypes
+        - exams
+        - insights
+        - support
+        - reports
+      properties:
+        today:
+          type: string
+          format: date
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiCourse'
+        examTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        exams:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - subjects
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              subjects:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - subjectId
+                    - classId
+                    - minutes
+                    - marks
+                  properties:
+                    id:
+                      type: string
+                    subjectId:
+                      type: string
+                    classId:
+                      type: string
+                    minutes:
+                      type:
+                        - integer
+                        - 'null'
+                    marks:
+                      type: number
+        insights:
+          type: array
+          items:
+            type: object
+            required:
+              - section
+              - whole
+              - subjects
+            properties:
+              section:
+                $ref: '#/components/schemas/NamedRef'
+              whole:
+                type: boolean
+              subjects:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NamedRef'
+        support:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        reports:
+          type: array
+          items:
+            type: object
+            required:
+              - section
+              - students
+            properties:
+              section:
+                $ref: '#/components/schemas/NamedRef'
+              students:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - name
+                    - roll
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      $ref: '#/components/schemas/LocalizedText'
+                    roll:
+                      type: integer
+    AiPaperPart:
+      type: object
+      required:
+        - kind
+        - count
+        - marksEach
+      properties:
+        kind:
+          $ref: '#/components/schemas/QuestionKind'
+        count:
+          type: integer
+          minimum: 1
+          maximum: 40
+        marksEach:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+    AiPaperConfig:
+      type: object
+      description: The marks of all parts have to add up to the total. Chapters come from the approved syllabus of this school; that is no claim about an official curriculum.
+      required:
+        - classId
+        - sectionId
+        - subjectId
+        - chapterIds
+        - examTypeId
+        - purpose
+        - examId
+        - examSubjectId
+        - totalMarks
+        - minutes
+        - difficulty
+        - language
+        - instructions
+        - parts
+      properties:
+        classId:
+          type: string
+        sectionId:
+          type:
+            - string
+            - 'null'
+        subjectId:
+          type: string
+        chapterIds:
+          type: array
+          maxItems: 12
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        examTypeId:
+          type:
+            - string
+            - 'null'
+        purpose:
+          type: string
+          enum:
+            - class_test
+            - model_test
+            - assessment
+            - examination
+        examId:
+          type:
+            - string
+            - 'null'
+        examSubjectId:
+          type:
+            - string
+            - 'null'
+        totalMarks:
+          type: integer
+          minimum: 1
+          maximum: 200
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+        difficulty:
+          $ref: '#/components/schemas/AiDifficulty'
+        language:
+          $ref: '#/components/schemas/AiLanguage'
+        instructions:
+          type: string
+          maxLength: 1000
+        parts:
+          type: array
+          maxItems: 5
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiPaperPart'
+    AiPaperJobInput:
+      allOf:
+        - $ref: '#/components/schemas/AiPaperConfig'
+        - type: object
+          required:
+            - submissionKey
+          properties:
+            submissionKey:
+              type: string
+              minLength: 8
+              maxLength: 64
+    AiPaperItemInput:
+      type: object
+      required:
+        - id
+        - kind
+        - chapterId
+        - topic
+        - difficulty
+        - marks
+        - text
+        - options
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/QuestionKind'
+        chapterId:
+          type:
+            - string
+            - 'null'
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 120
+        difficulty:
+          type: string
+          enum:
+            - easy
+            - medium
+            - hard
+        marks:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        options:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+    AiPaperItem:
+      allOf:
+        - $ref: '#/components/schemas/AiPaperItemInput'
+        - type: object
+          description: Without its answer. The answer key is opened by itself.
+          required:
+            - origin
+            - hasAnswer
+            - questionId
+          properties:
+            origin:
+              type: string
+              enum:
+                - generated
+                - regenerated
+                - edited
+                - added
+            hasAnswer:
+              type: boolean
+            questionId:
+              type:
+                - string
+                - 'null'
+    AiPaperSectionInput:
+      type: object
+      required:
+        - id
+        - title
+        - instructions
+        - items
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        instructions:
+          type: string
+          maxLength: 500
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/AiPaperItemInput'
+    AiPaperSection:
+      type: object
+      required:
+        - id
+        - title
+        - instructions
+        - items
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        instructions:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiPaperItem'
+    AiPaperProblem:
+      type: object
+      required:
+        - code
+        - severity
+        - sectionId
+        - itemId
+      properties:
+        code:
+          type: string
+          enum:
+            - marks_differ
+            - empty_section
+            - same_words
+            - answer_missing
+            - few_options
+            - options_not_allowed
+            - same_options
+            - in_bank
+        severity:
+          type: string
+          enum:
+            - blocking
+            - warning
+        sectionId:
+          type:
+            - string
+            - 'null'
+        itemId:
+          type:
+            - string
+            - 'null'
+    AiPaperDraft:
+      type: object
+      description: An AI draft of a paper. It is practice material until a teacher hands it to the paper workflow of the examinations.
+      required:
+        - id
+        - version
+        - status
+        - createdAt
+        - updatedAt
+        - reviewedAt
+        - versions
+        - runningJobId
+        - config
+        - class
+        - subject
+        - exam
+        - title
+        - minutes
+        - instructions
+        - marks
+        - sections
+        - problems
+        - paperId
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftVersion'
+        runningJobId:
+          type:
+            - string
+            - 'null'
+        config:
+          $ref: '#/components/schemas/AiPaperConfig'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        exam:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        title:
+          type: string
+        minutes:
+          type: integer
+        instructions:
+          type: string
+        marks:
+          type: number
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiPaperSection'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiPaperProblem'
+        paperId:
+          type:
+            - string
+            - 'null'
+        may:
+          type: object
+          required:
+            - edit
+            - review
+            - regenerate
+            - saveQuestions
+            - createPaper
+            - discard
+          properties:
+            edit:
+              type: boolean
+            review:
+              type: boolean
+            regenerate:
+              type: boolean
+            saveQuestions:
+              type: boolean
+            createPaper:
+              type: boolean
+            discard:
+              type: boolean
+    AiPaperDraftInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - title
+        - minutes
+        - instructions
+        - sections
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+        instructions:
+          type: string
+          maxLength: 1000
+        sections:
+          type: array
+          maxItems: 12
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiPaperSectionInput'
+    AiAnswer:
+      type: object
+      required:
+        - itemId
+        - correct
+        - answer
+        - guideline
+      properties:
+        itemId:
+          type: string
+          minLength: 1
+          maxLength: 80
+        correct:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 7
+        answer:
+          type: string
+          maxLength: 2000
+        guideline:
+          type: string
+          maxLength: 1000
+    AiAnswerKey:
+      type: object
+      description: Only for the author. Each opening is written down.
+      required:
+        - version
+        - answers
+      properties:
+        version:
+          type: integer
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiAnswer'
+    AiAnswersInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - answers
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        answers:
+          type: array
+          maxItems: 300
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiAnswer'
+    AiCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AiItemCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - itemId
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        itemId:
+          type: string
+          minLength: 1
+          maxLength: 80
+    AiRestoreInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - number
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        number:
+          type: integer
+          minimum: 1
+    AiBankInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - itemIds
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        itemIds:
+          type: array
+          maxItems: 300
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+    AiExamPaperInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - examId
+        - examSubjectId
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        examId:
+          type: string
+        examSubjectId:
+          type: string
+    AiLessonConfig:
+      type: object
+      required:
+        - sectionId
+        - subjectId
+        - teacherId
+        - chapterId
+        - topicIds
+        - date
+        - minutes
+        - language
+        - objectives
+        - approach
+        - materials
+        - assessment
+        - homework
+      properties:
+        sectionId:
+          type: string
+        subjectId:
+          type: string
+        teacherId:
+          type: string
+        chapterId:
+          type: string
+        topicIds:
+          type: array
+          maxItems: 10
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        date:
+          type: string
+          format: date
+        minutes:
+          type: integer
+          minimum: 20
+          maximum: 180
+        language:
+          $ref: '#/components/schemas/AiLanguage'
+        objectives:
+          type: string
+          maxLength: 500
+        approach:
+          type: string
+          enum:
+            - discussion
+            - inquiry
+            - group_work
+            - demonstration
+            - practice
+        materials:
+          type: string
+          maxLength: 500
+        assessment:
+          type: string
+          enum:
+            - oral_questions
+            - exit_ticket
+            - short_quiz
+            - observation
+        homework:
+          type: string
+          enum:
+            - none
+            - practice
+            - reading
+            - project
+    AiLessonJobInput:
+      allOf:
+        - $ref: '#/components/schemas/AiLessonConfig'
+        - type: object
+          required:
+            - submissionKey
+          properties:
+            submissionKey:
+              type: string
+              minLength: 8
+              maxLength: 64
+    AiLessonStep:
+      type: object
+      required:
+        - title
+        - minutes
+        - teacher
+        - students
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 180
+        teacher:
+          type: string
+          maxLength: 300
+        students:
+          type: string
+          maxLength: 300
+    AiLessonPart:
+      type: object
+      required:
+        - minutes
+        - text
+      properties:
+        minutes:
+          type: integer
+          minimum: 0
+          maximum: 180
+        text:
+          type: string
+          maxLength: 300
+    AiLessonContent:
+      type: object
+      required:
+        - title
+        - objectives
+        - introduction
+        - steps
+        - assessment
+        - materials
+        - support
+        - homework
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        objectives:
+          type: string
+          maxLength: 1000
+        introduction:
+          $ref: '#/components/schemas/AiLessonPart'
+        steps:
+          type: array
+          maxItems: 8
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiLessonStep'
+        assessment:
+          $ref: '#/components/schemas/AiLessonPart'
+        materials:
+          type: string
+          maxLength: 1000
+        support:
+          type: string
+          maxLength: 400
+        homework:
+          type: string
+          maxLength: 400
+    AiLessonDraft:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - createdAt
+        - updatedAt
+        - reviewedAt
+        - versions
+        - runningJobId
+        - config
+        - section
+        - subject
+        - teacher
+        - chapter
+        - topics
+        - content
+        - plannedMinutes
+        - problems
+        - lessonPlanId
+        - sameDay
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftVersion'
+        runningJobId:
+          type:
+            - string
+            - 'null'
+        config:
+          $ref: '#/components/schemas/AiLessonConfig'
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        teacher:
+          $ref: '#/components/schemas/NamedRef'
+        chapter:
+          $ref: '#/components/schemas/LocalizedText'
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+        content:
+          $ref: '#/components/schemas/AiLessonContent'
+        plannedMinutes:
+          type: integer
+        problems:
+          type: array
+          items:
+            type: string
+            enum:
+              - minutes_differ
+              - no_objectives
+              - too_long
+        lessonPlanId:
+          type:
+            - string
+            - 'null'
+        sameDay:
+          type: integer
+          minimum: 0
+        may:
+          type: object
+          required:
+            - edit
+            - review
+            - regenerate
+            - createPlan
+            - discard
+          properties:
+            edit:
+              type: boolean
+            review:
+              type: boolean
+            regenerate:
+              type: boolean
+            createPlan:
+              type: boolean
+            discard:
+              type: boolean
+    AiLessonDraftInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - content
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        content:
+          $ref: '#/components/schemas/AiLessonContent'
+    AiLessonPlanInput:
+      type: object
+      description: '"alongside" says that the plans of the same day were seen. Nothing is ever replaced.'
+      required:
+        - version
+        - submissionKey
+        - alongside
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        alongside:
+          type: boolean
+    AiFigure:
+      type: object
+      required:
+        - label
+        - value
+        - unit
+      properties:
+        label:
+          $ref: '#/components/schemas/LocalizedText'
+        value:
+          type:
+            - number
+            - 'null'
+        unit:
+          type: string
+          enum:
+            - percent
+            - count
+            - gpa
+    AiSource:
+      type: object
+      description: Which records something rests on, and how many.
+      required:
+        - kind
+        - label
+        - count
+        - from
+        - to
+      properties:
+        kind:
+          type: string
+          enum:
+            - attendance_registers
+            - published_results
+            - homework_marks
+            - syllabus_progress
+            - marks_registers
+            - achievements
+            - approvals
+            - requisitions
+            - purchase_orders
+        label:
+          $ref: '#/components/schemas/LocalizedText'
+        count:
+          type: integer
+          minimum: 0
+        from:
+          type:
+            - string
+            - 'null'
+          format: date
+        to:
+          type:
+            - string
+            - 'null'
+          format: date
+    AiReportConfig:
+      type: object
+      required:
+        - sectionId
+        - studentIds
+        - period
+        - on
+      properties:
+        sectionId:
+          type: string
+        studentIds:
+          type: array
+          maxItems: 10
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        period:
+          $ref: '#/components/schemas/ReportPeriod'
+        on:
+          type: string
+          format: date
+    AiReportJobInput:
+      allOf:
+        - $ref: '#/components/schemas/AiReportConfig'
+        - type: object
+          required:
+            - submissionKey
+          properties:
+            submissionKey:
+              type: string
+              minLength: 8
+              maxLength: 64
+    AiReportSectionKey:
+      type: string
+      enum:
+        - summary
+        - attendance
+        - progress
+        - homework
+        - achievements
+        - follow_up
+        - comment
+    AiReportSection:
+      type: object
+      required:
+        - key
+        - text
+      properties:
+        key:
+          $ref: '#/components/schemas/AiReportSectionKey'
+        text:
+          type: object
+          required:
+            - en
+            - bn
+          properties:
+            en:
+              type: string
+              maxLength: 1500
+            bn:
+              type: string
+              maxLength: 1500
+    AiPublication:
+      type: object
+      description: Shown in the portal of the linked guardians. No message of any kind is sent.
+      required:
+        - publishedAt
+        - recipients
+        - simulated
+      properties:
+        publishedAt:
+          type: string
+          format: date-time
+        recipients:
+          type: integer
+          minimum: 0
+        simulated:
+          type: boolean
+          const: true
+    AiReportDraft:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - createdAt
+        - updatedAt
+        - reviewedAt
+        - versions
+        - runningJobId
+        - kind
+        - title
+        - from
+        - to
+        - student
+        - sections
+        - figures
+        - sources
+        - outdated
+        - guardians
+        - publication
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftVersion'
+        runningJobId:
+          type:
+            - string
+            - 'null'
+        kind:
+          type: string
+          enum:
+            - guardian
+            - management
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        student:
+          type:
+            - object
+            - 'null'
+          required:
+            - id
+            - name
+            - roll
+            - section
+          properties:
+            id:
+              type: string
+            name:
+              $ref: '#/components/schemas/LocalizedText'
+            roll:
+              type: integer
+            section:
+              $ref: '#/components/schemas/LocalizedText'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiReportSection'
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+        outdated:
+          type: boolean
+        guardians:
+          type: integer
+          minimum: 0
+        publication:
+          oneOf:
+            - $ref: '#/components/schemas/AiPublication'
+            - type: 'null'
+        may:
+          type: object
+          required:
+            - edit
+            - review
+            - publish
+            - withdraw
+            - discard
+          properties:
+            edit:
+              type: boolean
+            review:
+              type: boolean
+            publish:
+              type: boolean
+            withdraw:
+              type: boolean
+            discard:
+              type: boolean
+    AiReportDraftInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - sections
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        sections:
+          type: array
+          maxItems: 7
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiReportSection'
+    AiWithdrawal:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AiPublishedReport:
+      type: object
+      description: What a linked guardian reads, and nothing about how it came about.
+      required:
+        - id
+        - title
+        - from
+        - to
+        - publishedAt
+        - by
+        - sections
+        - figures
+      properties:
+        id:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        publishedAt:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiReportSection'
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+    AiInsight:
+      type: object
+      description: Found by one written rule from counted records. No model takes part.
+      required:
+        - id
+        - rule
+        - tone
+        - title
+        - explanation
+        - from
+        - to
+        - figures
+        - sources
+      properties:
+        id:
+          type: string
+        rule:
+          type: string
+          enum:
+            - attendance_change
+            - attendance_target
+            - weekday_pattern
+            - subject_results
+            - results_change
+            - homework_completion
+            - syllabus_pace
+            - marks_progress
+        tone:
+          type: string
+          enum:
+            - attention
+            - steady
+            - positive
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        explanation:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+    AiInsights:
+      type: object
+      required:
+        - section
+        - subject
+        - from
+        - to
+        - insights
+        - trend
+        - subjects
+      properties:
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        insights:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiInsight'
+        trend:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - percent
+            properties:
+              date:
+                type: string
+                format: date
+              percent:
+                type:
+                  - number
+                  - 'null'
+        subjects:
+          type: array
+          items:
+            type: object
+            required:
+              - subject
+              - percent
+            properties:
+              subject:
+                $ref: '#/components/schemas/NamedRef'
+              percent:
+                type: number
+    AiSuggestion:
+      type: object
+      required:
+        - rule
+        - title
+        - evidence
+        - suggestion
+        - sources
+      properties:
+        rule:
+          type: string
+          enum:
+            - absences
+            - practice
+            - coursework
+            - guardian_talk
+            - result_change
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        evidence:
+          $ref: '#/components/schemas/LocalizedText'
+        suggestion:
+          $ref: '#/components/schemas/LocalizedText'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+    AiSupport:
+      type: object
+      description: In the order of the class list. It is no ranking, and nothing happens by itself.
+      required:
+        - section
+        - from
+        - to
+        - students
+      properties:
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        students:
+          type: array
+          items:
+            type: object
+            required:
+              - student
+              - suggestions
+            properties:
+              student:
+                type: object
+                required:
+                  - id
+                  - name
+                  - roll
+                properties:
+                  id:
+                    type: string
+                  name:
+                    $ref: '#/components/schemas/LocalizedText'
+                  roll:
+                    type: integer
+              suggestions:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AiSuggestion'
+    AiIntent:
+      type: string
+      enum:
+        - attendance_summary
+        - academic_trends
+        - pending_work
+        - procurement_activity
+    AiQuestion:
+      type: object
+      required:
+        - submissionKey
+        - question
+        - intent
+        - from
+        - to
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+        intent:
+          oneOf:
+            - $ref: '#/components/schemas/AiIntent'
+            - type: 'null'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+    AiAssistantAnswer:
+      type: object
+      required:
+        - status
+        - intent
+        - title
+        - summary
+        - from
+        - to
+        - figures
+        - chart
+        - chartUnit
+        - sources
+        - draftId
+      properties:
+        status:
+          type: string
+          enum:
+            - answered
+            - unavailable
+            - not_permitted
+            - refused
+        intent:
+          oneOf:
+            - $ref: '#/components/schemas/AiIntent'
+            - type: 'null'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        summary:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+        chart:
+          type: array
+          items:
+            type: object
+            required:
+              - label
+              - value
+            properties:
+              label:
+                $ref: '#/components/schemas/LocalizedText'
+              value:
+                type: number
+        chartUnit:
+          type: string
+          enum:
+            - percent
+            - count
+            - gpa
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+        draftId:
+          type:
+            - string
+            - 'null'
+    AiMessage:
+      type: object
+      required:
+        - id
+        - at
+        - question
+        - job
+        - answer
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        question:
+          type: string
+        job:
+          oneOf:
+            - $ref: '#/components/schemas/AiJob'
+            - type: 'null'
+        answer:
+          oneOf:
+            - $ref: '#/components/schemas/AiAssistantAnswer'
+            - type: 'null'
+    AiConversationSummary:
+      type: object
+      required:
+        - id
+        - title
+        - updatedAt
+        - messages
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: integer
+          minimum: 0
+    AiConversationPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiConversationSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AiConversation:
+      type: object
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+        - messages
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiMessage'
+    AiAnswerReport:
+      type: object
+      required:
+        - submissionKey
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64

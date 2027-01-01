@@ -9169,6 +9169,1690 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Figures about the assets this person may see */
+        get: operations["getAssetOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/setup": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories, places and settings for forms and filters */
+        get: operations["getAssetSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/settings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** How tags start and how often assets are checked */
+        put: operations["changeAssetSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/categories": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a category */
+        post: operations["addAssetCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or archive a category */
+        put: operations["changeAssetCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/custodians": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** People who may be given an asset, by name and title only */
+        get: operations["listAssetCustodians"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/sources": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods the store handed out that belong in the register */
+        get: operations["listAssetSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/registrations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register units of one line of an issue. Moves no stock and posts nothing. */
+        post: operations["registerAssetsFromSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The register. Without a status it leaves out what was disposed of. */
+        get: operations["listAssets"];
+        put?: never;
+        /** Register something the store never issued, with where the facts come from */
+        post: operations["registerAssetByHand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        /** One asset with its whole history */
+        get: operations["getAsset"];
+        /** Correct the description of an asset */
+        put: operations["changeAsset"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/cost": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct the cost of an asset that was registered by hand */
+        post: operations["correctAssetCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/documents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note where a paper about the asset is kept */
+        post: operations["addAssetDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/assignment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give it to one person or one department */
+        post: operations["assignAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/return": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take it back from whoever has it */
+        post: operations["returnAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/transfer": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move it, hand it to somebody else, or both */
+        post: operations["transferAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/incidents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record damage, loss or theft */
+        post: operations["reportAssetIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/records/{assetId}/recovery": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a missing asset is back */
+        post: operations["recoverAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/mine": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What the person who is signed in was given */
+        get: operations["listOwnAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/mine/{assetId}/acknowledgment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm having received it */
+        post: operations["acknowledgeOwnAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/events": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What happened to assets, the newest first */
+        get: operations["listAssetEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Planned, running and finished work */
+        get: operations["listAssetMaintenance"];
+        put?: never;
+        /** Plan work or report a fault */
+        post: operations["addAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance/{jobId}/start": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the work */
+        post: operations["startAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance/{jobId}/completion": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the work and say how the asset is now */
+        post: operations["completeAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/maintenance/{jobId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call the work off */
+        post: operations["cancelAssetMaintenance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Checks of what is really there */
+        get: operations["listAssetVerifications"];
+        put?: never;
+        /** Start a check of one campus, room, department or category */
+        post: operations["startAssetVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        /** One check */
+        get: operations["getAssetVerification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/lines": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        /** The assets of one check */
+        get: operations["listAssetVerificationLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/findings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say what was found. `version` is the one of the line. */
+        post: operations["recordAssetFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/finish": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the counting. What was missing or damaged then has to be reviewed. */
+        post: operations["finishAssetVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/resolutions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle one difference. `version` is the one of the line. */
+        post: operations["resolveAssetFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/verifications/{verificationId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call the check off. What was written down stays. */
+        post: operations["cancelAssetVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests to take assets out of use for good */
+        get: operations["listAssetDisposals"];
+        put?: never;
+        /** Ask to take an asset out of use for good */
+        post: operations["requestAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        /** One request */
+        get: operations["getAssetDisposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decideAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}/completion": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the approved disposal was carried out */
+        post: operations["completeAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/disposals/{disposalId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw the request */
+        post: operations["cancelAssetDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/exports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A report as rows, limited to what this person may see */
+        post: operations["exportAssets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The AI workspace of the signed-in person */
+        get: operations["getAiOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Classes, chapters, examinations and students this person may choose */
+        get: operations["getAiOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Simulated credits of this month */
+        get: operations["getAiUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/settings": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Simulated limits and the demonstration behaviour */
+        get: operations["getAiSettings"];
+        /** Change the limits. Nobody does so without ai.configure. */
+        put: operations["updateAiSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/jobs": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Own generations, the newest first */
+        get: operations["listAiJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        /** One own generation */
+        get: operations["getAiJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/jobs/{jobId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a running generation. Nothing is charged. */
+        post: operations["cancelAiJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/jobs/{jobId}/retry": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try a generation again that did not complete
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["retryAiJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-jobs": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a simulated draft of a question paper
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createAiPaperJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/lesson-jobs": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a simulated draft of a lesson plan
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createAiLessonJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/report-jobs": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start simulated drafts of guardian reports
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createAiReportJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Own drafts, the newest first */
+        get: operations["listAiDrafts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/drafts/{draftId}/discard": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put an own draft away
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["discardAiDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        /** One own paper draft, without its answers */
+        get: operations["getAiPaperDraft"];
+        /**
+         * Save the words and the order of a paper draft
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        put: operations["updateAiPaperDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/answer-access": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open the answers and marking guidance. Each opening is written down. */
+        post: operations["revealAiAnswerKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/answers": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save answers and marking guidance
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        put: operations["updateAiAnswers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/regeneration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write one question again. The others stay as they are.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["regenerateAiQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A teacher confirms having checked every question and answer
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reviewAiPaperDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/restoration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return to an earlier version, as a new one
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["restoreAiPaperDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/questions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save reviewed questions as drafts of the question bank
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["saveAiQuestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/paper-drafts/{draftId}/question-paper": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand a reviewed draft to the paper workflow, as a draft
+         * @description Questions and paper are added together or not at all, by the rules of the question bank and the papers. One draft leads to one paper at most. Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createPaperFromAiDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/lesson-drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        /** One own lesson plan draft */
+        get: operations["getAiLessonDraft"];
+        /**
+         * Save a lesson plan draft
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        put: operations["updateAiLessonDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/lesson-drafts/{draftId}/regeneration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write the plan again, as a new version
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["regenerateAiLessonDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/lesson-drafts/{draftId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A teacher confirms having checked the plan
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reviewAiLessonDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/lesson-drafts/{draftId}/restoration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return to an earlier version, as a new one
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["restoreAiLessonDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/lesson-drafts/{draftId}/lesson-plan": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a reviewed plan as a new draft among the lesson plans
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createLessonPlanFromAiDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/report-drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        /** One own report draft */
+        get: operations["getAiReportDraft"];
+        /**
+         * Save the words of a report draft
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        put: operations["updateAiReportDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/report-drafts/{draftId}/review": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a report for the preview
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["reviewAiReportDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/report-drafts/{draftId}/restoration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return to an earlier version, as a new one
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["restoreAiReportDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/report-drafts/{draftId}/publication": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a reviewed report to the linked guardians. No message is sent.
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["publishAiReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/report-drafts/{draftId}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a published report back
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["withdrawAiReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/insights": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What written rules find in the records of a class */
+        get: operations["getAiInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/support": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggestions for helping students, with their evidence */
+        get: operations["getAiSupport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Own conversations with the management assistant */
+        get: operations["listAiConversations"];
+        put?: never;
+        /**
+         * Ask a first question
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createAiConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{conversationId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        /** One own conversation. Each answer is checked against the rights of now. */
+        get: operations["getAiConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{conversationId}/messages": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask another question
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["askAiAssistant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{conversationId}/messages/{messageId}/report": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                conversationId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn an answer into a report draft
+         * @description Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+         */
+        post: operations["createAiManagementReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/ai-reports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /** Published reports about a linked child */
+        get: operations["listOwnAiReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9199,7 +10883,7 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "procurement" | "cashier" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse" | "assets.view" | "assets.manage" | "assets.assign" | "assets.maintain" | "assets.verify" | "assets.request_disposal" | "assets.approve_disposal" | "assets.costs" | "assets.export" | "ai.questions" | "ai.lessons" | "ai.insights" | "ai.support" | "ai.reports" | "ai.assistant" | "ai.configure";
         /** @enum {string} */
         PlatformPermission: "platform.institutions.view" | "platform.billing.view";
         /** @description The part of the institution a role or permission reaches */
@@ -9486,13 +11170,13 @@ export interface components {
         Notification: {
             id: string;
             /** @enum {string} */
-            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request" | "staff";
+            kind: "approval" | "notice" | "attendance" | "access" | "admission" | "timetable" | "discipline" | "examination" | "finance" | "inventory" | "guardian_request" | "staff" | "asset";
             title: components["schemas"]["LocalizedText"];
             /** Format: date-time */
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips";
+            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips" | "assets" | "asset_maintenance" | "asset_verifications" | "asset_disposals" | "my_assets";
             /** @description The child a guardian reads about. Left out when the link is no longer in force. */
             studentId?: string;
         };
@@ -9528,7 +11212,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return" | "asset" | "asset_category" | "asset_settings" | "asset_maintenance" | "asset_verification" | "asset_disposal" | "asset_export" | "ai_generation" | "ai_draft" | "ai_answer_key" | "ai_report" | "ai_settings";
         RecordBase: {
             id: string;
             version: number;
@@ -17012,6 +18696,1211 @@ export interface components {
             filters: {
                 [key: string]: string;
             };
+        };
+        /**
+         * @description Follows from the records of the asset and is never set by hand. The first that fits counts, from disposed, missing, maintenance and damaged to in use and available.
+         * @enum {string}
+         */
+        AssetStatus: "in_use" | "available" | "maintenance" | "damaged" | "missing" | "disposed";
+        /** @enum {string} */
+        AssetCondition: "new" | "good" | "fair" | "poor" | "damaged";
+        /**
+         * @description How the school came to have it. Only `procurement` follows from an issue of the store. All others are written by hand, with where the facts come from.
+         * @enum {string}
+         */
+        AssetMethod: "procurement" | "earlier_purchase" | "donation" | "government" | "other";
+        AssetRef: {
+            id: string;
+            tag: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        /** @description Somebody who works here and may be given an asset. Nothing else about them belongs to this register. */
+        AssetCustodian: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            title: components["schemas"]["LocalizedText"];
+        };
+        AssetCategory: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            /** @description For the informational estimate only. Without it there is no estimate. */
+            usefulLifeMonths: number | null;
+            residualPercent: number;
+            status: components["schemas"]["RecordStatus"];
+            assets: number;
+        };
+        AssetSettings: {
+            version: number;
+            tagPrefix: string;
+            verifyEveryMonths: number;
+        };
+        AssetRoom: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            code: string;
+            building: string;
+            campusId: string;
+        };
+        /** @description What forms and filters offer. Campuses and rooms only where this person may see assets. */
+        AssetSetup: {
+            settings: components["schemas"]["AssetSettings"];
+            categories: components["schemas"]["AssetCategory"][];
+            campuses: components["schemas"]["NamedRef"][];
+            rooms: components["schemas"]["AssetRoom"][];
+        };
+        AssetPlace: {
+            campus: components["schemas"]["NamedRef"];
+            room: components["schemas"]["AssetRoom"] | null;
+            place: string;
+        };
+        /** @description One custodian for one stretch of time. An asset never has two that are open. */
+        AssetCustody: {
+            id: string;
+            /** @enum {string} */
+            kind: "person" | "department";
+            person: components["schemas"]["AssetCustodian"] | null;
+            department: components["schemas"]["Department"] | null;
+            /** Format: date-time */
+            since: string;
+            by: components["schemas"]["NamedRef"];
+            purpose: string;
+            expectedReturnOn: string | null;
+            acknowledgedAt: string | null;
+            condition: components["schemas"]["AssetCondition"];
+            endedAt: string | null;
+            endedBy: components["schemas"]["NamedRef"] | null;
+            endNote: string;
+            endCondition: components["schemas"]["AssetCondition"] | null;
+        };
+        Asset: {
+            id: string;
+            version: number;
+            tag: string;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["NamedRef"];
+            serialNumber: string;
+            status: components["schemas"]["AssetStatus"];
+            condition: components["schemas"]["AssetCondition"];
+            department: components["schemas"]["Department"];
+            place: components["schemas"]["AssetPlace"];
+            custody: components["schemas"]["AssetCustody"] | null;
+            method: components["schemas"]["AssetMethod"];
+            /** Format: date */
+            acquiredOn: string;
+            /** @description Null when nobody knows it, and for everybody who may not see what assets cost. */
+            costMinor: components["schemas"]["Minor"] | null;
+            estimatedValueMinor: components["schemas"]["Minor"] | null;
+            warrantyUntil: string | null;
+            nextMaintenanceOn: string | null;
+            lastVerifiedOn: string | null;
+            verificationDue: boolean;
+        };
+        AssetPage: {
+            items: components["schemas"]["Asset"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetOrigin: {
+            /** @description The ID of the line of the issue, which never changes */
+            sourceId: string | null;
+            unit: number | null;
+            units: number | null;
+            issue: components["schemas"]["DocumentRef"] | null;
+            purchase: components["schemas"]["DocumentRef"] | null;
+            note: string;
+            registeredBy: components["schemas"]["NamedRef"];
+            /** Format: date-time */
+            registeredAt: string;
+        };
+        /** @description Informational only. It follows no tax rule, posts nothing and appears in no financial report. */
+        AssetEstimate: {
+            /** @enum {string} */
+            method: "straight_line";
+            usefulLifeMonths: number;
+            residualPercent: number;
+            residualMinor: components["schemas"]["Minor"];
+            monthsUsed: number;
+            writtenDownMinor: components["schemas"]["Minor"];
+            valueMinor: components["schemas"]["Minor"];
+            /** Format: date */
+            on: string;
+        };
+        /** @enum {string} */
+        AssetDocumentKind: "invoice" | "warranty" | "manual" | "photo" | "other";
+        /** @description Says where a paper is kept. No file is stored here. */
+        AssetDocument: {
+            id: string;
+            title: string;
+            kind: components["schemas"]["AssetDocumentKind"];
+            reference: string;
+            /** Format: date-time */
+            addedAt: string;
+            addedBy: components["schemas"]["NamedRef"];
+        };
+        /** @enum {string} */
+        AssetIncidentKind: "damage" | "loss" | "theft";
+        AssetIncident: {
+            id: string;
+            kind: components["schemas"]["AssetIncidentKind"];
+            /** Format: date */
+            happenedOn: string;
+            description: string;
+            /** Format: date-time */
+            reportedAt: string;
+            reportedBy: components["schemas"]["NamedRef"];
+            settledAt: string | null;
+            settledNote: string;
+        };
+        /** @enum {string} */
+        AssetEventKind: "registered" | "edited" | "cost_corrected" | "document_added" | "assigned" | "acknowledged" | "returned" | "transferred" | "maintenance_planned" | "fault_reported" | "maintenance_started" | "maintenance_completed" | "maintenance_cancelled" | "verified" | "damaged" | "missing" | "recovered" | "disposal_requested" | "disposal_approved" | "disposal_rejected" | "disposal_cancelled" | "disposed";
+        /** @description One line of the history. Nothing ever changes or removes it, and it never names an amount. */
+        AssetEvent: {
+            id: string;
+            kind: components["schemas"]["AssetEventKind"];
+            asset: components["schemas"]["AssetRef"];
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["NamedRef"];
+            note: string;
+            from: components["schemas"]["LocalizedText"] | null;
+            to: components["schemas"]["LocalizedText"] | null;
+        };
+        AssetEventPage: {
+            items: components["schemas"]["AssetEvent"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        AssetAction: "edit" | "correct_cost" | "add_document" | "assign" | "return" | "transfer" | "report_incident" | "recover" | "plan_maintenance" | "request_disposal";
+        AssetDetail: {
+            asset: components["schemas"]["Asset"];
+            description: string;
+            manufacturer: string;
+            model: string;
+            origin: components["schemas"]["AssetOrigin"];
+            costVisible: boolean;
+            currency: components["schemas"]["Currency"];
+            estimate: components["schemas"]["AssetEstimate"] | null;
+            documents: components["schemas"]["AssetDocument"][];
+            custodies: components["schemas"]["AssetCustody"][];
+            maintenance: components["schemas"]["AssetMaintenance"][];
+            incidents: components["schemas"]["AssetIncident"][];
+            disposals: components["schemas"]["AssetDisposal"][];
+            events: components["schemas"]["AssetEvent"][];
+            /** @description What this person may do with it right now */
+            may: components["schemas"]["AssetAction"][];
+        };
+        /** @description One line of an issue from the store. Says nothing about suppliers, their invoices or what was paid. */
+        AssetSource: {
+            id: string;
+            item: components["schemas"]["ItemRef"];
+            quantity: number;
+            registeredUnits: number[];
+            remaining: number;
+            /** Format: date */
+            issuedOn: string;
+            issue: components["schemas"]["DocumentRef"];
+            purchase: components["schemas"]["DocumentRef"] | null;
+            department: components["schemas"]["Department"];
+            recipient: string;
+            valueMinor: components["schemas"]["Minor"] | null;
+            registeredMinor: components["schemas"]["Minor"] | null;
+        };
+        AssetSourcePage: {
+            items: components["schemas"]["AssetSource"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetRegistration: {
+            id: string;
+            assets: components["schemas"]["AssetRef"][];
+        };
+        AssetUnitInput: {
+            unit: number;
+            serialNumber: string;
+            tag: string | null;
+        };
+        AssetSourceInput: {
+            sourceId: string;
+            name: components["schemas"]["LocalizedName"];
+            categoryId: string;
+            manufacturer: string;
+            model: string;
+            condition: components["schemas"]["AssetCondition"];
+            department: components["schemas"]["Department"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            warrantyUntil: string | null;
+            units: components["schemas"]["AssetUnitInput"][];
+            submissionKey: string;
+        };
+        AssetManualInput: {
+            name: components["schemas"]["LocalizedName"];
+            description: string;
+            categoryId: string;
+            tag: string | null;
+            serialNumber: string;
+            manufacturer: string;
+            model: string;
+            condition: components["schemas"]["AssetCondition"];
+            department: components["schemas"]["Department"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            /** Format: date */
+            acquiredOn: string;
+            /** @enum {string} */
+            method: "earlier_purchase" | "donation" | "government" | "other";
+            costMinor: number | null;
+            provenance: string;
+            warrantyUntil: string | null;
+            submissionKey: string;
+        };
+        AssetChangeInput: {
+            version: number;
+            submissionKey: string;
+            name: components["schemas"]["LocalizedName"];
+            description: string;
+            categoryId: string;
+            serialNumber: string;
+            manufacturer: string;
+            model: string;
+            department: components["schemas"]["Department"];
+            warrantyUntil: string | null;
+            reason: string;
+        };
+        AssetCostInput: {
+            version: number;
+            submissionKey: string;
+            costMinor: number | null;
+            reason: string;
+        };
+        AssetDocumentInput: {
+            version: number;
+            submissionKey: string;
+            title: string;
+            kind: components["schemas"]["AssetDocumentKind"];
+            reference: string;
+        };
+        AssetCustodyTarget: {
+            /** @enum {string} */
+            kind: "person" | "department";
+            custodianId: string | null;
+            department: components["schemas"]["Department"] | null;
+        };
+        AssetAssignInput: {
+            version: number;
+            submissionKey: string;
+            custodian: components["schemas"]["AssetCustodyTarget"];
+            purpose: string;
+            expectedReturnOn: string | null;
+        };
+        AssetReturnInput: {
+            version: number;
+            submissionKey: string;
+            condition: components["schemas"]["AssetCondition"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            note: string;
+        };
+        AssetTransferInput: {
+            version: number;
+            submissionKey: string;
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            custodian: components["schemas"]["AssetCustodyTarget"] | null;
+            reason: string;
+        };
+        AssetIncidentInput: {
+            version: number;
+            submissionKey: string;
+            kind: components["schemas"]["AssetIncidentKind"];
+            /** Format: date */
+            happenedOn: string;
+            description: string;
+        };
+        AssetRecoveryInput: {
+            version: number;
+            submissionKey: string;
+            condition: components["schemas"]["AssetCondition"];
+            campusId: string;
+            roomId: string | null;
+            place: string;
+            note: string;
+        };
+        AssetCategoryInput: {
+            name: components["schemas"]["LocalizedName"];
+            usefulLifeMonths: number | null;
+            residualPercent: number;
+            submissionKey: string;
+        };
+        AssetCategoryChange: {
+            version: number;
+            name: components["schemas"]["LocalizedName"];
+            usefulLifeMonths: number | null;
+            residualPercent: number;
+            status: components["schemas"]["RecordStatus"];
+            submissionKey: string;
+        };
+        AssetSettingsInput: {
+            version: number;
+            submissionKey: string;
+            tagPrefix: string;
+            verifyEveryMonths: number;
+        };
+        AssetCustodianPage: {
+            items: components["schemas"]["AssetCustodian"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        OwnAsset: {
+            id: string;
+            version: number;
+            tag: string;
+            name: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["NamedRef"];
+            condition: components["schemas"]["AssetCondition"];
+            place: components["schemas"]["AssetPlace"];
+            /** Format: date-time */
+            since: string;
+            purpose: string;
+            expectedReturnOn: string | null;
+            acknowledgedAt: string | null;
+        };
+        OwnAssetList: {
+            items: components["schemas"]["OwnAsset"][];
+        };
+        /** @enum {string} */
+        AssetMaintenanceKind: "preventive" | "repair" | "inspection";
+        /** @enum {string} */
+        AssetMaintenanceStatus: "scheduled" | "reported" | "in_progress" | "completed" | "cancelled";
+        /** @description Costs are notes of this register. They are never posted to the ledger. */
+        AssetMaintenance: {
+            id: string;
+            version: number;
+            number: string;
+            kind: components["schemas"]["AssetMaintenanceKind"];
+            status: components["schemas"]["AssetMaintenanceStatus"];
+            asset: components["schemas"]["AssetRef"];
+            description: string;
+            dueOn: string | null;
+            overdue: boolean;
+            provider: string;
+            repeatMonths: number | null;
+            estimatedCostMinor: components["schemas"]["Minor"] | null;
+            costMinor: components["schemas"]["Minor"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["NamedRef"];
+            startedAt: string | null;
+            completedOn: string | null;
+            closedAt: string | null;
+            closedBy: components["schemas"]["NamedRef"] | null;
+            result: string;
+            condition: components["schemas"]["AssetCondition"] | null;
+        };
+        AssetMaintenancePage: {
+            items: components["schemas"]["AssetMaintenance"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetMaintenanceInput: {
+            assetId: string;
+            kind: components["schemas"]["AssetMaintenanceKind"];
+            description: string;
+            dueOn: string | null;
+            provider: string;
+            repeatMonths: number | null;
+            estimatedCostMinor: number | null;
+            submissionKey: string;
+        };
+        AssetMaintenanceStart: {
+            version: number;
+            submissionKey: string;
+            provider: string;
+        };
+        AssetMaintenanceDone: {
+            version: number;
+            submissionKey: string;
+            /** Format: date */
+            completedOn: string;
+            result: string;
+            condition: components["schemas"]["AssetCondition"];
+            costMinor: number | null;
+        };
+        /** @enum {string} */
+        AssetVerificationStatus: "open" | "review" | "closed" | "cancelled";
+        /** @enum {string} */
+        AssetFinding: "found" | "missing" | "damaged";
+        /** @enum {string} */
+        AssetResolution: "confirm_missing" | "located" | "confirm_damaged" | "no_damage";
+        AssetVerification: {
+            id: string;
+            version: number;
+            number: string;
+            title: string;
+            status: components["schemas"]["AssetVerificationStatus"];
+            campus: components["schemas"]["NamedRef"];
+            room: components["schemas"]["AssetRoom"] | null;
+            department: components["schemas"]["Department"] | null;
+            category: components["schemas"]["NamedRef"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            startedBy: components["schemas"]["NamedRef"];
+            finishedAt: string | null;
+            closedAt: string | null;
+            cancelReason: string;
+            expected: number;
+            found: number;
+            missing: number;
+            damaged: number;
+            waiting: number;
+            unresolved: number;
+        };
+        AssetVerificationPage: {
+            items: components["schemas"]["AssetVerification"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetVerificationLine: {
+            version: number;
+            asset: components["schemas"]["AssetRef"];
+            expectedPlace: components["schemas"]["AssetPlace"];
+            expectedCustodian: components["schemas"]["LocalizedText"] | null;
+            finding: components["schemas"]["AssetFinding"] | null;
+            note: string;
+            checkedAt: string | null;
+            checkedBy: components["schemas"]["NamedRef"] | null;
+            resolution: components["schemas"]["AssetResolution"] | null;
+            resolutionNote: string;
+            resolvedAt: string | null;
+            resolvedBy: components["schemas"]["NamedRef"] | null;
+        };
+        AssetVerificationLinePage: {
+            items: components["schemas"]["AssetVerificationLine"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetVerificationInput: {
+            title: string;
+            campusId: string;
+            roomId: string | null;
+            department: components["schemas"]["Department"] | null;
+            categoryId: string | null;
+            submissionKey: string;
+        };
+        AssetFindingInput: {
+            assetId: string;
+            version: number;
+            submissionKey: string;
+            finding: components["schemas"]["AssetFinding"];
+            note: string;
+        };
+        AssetResolutionInput: {
+            assetId: string;
+            version: number;
+            submissionKey: string;
+            resolution: components["schemas"]["AssetResolution"];
+            note: string;
+        };
+        /** @enum {string} */
+        AssetDisposalMethod: "sale" | "scrap" | "donation" | "write_off";
+        /** @enum {string} */
+        AssetDisposalStatus: "requested" | "approved" | "rejected" | "cancelled" | "completed";
+        AssetDisposal: {
+            id: string;
+            version: number;
+            number: string;
+            asset: components["schemas"]["AssetRef"];
+            method: components["schemas"]["AssetDisposalMethod"];
+            status: components["schemas"]["AssetDisposalStatus"];
+            reason: string;
+            support: string;
+            /** Format: date-time */
+            requestedAt: string;
+            requestedBy: components["schemas"]["NamedRef"];
+            decidedAt: string | null;
+            decidedBy: components["schemas"]["NamedRef"] | null;
+            decisionNote: string;
+            closedAt: string | null;
+            closedBy: components["schemas"]["NamedRef"] | null;
+            closingNote: string;
+            costMinor: components["schemas"]["Minor"] | null;
+            estimatedValueMinor: components["schemas"]["Minor"] | null;
+            may: ("decide" | "complete" | "cancel")[];
+        };
+        AssetDisposalPage: {
+            items: components["schemas"]["AssetDisposal"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AssetDisposalInput: {
+            assetId: string;
+            method: components["schemas"]["AssetDisposalMethod"];
+            reason: string;
+            support: string;
+            submissionKey: string;
+        };
+        AssetGroup: {
+            id: string;
+            name: components["schemas"]["LocalizedText"] | null;
+            assets: number;
+            costMinor: components["schemas"]["Minor"] | null;
+            estimatedValueMinor: components["schemas"]["Minor"] | null;
+        };
+        /** @description Counted from the same assets the register shows this person. Registered means everything that was not disposed of. */
+        AssetOverview: {
+            /** Format: date */
+            today: string;
+            registered: number;
+            inUse: number;
+            available: number;
+            assigned: number;
+            unassigned: number;
+            maintenance: number;
+            damaged: number;
+            missing: number;
+            disposed: number;
+            verificationDue: number;
+            disposalsWaiting: number;
+            values: {
+                costMinor: components["schemas"]["Minor"];
+                estimatedValueMinor: components["schemas"]["Minor"];
+                withoutCost: number;
+                withoutEstimate: number;
+                maintenanceMinor: components["schemas"]["Minor"];
+            } | null;
+            byCategory: components["schemas"]["AssetGroup"][];
+            byDepartment: components["schemas"]["AssetGroup"][];
+            byCampus: components["schemas"]["AssetGroup"][];
+            byRoom: components["schemas"]["AssetGroup"][];
+            upcoming: components["schemas"]["AssetMaintenance"][];
+            recent: components["schemas"]["AssetEvent"][];
+        };
+        /** @enum {string} */
+        AssetReportKind: "register" | "custody" | "maintenance" | "verification" | "disposals" | "history";
+        AssetExportRequest: {
+            report: components["schemas"]["AssetReportKind"];
+            filters: {
+                [key: string]: string;
+            };
+        };
+        /** @enum {string} */
+        AiTool: "question_paper" | "lesson_plan" | "guardian_report" | "management_report" | "assistant";
+        /** @enum {string} */
+        AiJobKind: "generation" | "regeneration" | "question_regeneration" | "answer";
+        /** @enum {string} */
+        AiJobStatus: "queued" | "processing" | "completed" | "failed" | "timed_out" | "cancelled" | "limit_reached";
+        /**
+         * @description Nothing leaves "draft" without a person who reviewed it. An edit after the review makes it a draft again.
+         * @enum {string}
+         */
+        AiDraftStatus: "draft" | "reviewed" | "handed_over" | "published" | "discarded";
+        /** @enum {string} */
+        AiLanguage: "en" | "bn";
+        /** @enum {string} */
+        AiDifficulty: "easy" | "medium" | "hard" | "mixed";
+        /** @description One simulated generation. The server decides its status; a browser that closes does not stop it. Credits are simulated, kept back while it runs and charged once, when it completes. */
+        AiJob: {
+            id: string;
+            tool: components["schemas"]["AiTool"];
+            kind: components["schemas"]["AiJobKind"];
+            status: components["schemas"]["AiJobStatus"];
+            title: components["schemas"]["LocalizedText"];
+            progress: number;
+            attempts: number;
+            credits: number;
+            charged: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            failure: ("simulated_failure" | "no_access") | null;
+            draftIds: string[];
+            conversationId: string | null;
+            may: {
+                cancel: boolean;
+                retry: boolean;
+            };
+        };
+        AiJobPage: {
+            items: components["schemas"]["AiJob"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description Names the attempt that is tried again, so that pressing twice starts one attempt. */
+        AiJobRetry: {
+            attempt: number;
+            submissionKey: string;
+        };
+        AiCancellation: {
+            attempt: number;
+        };
+        AiAllowance: {
+            used: number;
+            reserved: number;
+            limit: number;
+            remaining: number;
+        };
+        /** @description Simulated credits of one month. Only whoever configures the tools sees the whole school. */
+        AiUsage: {
+            /** @constant */
+            simulated: true;
+            month: string;
+            personal: components["schemas"]["AiAllowance"];
+            institution: components["schemas"]["AiAllowance"] | null;
+            people: {
+                person: components["schemas"]["LocalizedText"];
+                used: number;
+            }[] | null;
+            running: number;
+            mostRunning: number;
+            costs: {
+                questionPaper: number;
+                question: number;
+                lessonPlan: number;
+                guardianReport: number;
+                assistant: number;
+            };
+        };
+        /** @enum {string} */
+        AiScenario: "normal" | "failure_first" | "timeout_first";
+        AiSettings: {
+            version: number;
+            personalLimit: number;
+            institutionLimit: number;
+            scenario: components["schemas"]["AiScenario"];
+        };
+        AiOverview: {
+            /** @constant */
+            simulated: true;
+            usage: components["schemas"]["AiUsage"];
+            jobs: components["schemas"]["AiJob"][];
+            drafts: components["schemas"]["AiDraftSummary"][];
+            toReview: number;
+        };
+        /** @description Names a draft without any of its words and without a student. */
+        AiDraftSummary: {
+            id: string;
+            tool: components["schemas"]["AiTool"];
+            status: components["schemas"]["AiDraftStatus"];
+            title: components["schemas"]["LocalizedText"];
+            about: components["schemas"]["LocalizedText"];
+            version: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AiDraftPage: {
+            items: components["schemas"]["AiDraftSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AiDraftVersion: {
+            number: number;
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            reason: "generated" | "edited" | "answers" | "regenerated" | "restored";
+        };
+        /** @description One subject of one section, with the chapters of its approved syllabus in this school. */
+        AiCourse: {
+            section: components["schemas"]["NamedRef"];
+            class: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            practical: boolean;
+            teachers: components["schemas"]["NamedRef"][];
+            forQuestions: boolean;
+            forLessons: boolean;
+            chapters: {
+                id: string;
+                title: components["schemas"]["LocalizedText"];
+                topics: {
+                    id: string;
+                    title: components["schemas"]["LocalizedText"];
+                }[];
+            }[];
+        };
+        /** @description What this person may choose from, and nothing they may not. */
+        AiOptions: {
+            /** Format: date */
+            today: string;
+            courses: components["schemas"]["AiCourse"][];
+            examTypes: components["schemas"]["NamedRef"][];
+            exams: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                subjects: {
+                    id: string;
+                    subjectId: string;
+                    classId: string;
+                    minutes: number | null;
+                    marks: number;
+                }[];
+            }[];
+            insights: {
+                section: components["schemas"]["NamedRef"];
+                whole: boolean;
+                subjects: components["schemas"]["NamedRef"][];
+            }[];
+            support: components["schemas"]["NamedRef"][];
+            reports: {
+                section: components["schemas"]["NamedRef"];
+                students: {
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                    roll: number;
+                }[];
+            }[];
+        };
+        AiPaperPart: {
+            kind: components["schemas"]["QuestionKind"];
+            count: number;
+            marksEach: number;
+        };
+        /** @description The marks of all parts have to add up to the total. Chapters come from the approved syllabus of this school; that is no claim about an official curriculum. */
+        AiPaperConfig: {
+            classId: string;
+            sectionId: string | null;
+            subjectId: string;
+            chapterIds: string[];
+            examTypeId: string | null;
+            /** @enum {string} */
+            purpose: "class_test" | "model_test" | "assessment" | "examination";
+            examId: string | null;
+            examSubjectId: string | null;
+            totalMarks: number;
+            minutes: number;
+            difficulty: components["schemas"]["AiDifficulty"];
+            language: components["schemas"]["AiLanguage"];
+            instructions: string;
+            parts: components["schemas"]["AiPaperPart"][];
+        };
+        AiPaperJobInput: components["schemas"]["AiPaperConfig"] & {
+            submissionKey: string;
+        };
+        AiPaperItemInput: {
+            id: string;
+            kind: components["schemas"]["QuestionKind"];
+            chapterId: string | null;
+            topic: string;
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard";
+            marks: number;
+            text: string;
+            options: string[];
+        };
+        AiPaperItem: components["schemas"]["AiPaperItemInput"] & {
+            /** @enum {string} */
+            origin: "generated" | "regenerated" | "edited" | "added";
+            hasAnswer: boolean;
+            questionId: string | null;
+        };
+        AiPaperSectionInput: {
+            id: string;
+            title: string;
+            instructions: string;
+            items: components["schemas"]["AiPaperItemInput"][];
+        };
+        AiPaperSection: {
+            id: string;
+            title: string;
+            instructions: string;
+            items: components["schemas"]["AiPaperItem"][];
+        };
+        AiPaperProblem: {
+            /** @enum {string} */
+            code: "marks_differ" | "empty_section" | "same_words" | "answer_missing" | "few_options" | "options_not_allowed" | "same_options" | "in_bank";
+            /** @enum {string} */
+            severity: "blocking" | "warning";
+            sectionId: string | null;
+            itemId: string | null;
+        };
+        /** @description An AI draft of a paper. It is practice material until a teacher hands it to the paper workflow of the examinations. */
+        AiPaperDraft: {
+            id: string;
+            version: number;
+            status: components["schemas"]["AiDraftStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            versions: components["schemas"]["AiDraftVersion"][];
+            runningJobId: string | null;
+            config: components["schemas"]["AiPaperConfig"];
+            class: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            exam: components["schemas"]["NamedRef"] | null;
+            title: string;
+            minutes: number;
+            instructions: string;
+            marks: number;
+            sections: components["schemas"]["AiPaperSection"][];
+            problems: components["schemas"]["AiPaperProblem"][];
+            paperId: string | null;
+            may: {
+                edit: boolean;
+                review: boolean;
+                regenerate: boolean;
+                saveQuestions: boolean;
+                createPaper: boolean;
+                discard: boolean;
+            };
+        };
+        AiPaperDraftInput: {
+            version: number;
+            submissionKey: string;
+            title: string;
+            minutes: number;
+            instructions: string;
+            sections: components["schemas"]["AiPaperSectionInput"][];
+        };
+        AiAnswer: {
+            itemId: string;
+            correct: number | null;
+            answer: string;
+            guideline: string;
+        };
+        /** @description Only for the author. Each opening is written down. */
+        AiAnswerKey: {
+            version: number;
+            answers: components["schemas"]["AiAnswer"][];
+        };
+        AiAnswersInput: {
+            version: number;
+            submissionKey: string;
+            answers: components["schemas"]["AiAnswer"][];
+        };
+        AiCommand: {
+            version: number;
+            submissionKey: string;
+        };
+        AiItemCommand: {
+            version: number;
+            submissionKey: string;
+            itemId: string;
+        };
+        AiRestoreInput: {
+            version: number;
+            submissionKey: string;
+            number: number;
+        };
+        AiBankInput: {
+            version: number;
+            submissionKey: string;
+            itemIds: string[];
+        };
+        AiExamPaperInput: {
+            version: number;
+            submissionKey: string;
+            examId: string;
+            examSubjectId: string;
+        };
+        AiLessonConfig: {
+            sectionId: string;
+            subjectId: string;
+            teacherId: string;
+            chapterId: string;
+            topicIds: string[];
+            /** Format: date */
+            date: string;
+            minutes: number;
+            language: components["schemas"]["AiLanguage"];
+            objectives: string;
+            /** @enum {string} */
+            approach: "discussion" | "inquiry" | "group_work" | "demonstration" | "practice";
+            materials: string;
+            /** @enum {string} */
+            assessment: "oral_questions" | "exit_ticket" | "short_quiz" | "observation";
+            /** @enum {string} */
+            homework: "none" | "practice" | "reading" | "project";
+        };
+        AiLessonJobInput: components["schemas"]["AiLessonConfig"] & {
+            submissionKey: string;
+        };
+        AiLessonStep: {
+            title: string;
+            minutes: number;
+            teacher: string;
+            students: string;
+        };
+        AiLessonPart: {
+            minutes: number;
+            text: string;
+        };
+        AiLessonContent: {
+            title: string;
+            objectives: string;
+            introduction: components["schemas"]["AiLessonPart"];
+            steps: components["schemas"]["AiLessonStep"][];
+            assessment: components["schemas"]["AiLessonPart"];
+            materials: string;
+            support: string;
+            homework: string;
+        };
+        AiLessonDraft: {
+            id: string;
+            version: number;
+            status: components["schemas"]["AiDraftStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            versions: components["schemas"]["AiDraftVersion"][];
+            runningJobId: string | null;
+            config: components["schemas"]["AiLessonConfig"];
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"];
+            teacher: components["schemas"]["NamedRef"];
+            chapter: components["schemas"]["LocalizedText"];
+            topics: components["schemas"]["LocalizedText"][];
+            content: components["schemas"]["AiLessonContent"];
+            plannedMinutes: number;
+            problems: ("minutes_differ" | "no_objectives" | "too_long")[];
+            lessonPlanId: string | null;
+            sameDay: number;
+            may: {
+                edit: boolean;
+                review: boolean;
+                regenerate: boolean;
+                createPlan: boolean;
+                discard: boolean;
+            };
+        };
+        AiLessonDraftInput: {
+            version: number;
+            submissionKey: string;
+            content: components["schemas"]["AiLessonContent"];
+        };
+        /** @description "alongside" says that the plans of the same day were seen. Nothing is ever replaced. */
+        AiLessonPlanInput: {
+            version: number;
+            submissionKey: string;
+            alongside: boolean;
+        };
+        AiFigure: {
+            label: components["schemas"]["LocalizedText"];
+            value: number | null;
+            /** @enum {string} */
+            unit: "percent" | "count" | "gpa";
+        };
+        /** @description Which records something rests on, and how many. */
+        AiSource: {
+            /** @enum {string} */
+            kind: "attendance_registers" | "published_results" | "homework_marks" | "syllabus_progress" | "marks_registers" | "achievements" | "approvals" | "requisitions" | "purchase_orders";
+            label: components["schemas"]["LocalizedText"];
+            count: number;
+            /** Format: date */
+            from: string | null;
+            /** Format: date */
+            to: string | null;
+        };
+        AiReportConfig: {
+            sectionId: string;
+            studentIds: string[];
+            period: components["schemas"]["ReportPeriod"];
+            /** Format: date */
+            on: string;
+        };
+        AiReportJobInput: components["schemas"]["AiReportConfig"] & {
+            submissionKey: string;
+        };
+        /** @enum {string} */
+        AiReportSectionKey: "summary" | "attendance" | "progress" | "homework" | "achievements" | "follow_up" | "comment";
+        AiReportSection: {
+            key: components["schemas"]["AiReportSectionKey"];
+            text: {
+                en: string;
+                bn: string;
+            };
+        };
+        /** @description Shown in the portal of the linked guardians. No message of any kind is sent. */
+        AiPublication: {
+            /** Format: date-time */
+            publishedAt: string;
+            recipients: number;
+            /** @constant */
+            simulated: true;
+        };
+        AiReportDraft: {
+            id: string;
+            version: number;
+            status: components["schemas"]["AiDraftStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            versions: components["schemas"]["AiDraftVersion"][];
+            runningJobId: string | null;
+            /** @enum {string} */
+            kind: "guardian" | "management";
+            title: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            student: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                roll: number;
+                section: components["schemas"]["LocalizedText"];
+            } | null;
+            sections: components["schemas"]["AiReportSection"][];
+            figures: components["schemas"]["AiFigure"][];
+            sources: components["schemas"]["AiSource"][];
+            outdated: boolean;
+            guardians: number;
+            publication: components["schemas"]["AiPublication"] | null;
+            may: {
+                edit: boolean;
+                review: boolean;
+                publish: boolean;
+                withdraw: boolean;
+                discard: boolean;
+            };
+        };
+        AiReportDraftInput: {
+            version: number;
+            submissionKey: string;
+            sections: components["schemas"]["AiReportSection"][];
+        };
+        AiWithdrawal: {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        /** @description What a linked guardian reads, and nothing about how it came about. */
+        AiPublishedReport: {
+            id: string;
+            title: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            publishedAt: string;
+            by: components["schemas"]["LocalizedText"];
+            sections: components["schemas"]["AiReportSection"][];
+            figures: components["schemas"]["AiFigure"][];
+        };
+        /** @description Found by one written rule from counted records. No model takes part. */
+        AiInsight: {
+            id: string;
+            /** @enum {string} */
+            rule: "attendance_change" | "attendance_target" | "weekday_pattern" | "subject_results" | "results_change" | "homework_completion" | "syllabus_pace" | "marks_progress";
+            /** @enum {string} */
+            tone: "attention" | "steady" | "positive";
+            title: components["schemas"]["LocalizedText"];
+            explanation: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            figures: components["schemas"]["AiFigure"][];
+            sources: components["schemas"]["AiSource"][];
+        };
+        AiInsights: {
+            section: components["schemas"]["NamedRef"];
+            subject: components["schemas"]["NamedRef"] | null;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            insights: components["schemas"]["AiInsight"][];
+            trend: {
+                /** Format: date */
+                date: string;
+                percent: number | null;
+            }[];
+            subjects: {
+                subject: components["schemas"]["NamedRef"];
+                percent: number;
+            }[];
+        };
+        AiSuggestion: {
+            /** @enum {string} */
+            rule: "absences" | "practice" | "coursework" | "guardian_talk" | "result_change";
+            title: components["schemas"]["LocalizedText"];
+            evidence: components["schemas"]["LocalizedText"];
+            suggestion: components["schemas"]["LocalizedText"];
+            sources: components["schemas"]["AiSource"][];
+        };
+        /** @description In the order of the class list. It is no ranking, and nothing happens by itself. */
+        AiSupport: {
+            section: components["schemas"]["NamedRef"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            students: {
+                student: {
+                    id: string;
+                    name: components["schemas"]["LocalizedText"];
+                    roll: number;
+                };
+                suggestions: components["schemas"]["AiSuggestion"][];
+            }[];
+        };
+        /** @enum {string} */
+        AiIntent: "attendance_summary" | "academic_trends" | "pending_work" | "procurement_activity";
+        AiQuestion: {
+            submissionKey: string;
+            question: string;
+            intent: components["schemas"]["AiIntent"] | null;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
+        AiAssistantAnswer: {
+            /** @enum {string} */
+            status: "answered" | "unavailable" | "not_permitted" | "refused";
+            intent: components["schemas"]["AiIntent"] | null;
+            title: components["schemas"]["LocalizedText"];
+            summary: components["schemas"]["LocalizedText"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            figures: components["schemas"]["AiFigure"][];
+            chart: {
+                label: components["schemas"]["LocalizedText"];
+                value: number;
+            }[];
+            /** @enum {string} */
+            chartUnit: "percent" | "count" | "gpa";
+            sources: components["schemas"]["AiSource"][];
+            draftId: string | null;
+        };
+        AiMessage: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            question: string;
+            job: components["schemas"]["AiJob"] | null;
+            answer: components["schemas"]["AiAssistantAnswer"] | null;
+        };
+        AiConversationSummary: {
+            id: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: number;
+        };
+        AiConversationPage: {
+            items: components["schemas"]["AiConversationSummary"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        AiConversation: {
+            id: string;
+            title: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: components["schemas"]["AiMessage"][];
+        };
+        AiAnswerReport: {
+            submissionKey: string;
         };
     };
     responses: {
@@ -32301,6 +35190,2446 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Payslip"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetSetup: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAssetSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSetup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCategoryChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCategory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetCustodians: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCustodianPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetSources: {
+        parameters: {
+            query?: {
+                q?: string;
+                state?: "open" | "done";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSourcePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    registerAssetsFromSource: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetSourceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetRegistration"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssets: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["AssetStatus"];
+                custody?: "assigned" | "unassigned";
+                categoryId?: string;
+                department?: components["schemas"]["Department"];
+                campusId?: string;
+                roomId?: string;
+                condition?: components["schemas"]["AssetCondition"];
+                method?: components["schemas"]["AssetMethod"];
+                custodianId?: string;
+                verification?: "due";
+                sort?: "tag" | "name" | "newest" | "value";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    registerAssetByHand: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetManualInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctAssetCost: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCostInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAssetDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetAssignInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetReturnInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    transferAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetTransferInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reportAssetIncident: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetIncidentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recoverAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetRecoveryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnAssets: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAssetList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    acknowledgeOwnAsset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAsset"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetEvents: {
+        parameters: {
+            query?: {
+                q?: string;
+                kind?: components["schemas"]["AssetEventKind"];
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetEventPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetMaintenance: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "open" | "scheduled" | "reported" | "in_progress" | "completed" | "cancelled";
+                kind?: components["schemas"]["AssetMaintenanceKind"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenancePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMaintenanceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMaintenanceStart"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMaintenanceDone"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetVerifications: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["AssetVerificationStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerificationPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetVerificationInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetVerificationLines: {
+        parameters: {
+            query?: {
+                q?: string;
+                show?: "waiting" | "found" | "missing" | "damaged" | "unresolved";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerificationLinePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordAssetFinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetFindingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    finishAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    resolveAssetFinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetResolutionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAssetVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVerification"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAssetDisposals: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["AssetDisposalStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposalPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetDisposalInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAssetDisposal: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                disposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDisposal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportAssets: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceExport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiUsage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAiSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAiJobs: {
+        parameters: {
+            query?: {
+                tool?: components["schemas"]["AiTool"];
+                status?: components["schemas"]["AiJobStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJobPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelAiJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    retryAiJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiJobRetry"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAiPaperJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPaperJobInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAiLessonJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiLessonJobInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAiReportJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiReportJobInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAiDrafts: {
+        parameters: {
+            query?: {
+                tool?: components["schemas"]["AiTool"];
+                status?: components["schemas"]["AiDraftStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraftPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    discardAiDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraftSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiPaperDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAiPaperDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPaperDraftInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    revealAiAnswerKey: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiAnswerKey"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAiAnswers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiAnswersInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    regenerateAiQuestion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiItemCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewAiPaperDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    restoreAiPaperDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiRestoreInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAiQuestions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiBankInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createPaperFromAiDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiExamPaperInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPaperDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiLessonDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLessonDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAiLessonDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiLessonDraftInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLessonDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    regenerateAiLessonDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiJob"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewAiLessonDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLessonDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    restoreAiLessonDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiRestoreInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLessonDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createLessonPlanFromAiDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiLessonPlanInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLessonDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiReportDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAiReportDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiReportDraftInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reviewAiReportDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    restoreAiReportDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiRestoreInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishAiReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawAiReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiWithdrawal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiInsights: {
+        parameters: {
+            query: {
+                sectionId: string;
+                subjectId?: string;
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiInsights"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiSupport: {
+        parameters: {
+            query: {
+                sectionId: string;
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSupport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAiConversations: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAiConversation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiQuestion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversation"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAiConversation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversation"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askAiAssistant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiQuestion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversation"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createAiManagementReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                conversationId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiAnswerReport"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiReportDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOwnAiReports: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPublishedReport"][];
                 };
             };
             default: components["responses"]["Problem"];

@@ -247,7 +247,7 @@ describe('who holds access is told only to those who may read every account', ()
       // The rest of the list stays whole, and the number beside the record agrees with it.
       const whole = (await answerOf(await uses(resource, id, admin))).body;
       expect(whole.map((item: { id: string }) => item.id)).toContain(`asg_limited_${resource}`);
-      // Admissions, enrollments, routines, syllabuses and plans have permissions of their own,
+      // Admissions, enrollments, routines, syllabuses, plans and assets have permissions of their own,
       // so they are left out as well.
       const kept = [
         'assignment',
@@ -259,6 +259,7 @@ describe('who holds access is told only to those who may read every account', ()
         'lesson_plan',
         'homework',
         'cover',
+        'asset',
       ];
       expect(answer.body).toEqual(
         whole.filter((item: { resource: string }) => !kept.includes(item.resource)),

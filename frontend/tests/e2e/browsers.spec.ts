@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { paperJourney, reportJourney } from './ai-journey';
 import { nextClass, openAs, reportIncident } from './discipline-journey';
 import {
   answerOf,
@@ -211,4 +212,16 @@ test('the shop sells and the payroll opens, in both languages', async ({ page, c
       expect(await tablesTooWide(page), `${path} at ${width}px`).toEqual([]);
     }
   }
+});
+
+test('a simulated AI paper is written, edited and handed over', async ({ page }) => {
+  test.setTimeout(150_000);
+  const { paperId } = await paperJourney(page);
+  expect(paperId).toBeTruthy();
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+});
+
+test('a simulated AI report is checked, published and read by the guardian', async ({ page }) => {
+  test.setTimeout(150_000);
+  await reportJourney(page);
 });

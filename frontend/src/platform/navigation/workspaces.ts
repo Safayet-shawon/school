@@ -86,8 +86,8 @@ export const workspaces: readonly WorkspaceDefinition[] = [
   {
     slug: 'campus',
     phase: '11',
-    ready: false,
-    areas: ['assets'],
+    ready: true,
+    areas: [],
   },
   {
     slug: 'platform',

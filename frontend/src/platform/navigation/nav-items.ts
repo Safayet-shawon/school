@@ -11,7 +11,9 @@ import {
   BellRing,
   BookOpen,
   BookOpenCheck,
+  Bot,
   BriefcaseBusiness,
+  ChartNoAxesCombined,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -42,6 +44,7 @@ import {
   MailOpen,
   MessageSquareText,
   Megaphone,
+  MessagesSquare,
   NotebookPen,
   Package,
   PackageCheck,
@@ -63,6 +66,7 @@ import {
   Users,
   UsersRound,
   Wallet,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import type { AppNotification, Permission, Session } from '@/api/types';
@@ -180,11 +184,31 @@ export type NavKey =
   | 'hr_salary_setup'
   | 'hr_rules'
   | 'payroll_approvals'
+  | 'ai'
+  | 'ai_questions'
+  | 'ai_lessons'
+  | 'ai_insights'
+  | 'ai_support'
+  | 'ai_reports'
+  | 'ai_assistant'
+  | 'ai_drafts'
+  | 'ai_history'
+  | 'ai_usage'
   | 'my_work'
   | 'my_attendance'
   | 'my_leave'
   | 'my_tasks'
-  | 'my_payslips';
+  | 'my_payslips'
+  | 'my_assets'
+  | 'assets'
+  | 'asset_register'
+  | 'asset_registration'
+  | 'asset_maintenance'
+  | 'asset_verifications'
+  | 'asset_disposals'
+  | 'asset_history'
+  | 'asset_reports'
+  | 'asset_setup';
 
 export type NavGroupKey =
   | 'main'
@@ -213,6 +237,8 @@ export type NavGroupKey =
   | 'hr_people'
   | 'hr_time'
   | 'hr_pay'
+  | 'assets'
+  | 'ai'
   | 'my_work';
 
 export interface NavItem {
@@ -250,6 +276,9 @@ const ownWork = {
   slugs: ['admin', 'leadership', 'teacher', 'examinations', 'finance', 'inventory', 'hr', 'campus'],
   anywhere: true,
 } as const;
+/** Whoever holds a permission for one campus sees that campus. The API decides about each asset. */
+const assets = { slugs: ['campus', 'admin', 'leadership'], anywhere: true } as const;
+const guidance = { slugs: ['teacher', 'leadership'], anywhere: true } as const;
 const student = { slugs: ['student'] } as const;
 const family = { slugs: ['student', 'guardian'] } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
@@ -1080,6 +1109,170 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     ],
   },
   // Everybody who works here, wherever they work. The API answers only about the person asking.
+  // Everybody in these three workspaces may look at insights, or writes questions. A family never
+  // finds anything here: a report reaches a guardian as a page about the child.
+  {
+    key: 'ai',
+    icon: Bot,
+    rules: [
+      { key: 'ai', path: '/ai', icon: Bot, permission: 'ai.insights', ...guidance },
+      {
+        key: 'ai',
+        path: '/ai',
+        icon: Bot,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_questions',
+        path: '/ai/questions',
+        icon: FileQuestion,
+        permission: 'ai.questions',
+        slugs: ['teacher', 'examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_lessons',
+        path: '/ai/lesson-plans',
+        icon: BookOpen,
+        permission: 'ai.lessons',
+        ...teacher,
+      },
+      {
+        key: 'ai_insights',
+        path: '/ai/insights',
+        icon: ChartNoAxesCombined,
+        permission: 'ai.insights',
+        ...guidance,
+      },
+      {
+        key: 'ai_support',
+        path: '/ai/support',
+        icon: HeartHandshake,
+        permission: 'ai.support',
+        ...guidance,
+      },
+      {
+        key: 'ai_reports',
+        path: '/ai/reports',
+        icon: MailOpen,
+        permission: 'ai.reports',
+        ...guidance,
+      },
+      {
+        key: 'ai_assistant',
+        path: '/ai/assistant',
+        icon: MessagesSquare,
+        permission: 'ai.assistant',
+        slugs: ['leadership'],
+        anywhere: true,
+      },
+      { key: 'ai_drafts', path: '/ai/drafts', icon: Inbox, permission: 'ai.insights', ...guidance },
+      {
+        key: 'ai_drafts',
+        path: '/ai/drafts',
+        icon: Inbox,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_history',
+        path: '/ai/history',
+        icon: History,
+        permission: 'ai.insights',
+        ...guidance,
+      },
+      {
+        key: 'ai_history',
+        path: '/ai/history',
+        icon: History,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      { key: 'ai_usage', path: '/ai/usage', icon: Gauge, permission: 'ai.insights', ...guidance },
+      {
+        key: 'ai_usage',
+        path: '/ai/usage',
+        icon: Gauge,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_usage',
+        path: '/ai/usage',
+        icon: Gauge,
+        permission: 'ai.configure',
+        slugs: ['admin'],
+      },
+    ],
+  },
+  {
+    key: 'assets',
+    icon: Armchair,
+    rules: [
+      { key: 'assets', path: '/assets', icon: Gauge, permission: 'assets.view', ...assets },
+      {
+        key: 'asset_register',
+        path: '/assets/register',
+        icon: Armchair,
+        permission: 'assets.view',
+        ...assets,
+      },
+      {
+        key: 'asset_registration',
+        path: '/assets/registration',
+        icon: PackageCheck,
+        permission: 'assets.manage',
+        ...assets,
+      },
+      {
+        key: 'asset_maintenance',
+        path: '/assets/maintenance',
+        icon: Wrench,
+        permission: 'assets.view',
+        ...assets,
+      },
+      {
+        key: 'asset_verifications',
+        path: '/assets/verifications',
+        icon: ClipboardCheck,
+        permission: 'assets.view',
+        ...assets,
+      },
+      {
+        key: 'asset_disposals',
+        path: '/assets/disposals',
+        icon: PackageMinus,
+        permission: 'assets.view',
+        ...assets,
+      },
+      {
+        key: 'asset_history',
+        path: '/assets/history',
+        icon: History,
+        permission: 'assets.view',
+        ...assets,
+      },
+      {
+        key: 'asset_reports',
+        path: '/assets/reports',
+        icon: BarChart3,
+        permission: 'assets.export',
+        ...assets,
+      },
+      {
+        key: 'asset_setup',
+        path: '/assets/setup',
+        icon: SlidersHorizontal,
+        permission: 'assets.manage',
+        ...assets,
+      },
+    ],
+  },
   {
     key: 'my_work',
     icon: BriefcaseBusiness,
@@ -1119,6 +1312,13 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         permission: 'staff.self',
         ...ownWork,
       },
+      {
+        key: 'my_assets',
+        path: '/my-work/assets',
+        icon: Armchair,
+        permission: 'staff.self',
+        ...ownWork,
+      },
     ],
   },
 ];
@@ -1129,7 +1329,7 @@ const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
   student: ['overview', 'own_routine', 'own_homework'],
   guardian: ['overview', 'children', 'school_messages'],
   hr: ['overview', 'hr_attendance', 'hr_leave'],
-  // Nothing else is open there yet, and most of these colleagues only have a phone.
+  // Most of these colleagues only have a phone, and only some of them keep the register of assets.
   campus: ['overview', 'my_work', 'my_attendance'],
 };
 

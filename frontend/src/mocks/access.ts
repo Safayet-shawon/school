@@ -126,6 +126,22 @@ export const everything: readonly Permission[] = [
   'payroll.prepare',
   'payroll.approve',
   'payroll.disburse',
+  'assets.view',
+  'assets.manage',
+  'assets.assign',
+  'assets.maintain',
+  'assets.verify',
+  'assets.request_disposal',
+  'assets.approve_disposal',
+  'assets.costs',
+  'assets.export',
+  'ai.questions',
+  'ai.lessons',
+  'ai.insights',
+  'ai.support',
+  'ai.reports',
+  'ai.assistant',
+  'ai.configure',
 ];
 
 export const roleTemplates: Record<RoleId, readonly Permission[]> = {
@@ -163,6 +179,9 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'exams.view',
     'marks.approve',
     'results.view',
+    'ai.insights',
+    'ai.support',
+    'ai.assistant',
   ],
   // A class teacher follows the whole section. Changing plans and progress comes with a subject.
   class_teacher: [
@@ -191,6 +210,9 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'results.view',
     'result_corrections.request',
     'invigilation.own',
+    'ai.insights',
+    'ai.support',
+    'ai.reports',
   ],
   // Only the lessons of the subject. The register of another subject stays out of sight.
   subject_teacher: [
@@ -219,6 +241,9 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'invigilation.own',
     'questions.manage',
     'papers.manage',
+    'ai.questions',
+    'ai.lessons',
+    'ai.insights',
   ],
   // Runs examinations and checks marks. Entering, approving and correcting them belongs to others.
   exam_controller: [
@@ -237,6 +262,7 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'questions.manage',
     'papers.manage',
     'papers.review',
+    'ai.questions',
   ],
   student: ['notices.view'],
   guardian: ['notices.view', 'discipline.acknowledge'],
@@ -294,7 +320,19 @@ export const roleTemplates: Record<RoleId, readonly Permission[]> = {
     'salaries.manage',
     'payroll.prepare',
   ],
-  campus_services: ['notices.view', 'staff.self'],
+  // Keeps the register of assets. Agreeing to a disposal belongs to somebody else.
+  campus_services: [
+    'notices.view',
+    'staff.self',
+    'assets.view',
+    'assets.manage',
+    'assets.assign',
+    'assets.maintain',
+    'assets.verify',
+    'assets.request_disposal',
+    'assets.costs',
+    'assets.export',
+  ],
   general_staff: ['notices.view', 'staff.self'],
 };
 

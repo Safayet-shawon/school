@@ -15,6 +15,7 @@ import { can, canEverywhere, scopesOf } from '@/platform/access/permissions';
 import { coversScope, reachesSection } from '@/platform/access/scopes';
 import { today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
+import { visibleAssets } from '../data/asset-views';
 import { dependenciesOf, yearClosed } from '../data/links';
 import { seesCurriculum } from '../data/curriculum';
 import { reachesCourse, sectionBy } from '../data/schedule';
@@ -189,6 +190,7 @@ function usesOf(context: Context, data: Dataset, resource: AuditResource, id: st
     const section = sectionBy(data, row.sectionId);
     if (reachesCourse(session, 'cover.assign', section, row.subjectId)) open.add(row.id);
   }
+  for (const row of visibleAssets(data, session)) open.add(row.id);
   const seesAccess = canEverywhere(session, 'members.view');
   return found.filter((item) => (item.resource === 'assignment' ? seesAccess : open.has(item.id)));
 }
