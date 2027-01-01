@@ -169,4 +169,9 @@ export const resourceNames: Record<AuditResource, LocalizedText> = {
   payroll_settlement: { en: 'salary payout', bn: 'বেতন পরিশোধ' },
   hr_export: { en: 'HR export', bn: 'কর্মীর তথ্য এক্সপোর্ট' },
   guardian_request: { en: 'request of a guardian', bn: 'অভিভাবকের অনুরোধ' },
+  ai_generation: { en: 'AI demonstration run', bn: 'এআই প্রদর্শনীর কাজ' },
+  ai_draft: { en: 'AI draft', bn: 'এআই খসড়া' },
+  ai_answer_key: { en: 'answers of an AI draft', bn: 'এআই খসড়ার উত্তরমালা' },
+  ai_report: { en: 'AI-assisted report', bn: 'এআই সহায়তায় তৈরি প্রতিবেদন' },
+  ai_settings: { en: 'AI demonstration settings', bn: 'এআই প্রদর্শনীর সেটিংস' },
 };

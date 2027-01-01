@@ -130,6 +130,12 @@ export const narrowPermissions: readonly Permission[] = [
   'result_corrections.decide',
   'questions.manage',
   'papers.manage',
+  'ai.questions',
+  'ai.lessons',
+  'ai.insights',
+  'ai.support',
+  'ai.reports',
+  'ai.assistant',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

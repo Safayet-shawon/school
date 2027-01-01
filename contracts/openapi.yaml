@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.13.0
+  version: 0.14.0
   description: >
-    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 and 10 contract. The frontend's types are generated from this file, and the
+    Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10 and 12 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
     from the host and the person from the session; neither is ever taken from a
     request. X-Expected-Context only says which institution and person the screen
@@ -11361,6 +11361,1043 @@ paths:
                 $ref: '#/components/schemas/Payslip'
         default:
           $ref: '#/components/responses/Problem'
+  /ai/overview:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiOverview
+      summary: The AI workspace of the signed-in person
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiOverview'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/options:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiOptions
+      summary: Classes, chapters, examinations and students this person may choose
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiOptions'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/usage:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiUsage
+      summary: Simulated credits of this month
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiUsage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/settings:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiSettings
+      summary: Simulated limits and the demonstration behaviour
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiSettings
+      summary: Change the limits. Nobody does so without ai.configure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiSettings'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAiJobs
+      summary: Own generations, the newest first
+      parameters:
+        - name: tool
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiTool'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiJobStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJobPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiJob
+      summary: One own generation
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs/{jobId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelAiJob
+      summary: Stop a running generation. Nothing is charged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCancellation'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/jobs/{jobId}/retry:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: retryAiJob
+      summary: Try a generation again that did not complete
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiJobRetry'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createAiPaperJob
+      summary: Start a simulated draft of a question paper
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiPaperJobInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createAiLessonJob
+      summary: Start a simulated draft of a lesson plan
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiLessonJobInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-jobs:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    post:
+      operationId: createAiReportJob
+      summary: Start simulated drafts of guardian reports
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiReportJobInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/drafts:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAiDrafts
+      summary: Own drafts, the newest first
+      parameters:
+        - name: tool
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiTool'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AiDraftStatus'
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiDraftPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/drafts/{draftId}/discard:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: discardAiDraft
+      summary: Put an own draft away
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiDraftSummary'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiPaperDraft
+      summary: One own paper draft, without its answers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiPaperDraft
+      summary: Save the words and the order of a paper draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiPaperDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/answer-access:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: openAiAnswerKey
+      summary: Open the answers and marking guidance. Each opening is written down.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiAnswerKey'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/answers:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateAiAnswers
+      summary: Save answers and marking guidance
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiAnswersInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/regeneration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: regenerateAiQuestion
+      summary: Write one question again. The others stay as they are.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiItemCommand'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewAiPaperDraft
+      summary: A teacher confirms having checked every question and answer
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/restoration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAiPaperDraft
+      summary: Return to an earlier version, as a new one
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiRestoreInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/questions:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: saveAiQuestions
+      summary: Save reviewed questions as drafts of the question bank
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiBankInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/paper-drafts/{draftId}/question-paper:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createPaperFromAiDraft
+      summary: Hand a reviewed draft to the paper workflow, as a draft
+      description: Questions and paper are added together or not at all, by the rules of the question bank and the papers. One draft leads to one paper at most. Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiExamPaperInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiPaperDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiLessonDraft
+      summary: One own lesson plan draft
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiLessonDraft
+      summary: Save a lesson plan draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiLessonDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/regeneration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: regenerateAiLessonDraft
+      summary: Write the plan again, as a new version
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiJob'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewAiLessonDraft
+      summary: A teacher confirms having checked the plan
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/restoration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAiLessonDraft
+      summary: Return to an earlier version, as a new one
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiRestoreInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/lesson-drafts/{draftId}/lesson-plan:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createLessonPlanFromAiDraft
+      summary: Save a reviewed plan as a new draft among the lesson plans
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiLessonPlanInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiLessonDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiReportDraft
+      summary: One own report draft
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateAiReportDraft
+      summary: Save the words of a report draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiReportDraftInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/review:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reviewAiReportDraft
+      summary: Approve a report for the preview
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/restoration:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: restoreAiReportDraft
+      summary: Return to an earlier version, as a new one
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiRestoreInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/publication:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: publishAiReport
+      summary: Show a reviewed report to the linked guardians. No message is sent.
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiCommand'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/report-drafts/{draftId}/withdrawal:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: withdrawAiReport
+      summary: Take a published report back
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiWithdrawal'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/insights:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiInsights
+      summary: What written rules find in the records of a class
+      parameters:
+        - name: sectionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiInsights'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/support:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: getAiSupport
+      summary: Suggestions for helping students, with their evidence
+      parameters:
+        - name: sectionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSupport'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+    get:
+      operationId: listAiConversations
+      summary: Own conversations with the management assistant
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversationPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createAiConversation
+      summary: Ask a first question
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiQuestion'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversation'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations/{conversationId}:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAiConversation
+      summary: One own conversation. Each answer is checked against the rights of now.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversation'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations/{conversationId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: askAiAssistant
+      summary: Ask another question
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiQuestion'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiConversation'
+        default:
+          $ref: '#/components/responses/Problem'
+  /ai/conversations/{conversationId}/messages/{messageId}/report:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createAiManagementReport
+      summary: Turn an answer into a report draft
+      description: Sending the same request again with the same submissionKey, by the same person, changes nothing and answers with the record as it is now. The same submissionKey with any other content answers 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiAnswerReport'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReportDraft'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/children/{studentId}/ai-reports:
+    parameters:
+      - $ref: '#/components/parameters/ExpectedContext'
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listOwnAiReports
+      summary: Published reports about a linked child
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AiPublishedReport'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     ExpectedContext:
@@ -11568,6 +12605,13 @@ components:
           payroll.prepare,
           payroll.approve,
           payroll.disburse,
+          ai.questions,
+          ai.lessons,
+          ai.insights,
+          ai.support,
+          ai.reports,
+          ai.assistant,
+          ai.configure,
         ]
     PlatformPermission:
       type: string
@@ -12197,6 +13241,11 @@ components:
             payable_adjustment,
             store_sale,
             store_return,
+            ai_generation,
+            ai_draft,
+            ai_answer_key,
+            ai_report,
+            ai_settings,
           ],
       }
     RecordBase:
@@ -30256,3 +31305,2011 @@ components:
           type: object
           additionalProperties:
             type: string
+    AiTool:
+      type: string
+      enum:
+        - question_paper
+        - lesson_plan
+        - guardian_report
+        - management_report
+        - assistant
+    AiJobKind:
+      type: string
+      enum:
+        - generation
+        - regeneration
+        - question_regeneration
+        - answer
+    AiJobStatus:
+      type: string
+      enum:
+        - queued
+        - processing
+        - completed
+        - failed
+        - timed_out
+        - cancelled
+        - limit_reached
+    AiDraftStatus:
+      type: string
+      enum:
+        - draft
+        - reviewed
+        - handed_over
+        - published
+        - discarded
+      description: Nothing leaves "draft" without a person who reviewed it. An edit after the review makes it a draft again.
+    AiLanguage:
+      type: string
+      enum:
+        - en
+        - bn
+    AiDifficulty:
+      type: string
+      enum:
+        - easy
+        - medium
+        - hard
+        - mixed
+    AiJob:
+      type: object
+      description: One simulated generation. The server decides its status; a browser that closes does not stop it. Credits are simulated, kept back while it runs and charged once, when it completes.
+      required:
+        - id
+        - tool
+        - kind
+        - status
+        - title
+        - progress
+        - attempts
+        - credits
+        - charged
+        - createdAt
+        - updatedAt
+        - failure
+        - draftIds
+        - conversationId
+        - may
+      properties:
+        id:
+          type: string
+        tool:
+          $ref: '#/components/schemas/AiTool'
+        kind:
+          $ref: '#/components/schemas/AiJobKind'
+        status:
+          $ref: '#/components/schemas/AiJobStatus'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        attempts:
+          type: integer
+          minimum: 1
+        credits:
+          type: integer
+          minimum: 0
+        charged:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        failure:
+          oneOf:
+            - type: string
+              enum:
+                - simulated_failure
+                - no_access
+            - type: 'null'
+        draftIds:
+          type: array
+          items:
+            type: string
+        conversationId:
+          type:
+            - string
+            - 'null'
+        may:
+          type: object
+          required:
+            - cancel
+            - retry
+          properties:
+            cancel:
+              type: boolean
+            retry:
+              type: boolean
+    AiJobPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiJob'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AiJobRetry:
+      type: object
+      description: Names the attempt that is tried again, so that pressing twice starts one attempt.
+      required:
+        - attempt
+        - submissionKey
+      properties:
+        attempt:
+          type: integer
+          minimum: 1
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AiCancellation:
+      type: object
+      required:
+        - attempt
+      properties:
+        attempt:
+          type: integer
+          minimum: 1
+    AiAllowance:
+      type: object
+      required:
+        - used
+        - reserved
+        - limit
+        - remaining
+      properties:
+        used:
+          type: integer
+          minimum: 0
+        reserved:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+        remaining:
+          type: integer
+          minimum: 0
+    AiUsage:
+      type: object
+      description: Simulated credits of one month. Only whoever configures the tools sees the whole school.
+      required:
+        - simulated
+        - month
+        - personal
+        - institution
+        - people
+        - running
+        - mostRunning
+        - costs
+      properties:
+        simulated:
+          type: boolean
+          const: true
+        month:
+          type: string
+        personal:
+          $ref: '#/components/schemas/AiAllowance'
+        institution:
+          oneOf:
+            - $ref: '#/components/schemas/AiAllowance'
+            - type: 'null'
+        people:
+          type:
+            - array
+            - 'null'
+          items:
+            type: object
+            required:
+              - person
+              - used
+            properties:
+              person:
+                $ref: '#/components/schemas/LocalizedText'
+              used:
+                type: integer
+                minimum: 0
+        running:
+          type: integer
+          minimum: 0
+        mostRunning:
+          type: integer
+          minimum: 1
+        costs:
+          type: object
+          required:
+            - questionPaper
+            - question
+            - lessonPlan
+            - guardianReport
+            - assistant
+          properties:
+            questionPaper:
+              type: integer
+              minimum: 0
+            question:
+              type: integer
+              minimum: 0
+            lessonPlan:
+              type: integer
+              minimum: 0
+            guardianReport:
+              type: integer
+              minimum: 0
+            assistant:
+              type: integer
+              minimum: 0
+    AiScenario:
+      type: string
+      enum:
+        - normal
+        - failure_first
+        - timeout_first
+    AiSettings:
+      type: object
+      required:
+        - version
+        - personalLimit
+        - institutionLimit
+        - scenario
+      properties:
+        version:
+          type: integer
+        personalLimit:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        institutionLimit:
+          type: integer
+          minimum: 0
+          maximum: 100000
+        scenario:
+          $ref: '#/components/schemas/AiScenario'
+    AiOverview:
+      type: object
+      required:
+        - simulated
+        - usage
+        - jobs
+        - drafts
+        - toReview
+      properties:
+        simulated:
+          type: boolean
+          const: true
+        usage:
+          $ref: '#/components/schemas/AiUsage'
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiJob'
+        drafts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftSummary'
+        toReview:
+          type: integer
+          minimum: 0
+    AiDraftSummary:
+      type: object
+      description: Names a draft without any of its words and without a student.
+      required:
+        - id
+        - tool
+        - status
+        - title
+        - about
+        - version
+        - updatedAt
+      properties:
+        id:
+          type: string
+        tool:
+          $ref: '#/components/schemas/AiTool'
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        about:
+          $ref: '#/components/schemas/LocalizedText'
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    AiDraftPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AiDraftVersion:
+      type: object
+      required:
+        - number
+        - at
+        - reason
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          enum:
+            - generated
+            - edited
+            - answers
+            - regenerated
+            - restored
+    AiCourse:
+      type: object
+      description: One subject of one section, with the chapters of its approved syllabus in this school.
+      required:
+        - section
+        - class
+        - subject
+        - practical
+        - teachers
+        - forQuestions
+        - forLessons
+        - chapters
+      properties:
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        practical:
+          type: boolean
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        forQuestions:
+          type: boolean
+        forLessons:
+          type: boolean
+        chapters:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - title
+              - topics
+            properties:
+              id:
+                type: string
+              title:
+                $ref: '#/components/schemas/LocalizedText'
+              topics:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - title
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      $ref: '#/components/schemas/LocalizedText'
+    AiOptions:
+      type: object
+      description: What this person may choose from, and nothing they may not.
+      required:
+        - today
+        - courses
+        - examTypes
+        - exams
+        - insights
+        - support
+        - reports
+      properties:
+        today:
+          type: string
+          format: date
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiCourse'
+        examTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        exams:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - subjects
+            properties:
+              id:
+                type: string
+              name:
+                $ref: '#/components/schemas/LocalizedText'
+              subjects:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - subjectId
+                    - classId
+                    - minutes
+                    - marks
+                  properties:
+                    id:
+                      type: string
+                    subjectId:
+                      type: string
+                    classId:
+                      type: string
+                    minutes:
+                      type:
+                        - integer
+                        - 'null'
+                    marks:
+                      type: number
+        insights:
+          type: array
+          items:
+            type: object
+            required:
+              - section
+              - whole
+              - subjects
+            properties:
+              section:
+                $ref: '#/components/schemas/NamedRef'
+              whole:
+                type: boolean
+              subjects:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NamedRef'
+        support:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        reports:
+          type: array
+          items:
+            type: object
+            required:
+              - section
+              - students
+            properties:
+              section:
+                $ref: '#/components/schemas/NamedRef'
+              students:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - name
+                    - roll
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      $ref: '#/components/schemas/LocalizedText'
+                    roll:
+                      type: integer
+    AiPaperPart:
+      type: object
+      required:
+        - kind
+        - count
+        - marksEach
+      properties:
+        kind:
+          $ref: '#/components/schemas/QuestionKind'
+        count:
+          type: integer
+          minimum: 1
+          maximum: 40
+        marksEach:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+    AiPaperConfig:
+      type: object
+      description: The marks of all parts have to add up to the total. Chapters come from the approved syllabus of this school; that is no claim about an official curriculum.
+      required:
+        - classId
+        - sectionId
+        - subjectId
+        - chapterIds
+        - examTypeId
+        - purpose
+        - examId
+        - examSubjectId
+        - totalMarks
+        - minutes
+        - difficulty
+        - language
+        - instructions
+        - parts
+      properties:
+        classId:
+          type: string
+        sectionId:
+          type:
+            - string
+            - 'null'
+        subjectId:
+          type: string
+        chapterIds:
+          type: array
+          maxItems: 12
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        examTypeId:
+          type:
+            - string
+            - 'null'
+        purpose:
+          type: string
+          enum:
+            - class_test
+            - model_test
+            - assessment
+            - examination
+        examId:
+          type:
+            - string
+            - 'null'
+        examSubjectId:
+          type:
+            - string
+            - 'null'
+        totalMarks:
+          type: integer
+          minimum: 1
+          maximum: 200
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+        difficulty:
+          $ref: '#/components/schemas/AiDifficulty'
+        language:
+          $ref: '#/components/schemas/AiLanguage'
+        instructions:
+          type: string
+          maxLength: 1000
+        parts:
+          type: array
+          maxItems: 5
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiPaperPart'
+    AiPaperJobInput:
+      allOf:
+        - $ref: '#/components/schemas/AiPaperConfig'
+        - type: object
+          required:
+            - submissionKey
+          properties:
+            submissionKey:
+              type: string
+              minLength: 8
+              maxLength: 64
+    AiPaperItemInput:
+      type: object
+      required:
+        - id
+        - kind
+        - chapterId
+        - topic
+        - difficulty
+        - marks
+        - text
+        - options
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/QuestionKind'
+        chapterId:
+          type:
+            - string
+            - 'null'
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 120
+        difficulty:
+          type: string
+          enum:
+            - easy
+            - medium
+            - hard
+        marks:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        options:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+    AiPaperItem:
+      allOf:
+        - $ref: '#/components/schemas/AiPaperItemInput'
+        - type: object
+          description: Without its answer. The answer key is opened by itself.
+          required:
+            - origin
+            - hasAnswer
+            - questionId
+          properties:
+            origin:
+              type: string
+              enum:
+                - generated
+                - regenerated
+                - edited
+                - added
+            hasAnswer:
+              type: boolean
+            questionId:
+              type:
+                - string
+                - 'null'
+    AiPaperSectionInput:
+      type: object
+      required:
+        - id
+        - title
+        - instructions
+        - items
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        instructions:
+          type: string
+          maxLength: 500
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/AiPaperItemInput'
+    AiPaperSection:
+      type: object
+      required:
+        - id
+        - title
+        - instructions
+        - items
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        instructions:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiPaperItem'
+    AiPaperProblem:
+      type: object
+      required:
+        - code
+        - severity
+        - sectionId
+        - itemId
+      properties:
+        code:
+          type: string
+          enum:
+            - marks_differ
+            - empty_section
+            - same_words
+            - answer_missing
+            - few_options
+            - options_not_allowed
+            - same_options
+            - in_bank
+        severity:
+          type: string
+          enum:
+            - blocking
+            - warning
+        sectionId:
+          type:
+            - string
+            - 'null'
+        itemId:
+          type:
+            - string
+            - 'null'
+    AiPaperDraft:
+      type: object
+      description: An AI draft of a paper. It is practice material until a teacher hands it to the paper workflow of the examinations.
+      required:
+        - id
+        - version
+        - status
+        - createdAt
+        - updatedAt
+        - reviewedAt
+        - versions
+        - runningJobId
+        - config
+        - class
+        - subject
+        - exam
+        - title
+        - minutes
+        - instructions
+        - marks
+        - sections
+        - problems
+        - paperId
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftVersion'
+        runningJobId:
+          type:
+            - string
+            - 'null'
+        config:
+          $ref: '#/components/schemas/AiPaperConfig'
+        class:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        exam:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        title:
+          type: string
+        minutes:
+          type: integer
+        instructions:
+          type: string
+        marks:
+          type: number
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiPaperSection'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiPaperProblem'
+        paperId:
+          type:
+            - string
+            - 'null'
+        may:
+          type: object
+          required:
+            - edit
+            - review
+            - regenerate
+            - saveQuestions
+            - createPaper
+            - discard
+          properties:
+            edit:
+              type: boolean
+            review:
+              type: boolean
+            regenerate:
+              type: boolean
+            saveQuestions:
+              type: boolean
+            createPaper:
+              type: boolean
+            discard:
+              type: boolean
+    AiPaperDraftInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - title
+        - minutes
+        - instructions
+        - sections
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 480
+        instructions:
+          type: string
+          maxLength: 1000
+        sections:
+          type: array
+          maxItems: 12
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiPaperSectionInput'
+    AiAnswer:
+      type: object
+      required:
+        - itemId
+        - correct
+        - answer
+        - guideline
+      properties:
+        itemId:
+          type: string
+          minLength: 1
+          maxLength: 80
+        correct:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 7
+        answer:
+          type: string
+          maxLength: 2000
+        guideline:
+          type: string
+          maxLength: 1000
+    AiAnswerKey:
+      type: object
+      description: Only for the author. Each opening is written down.
+      required:
+        - version
+        - answers
+      properties:
+        version:
+          type: integer
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiAnswer'
+    AiAnswersInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - answers
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        answers:
+          type: array
+          maxItems: 300
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiAnswer'
+    AiCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+    AiItemCommand:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - itemId
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        itemId:
+          type: string
+          minLength: 1
+          maxLength: 80
+    AiRestoreInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - number
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        number:
+          type: integer
+          minimum: 1
+    AiBankInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - itemIds
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        itemIds:
+          type: array
+          maxItems: 300
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+    AiExamPaperInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - examId
+        - examSubjectId
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        examId:
+          type: string
+        examSubjectId:
+          type: string
+    AiLessonConfig:
+      type: object
+      required:
+        - sectionId
+        - subjectId
+        - teacherId
+        - chapterId
+        - topicIds
+        - date
+        - minutes
+        - language
+        - objectives
+        - approach
+        - materials
+        - assessment
+        - homework
+      properties:
+        sectionId:
+          type: string
+        subjectId:
+          type: string
+        teacherId:
+          type: string
+        chapterId:
+          type: string
+        topicIds:
+          type: array
+          maxItems: 10
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        date:
+          type: string
+          format: date
+        minutes:
+          type: integer
+          minimum: 20
+          maximum: 180
+        language:
+          $ref: '#/components/schemas/AiLanguage'
+        objectives:
+          type: string
+          maxLength: 500
+        approach:
+          type: string
+          enum:
+            - discussion
+            - inquiry
+            - group_work
+            - demonstration
+            - practice
+        materials:
+          type: string
+          maxLength: 500
+        assessment:
+          type: string
+          enum:
+            - oral_questions
+            - exit_ticket
+            - short_quiz
+            - observation
+        homework:
+          type: string
+          enum:
+            - none
+            - practice
+            - reading
+            - project
+    AiLessonJobInput:
+      allOf:
+        - $ref: '#/components/schemas/AiLessonConfig'
+        - type: object
+          required:
+            - submissionKey
+          properties:
+            submissionKey:
+              type: string
+              minLength: 8
+              maxLength: 64
+    AiLessonStep:
+      type: object
+      required:
+        - title
+        - minutes
+        - teacher
+        - students
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 180
+        teacher:
+          type: string
+          maxLength: 300
+        students:
+          type: string
+          maxLength: 300
+    AiLessonPart:
+      type: object
+      required:
+        - minutes
+        - text
+      properties:
+        minutes:
+          type: integer
+          minimum: 0
+          maximum: 180
+        text:
+          type: string
+          maxLength: 300
+    AiLessonContent:
+      type: object
+      required:
+        - title
+        - objectives
+        - introduction
+        - steps
+        - assessment
+        - materials
+        - support
+        - homework
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        objectives:
+          type: string
+          maxLength: 1000
+        introduction:
+          $ref: '#/components/schemas/AiLessonPart'
+        steps:
+          type: array
+          maxItems: 8
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiLessonStep'
+        assessment:
+          $ref: '#/components/schemas/AiLessonPart'
+        materials:
+          type: string
+          maxLength: 1000
+        support:
+          type: string
+          maxLength: 400
+        homework:
+          type: string
+          maxLength: 400
+    AiLessonDraft:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - createdAt
+        - updatedAt
+        - reviewedAt
+        - versions
+        - runningJobId
+        - config
+        - section
+        - subject
+        - teacher
+        - chapter
+        - topics
+        - content
+        - plannedMinutes
+        - problems
+        - lessonPlanId
+        - sameDay
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftVersion'
+        runningJobId:
+          type:
+            - string
+            - 'null'
+        config:
+          $ref: '#/components/schemas/AiLessonConfig'
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          $ref: '#/components/schemas/NamedRef'
+        teacher:
+          $ref: '#/components/schemas/NamedRef'
+        chapter:
+          $ref: '#/components/schemas/LocalizedText'
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+        content:
+          $ref: '#/components/schemas/AiLessonContent'
+        plannedMinutes:
+          type: integer
+        problems:
+          type: array
+          items:
+            type: string
+            enum:
+              - minutes_differ
+              - no_objectives
+              - too_long
+        lessonPlanId:
+          type:
+            - string
+            - 'null'
+        sameDay:
+          type: integer
+          minimum: 0
+        may:
+          type: object
+          required:
+            - edit
+            - review
+            - regenerate
+            - createPlan
+            - discard
+          properties:
+            edit:
+              type: boolean
+            review:
+              type: boolean
+            regenerate:
+              type: boolean
+            createPlan:
+              type: boolean
+            discard:
+              type: boolean
+    AiLessonDraftInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - content
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        content:
+          $ref: '#/components/schemas/AiLessonContent'
+    AiLessonPlanInput:
+      type: object
+      description: '"alongside" says that the plans of the same day were seen. Nothing is ever replaced.'
+      required:
+        - version
+        - submissionKey
+        - alongside
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        alongside:
+          type: boolean
+    AiFigure:
+      type: object
+      required:
+        - label
+        - value
+        - unit
+      properties:
+        label:
+          $ref: '#/components/schemas/LocalizedText'
+        value:
+          type:
+            - number
+            - 'null'
+        unit:
+          type: string
+          enum:
+            - percent
+            - count
+            - gpa
+    AiSource:
+      type: object
+      description: Which records something rests on, and how many.
+      required:
+        - kind
+        - label
+        - count
+        - from
+        - to
+      properties:
+        kind:
+          type: string
+          enum:
+            - attendance_registers
+            - published_results
+            - homework_marks
+            - syllabus_progress
+            - marks_registers
+            - achievements
+            - approvals
+            - requisitions
+            - purchase_orders
+        label:
+          $ref: '#/components/schemas/LocalizedText'
+        count:
+          type: integer
+          minimum: 0
+        from:
+          type:
+            - string
+            - 'null'
+          format: date
+        to:
+          type:
+            - string
+            - 'null'
+          format: date
+    AiReportConfig:
+      type: object
+      required:
+        - sectionId
+        - studentIds
+        - period
+        - on
+      properties:
+        sectionId:
+          type: string
+        studentIds:
+          type: array
+          maxItems: 10
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        period:
+          $ref: '#/components/schemas/ReportPeriod'
+        on:
+          type: string
+          format: date
+    AiReportJobInput:
+      allOf:
+        - $ref: '#/components/schemas/AiReportConfig'
+        - type: object
+          required:
+            - submissionKey
+          properties:
+            submissionKey:
+              type: string
+              minLength: 8
+              maxLength: 64
+    AiReportSectionKey:
+      type: string
+      enum:
+        - summary
+        - attendance
+        - progress
+        - homework
+        - achievements
+        - follow_up
+        - comment
+    AiReportSection:
+      type: object
+      required:
+        - key
+        - text
+      properties:
+        key:
+          $ref: '#/components/schemas/AiReportSectionKey'
+        text:
+          type: object
+          required:
+            - en
+            - bn
+          properties:
+            en:
+              type: string
+              maxLength: 1500
+            bn:
+              type: string
+              maxLength: 1500
+    AiPublication:
+      type: object
+      description: Shown in the portal of the linked guardians. No message of any kind is sent.
+      required:
+        - publishedAt
+        - recipients
+        - simulated
+      properties:
+        publishedAt:
+          type: string
+          format: date-time
+        recipients:
+          type: integer
+          minimum: 0
+        simulated:
+          type: boolean
+          const: true
+    AiReportDraft:
+      type: object
+      required:
+        - id
+        - version
+        - status
+        - createdAt
+        - updatedAt
+        - reviewedAt
+        - versions
+        - runningJobId
+        - kind
+        - title
+        - from
+        - to
+        - student
+        - sections
+        - figures
+        - sources
+        - outdated
+        - guardians
+        - publication
+        - may
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/AiDraftStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiDraftVersion'
+        runningJobId:
+          type:
+            - string
+            - 'null'
+        kind:
+          type: string
+          enum:
+            - guardian
+            - management
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        student:
+          type:
+            - object
+            - 'null'
+          required:
+            - id
+            - name
+            - roll
+            - section
+          properties:
+            id:
+              type: string
+            name:
+              $ref: '#/components/schemas/LocalizedText'
+            roll:
+              type: integer
+            section:
+              $ref: '#/components/schemas/LocalizedText'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiReportSection'
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+        outdated:
+          type: boolean
+        guardians:
+          type: integer
+          minimum: 0
+        publication:
+          oneOf:
+            - $ref: '#/components/schemas/AiPublication'
+            - type: 'null'
+        may:
+          type: object
+          required:
+            - edit
+            - review
+            - publish
+            - withdraw
+            - discard
+          properties:
+            edit:
+              type: boolean
+            review:
+              type: boolean
+            publish:
+              type: boolean
+            withdraw:
+              type: boolean
+            discard:
+              type: boolean
+    AiReportDraftInput:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - sections
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        sections:
+          type: array
+          maxItems: 7
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AiReportSection'
+    AiWithdrawal:
+      type: object
+      required:
+        - version
+        - submissionKey
+        - reason
+      properties:
+        version:
+          type: integer
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AiPublishedReport:
+      type: object
+      description: What a linked guardian reads, and nothing about how it came about.
+      required:
+        - id
+        - title
+        - from
+        - to
+        - publishedAt
+        - by
+        - sections
+        - figures
+      properties:
+        id:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        publishedAt:
+          type: string
+          format: date-time
+        by:
+          $ref: '#/components/schemas/LocalizedText'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiReportSection'
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+    AiInsight:
+      type: object
+      description: Found by one written rule from counted records. No model takes part.
+      required:
+        - id
+        - rule
+        - tone
+        - title
+        - explanation
+        - from
+        - to
+        - figures
+        - sources
+      properties:
+        id:
+          type: string
+        rule:
+          type: string
+          enum:
+            - attendance_change
+            - attendance_target
+            - weekday_pattern
+            - subject_results
+            - results_change
+            - homework_completion
+            - syllabus_pace
+            - marks_progress
+        tone:
+          type: string
+          enum:
+            - attention
+            - steady
+            - positive
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        explanation:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+    AiInsights:
+      type: object
+      required:
+        - section
+        - subject
+        - from
+        - to
+        - insights
+        - trend
+        - subjects
+      properties:
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        subject:
+          oneOf:
+            - $ref: '#/components/schemas/NamedRef'
+            - type: 'null'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        insights:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiInsight'
+        trend:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - percent
+            properties:
+              date:
+                type: string
+                format: date
+              percent:
+                type:
+                  - number
+                  - 'null'
+        subjects:
+          type: array
+          items:
+            type: object
+            required:
+              - subject
+              - percent
+            properties:
+              subject:
+                $ref: '#/components/schemas/NamedRef'
+              percent:
+                type: number
+    AiSuggestion:
+      type: object
+      required:
+        - rule
+        - title
+        - evidence
+        - suggestion
+        - sources
+      properties:
+        rule:
+          type: string
+          enum:
+            - absences
+            - practice
+            - coursework
+            - guardian_talk
+            - result_change
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        evidence:
+          $ref: '#/components/schemas/LocalizedText'
+        suggestion:
+          $ref: '#/components/schemas/LocalizedText'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+    AiSupport:
+      type: object
+      description: In the order of the class list. It is no ranking, and nothing happens by itself.
+      required:
+        - section
+        - from
+        - to
+        - students
+      properties:
+        section:
+          $ref: '#/components/schemas/NamedRef'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        students:
+          type: array
+          items:
+            type: object
+            required:
+              - student
+              - suggestions
+            properties:
+              student:
+                type: object
+                required:
+                  - id
+                  - name
+                  - roll
+                properties:
+                  id:
+                    type: string
+                  name:
+                    $ref: '#/components/schemas/LocalizedText'
+                  roll:
+                    type: integer
+              suggestions:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AiSuggestion'
+    AiIntent:
+      type: string
+      enum:
+        - attendance_summary
+        - academic_trends
+        - pending_work
+        - procurement_activity
+    AiQuestion:
+      type: object
+      required:
+        - submissionKey
+        - question
+        - intent
+        - from
+        - to
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+        intent:
+          oneOf:
+            - $ref: '#/components/schemas/AiIntent'
+            - type: 'null'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+    AiAssistantAnswer:
+      type: object
+      required:
+        - status
+        - intent
+        - title
+        - summary
+        - from
+        - to
+        - figures
+        - chart
+        - chartUnit
+        - sources
+        - draftId
+      properties:
+        status:
+          type: string
+          enum:
+            - answered
+            - unavailable
+            - not_permitted
+            - refused
+        intent:
+          oneOf:
+            - $ref: '#/components/schemas/AiIntent'
+            - type: 'null'
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        summary:
+          $ref: '#/components/schemas/LocalizedText'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiFigure'
+        chart:
+          type: array
+          items:
+            type: object
+            required:
+              - label
+              - value
+            properties:
+              label:
+                $ref: '#/components/schemas/LocalizedText'
+              value:
+                type: number
+        chartUnit:
+          type: string
+          enum:
+            - percent
+            - count
+            - gpa
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiSource'
+        draftId:
+          type:
+            - string
+            - 'null'
+    AiMessage:
+      type: object
+      required:
+        - id
+        - at
+        - question
+        - job
+        - answer
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        question:
+          type: string
+        job:
+          oneOf:
+            - $ref: '#/components/schemas/AiJob'
+            - type: 'null'
+        answer:
+          oneOf:
+            - $ref: '#/components/schemas/AiAssistantAnswer'
+            - type: 'null'
+    AiConversationSummary:
+      type: object
+      required:
+        - id
+        - title
+        - updatedAt
+        - messages
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: integer
+          minimum: 0
+    AiConversationPage:
+      type: object
+      required:
+        - items
+        - pageInfo
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiConversationSummary'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    AiConversation:
+      type: object
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+        - messages
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiMessage'
+    AiAnswerReport:
+      type: object
+      required:
+        - submissionKey
+      properties:
+        submissionKey:
+          type: string
+          minLength: 8
+          maxLength: 64

@@ -261,13 +261,36 @@ function changing<T extends Row>(context: Context, data: Dataset, rows: readonly
 
 /** The first refusal of a new or moved plan: the section has to lie in the caller's part. */
 function placeProblem(
-  context: Context,
+  context: Pick<Context, 'session'>,
   data: Dataset,
   input: Pick<LessonPlanInput, 'sectionId' | 'subjectId'>,
 ) {
   const section = sectionBy(data, input.sectionId);
   if (!section || !manages(data, context.session, input)) return outOfScope();
   return yearClosed(data, section.yearId) ? locked() : undefined;
+}
+
+/** A new plan as it would be saved, or why it cannot be. */
+export function checkLessonPlan(data: Dataset, session: Session, body: LessonPlanInput) {
+  const refusal = placeProblem({ session }, data, body);
+  if (refusal) return refusal;
+  const { input, fields } = cleanPlan(data, body);
+  return Object.keys(fields).length > 0 ? fieldsProblem(fields) : input;
+}
+
+/** Adds a plan as a draft, by the rules of the lesson plans. It never replaces another one. */
+export function addLessonPlan(data: Dataset, session: Session, body: LessonPlanInput) {
+  const input = checkLessonPlan(data, session, body);
+  if (input instanceof Response) return input;
+  const row: LessonPlanRow = { id: nextId(data, 'pln'), version: 1, status: 'draft', ...input };
+  data.lessonPlans.push(row);
+  audit(data, session, {
+    action: 'created',
+    resource: 'lesson_plan',
+    resourceId: row.id,
+    resourceName: nameOf(data, row),
+  });
+  return row;
 }
 
 function changeStatus(
@@ -340,18 +363,8 @@ const lessonPlans = [
     const body = await bodyAs<LessonPlanInput>(info.request, shapes.lessonPlan);
     if (body instanceof Response) return body;
     return context.change((data) => {
-      const refusal = placeProblem(context, data, body);
-      if (refusal) return refusal;
-      const { input, fields } = cleanPlan(data, body);
-      if (Object.keys(fields).length > 0) return fieldsProblem(fields);
-      const row: LessonPlanRow = { id: nextId(data, 'pln'), version: 1, status: 'draft', ...input };
-      data.lessonPlans.push(row);
-      audit(data, context.session, {
-        action: 'created',
-        resource: 'lesson_plan',
-        resourceId: row.id,
-        resourceName: nameOf(data, row),
-      });
+      const row = addLessonPlan(data, context.session, body);
+      if (row instanceof Response) return row;
       return HttpResponse.json(planView(data, context.session, row), { status: 201 });
     });
   }),

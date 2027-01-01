@@ -40,7 +40,7 @@ export const editsQuestion = (data: Dataset, session: Session, row: QuestionRow)
   (row.authorId === session.user.id || canEverywhere(session, 'questions.manage'));
 
 /** Letters and numbers only, so that another comma does not make another question. */
-const wordsOnly = (text: string) =>
+export const wordsOnly = (text: string) =>
   text
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')

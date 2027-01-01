@@ -47,6 +47,7 @@ import { hrAttendanceHandlers } from './handlers/hr-attendance';
 import { hrExportHandlers } from './handlers/hr-exports';
 import { hrPeopleHandlers } from './handlers/hr-people';
 import { myStaffHandlers } from './handlers/my-staff';
+import { aiHandlers } from './handlers/ai';
 import { payrollHandlers } from './handlers/payroll';
 import { guardianHandlers } from './handlers/guardians';
 import { portalHandlers } from './handlers/portal';
@@ -380,4 +381,5 @@ export const handlers = [
   ...hrExportHandlers,
   ...payrollHandlers,
   ...myStaffHandlers,
+  ...aiHandlers,
 ];
