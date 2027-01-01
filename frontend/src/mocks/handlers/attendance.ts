@@ -61,6 +61,7 @@ import {
   open,
   outOfScope,
   paginate,
+  pagingProblems,
   problem,
   queryOf,
   reasonNeeded,
@@ -90,11 +91,7 @@ function filtersOf(
     const value = params.get(key);
     if (value !== null && !values.includes(value)) fields[key] = 'malformed';
   }
-  for (const key of ['page', 'pageSize']) {
-    const value = params.get(key);
-    if (value !== null && !/^[1-9]\d{0,5}$/.test(value)) fields[key] = 'number';
-  }
-  return fields;
+  return { ...fields, ...pagingProblems(request) };
 }
 
 function rangeOf(request: Request) {

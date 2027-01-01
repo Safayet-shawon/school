@@ -69,7 +69,7 @@ export function refusalsFor(
   if (!member) return refusals;
   if (member.userId === giver) refusals.push({ code: 'self' });
   if (member.status === 'suspended') refusals.push({ code: 'member_inactive' });
-  if (notAssignable.includes(request.role) || !(request.role in roleTemplates)) {
+  if (notAssignable.includes(request.role) || !Object.hasOwn(roleTemplates, request.role)) {
     return [...refusals, { code: 'role_not_assignable' }];
   }
   // Everything that can be given is a staff role, a delegation included.

@@ -53,7 +53,6 @@ import {
 } from '../data/students';
 import type { ApplicationRow, CycleRow, Dataset, PlaceFacts } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -93,6 +92,8 @@ import {
   suggestedId,
 } from '../rules/enrollment';
 import { without } from '../without';
+import { bodyOf, lateBodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 type Info = Parameters<typeof open>[0] & {
   params: Record<string, string | readonly string[] | undefined>;
@@ -218,7 +219,7 @@ const cycleHandlers = [
   http.post(url('/admissions/cycles'), async (info) => {
     const context = await open(info, 'admissions.configure');
     if (context instanceof Response) return context;
-    const input = cleanCycle(await bodyOf<AdmissionCycleInput>(info.request));
+    const input = cleanCycle(await bodyOf<AdmissionCycleInput>(info.request, shapes.cycle));
     return context.change((data) => {
       const fields = cycleProblems(data, input, null);
       if (Object.keys(fields).length > 0) return fieldsProblem(fields);
@@ -250,7 +251,10 @@ const cycleHandlers = [
   http.put(url('/admissions/cycles/:cycleId'), async (info) => {
     const context = await open(info, 'admissions.configure');
     if (context instanceof Response) return context;
-    const body = await bodyOf<AdmissionCycleInput & { version: number }>(info.request);
+    const body = await bodyOf<AdmissionCycleInput & { version: number }>(
+      info.request,
+      shapes.cycleUpdate,
+    );
     const input = cleanCycle(body);
     return context.change((data) => {
       const cycle = data.cycles.find((row) => row.id === info.params.cycleId);
@@ -285,7 +289,7 @@ const cycleHandlers = [
   http.post(url('/admissions/cycles/:cycleId/status'), async (info) => {
     const context = await open(info, 'admissions.configure');
     if (context instanceof Response) return context;
-    const body = await bodyOf<StatusChange>(info.request);
+    const body = await bodyOf<StatusChange>(info.request, shapes.status);
     const status = body.status as CycleStatus;
     return context.change((data) => {
       const cycle = data.cycles.find((row) => row.id === info.params.cycleId);
@@ -429,7 +433,7 @@ const applicationHandlers = [
   http.put(url('/admissions/applications/:applicationId'), async (info) => {
     const context = await open(info, 'admissions.review', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<ApplicationCorrection>(info.request);
+    const body = await bodyOf<ApplicationCorrection>(info.request, shapes.correction);
     return context.change((data) => {
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
@@ -466,7 +470,7 @@ const applicationHandlers = [
   http.post(url('/admissions/applications/:applicationId/review'), async (info) => {
     const context = await open(info, 'admissions.review', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<ApplicationReview>(info.request);
+    const body = await bodyOf<ApplicationReview>(info.request, shapes.review);
     return context.change((data) => {
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
@@ -508,7 +512,7 @@ const applicationHandlers = [
   http.post(url('/admissions/applications/:applicationId/documents/:documentId'), async (info) => {
     const context = await open(info, 'admissions.review', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<DocumentCheck>(info.request);
+    const body = await bodyOf<DocumentCheck>(info.request, shapes.documentCheck);
     return context.change((data) => {
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
@@ -553,7 +557,7 @@ const applicationHandlers = [
   http.post(url('/admissions/applications/:applicationId/assessments'), async (info) => {
     const context = await open(info, 'admissions.review', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<AssessmentInput>(info.request);
+    const body = await bodyOf<AssessmentInput>(info.request, shapes.assessment);
     return context.change((data) => {
       const row = reach(data, context, info, 'admissions.review');
       if (row instanceof Response) return row;
@@ -591,7 +595,7 @@ const applicationHandlers = [
     async (info) => {
       const context = await open(info, 'admissions.review', { everywhere: false });
       if (context instanceof Response) return context;
-      const body = await bodyOf<AssessmentResult>(info.request);
+      const body = await bodyOf<AssessmentResult>(info.request, shapes.assessmentResult);
       return context.change((data) => {
         const row = reach(data, context, info, 'admissions.review');
         if (row instanceof Response) return row;
@@ -635,7 +639,7 @@ const applicationHandlers = [
   http.post(url('/admissions/applications/:applicationId/decision'), async (info) => {
     const context = await open(info, 'admissions.decide', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<ApplicationDecision>(info.request);
+    const body = await bodyOf<ApplicationDecision>(info.request, shapes.decision);
     return context.change((data) => {
       const row = reach(data, context, info, 'admissions.decide');
       if (row instanceof Response) return row;
@@ -733,7 +737,7 @@ const enrollmentHandlers = [
   http.post(url('/admissions/applications/:applicationId/enrollment'), async (info) => {
     const context = await open(info, 'enrollments.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<EnrollmentInput>(info.request);
+    const { body, wrong } = await lateBodyOf<EnrollmentInput>(info.request, shapes.enrollment);
     return context.change((data) => {
       const row = reach(data, context, info, 'enrollments.manage');
       if (row instanceof Response) return row;
@@ -742,6 +746,7 @@ const enrollmentHandlers = [
       }
       if (row.version !== body.version) return stale();
       if (row.status !== 'accepted') return wrongStep();
+      if (wrong) return wrong;
       const cycle = cycleOf(data, row);
       const place = {
         sectionId: String(body.sectionId ?? ''),
@@ -804,7 +809,7 @@ const enrollmentHandlers = [
   http.put(url('/enrollment-rules'), async (info) => {
     const context = await open(info, 'admissions.configure');
     if (context instanceof Response) return context;
-    const body = await bodyOf<EnrollmentRulesUpdate>(info.request);
+    const body = await bodyOf<EnrollmentRulesUpdate>(info.request, shapes.enrollmentRules);
     return context.change((data) => {
       const rules = data.enrollmentRules;
       if (rules.version !== body.version) return stale();

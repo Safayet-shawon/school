@@ -3,7 +3,7 @@ import { readDataset } from '@/mocks/data/store';
 import type { ApplicationSubmission } from '@/api/types';
 import { changeDataset } from '@/mocks/data/store';
 import type { Dataset } from '@/mocks/data/types';
-import { call, send, type Caller } from './mock-api';
+import { call, send, type Caller, testBrowser } from './mock-api';
 
 export const admin = { account: 'usr_farhana' };
 export const principal = { account: 'usr_mahbub' };
@@ -25,7 +25,7 @@ export const post = async (path: string, body: unknown, caller: Caller = admin) 
 
 const schools = ['rajarbag', 'shapla', 'meghna'];
 /** Everything saved for every school, to compare before and after a request. */
-export const saved = () => JSON.stringify(schools.map((slug) => readDataset(undefined, slug)));
+export const saved = () => JSON.stringify(schools.map((slug) => readDataset(testBrowser, slug)));
 
 /** Runs a request that has to be refused, and proves that it changed nothing at any school. */
 export async function refused(
@@ -42,10 +42,10 @@ export async function refused(
 }
 
 export const change = (edit: (data: Dataset) => void, slug = 'rajarbag') =>
-  changeDataset(undefined, slug, (data) => {
+  changeDataset(testBrowser, slug, (data) => {
     edit(data);
   });
-export const data = (slug = 'rajarbag') => readDataset(undefined, slug);
+export const data = (slug = 'rajarbag') => readDataset(testBrowser, slug);
 
 let form = 0;
 export const submission = (more: Partial<ApplicationSubmission> = {}): ApplicationSubmission => ({

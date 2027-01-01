@@ -18,8 +18,10 @@ import { audit, changesBetween } from '../data/audit';
 import { currentPolicy } from '../data/policies';
 import type { Dataset, PolicyRow } from '../data/types';
 import { institutions } from '../fixtures/institutions';
-import { bodyOf, fieldsProblem, open, problem, url, type Context } from '../http';
+import { fieldsProblem, open, problem, url, type Context } from '../http';
 import { checkCode, checkText, type Fields } from '../rules/academics';
+import { bodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 const stale = () => problem(409, 'stale_record', 'Someone saved a change after you opened this');
 
@@ -87,7 +89,7 @@ const parts = {
 
 const settingsHandler = <T extends object>(
   path: string,
-  field: string,
+  field: 'profile' | 'theme' | 'preferences',
   part: {
     check: (value: T) => Fields;
     of: (settings: Dataset['settings']) => object;
@@ -97,7 +99,10 @@ const settingsHandler = <T extends object>(
   http.put(url(path), async (info) => {
     const context = await open(info, 'settings.manage');
     if (context instanceof Response) return context;
-    const body = await bodyOf<Record<string, unknown> & { version: number }>(info.request);
+    const body = await bodyOf<Record<string, unknown> & { version: number }>(
+      info.request,
+      shapes[field],
+    );
     const value = body[field] as T;
     return context.change((data) => {
       if (data.settings.version !== body.version) return stale();
@@ -170,7 +175,7 @@ export const institutionHandlers = [
     const { version, enabledWorkspaces } = await bodyOf<{
       version: number;
       enabledWorkspaces: WorkspaceId[];
-    }>(info.request);
+    }>(info.request, shapes.modules);
     return context.change((data) => {
       if (data.settings.version !== version) return stale();
       if (!enabledWorkspaces.every((id) => workspaceIds.has(id))) {
@@ -203,7 +208,7 @@ export const institutionHandlers = [
     if (context instanceof Response) return context;
     const kind = info.params.policyKind as PolicyKind;
     if (!kinds.includes(kind)) return problem(404, 'not_found', 'No such policy');
-    const body = await bodyOf<PolicyUpdate>(info.request);
+    const body = await bodyOf<PolicyUpdate>(info.request, shapes.policy);
     return context.change((data) => {
       const newest = data.policies[kind][0]!;
       // Somebody who only knows the counted steps must not wipe out the levels by leaving them out.

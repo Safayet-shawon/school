@@ -31,7 +31,6 @@ import { readDataset } from '../data/store';
 import type { AssignmentRow, Dataset, MemberRow } from '../data/types';
 import { institutions } from '../fixtures/institutions';
 import {
-  bodyOf,
   fieldsProblem,
   nextId,
   open,
@@ -51,6 +50,8 @@ import {
   refusalsFor,
   withoutGrants,
 } from '../rules/access';
+import { bodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 const stale = () =>
   problem(409, 'stale_record', 'Someone changed this account after you opened it');
@@ -370,7 +371,7 @@ const memberHandlers = [
   http.post(url('/members'), async (info) => {
     const context = await open(info, 'members.manage');
     if (context instanceof Response) return context;
-    const input = await bodyOf<MemberInput>(info.request);
+    const input = await bodyOf<MemberInput>(info.request, shapes.member);
     const known = input.existingUserId ? linkable(context).get(input.existingUserId) : null;
     // One answer for "unknown", "at a school you do not administer" and "may not be linked".
     if (known === undefined) return missing();
@@ -403,7 +404,7 @@ const memberHandlers = [
   http.put(url('/members/:memberId'), async (info) => {
     const context = await open(info, 'members.manage');
     if (context instanceof Response) return context;
-    const input = await bodyOf<MemberUpdate>(info.request);
+    const input = await bodyOf<MemberUpdate>(info.request, shapes.memberUpdate);
     return context.change((data) => {
       const member = data.members.find((row) => row.id === info.params.memberId);
       if (!member) return missing();
@@ -437,7 +438,10 @@ const memberHandlers = [
   http.post(url('/members/:memberId/status'), async (info) => {
     const context = await open(info, 'members.manage');
     if (context instanceof Response) return context;
-    const { status, version, reason } = await bodyOf<MemberStatusChange>(info.request);
+    const { status, version, reason } = await bodyOf<MemberStatusChange>(
+      info.request,
+      shapes.memberStatus,
+    );
     return context.change((data) => {
       const member = data.members.find((row) => row.id === info.params.memberId);
       if (!member) return missing();
@@ -476,7 +480,7 @@ const memberHandlers = [
   http.post(url('/members/:memberId/credential-resets'), async (info) => {
     const context = await open(info, 'members.manage');
     if (context instanceof Response) return context;
-    const { reason } = await bodyOf<ReasonOnly>(info.request);
+    const { reason } = await bodyOf<ReasonOnly>(info.request, shapes.reasonOnly);
     return context.change((data) => {
       const member = data.members.find((row) => row.id === info.params.memberId);
       if (!member) return missing();
@@ -530,7 +534,7 @@ const accessHandlers = [
     const context = await open(info, 'access.delegate');
     if (context instanceof Response) return context;
     const id = info.params.roleId as RoleId;
-    const input = await bodyOf<RoleUpdate>(info.request);
+    const input = await bodyOf<RoleUpdate>(info.request, shapes.role);
     return context.change((data) => {
       if (!roleIds.includes(id)) return missing();
       const role = roleView(data, id);
@@ -585,7 +589,7 @@ const accessHandlers = [
   http.post(url('/access/preview'), async (info) => {
     const context = await open(info, 'access.delegate', { everywhere: false });
     if (context instanceof Response) return context;
-    const request = await bodyOf<AccessRequest>(info.request);
+    const request = await bodyOf<AccessRequest>(info.request, shapes.access);
     const data = context.read();
     if (!data.members.some((row) => row.id === request.memberId)) return missing();
     const refusals = refusalsFor(data, context.session, request, today());
@@ -620,7 +624,7 @@ const accessHandlers = [
   http.post(url('/access/assignments'), async (info) => {
     const context = await open(info, 'access.delegate', { everywhere: false });
     if (context instanceof Response) return context;
-    const request = await bodyOf<AccessRequest>(info.request);
+    const request = await bodyOf<AccessRequest>(info.request, shapes.access);
     return context.change((data) => {
       const member = data.members.find((row) => row.id === request.memberId);
       if (!member) return missing();
@@ -667,7 +671,7 @@ const accessHandlers = [
   http.post(url('/access/assignments/:assignmentId/revoke'), async (info) => {
     const context = await open(info, 'access.delegate', { everywhere: false });
     if (context instanceof Response) return context;
-    const { reason } = await bodyOf<ReasonOnly>(info.request);
+    const { reason } = await bodyOf<ReasonOnly>(info.request, shapes.reasonOnly);
     return context.change((data) => {
       const row = data.assignments.find((item) => item.id === info.params.assignmentId);
       if (!row) return missing();

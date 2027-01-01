@@ -27,7 +27,6 @@ import {
 } from '../data/students';
 import type { Dataset, PromotionLineRow, PromotionRow } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -52,6 +51,8 @@ import {
   sessionFor,
   suggestLines,
 } from '../rules/promotion';
+import { bodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 const decisions: readonly PromotionDecision[] = ['promote', 'repeat', 'complete'];
 
@@ -225,7 +226,7 @@ export const promotionHandlers = [
   http.post(url('/promotions'), async (info) => {
     const context = await openPromotion(info);
     if (context instanceof Response) return context;
-    const body = await bodyOf<PromotionInput>(info.request);
+    const body = await bodyOf<PromotionInput>(info.request, shapes.promotion);
     const { session } = context;
     return context.change((data) => {
       const lines = cleanLines(body.lines);
@@ -270,7 +271,7 @@ export const promotionHandlers = [
   http.put(url('/promotions/:promotionId'), async (info) => {
     const context = await openPromotion(info);
     if (context instanceof Response) return context;
-    const body = await bodyOf<PromotionUpdate>(info.request);
+    const body = await bodyOf<PromotionUpdate>(info.request, shapes.promotionUpdate);
     const { session } = context;
     return context.change((data) => {
       const row = reach(data, context, info.params.promotionId);
@@ -306,7 +307,7 @@ export const promotionHandlers = [
   http.post(url('/promotions/:promotionId/confirmation'), async (info) => {
     const context = await openPromotion(info);
     if (context instanceof Response) return context;
-    const body = await bodyOf<VersionOnly>(info.request);
+    const body = await bodyOf<VersionOnly>(info.request, shapes.versionOnly);
     const { session } = context;
     return context.change((data) => {
       const row = reach(data, context, info.params.promotionId);
@@ -373,7 +374,7 @@ export const promotionHandlers = [
   http.post(url('/promotions/:promotionId/cancellation'), async (info) => {
     const context = await openPromotion(info);
     if (context instanceof Response) return context;
-    const body = await bodyOf<VersionedReason>(info.request);
+    const body = await bodyOf<VersionedReason>(info.request, shapes.versionedReason);
     return context.change((data) => {
       const row = reach(data, context, info.params.promotionId);
       if (row instanceof Response) return row;

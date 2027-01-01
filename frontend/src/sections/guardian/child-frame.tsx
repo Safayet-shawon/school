@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useScrollRow } from '@/design-system/lib/use-scroll-row';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useChildren } from '@/shared/portal/queries';
 import { AboutChild } from '@/shared/portal/who';
@@ -30,13 +31,7 @@ export function ChildFrame({ studentId, children }: { studentId: string; childre
   // A child without a link in force gets no menu. The page below says that it is not available.
   const known = !linked || linked.some(({ id }) => id === studentId);
   const current = parts.findLast(([part]) => part && path.startsWith(base + part)) ?? parts[0];
-  const row = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const link = row.current?.querySelector<HTMLElement>('[aria-current=page]');
-    if (row.current && link) {
-      row.current.scrollLeft = link.offsetLeft - (row.current.clientWidth - link.clientWidth) / 2;
-    }
-  }, [current]);
+  const row = useScrollRow<HTMLUListElement>(known ? current : null);
   return (
     <>
       {/* The same page about the other child. A single result or card is left for its list. */}
@@ -50,13 +45,16 @@ export function ChildFrame({ studentId, children }: { studentId: string; childre
           aria-label={t('pages')}
           className="-mx-4 mb-5 border-b border-line md:-mx-6 xl:-mx-8 print:hidden"
         >
-          <ul ref={row} className="relative flex gap-1 overflow-x-auto px-3 md:px-5 xl:px-7">
+          <ul
+            ref={row}
+            className="scroll-row relative flex gap-1 overflow-x-auto px-3 md:px-5 xl:px-7"
+          >
             {parts.map(([part, key]) => (
               <li key={key} className="shrink-0">
                 <Link
                   href={base + part}
                   aria-current={key === current[1] ? 'page' : undefined}
-                  className="relative flex h-11 items-center px-3 text-label font-semibold text-ink-secondary transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100"
+                  className="relative flex h-11 scroll-mx-10 items-center px-3 text-label font-semibold text-ink-secondary transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100"
                 >
                   {t(key)}
                 </Link>

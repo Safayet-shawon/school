@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useWatch } from 'react-hook-form';
 import { LetterCount } from '@/design-system/components/letter-count';
 import { useFormat } from '@/i18n/use-format';
 
@@ -19,10 +18,4 @@ export function Letters({ text, most }: { text: string; most: number }) {
       warning={t('tooLong', { most: format.number(most) })}
     />
   );
-}
-
-/** The same for a field of a form. Only the count is drawn again while somebody types. */
-export function FieldLetters({ name, most }: { name: string; most: number }) {
-  const value: unknown = useWatch({ name });
-  return <Letters text={typeof value === 'string' ? value : ''} most={most} />;
 }

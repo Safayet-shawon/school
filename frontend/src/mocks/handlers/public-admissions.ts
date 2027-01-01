@@ -25,16 +25,7 @@ import {
 } from '../data/students';
 import type { ApplicationRow, CycleRow, Dataset } from '../data/types';
 import { referenceLetters } from '../fixtures/admissions';
-import {
-  bodyOf,
-  fieldsProblem,
-  nextId,
-  openPublic,
-  problem,
-  reasonOf,
-  reasonProblem,
-  url,
-} from '../http';
+import { fieldsProblem, nextId, openPublic, problem, reasonOf, reasonProblem, url } from '../http';
 import {
   admissionState,
   applicationProblems,
@@ -49,6 +40,8 @@ import {
   sectionsFor,
   uploadProblem,
 } from '../rules/admissions';
+import { bodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 const seatState = (available: number, capacity: number): SeatState => {
   if (available === 0) return 'full';
@@ -156,9 +149,6 @@ const receive = (data: Dataset, applicationId: string, list: readonly DocumentUp
   }
 };
 
-const readBody = async <T extends object>(request: Request) =>
-  ((await bodyOf<unknown>(request).catch(() => null)) ?? {}) as Partial<T>;
-
 export const publicAdmissionHandlers = [
   http.get(url('/public/admissions'), async (info) => {
     const context = await openPublic(info);
@@ -174,7 +164,7 @@ export const publicAdmissionHandlers = [
   http.post(url('/public/admissions/applications'), async (info) => {
     const context = await openPublic(info);
     if (context instanceof Response) return context;
-    const body = await readBody<ApplicationSubmission>(info.request);
+    const body = await bodyOf<ApplicationSubmission>(info.request, shapes.application);
     return context.change((data) => {
       const submissionKey = String(body.submissionKey ?? '');
       if (!/^[\w-]{16,64}$/.test(submissionKey)) {
@@ -267,14 +257,14 @@ export const publicAdmissionHandlers = [
     const context = await openPublic(info);
     if (context instanceof Response) return context;
     const data = context.read();
-    const row = find(data, await readBody<ApplicationLookup>(info.request));
+    const row = find(data, await bodyOf<ApplicationLookup>(info.request, shapes.lookup));
     return row ? HttpResponse.json(progressOf(data, row)) : nothingFound();
   }),
 
   http.post(url('/public/admissions/answers'), async (info) => {
     const context = await openPublic(info);
     if (context instanceof Response) return context;
-    const body = await readBody<ApplicationAnswer>(info.request);
+    const body = await bodyOf<ApplicationAnswer>(info.request, shapes.answer);
     return context.change((data) => {
       const row = find(data, body);
       if (!row) return nothingFound();

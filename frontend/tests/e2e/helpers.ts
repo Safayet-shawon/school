@@ -15,10 +15,18 @@ export async function setDemo(context: BrowserContext, { account, tenant, networ
   );
 }
 
-/** Measured once the page has settled. Some parts are drawn again just after a change of width. */
+/**
+ * Measured once the page has settled. Some parts are drawn again just after a change of width.
+ * A phone zooms out until everything fits, and then calls that its inner width. So the content
+ * is compared with the screen itself, or the phone would never report anything.
+ */
 export async function horizontalOverflow(page: Page) {
   await page.waitForTimeout(250);
-  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const screen = page.viewportSize()?.width ?? Infinity;
+  return page.evaluate(
+    (width) => document.documentElement.scrollWidth - Math.min(window.innerWidth, width),
+    screen,
+  );
 }
 
 /**

@@ -13,6 +13,7 @@ import type { Caller } from './mock-api';
 import { guardian, post, principal } from './phase-03';
 import { get } from './phase-03';
 import { key, ok } from './phase-06';
+import { testBrowser } from './mock-api';
 
 export { key, ok };
 
@@ -24,7 +25,7 @@ export const tahmid = 'std_rajarbag_tahmid';
 export const sibling = 'std_rajarbag_s001';
 export const stranger = 'std_rajarbag_s002';
 
-export const records = (slug = 'rajarbag'): Dataset => readDataset(undefined, slug);
+export const records = (slug = 'rajarbag'): Dataset => readDataset(testBrowser, slug);
 
 export const accountOf = (studentId = tahmid, caller: Caller = jahangir): Promise<FamilyFees> =>
   ok(get(`/finance/students/${studentId}`, caller));

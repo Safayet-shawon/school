@@ -243,22 +243,25 @@ function Payroll({ overview }: { overview: HrOverview }) {
   return (
     <Card>
       <CardHeader title={t('payroll')} />
-      <div className="grid gap-3 px-4 pb-5 md:px-6">
+      <div className="grid grid-cols-1 gap-3 px-4 pb-5 md:px-6">
         {latest ? (
           <Link
             href={`/hr/payroll/${latest.id}`}
             className="flex items-center gap-3 rounded-control border border-line p-3 hover:border-primary-line"
           >
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{monthName(latest.month)}</span>
-              <span className="block tabular-nums">{money(latest.netMinor)}</span>
+            {/* On a narrow phone the state moves below the month. */}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="flex-1">
+                <span className="block font-semibold">{monthName(latest.month)}</span>
+                <span className="block tabular-nums">{money(latest.netMinor)}</span>
+              </span>
+              <PayrollBadge status={latest.status} />
             </span>
-            <PayrollBadge status={latest.status} />
-            <ChevronRight className="size-4 text-ink-muted" aria-hidden />
+            <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
           </Link>
         ) : null}
         {nextMonth && can('payroll.prepare') ? (
-          <Button asChild>
+          <Button asChild className="h-auto min-h-11 py-2 text-center whitespace-normal">
             <Link href="/hr/payroll/new">
               <Banknote aria-hidden />
               {t('prepare', { month: monthName(nextMonth) })}

@@ -1,10 +1,11 @@
+import { asCellText } from './cell-text';
+
 type Cell = string | number;
 
 const quote = (value: Cell) => {
-  const text = String(value);
-  // A leading =, +, - or @ would run as a formula when the file opens in Excel.
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
-  return `"${safe.replaceAll('"', '""')}"`;
+  // A number is no text somebody typed. It stays one, so that a sheet can still add it up.
+  const text = typeof value === 'number' ? String(value) : asCellText(value);
+  return `"${text.replaceAll('"', '""')}"`;
 };
 
 export const csvOf = (rows: readonly (readonly Cell[])[]) =>

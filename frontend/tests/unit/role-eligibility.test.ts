@@ -5,7 +5,7 @@ import { roleFits, roleTemplates } from '@/mocks/access';
 import { changeDataset, readDataset } from '@/mocks/data/store';
 import type { AssignmentRow } from '@/mocks/data/types';
 import { leavesNobody } from '@/mocks/rules/access';
-import { call, read, send, setUpMockApi } from './mock-api';
+import { call, read, send, setUpMockApi, testBrowser } from './mock-api';
 
 setUpMockApi();
 
@@ -13,7 +13,7 @@ const admin = { account: 'usr_farhana' };
 const principal = { account: 'usr_mahbub' };
 const whole: Scope = { kind: 'institution' };
 const member = (person: string) => `mbr_rajarbag_${person}`;
-const snapshot = () => structuredClone(readDataset(undefined, 'rajarbag'));
+const snapshot = () => structuredClone(readDataset(testBrowser, 'rajarbag'));
 const answerOf = async (response: Response) => ({
   status: response.status,
   body: await response.json(),
@@ -96,7 +96,7 @@ describe.each(families)('the account of a %s', (category, person) => {
 
   it('is refused as well when it is only invited or suspended', async () => {
     for (const status of ['invited', 'suspended'] as const) {
-      changeDataset(undefined, 'rajarbag', (data) => {
+      changeDataset(testBrowser, 'rajarbag', (data) => {
         data.members.find((row) => row.id === memberId)!.status = status;
       });
       const before = snapshot();
@@ -118,7 +118,7 @@ describe.each(families)('the account of a %s', (category, person) => {
       grantedAt: '2026-11-16T09:00:00+06:00',
     };
     beforeEach(() =>
-      changeDataset(undefined, 'rajarbag', (data) => {
+      changeDataset(testBrowser, 'rajarbag', (data) => {
         data.assignments.push(structuredClone(wrong));
       }),
     );
@@ -176,7 +176,7 @@ describe('staff accounts', () => {
   it('keep a guardian role beside their own work', async () => {
     const own = { account: 'usr_golam' };
     const before = await read('/session', own);
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       data.assignments.push({
         id: 'asg_parent',
         memberId: member('golam'),
@@ -228,7 +228,7 @@ describe('preview and assignment', () => {
 
 it('no sample record gives an account a role that does not belong on it', () => {
   for (const school of ['rajarbag', 'shapla', 'meghna']) {
-    const data = readDataset(undefined, school);
+    const data = readDataset(testBrowser, school);
     const categories = new Map(data.members.map((row) => [row.id, row.category]));
     const wrong = data.assignments.filter(
       (row) => !roleFits(categories.get(row.memberId)!, row.role),

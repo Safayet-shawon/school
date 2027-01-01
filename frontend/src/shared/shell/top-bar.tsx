@@ -43,11 +43,12 @@ export function TopBar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface px-4 md:h-18 md:px-6 xl:px-8 print:hidden">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-0.5 border-b border-line bg-surface pr-2 pl-4 md:h-18 md:gap-2 md:px-6 xl:px-8 print:hidden">
       <div className="flex min-w-0 flex-1 items-center gap-2.5 md:hidden">
         <Emblem emblem={institution.emblem} height={36} className="h-9 w-auto shrink-0" />
         <span className="min-w-0">
-          <span className="block truncate text-label leading-5 font-semibold">
+          {/* Two lines for a long name. The bar keeps its height: other parts stick right below it. */}
+          <span className="line-clamp-2 text-label leading-4.5 font-semibold wrap-anywhere bn:leading-5">
             {localized(institution.shortName)}
           </span>
           <span className="block truncate text-caption leading-4 text-ink-secondary">

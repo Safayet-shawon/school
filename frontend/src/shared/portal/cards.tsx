@@ -12,7 +12,7 @@ import { useWorkspace } from '@/platform/workspace-context';
 import { DayList } from '../academic-planning/week-view';
 import { QueryView } from '../shell/query-view';
 import { AttendanceFigure, AttendanceLine } from './attendance-parts';
-import { EventLine } from './calendar-page';
+import { EventLine } from './event-line';
 import { AdmitCardState, SittingLine } from './exam-parts';
 import { HomeworkBadge, useDueText } from './homework-items';
 import { MoreLink, Quiet } from './parts';

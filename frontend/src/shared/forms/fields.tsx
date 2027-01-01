@@ -8,7 +8,7 @@ import { Field, FieldError } from '@/design-system/components/field';
 import { DateInput, Input, Textarea } from '@/design-system/components/input';
 import { Select, type SelectOption } from '@/design-system/components/select';
 import { useFormat } from '@/i18n/use-format';
-import { FieldLetters } from './letters';
+import { FieldLetters } from './field-letters';
 import { useErrorText } from './use-error-text';
 
 interface Common {

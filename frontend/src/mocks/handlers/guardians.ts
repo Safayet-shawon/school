@@ -14,7 +14,6 @@ import { plain } from '../data/names';
 import { guardianLinkView, reachesStudent, studentName } from '../data/students';
 import type { Dataset, GuardianLinkRow } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   open,
@@ -30,6 +29,8 @@ import {
   type Context,
 } from '../http';
 import type { Fields } from '../rules/academics';
+import { bodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 import { cleanId, idProblem } from '../rules/enrollment';
 
@@ -96,7 +97,7 @@ export const guardianHandlers = [
   http.post(url('/guardian-links/:linkId/verification'), async (info) => {
     const context = await open(info, 'guardians.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<GuardianVerification>(info.request);
+    const body = await bodyOf<GuardianVerification>(info.request, shapes.verification);
     return context.change((data) => {
       const link = reachLink(data, context, info.params.linkId);
       if (link instanceof Response) return link;
@@ -182,7 +183,7 @@ export const guardianHandlers = [
   http.post(url('/guardian-links/:linkId/revocation'), async (info) => {
     const context = await open(info, 'guardians.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<GuardianRevocation>(info.request);
+    const body = await bodyOf<GuardianRevocation>(info.request, shapes.revocation);
     return context.change((data) => {
       const link = reachLink(data, context, info.params.linkId);
       if (link instanceof Response) return link;
@@ -224,7 +225,7 @@ export const guardianHandlers = [
   http.post(url('/guardian-links/:linkId/primary'), async (info) => {
     const context = await open(info, 'guardians.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<VersionOnly>(info.request);
+    const body = await bodyOf<VersionOnly>(info.request, shapes.versionOnly);
     return context.change((data) => {
       const link = reachLink(data, context, info.params.linkId);
       if (link instanceof Response) return link;

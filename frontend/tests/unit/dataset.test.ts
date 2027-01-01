@@ -68,7 +68,7 @@ describe('saved demo data', () => {
 
   it('never uses a cookie as a path', async () => {
     await approve({ ...admin, browser: '../../outside' });
-    expect(readdirSync(root)).toEqual(['shared']);
+    expect(readdirSync(root)).toEqual([]);
   });
 
   it('stores no password', async () => {

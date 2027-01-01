@@ -71,6 +71,8 @@ import { teachingHandlers } from './handlers/teaching';
 import { timetableSetupHandlers } from './handlers/timetable-setup';
 import { timetableHandlers } from './handlers/timetables';
 import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
+import { shapes } from './rules/record-shapes';
+import { bodyOf } from './rules/shape';
 
 /** A locked ID opens again after a while, or when the demo data is reset. */
 const maxAttempts = 5;
@@ -87,7 +89,7 @@ const authHandlers = [
   }),
 
   http.post(url('/auth/login'), async ({ request, cookies }) => {
-    const { institutionalId, password } = (await request.json()) as LoginRequest;
+    const { institutionalId, password } = await bodyOf<LoginRequest>(request, shapes.login);
     await delay(process.env.NODE_ENV === 'test' ? 0 : 700);
     if (cookies[demoCookies.network] === 'failing') {
       return problem(503, 'server_error', 'Simulated outage');
@@ -121,13 +123,13 @@ const authHandlers = [
   http.post(url('/auth/logout'), () => new HttpResponse(null, { status: 204 })),
 
   http.post(url('/auth/recovery-requests'), async ({ request }) => {
-    (await request.json()) as RecoveryRequest;
+    await bodyOf<RecoveryRequest>(request, shapes.recovery);
     await delay(process.env.NODE_ENV === 'test' ? 0 : 600);
     return HttpResponse.json({ reference: 'rcv_demo', expiresInMinutes: 10 }, { status: 202 });
   }),
 
   http.post(url('/auth/password-resets'), async ({ request }) => {
-    const body = (await request.json()) as PasswordReset;
+    const body = await bodyOf<PasswordReset>(request, shapes.passwordReset);
     await delay(process.env.NODE_ENV === 'test' ? 0 : 600);
     if (body.code !== demoRecoveryCode) {
       return problem(422, 'validation_failed', 'The code is wrong', { code: 'invalid' });
@@ -219,7 +221,7 @@ const recordHandlers = [
   http.post(url('/approvals/:approvalId/decision'), async (info) => {
     const context = await open(info, 'approvals.decide');
     if (context instanceof Response) return context;
-    const { decision, reason } = (await info.request.json()) as ApprovalDecision;
+    const { decision, reason } = await bodyOf<ApprovalDecision>(info.request, shapes.approval);
     if (decision === 'declined' && !reason?.trim()) {
       return problem(422, 'validation_failed', 'A reason is required', { reason: 'required' });
     }
@@ -266,7 +268,7 @@ const recordHandlers = [
   http.post(url('/notices'), async (info) => {
     const context = await open(info, 'notices.publish');
     if (context instanceof Response) return context;
-    const draft = (await info.request.json()) as NoticeDraft;
+    const draft = await bodyOf<NoticeDraft>(info.request, shapes.notice);
     const fields = noticeProblems(draft);
     if (Object.keys(fields).length > 0) {
       return problem(422, 'validation_failed', 'The notice is not complete', fields);
@@ -319,8 +321,8 @@ const recordHandlers = [
   http.post(url('/notifications/read'), async (info) => {
     const context = await open(info, null);
     if (context instanceof Response) return context;
-    const { ids } = (await info.request.json()) as { ids?: unknown };
-    if (!Array.isArray(ids) || ids.length === 0) {
+    const { ids } = await bodyOf<{ ids: string[] }>(info.request, shapes.read);
+    if (ids.length === 0) {
       return problem(422, 'validation_failed', 'Name at least one notification', { ids: 'empty' });
     }
     return context.change((data) => {

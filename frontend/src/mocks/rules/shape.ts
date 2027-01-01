@@ -22,6 +22,8 @@ const whenGood =
 /** An ID of a record. Whether the record exists is decided later, and by whoever may see it. */
 export const id = whenGood((value) => typeof value === 'string' && value !== '');
 export const version = whenGood(Number.isInteger);
+/** Any number. JSON can say 1e999, which would be read as infinity. */
+export const number = whenGood(Number.isFinite);
 export const flag = whenGood((value) => typeof value === 'boolean');
 export const day = whenGood(isCalendarDay);
 export const time = whenGood(isTime);
@@ -65,6 +67,17 @@ export const bothNames: Check = (value, at, fields) => {
   }
   Object.assign(fields, found);
 };
+
+/** Text in both languages that may be empty, marked as one field. */
+export const bothWords =
+  (most: number): Check =>
+  (value, at, fields) => {
+    if (isEmpty(value)) return void (fields[at] = 'required');
+    if (typeof value !== 'object' || Array.isArray(value)) return void (fields[at] = 'malformed');
+    for (const language of ['en', 'bn'] as const) {
+      words(most)((value as Record<string, unknown>)[language], at, fields);
+    }
+  };
 
 export const nullable =
   (check: Check): Check =>
@@ -112,4 +125,22 @@ export async function bodyAs<T>(request: Request, checks: Record<string, Check>)
   const fields: Fields = {};
   record(checks)(body, '', fields);
   return Object.keys(fields).length > 0 ? fieldsProblem(fields) : (body as T);
+}
+
+/** The same, for handlers that only want a good body: MSW answers with the problem it throws. */
+export async function bodyOf<T>(request: Request, checks: Record<string, Check>): Promise<T> {
+  const body = await bodyAs<T>(request, checks);
+  if (body instanceof Response) throw body;
+  return body;
+}
+
+/**
+ * For requests where the state of the record is told before what is missing in the form. `wrong`
+ * has to be returned before anything but `version` and the reason is read.
+ */
+export async function lateBodyOf<T>(request: Request, checks: Record<string, Check>) {
+  const copy = request.clone();
+  const body = await bodyOf<T>(request, {});
+  const checked = await bodyAs<T>(copy, checks);
+  return { body, wrong: checked instanceof Response ? checked : null };
 }

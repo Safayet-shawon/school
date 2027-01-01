@@ -5,6 +5,9 @@ import { setStorage } from '@/mocks/data/store';
 import { demoNow } from '@/mocks/fixtures/school';
 import { mockServer } from '@/mocks/node';
 
+/** The browser of every call that names no other. Without one nothing could be saved. */
+export const testBrowser = '0'.repeat(32);
+
 export interface Caller {
   account?: string;
   tenant?: string;
@@ -15,7 +18,7 @@ export interface Caller {
 
 export function call(
   path: string,
-  { account, tenant = 'rajarbag', browser, headers }: Caller = {},
+  { account, tenant = 'rajarbag', browser = testBrowser, headers }: Caller = {},
   init: RequestInit = {},
 ) {
   const cookies = [

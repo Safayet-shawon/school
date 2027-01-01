@@ -4,7 +4,7 @@ import { CreditCard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/design-system/components/button';
 import { Link } from '@/i18n/navigation';
-import { FeeSummary, feesPath } from '@/shared/finance/family-fees';
+import { FeeSummary, feesPath } from '@/shared/finance/fee-summary';
 import { useFamilyFees } from '@/shared/finance/queries';
 import { useMoney } from '@/shared/finance/use-money';
 import { PortalCard } from './cards';
