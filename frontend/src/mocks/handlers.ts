@@ -72,6 +72,8 @@ import { studentHandlers } from './handlers/students';
 import { teachingHandlers } from './handlers/teaching';
 import { timetableSetupHandlers } from './handlers/timetable-setup';
 import { timetableHandlers } from './handlers/timetables';
+import { entitled, gated } from './platform/gate';
+import { platformHandlers } from './platform/handlers';
 import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
 import { shapes } from './rules/record-shapes';
 import { bodyOf } from './rules/shape';
@@ -81,9 +83,10 @@ const maxAttempts = 5;
 const lockMs = 5 * 60 * 1000;
 
 const authHandlers = [
-  http.get(url('/institution'), ({ cookies }) =>
-    HttpResponse.json(institutionIn(readDataset(cookies[demoCookies.data], slugOf(cookies)))),
-  ),
+  http.get(url('/institution'), ({ cookies }) => {
+    const owner = cookies[demoCookies.data];
+    return HttpResponse.json(entitled(owner, institutionIn(readDataset(owner, slugOf(cookies)))));
+  }),
 
   http.get(url('/session'), ({ cookies }) => {
     const session = sessionOf(cookies);
@@ -116,8 +119,9 @@ const authHandlers = [
         delete data.failedLogins[id];
       });
     }
-    const account = accounts.find(matches);
-    return account
+    const found = accounts.find(matches);
+    const account = found && gated(owner, slug, found);
+    return account?.membership || account?.platform
       ? HttpResponse.json(account)
       : problem(403, 'forbidden', 'This membership is not active');
   }),
@@ -384,4 +388,5 @@ export const handlers = [
   ...myStaffHandlers,
   ...assetHandlers,
   ...aiHandlers,
+  ...platformHandlers,
 ];

@@ -63,7 +63,7 @@ export function PublicFrame({
         >
           {t('signIn')}
         </Link>
-        <span className="text-caption">{auth('poweredBy')}</span>
+        {institution.whiteLabel ? null : <span className="text-caption">{auth('poweredBy')}</span>}
       </footer>
     </div>
   );
