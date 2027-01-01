@@ -139,7 +139,19 @@
   size: A4 landscape;
   margin: 10mm;
 }
+/* Something to hand out, such as a question paper: upright, with the number of each page. */
+@page tall-sheet {
+  size: A4 portrait;
+  margin: 15mm 15mm 18mm;
+  @bottom-center {
+    content: counter(page) ' / ' counter(pages);
+    font-size: 9pt;
+  }
+}
 @media print {
+  .tall-sheet {
+    page: tall-sheet;
+  }
   .wide-sheet {
     page: wide-sheet;
     print-color-adjust: exact;

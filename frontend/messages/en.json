@@ -300,7 +300,18 @@
     "group_hr_people": "Staff",
     "group_hr_time": "Time and leave",
     "group_hr_pay": "Salaries",
-    "group_my_work": "My work"
+    "group_my_work": "My work",
+    "group_ai": "AI workspace (simulated)",
+    "nav_ai": "AI overview",
+    "nav_ai_questions": "Question generator",
+    "nav_ai_lessons": "Lesson plan generator",
+    "nav_ai_insights": "Performance insights",
+    "nav_ai_support": "Support suggestions",
+    "nav_ai_reports": "Guardian reports",
+    "nav_ai_assistant": "Management assistant",
+    "nav_ai_drafts": "AI drafts",
+    "nav_ai_history": "AI history",
+    "nav_ai_usage": "AI usage"
   },
   "Workspaces": {
     "plannedTitle": "This workspace opens in Phase {phase}",

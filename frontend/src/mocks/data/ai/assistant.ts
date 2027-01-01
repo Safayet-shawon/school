@@ -7,6 +7,7 @@ import type {
   Permission,
   Session,
 } from '@/api/types';
+import { intentRights } from '@/platform/ai/intents';
 import { canEverywhere } from '@/platform/access/permissions';
 import { inBoth } from '../../fixtures/ai/writing';
 import { summaryOf } from '../attendance-reports';
@@ -61,15 +62,9 @@ export function intentOf(question: string, offered: AiIntent | null): AiIntent |
   return offered ?? known.find(([, pattern]) => pattern.test(question))?.[0] ?? null;
 }
 
-const needed: Record<AiIntent, readonly Permission[]> = {
-  attendance_summary: ['attendance.report'],
-  academic_trends: ['results.view'],
-  pending_work: ['attendance.report', 'results.view', 'approvals.view', 'procurement.view'],
-  procurement_activity: ['procurement.view'],
-};
 export const permissionsFor = (intent: AiIntent | null): readonly Permission[] => [
   'ai.assistant',
-  ...(intent ? needed[intent] : []),
+  ...(intent ? intentRights[intent] : []),
 ];
 
 interface Found {

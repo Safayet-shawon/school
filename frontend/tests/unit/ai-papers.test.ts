@@ -155,7 +155,7 @@ describe('A paper draft', () => {
       hasAnswer: _h,
       questionId: _q,
       ...item
-    }: (typeof mcq)['items'][0]) => item;
+    }: (typeof draft.sections)[number]['items'][number]) => item;
     const first = strip(mcq!.items[0]!);
     const sections = [
       { ...short!, items: short!.items.map(strip).reverse() },

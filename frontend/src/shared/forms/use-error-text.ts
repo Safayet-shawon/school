@@ -9,6 +9,8 @@ import { useFormat } from '@/i18n/use-format';
  * the words of `Hr`, and there a code such as "twice" means something of its own.
  */
 const places = [
+  // Only the AI pages load these words, and there a code such as "running" is about a job.
+  'Ai.errors',
   // Only the pages about goods load these words, and there they come first.
   'Inventory.errors',
   'Hr.errors',
