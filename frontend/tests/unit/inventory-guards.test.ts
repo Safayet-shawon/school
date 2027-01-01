@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PurchaseOrder, Sale, SupplierDetail } from '@/api/types';
 import { roleTemplates } from '@/mocks/access';
 import { changeDataset, readDataset } from '@/mocks/data/store';
-import { setUpMockApi, type Caller } from './mock-api';
+import { setUpMockApi, type Caller, testBrowser } from './mock-api';
 import { put } from './phase-03';
 import * as p from './phase-09';
 
@@ -22,7 +22,7 @@ const refusedWith = async (
 
 /** Gives one person exactly these permissions, whatever their role usually has. */
 function only(permissions: string[], role: 'inventory' | 'hr' = 'inventory') {
-  changeDataset(undefined, 'rajarbag', (data) => {
+  changeDataset(testBrowser, 'rajarbag', (data) => {
     data.roleOverrides = { ...data.roleOverrides, [role]: permissions as never };
   });
 }
@@ -460,7 +460,7 @@ describe('who may do what', () => {
     ];
     for (const path of paths) expect([401, 403, 404]).toContain((await get(path, away)).status);
     expect((await get(paths[0]!, { ...selina, tenant: 'shapla' })).status).not.toBe(200);
-    expect(readDataset(undefined, 'shapla').inventory.orders).toEqual([]);
+    expect(readDataset(testBrowser, 'shapla').inventory.orders).toEqual([]);
   });
 
   it('answers a made-up record like one that does not exist', async () => {

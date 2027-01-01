@@ -24,7 +24,6 @@ import { mappingName, plain, sectionName } from '../data/names';
 import { reachesPlace, sectionOf } from '../data/students';
 import type { Dataset } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   nextId,
   open,
@@ -42,6 +41,8 @@ import {
   type AnyRow,
   type ListKey,
 } from '../rules/academics';
+import { bodyOf } from '../rules/shape';
+import { setupShapes, shapes } from '../rules/record-shapes';
 
 interface Resource {
   path: string;
@@ -370,7 +371,7 @@ function handlersFor(resource: Resource) {
     http.post(url(path), async (info) => {
       const context = await open(info, manage, scope);
       if (context instanceof Response) return context;
-      const input = cleanInput(key, await bodyOf(info.request));
+      const input = cleanInput(key, await bodyOf(info.request, setupShapes[key]));
       return context.change((data) => {
         const row = {
           id: nextId(data, resource.prefix),
@@ -406,7 +407,10 @@ function handlersFor(resource: Resource) {
     http.put(url(`${path}/:recordId`), async (info) => {
       const context = await open(info, manage, scope);
       if (context instanceof Response) return context;
-      const body = await bodyOf<{ version: number }>(info.request);
+      const body = await bodyOf<{ version: number }>(info.request, {
+        ...setupShapes[key],
+        ...shapes.versionOnly,
+      });
       const input = cleanInput(key, body as never);
       return context.change((data) => {
         const row = rowsOf(data, key).find((item) => item.id === info.params.recordId);
@@ -467,7 +471,7 @@ function handlersFor(resource: Resource) {
     http.post(url(`${path}/:recordId/status`), async (info) => {
       const context = await open(info, manage, scope);
       if (context instanceof Response) return context;
-      const body = await bodyOf<StatusChange>(info.request);
+      const body = await bodyOf<StatusChange>(info.request, shapes.status);
       return context.change((data) => {
         const row = rowsOf(data, key).find((item) => item.id === info.params.recordId);
         if (!row) return missing();

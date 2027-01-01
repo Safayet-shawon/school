@@ -30,7 +30,6 @@ import {
 } from '../data/timetables';
 import type { Dataset, TimetableEventRow, TimetableRow } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -125,7 +124,7 @@ const badEntries = () =>
  * cut to size: whoever sends more than allowed has to learn that none of it was published.
  */
 async function publicationFrom(request: Request) {
-  const body = await bodyOf<Partial<TimetablePublication> | null>(request).catch(() => null);
+  const body = (await request.json().catch(() => null)) as Partial<TimetablePublication> | null;
   const items: unknown = body?.items;
   if (!Array.isArray(items) || items.length === 0) return fieldsProblem({ items: 'required' });
   if (items.length > limits.routines) return fieldsProblem({ items: 'too_many_routines' });

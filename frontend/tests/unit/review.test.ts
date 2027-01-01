@@ -4,7 +4,7 @@ import type { AccessRequest, Scope } from '@/api/types';
 import { clock } from '@/mocks/clock';
 import { changeDataset, readDataset } from '@/mocks/data/store';
 import { isCalendarDay } from '@/shared/calendar-day';
-import { call, put, read, remove, send, setUpMockApi, type Caller } from './mock-api';
+import { call, put, read, remove, send, setUpMockApi, type Caller, testBrowser } from './mock-api';
 
 /** Regression tests for the independent review of Phase 01. */
 setUpMockApi();
@@ -12,7 +12,7 @@ setUpMockApi();
 const admin = { account: 'usr_farhana' };
 const deputy = { account: 'usr_lutfor' };
 const name = (value: string) => ({ en: value, bn: `${value} বাংলা` });
-const saved = (tenant = 'rajarbag') => JSON.stringify(readDataset(undefined, tenant));
+const saved = (tenant = 'rajarbag') => JSON.stringify(readDataset(testBrowser, tenant));
 const answerOf = async (response: Response) => ({
   status: response.status,
   body: await response.json(),
@@ -46,10 +46,10 @@ describe('a subject plan shows only the caller’s part of the school', () => {
     ...plan.teachers.map((item) => item.sectionId),
   ];
   const shiftOf = () =>
-    new Map(readDataset(undefined, 'rajarbag').sections.map((row) => [row.id, row.shiftId]));
+    new Map(readDataset(testBrowser, 'rajarbag').sections.map((row) => [row.id, row.shiftId]));
   /** A plan that names one section of each shift. */
   const nameBothShifts = () =>
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       const plan = data.mappings.find((row) => row.id === 'map-mathematics-c9')!;
       plan.sectionIds = ['c9-a', 'c9-c'];
       plan.teachers = [
@@ -215,7 +215,7 @@ describe('who holds access is told only to those who may read every account', ()
     ],
   ] as const;
   const limitRoles = () =>
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       for (const [resource, , , scope] of records) {
         data.assignments.push({
           ...data.assignments[0]!,
@@ -270,7 +270,7 @@ describe('who holds access is told only to those who may read every account', ()
   it('nor to someone who may read accounts in only one part of the school', async () => {
     limitRoles();
     await give({ kind: 'institution' }, ['academics.view']);
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       data.assignments.push({
         ...data.assignments[0]!,
         id: 'asg_deputy',
@@ -315,7 +315,7 @@ describe('who holds access is told only to those who may read every account', ()
 
   it('and a record is still protected by access the caller cannot see', async () => {
     limitRoles();
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       data.classes.push({ ...data.classes[0]!, id: 'c-empty', code: 'C-E', level: 13 });
       data.assignments.find((row) => row.id === 'asg_limited_class')!.scope = {
         kind: 'classes',
@@ -341,7 +341,7 @@ describe('linking an account from another school', () => {
   const link = (existingUserId: string) => send('/members', { ...person, existingUserId }, admin);
   /** Someone who exists only at Shapla, in whatever state the test needs. */
   const atShapla = (category: string, status: string) =>
-    changeDataset(undefined, 'shapla', (data) => {
+    changeDataset(testBrowser, 'shapla', (data) => {
       data.people.usr_visitor = { id: 'usr_visitor', name: name('Visitor') };
       data.members.push({
         ...data.members[0]!,
@@ -381,7 +381,7 @@ describe('linking an account from another school', () => {
 
   it('refuses someone at a school the caller does not administer', async () => {
     atShapla('teacher', 'active');
-    changeDataset(undefined, 'shapla', (data) => {
+    changeDataset(testBrowser, 'shapla', (data) => {
       data.members.find((row) => row.userId === 'usr_farhana')!.status = 'suspended';
     });
     expect((await refused(() => link('usr_visitor'))).status).toBe(404);
@@ -451,7 +451,7 @@ describe('dates of years, sessions and terms stay consistent', () => {
   });
 
   it('a year cannot leave its sessions, terms or events outside', async () => {
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       data.terms = [];
       data.events = [];
     });
@@ -476,7 +476,7 @@ describe('dates of years, sessions and terms stay consistent', () => {
       send(`${hsc}/status`, { status: 'archived', version: 1 }, admin),
     );
     expect(kept.body.code).toBe('in_use');
-    changeDataset(undefined, 'rajarbag', (data) => {
+    changeDataset(testBrowser, 'rajarbag', (data) => {
       for (const row of data.enrollments) row.sessionId = null;
     });
     await send(`${hsc}/status`, { status: 'archived', version: 1 }, admin);

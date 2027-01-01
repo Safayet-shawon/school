@@ -9,6 +9,9 @@ import {
 } from './operations';
 import { ApiProblem, readProblem } from './problem';
 
+/** A page waits no longer than this for the API. The person sees the error page instead. */
+const TIMEOUT_MS = 10_000;
+
 async function send(path: string): Promise<Response> {
   const incoming = await headers();
   const cookie = incoming.get('cookie') ?? '';
@@ -18,10 +21,16 @@ async function send(path: string): Promise<Response> {
   }
   const origin = process.env.API_ORIGIN;
   if (!origin) throw new Error('API_ORIGIN is required when NEXT_PUBLIC_API_MODE is "live".');
-  return fetch(`${origin}/api/v1${path}`, {
-    headers: { cookie, 'x-forwarded-host': incoming.get('host') ?? '' },
-    cache: 'no-store',
-  });
+  try {
+    return await fetch(`${origin}/api/v1${path}`, {
+      headers: { cookie, 'x-forwarded-host': incoming.get('host') ?? '' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    // The reason can name the inner address of the API, which is nobody's business.
+    throw new ApiProblem({ status: 0, code: 'network_error', title: 'Could not reach the server' });
+  }
 }
 
 /**

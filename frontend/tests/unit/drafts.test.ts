@@ -7,7 +7,7 @@ const isText = (value: unknown): value is string => typeof value === 'string';
 const who = (institutionId: string, userId: string) =>
   contextKey({ institutionId, user: { id: userId } } as Parameters<typeof contextKey>[0]);
 const farhana = { context: who('inst-1', 'usr_farhana'), record: 'timetable/a' };
-const draft = { version: 3, at: 1000, value: 'work' };
+const draft = { version: 3, at: Date.now(), value: 'work' };
 
 beforeEach(() => sessionStorage.clear());
 

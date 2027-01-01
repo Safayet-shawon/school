@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { timetablesService } from '@/api/services/planning';
 import type { PeriodTemplate, Timetable, TimetableEntry } from '@/api/types';
 import { contextKey } from '@/platform/access/context';
-import { dropDraft, findDraft, keepDraft } from '@/platform/session/drafts';
+import { dropDraft, findDraft, keepDraft, whenForgotten } from '@/platform/session/drafts';
 import { useQueryKeys, useWorkspace } from '@/platform/workspace-context';
 import { useOccupancy } from '@/shared/academic-planning/queries';
 import { useSettled } from '@/shared/records/use-settled';
@@ -26,6 +26,7 @@ import {
 
 /** Every step of work that was not saved yet, so that "back" and "forward" do not lose it. */
 const kept = new Map<string, { version: number; history: History }>();
+whenForgotten(() => kept.clear());
 
 const boardOf = (timetable: Pick<Timetable, 'templateId' | 'entries'>): Board => ({
   templateId: timetable.templateId,

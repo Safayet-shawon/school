@@ -204,7 +204,9 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 - **Errors** use one shape, `Problem`, with a stable `code`. The interface translates the code.
 - **Names and text for people** come in both languages: `{ "en": "…", "bn": "…" }`. A new notice is submitted in one language, and the mock returns that text for both. Administration forms ask for both.
 - **Times** are ISO 8601 with an offset. Days are `YYYY-MM-DD` in the institution's time zone.
-- **Lists** use `page` and `pageSize`, and return `pageInfo`. The API filters before it cuts a list into pages, so a screen never leaves out rows by itself. `/members?assignable=true`, for example, lists only people a role can be given to.
+- **Lists** use `page` and `pageSize`, and return `pageInfo`. The API filters before it cuts a list into pages, so a screen never leaves out rows by itself. `/members?assignable=true`, for example, lists only people a role can be given to. A `page` or `pageSize` that is no whole number from 1 to 999999 is refused with 422 and the code `number`. More than 100 on a page gives 100.
+- **A body that cannot be read**, or that holds a value of the wrong kind, is refused with 422 before anything is looked up, and the fields are named. A body above 4 MiB gets 413.
+- **Nothing of an answer is kept** by a browser or a cache in between: `Cache-Control: private, no-store`.
 - **The institution** is never a request parameter. The server works it out from the host and session. `X-Expected-Context` only says who the screen was drawn for; a mismatch returns 409 `context_changed`.
 - **Recovery** gives the same answer whether or not the ID exists.
 - **A decision made twice** returns 409.
@@ -608,7 +610,7 @@ Handing the withheld amounts on to a fund is not part of this phase, so 2020 kee
 
 The browser reads the CSV and sends rows, at most 500. Columns that look like passwords are dropped on reading, and the API refuses any column that is not in the template. `/imports/preview` saves nothing. `/imports` checks every row again before adding the good ones, each on its own.
 
-For students, a repeated row is found by its student ID, or by name and date of birth, so sending a file twice adds nothing the second time. Guardian rows only ask for a link and never give access. Cells are treated as text. In files the app writes, a cell that begins like a formula gets a leading apostrophe.
+For students, a repeated row is found by its student ID, or by name and date of birth, so sending a file twice adds nothing the second time. Guardian rows only ask for a link and never give access. Cells are treated as text. In files the app writes, a cell that begins like a formula gets a leading apostrophe, also behind blanks and invisible signs. Reading such a file takes off that one apostrophe, so a file that was exported can be imported again.
 
 ## Changing the contract
 

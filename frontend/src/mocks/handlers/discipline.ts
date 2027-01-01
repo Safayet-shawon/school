@@ -26,7 +26,7 @@ import type {
 } from '@/api/types';
 import { can } from '@/platform/access/permissions';
 import { isCalendarDay } from '@/shared/calendar-day';
-import { addDays, daysBetween } from '@/shared/school-time';
+import { addDays } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { audit } from '../data/audit';
 import {
@@ -1374,9 +1374,7 @@ const guardians = [
 const rangeProblem = (from: unknown, to: unknown) => {
   if (!isCalendarDay(from)) return fieldsProblem({ from: from ? 'malformed' : 'required' });
   if (!isCalendarDay(to)) return fieldsProblem({ to: to ? 'malformed' : 'required' });
-  return to < from || daysBetween(from, to).length > mostDays
-    ? fieldsProblem({ to: 'range' })
-    : null;
+  return to < from || to > addDays(from, mostDays - 1) ? fieldsProblem({ to: 'range' }) : null;
 };
 
 /** The state and level of a case are as of today; the period is about what happened. */

@@ -1,3 +1,5 @@
+import { asCellText, fromCellText } from '@/shared/records/cell-text';
+
 /**
  * Reads CSV text: quoted fields, doubled quotes, line breaks inside quotes, and
  * the marker spreadsheet programs put in front of UTF-8. Empty lines are dropped.
@@ -11,7 +13,7 @@ export function parseCsv(source: string): { line: number; cells: string[] }[] {
   let line = 1;
   let startedAt = 1;
   const endCell = () => {
-    cells.push(cell.trim());
+    cells.push(fromCellText(cell.trim()).trim());
     cell = '';
   };
   const endRow = () => {
@@ -41,14 +43,11 @@ export function parseCsv(source: string): { line: number; cells: string[] }[] {
   return rows;
 }
 
-/** A spreadsheet runs a cell that starts like a formula, so such a value is marked as text. */
-const safe = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
-
 export const toCsv = (rows: readonly (readonly string[])[]) =>
   `\uFEFF${rows
     .map((row) =>
       row
-        .map(safe)
+        .map(asCellText)
         .map((value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value))
         .join(','),
     )

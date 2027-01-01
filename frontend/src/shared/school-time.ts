@@ -33,7 +33,13 @@ export function addDays(day: string, count: number) {
 /** Every date from the first to the last, both included. */
 export function daysBetween(from: string, to: string) {
   const days: string[] = [];
-  for (let day = from; day <= to; day = addDays(day, 1)) days.push(day);
+  for (let day = from; day <= to;) {
+    days.push(day);
+    const next = addDays(day, 1);
+    // After the year 9999 a day is written differently and sorts before all others.
+    if (next <= day) break;
+    day = next;
+  }
   return days;
 }
 

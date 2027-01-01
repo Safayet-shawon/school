@@ -1,6 +1,6 @@
 /**
  * Fails if a build made with NEXT_PUBLIC_API_MODE=live carries anything from the
- * demo: fictional records in the browser's files, or a mock address on the server.
+ * demo: fictional records in the files of the browser or the server, or a mock address.
  *
  *   NEXT_PUBLIC_API_MODE=live NEXT_PUBLIC_DEMO_TOOLS=false pnpm build && pnpm test:live
  */
@@ -32,22 +32,31 @@ const demoOnly = [
   'itm_rajarbag',
   'api/demo/reset',
 ];
-const files = readdirSync('.next/static', { recursive: true, withFileTypes: true }).filter(
-  (entry) => entry.isFile() && /\.(js|css|json)$/.test(entry.name),
-);
+const filesIn = (folder) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true }).filter(
+    (entry) => entry.isFile() && /\.(js|css|json)$/.test(entry.name),
+  );
+const files = filesIn('.next/static');
+const serverFiles = filesIn('.next/server');
+/** The hint below the sign-in field shows this ID as an example. The server holds its words. */
+const isExample = (word, entry) => word === 'ADM-1001' && entry.name.startsWith('messages_');
 const problems = [];
-for (const entry of files) {
+for (const entry of [...files, ...serverFiles]) {
   const text = readFileSync(join(entry.parentPath, entry.name), 'utf8');
   for (const word of demoOnly) {
-    if (text.includes(word)) problems.push(`"${word}" is in ${entry.name}`);
+    if (text.includes(word) && !isExample(word, entry))
+      problems.push(`"${word}" is in ${entry.name}`);
   }
 }
 const routes = readFileSync('.next/app-path-routes-manifest.json', 'utf8');
 if (routes.includes('/api/')) problems.push('A mock API route is part of the build');
 if (files.length === 0) problems.push('No browser files were found');
+if (serverFiles.length === 0) problems.push('No server files were found');
 
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.warn(`Checked ${files.length} browser files. No demo data and no mock routes.`);
+console.warn(
+  `Checked ${files.length} browser files and ${serverFiles.length} server files. No demo data and no mock routes.`,
+);

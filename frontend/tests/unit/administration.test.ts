@@ -5,7 +5,7 @@ import { clock } from '@/mocks/clock';
 import { answer } from '@/mocks/server';
 import { coversScope, type SectionFacts } from '@/platform/access/scopes';
 import { bandIssues } from '@/platform/policies/rules';
-import { call, put, read, remove, send, setUpMockApi } from './mock-api';
+import { call, put, read, remove, send, setUpMockApi, testBrowser } from './mock-api';
 
 setUpMockApi();
 
@@ -318,7 +318,7 @@ describe('accounts', () => {
 
   it('tell the browser when someone’s access has changed', async () => {
     const version = async () => {
-      const cookie = 'zs_demo_tenant=rajarbag; zs_demo_account=usr_anis';
+      const cookie = `zs_demo_tenant=rajarbag; zs_demo_account=usr_anis; zs_demo_data=${testBrowser}`;
       const response = await answer(
         new Request('http://localhost/api/v1/notices', { headers: { cookie } }),
       );

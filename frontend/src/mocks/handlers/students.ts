@@ -53,7 +53,6 @@ import {
 } from '../data/students';
 import type { AuditRow, Dataset, StudentRow } from '../data/types';
 import {
-  bodyOf,
   fieldsProblem,
   missing,
   nextId,
@@ -79,6 +78,8 @@ import {
 } from '../rules/admissions';
 import { cleanId, idProblem, isLastClass, knownStudent, placeProblems } from '../rules/enrollment';
 import { without } from '../without';
+import { bodyOf, lateBodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 type Info = Parameters<typeof open>[0] & {
   params: Record<string, string | readonly string[] | undefined>;
@@ -294,10 +295,11 @@ const recordHandlers = [
   http.put(url('/students/:studentId'), async (info) => {
     const context = await open(info, 'students.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<StudentCorrection>(info.request);
+    const { body, wrong } = await lateBodyOf<StudentCorrection>(info.request, shapes.student);
     return context.change((data) => {
       const student = reachStudent(data, context, info.params.studentId, 'students.manage');
       if (student instanceof Response) return student;
+      if (wrong) return wrong;
       if (student.version !== body.version) return stale();
       const unfit = reasonProblem(body.reason);
       if (unfit) return unfit;
@@ -359,7 +361,7 @@ const recordHandlers = [
   http.post(url('/students/:studentId/status'), async (info) => {
     const context = await open(info, 'students.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<StatusChange>(info.request);
+    const body = await bodyOf<StatusChange>(info.request, shapes.status);
     const status = body.status as StudentStatus;
     return context.change((data) => {
       const student = reachStudent(data, context, info.params.studentId, 'students.manage');
@@ -411,7 +413,7 @@ const recordHandlers = [
   http.post(url('/students/:studentId/enrollments'), async (info) => {
     const context = await open(info, 'enrollments.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<StudentEnrollmentInput>(info.request);
+    const body = await bodyOf<StudentEnrollmentInput>(info.request, shapes.studentEnrollment);
     return context.change((data) => {
       const student = reachStudent(data, context, info.params.studentId, 'enrollments.manage');
       if (student instanceof Response) return student;
@@ -446,7 +448,7 @@ const recordHandlers = [
   http.put(url('/students/:studentId/enrollments/:enrollmentId'), async (info) => {
     const context = await open(info, 'enrollments.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<EnrollmentCorrection>(info.request);
+    const body = await bodyOf<EnrollmentCorrection>(info.request, shapes.enrollmentCorrection);
     return context.change((data) => {
       const student = reachStudent(data, context, info.params.studentId, 'enrollments.manage');
       if (student instanceof Response) return student;
@@ -501,7 +503,7 @@ const fileHandlers = [
   http.post(url('/students/:studentId/documents'), async (info) => {
     const context = await open(info, 'students.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<StudentDocumentInput>(info.request);
+    const body = await bodyOf<StudentDocumentInput>(info.request, shapes.studentDocument);
     return context.change((data) => {
       const student = reachStudent(
         data,
@@ -541,7 +543,7 @@ const fileHandlers = [
   http.post(url('/students/:studentId/documents/:documentId'), async (info) => {
     const context = await open(info, 'students.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<DocumentCheck>(info.request);
+    const body = await bodyOf<DocumentCheck>(info.request, shapes.documentCheck);
     return context.change((data) => {
       const student = reachStudent(
         data,
@@ -588,10 +590,11 @@ const fileHandlers = [
   http.post(url('/students/:studentId/achievements'), async (info) => {
     const context = await open(info, 'students.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<AchievementInput>(info.request);
+    const { body, wrong } = await lateBodyOf<AchievementInput>(info.request, shapes.achievement);
     return context.change((data) => {
       const student = reachStudent(data, context, info.params.studentId, 'students.manage');
       if (student instanceof Response) return student;
+      if (wrong) return wrong;
       const unfit = reasonProblem(body.note, 'note');
       if (unfit) return unfit;
       const title = cleanApplicant({ name: body.title }).name;
@@ -633,7 +636,7 @@ const fileHandlers = [
     async (info: Info) => {
       const context = await open(info, 'students.manage', { everywhere: false });
       if (context instanceof Response) return context;
-      const body = await bodyOf<VersionedReason>(info.request);
+      const body = await bodyOf<VersionedReason>(info.request, shapes.versionedReason);
       return context.change((data) => {
         const student = reachStudent(data, context, info.params.studentId, 'students.manage');
         if (student instanceof Response) return student;
@@ -664,7 +667,7 @@ const fileHandlers = [
   http.post(url('/students/:studentId/guardian-links'), async (info) => {
     const context = await open(info, 'guardians.manage', { everywhere: false });
     if (context instanceof Response) return context;
-    const body = await bodyOf<GuardianLinkInput>(info.request);
+    const body = await bodyOf<GuardianLinkInput>(info.request, shapes.guardianLink);
     return context.change((data) => {
       const student = reachStudent(
         data,

@@ -1,3 +1,4 @@
+import { isOwnerId } from '@/config/demo';
 import { createDataset, datasetVersion } from './seed';
 import { fileStorage, memoryStorage, type Storage } from './storage';
 import type { Dataset } from './types';
@@ -11,9 +12,15 @@ export function setStorage(next: Storage) {
   storage = next;
 }
 
-/** The owner becomes a folder name, so anything but a plain ID is refused. */
-const ownerId = (cookie: string | undefined) =>
-  cookie && /^[a-f0-9]{32}$/.test(cookie) ? cookie : 'shared';
+/**
+ * A browser without a proper ID owns no records. It reads the starting ones and can change
+ * nothing, because whatever it saved would be seen by everybody else without an ID.
+ */
+const ownerless = () =>
+  Response.json(
+    { status: 409, code: 'context_changed', title: 'This browser has no demo records yet' },
+    { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+  );
 
 const starting = new Map<string, Dataset>();
 
@@ -54,7 +61,8 @@ function startingRecords(slug: string): Dataset {
  * something changes.
  */
 export function readDataset(owner: string | undefined, slug: string): Dataset {
-  const saved = storage.read(ownerId(owner), slug);
+  // The owner becomes a folder name, so anything but a plain ID never reaches the storage.
+  const saved = isOwnerId(owner) ? storage.read(owner, slug) : null;
   if (saved) {
     try {
       const lists = JSON.parse(saved) as Partial<Dataset>;
@@ -79,21 +87,23 @@ function toSave(dataset: Dataset) {
 
 /**
  * Reads, changes and saves without a pause, so two requests cannot lose each
- * other's work. A request that ends in a refusal saves nothing at all.
+ * other's work. A request that ends in a refusal saves nothing at all. Without an owner it
+ * throws the refusal, which MSW sends as the answer.
  */
 export function changeDataset<T>(
   owner: string | undefined,
   slug: string,
   change: (dataset: Dataset) => T,
 ): T {
+  if (!isOwnerId(owner)) throw ownerless();
   const dataset = readDataset(owner, slug);
   const result = change(dataset);
   if (result instanceof Response && !result.ok) return result;
-  storage.write(ownerId(owner), slug, toSave(dataset));
+  storage.write(owner, slug, toSave(dataset));
   return result;
 }
 
-/** Puts every school back to its starting records for this browser. */
+/** Puts every school back to its starting records for this browser, and for no other. */
 export function resetDatasets(owner: string | undefined) {
-  storage.clear(ownerId(owner));
+  if (isOwnerId(owner)) storage.clear(owner);
 }

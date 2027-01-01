@@ -1,5 +1,5 @@
 import { isCalendarDay } from '@/shared/calendar-day';
-import { fieldsProblem, queryOf } from './http';
+import { fieldsProblem, pagingProblems, queryOf } from './http';
 import type { Fields } from './rules/academics';
 
 /** Refuses a filter with a value nobody offered. It is never read as "everything". */
@@ -18,9 +18,6 @@ export function filtersOf(
     const value = params.get(key);
     if (value !== null && !isCalendarDay(value)) fields[key] = 'malformed';
   }
-  for (const key of ['page', 'pageSize']) {
-    const value = params.get(key);
-    if (value !== null && !/^[1-9]\d{0,5}$/.test(value)) fields[key] = 'number';
-  }
+  Object.assign(fields, pagingProblems(request));
   return Object.keys(fields).length > 0 ? fieldsProblem(fields) : null;
 }

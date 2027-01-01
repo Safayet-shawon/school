@@ -119,10 +119,26 @@ export async function openPublic({ cookies }: { cookies: Cookies }) {
 
 export const queryOf = (request: Request) => new URL(request.url).searchParams;
 
-export function paginate<T>(items: readonly T[], request: Request) {
+const mostOnPage = 100;
+
+/** Names every paging number that is no whole number from 1 to 999999. */
+export function pagingProblems(request: Request) {
   const params = queryOf(request);
-  const page = Math.max(1, Number(params.get('page')) || 1);
-  const pageSize = Math.min(100, Math.max(1, Number(params.get('pageSize')) || 20));
+  const fields: Record<string, string> = {};
+  for (const key of ['page', 'pageSize']) {
+    const value = params.get(key);
+    if (value !== null && !/^[1-9]\d{0,5}$/.test(value)) fields[key] = 'number';
+  }
+  return fields;
+}
+
+/** One page of a list. A number that means nothing is refused; MSW answers with what is thrown. */
+export function paginate<T>(items: readonly T[], request: Request) {
+  const wrong = pagingProblems(request);
+  if (Object.keys(wrong).length > 0) throw fieldsProblem(wrong);
+  const params = queryOf(request);
+  const page = Number(params.get('page') ?? 1);
+  const pageSize = Math.min(mostOnPage, Number(params.get('pageSize') ?? 20));
   return {
     items: items.slice((page - 1) * pageSize, page * pageSize),
     pageInfo: { page, pageSize, total: items.length },
@@ -157,5 +173,3 @@ export function reasonCode(value: unknown) {
 
 /** A reason as it is kept, or nothing when only spaces were sent. It is never cut to size. */
 export const reasonOf = (value: unknown) => String(value ?? '').trim();
-
-export const bodyOf = async <T>(request: Request) => (await request.json()) as T;

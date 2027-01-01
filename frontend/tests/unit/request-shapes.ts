@@ -53,7 +53,7 @@ type Path = readonly (string | number)[];
 function withValue(body: unknown, path: Path, value: unknown): unknown {
   const [key, ...rest] = path;
   if (key === undefined) return value;
-  const copy = structuredClone(body) as Record<string | number, unknown>;
+  const copy = structuredClone(body ?? {}) as Record<string | number, unknown>;
   const next = withValue(copy[key], rest, value);
   if (next === undefined) delete copy[key];
   else copy[key] = next;
@@ -109,7 +109,7 @@ export function variantsOf(path: string, method: string, good: object) {
     }
     if (types.includes('array')) {
       wrong('an object', { length: 1 });
-      const first = (valueAt(good, at) as unknown[])[0];
+      const first = (valueAt(good, at) as unknown[] | undefined)?.[0];
       const items = plain(schema.items!);
       if (schema.maxItems !== undefined) {
         const many = (count: number) =>
@@ -128,4 +128,25 @@ export function variantsOf(path: string, method: string, good: object) {
   };
   visit(root, [], true);
   return { broken, atLimit };
+}
+
+/** A body of the right kinds throughout. What its words say may still mean nothing. */
+export function sampleOf(path: string, method: string): unknown {
+  const build = (sent: Schema): unknown => {
+    const schema = plain(sent);
+    const types = [schema.type ?? []].flat();
+    if (schema.enum) return schema.enum[0];
+    if (schema.oneOf) return build(schema.oneOf[0]!);
+    if (schema.properties || types.includes('object')) {
+      return Object.fromEntries(
+        Object.entries(schema.properties ?? {}).map(([key, child]) => [key, build(child)]),
+      );
+    }
+    if (types.includes('array')) return [build(schema.items!)];
+    if (types.includes('integer') || types.includes('number')) return schema.minimum ?? 1;
+    if (types.includes('boolean')) return true;
+    if (schema.format === 'date') return '2026-11-17';
+    return 'x'.repeat(Math.max(1, schema.minLength ?? 1));
+  };
+  return build(contract.paths[path][method].requestBody.content['application/json'].schema);
 }

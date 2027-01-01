@@ -130,7 +130,8 @@ function examinations(rules: ExamRules): Fields {
   }
   if (!whole(rules.marksDecimals, 0, 2)) fields['examinations.marksDecimals'] = 'number';
   if (!whole(rules.gpaDecimals, 0, 3)) fields['examinations.gpaDecimals'] = 'number';
-  if (!(rules.optionalAbovePoint >= 0 && rules.optionalAbovePoint <= 10)) {
+  const above = rules.optionalAbovePoint;
+  if (!Number.isFinite(above) || above < 0 || above > 10) {
     fields['examinations.optionalAbovePoint'] = 'number';
   }
   if (!Array.isArray(rules.approvalBy) || rules.approvalBy.length === 0) {

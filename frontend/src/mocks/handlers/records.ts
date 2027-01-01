@@ -21,10 +21,12 @@ import { clock } from '../clock';
 import { audit } from '../data/audit';
 import { actorName, plain } from '../data/names';
 import type { AuditRow, Dataset } from '../data/types';
-import { bodyOf, nextId, open, paginate, problem, queryOf, url, type Context } from '../http';
+import { nextId, open, paginate, problem, queryOf, url, type Context } from '../http';
 import { checkRecord, cleanInput, type Fields, type ListKey } from '../rules/academics';
 import { applyStudentRow, isStudentKind, type StudentKind } from '../rules/student-imports';
 import { addMember, memberProblems } from './people';
+import { bodyOf } from '../rules/shape';
+import { shapes } from '../rules/record-shapes';
 
 type Values = Record<string, string>;
 
@@ -246,20 +248,13 @@ async function openImport(info: Parameters<typeof open>[0]) {
   if (context instanceof Response) return context;
   const { session } = context;
   if (!importers.some((permission) => canEverywhere(session, permission))) return notAllowed();
-  const body = await bodyOf<ImportRequest>(info.request);
-  if (
-    !Object.hasOwn(importColumns, String(body.kind)) ||
-    !Array.isArray(body.rows) ||
-    body.rows.length === 0
-  ) {
+  const body = await bodyOf<ImportRequest>(info.request, shapes.importRequest);
+  if (body.rows.length === 0) {
     return problem(422, 'validation_failed', 'No rows to import', { rows: 'required' });
-  }
-  if (body.rows.length > 500) {
-    return problem(422, 'validation_failed', 'At most 500 rows', { rows: 'too_many' });
   }
   const lacking = importNeeds[body.kind].find((permission) => !canEverywhere(session, permission));
   if (lacking) return notAllowed(lacking);
-  if (String(body.fileName ?? '').length > maxImportFileName) {
+  if (body.fileName.length > maxImportFileName) {
     return problem(422, 'validation_failed', 'The file name is too long', { fileName: 'too_long' });
   }
   return { context, body };
@@ -300,7 +295,7 @@ const importHandlers = [
       // Each student has a history of their own. The overview gets one line for the whole file.
       data.activity = activity;
       const counts = countsOf(rows);
-      const fileName = String(body.fileName ?? '');
+      const fileName = body.fileName;
       const run = {
         id: nextId(data, 'imp'),
         kind: body.kind,
