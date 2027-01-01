@@ -47,7 +47,7 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
     >
       <a
         href="#main"
-        className="fixed top-2 left-2 z-70 -translate-y-20 rounded-control bg-primary px-4 py-2.5 font-semibold text-white focus:translate-y-0"
+        className="fixed top-2 left-2 z-70 -translate-y-20 rounded-control bg-primary px-4 py-2.5 font-semibold text-white focus:translate-y-0 print:hidden"
       >
         {common('skipToContent')}
       </a>

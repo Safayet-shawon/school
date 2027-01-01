@@ -11,6 +11,8 @@ import { useFormat } from '@/i18n/use-format';
 const places = [
   // Only the pages about assets load these words, and there they come first.
   'Assets.errors',
+  // Only the AI pages load these words, and there a code such as "running" is about a job.
+  'Ai.errors',
   // Only the pages about goods load these words, and there they come first.
   'Inventory.errors',
   'Hr.errors',

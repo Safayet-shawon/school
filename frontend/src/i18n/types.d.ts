@@ -1,6 +1,7 @@
 import type planning from '../../messages/academic-planning/en.json';
 import type administration from '../../messages/administration/en.json';
 import type assets from '../../messages/assets/en.json';
+import type ai from '../../messages/ai/en.json';
 import type discipline from '../../messages/discipline/en.json';
 import type examinations from '../../messages/examinations/en.json';
 import type finance from '../../messages/finance/en.json';
@@ -28,6 +29,7 @@ declare module 'next-intl' {
         Portal: typeof portal;
         Hr: typeof hr;
         Assets: typeof assets;
+        Ai: typeof ai;
       };
     Formats: typeof formats;
   }

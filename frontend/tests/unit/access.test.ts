@@ -260,6 +260,7 @@ describe('navigation', () => {
       'policies',
       'imports',
       'activity',
+      'ai_usage',
       ...assets,
       ...ownWork,
     ]);
@@ -282,6 +283,15 @@ describe('navigation', () => {
       'routines',
       'syllabus',
       'planning',
+      'ai',
+      'ai_questions',
+      'ai_lessons',
+      'ai_insights',
+      'ai_support',
+      'ai_reports',
+      'ai_drafts',
+      'ai_history',
+      'ai_usage',
       ...ownWork,
     ]);
     // Their own record, and nothing that belongs to staff.

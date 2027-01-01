@@ -1,3 +1,4 @@
+import type { AiDraftQuery, AiInsightQuery, AiJobQuery, AiPeriodQuery } from './services/ai';
 import type {
   AssignmentQuery,
   AuditQuery,
@@ -220,6 +221,21 @@ export const queryKeys = (context: string) => {
         paper: (id: string) => [...admin, 'examinations', 'paper', id] as const,
         own: [...admin, 'examinations', 'own'] as const,
       },
+      /** Drafts become questions, papers and lesson plans, so they are read again with those. */
+      ai: {
+        overview: [...admin, 'ai', 'overview'] as const,
+        options: [...admin, 'ai', 'options'] as const,
+        usage: [...admin, 'ai', 'usage'] as const,
+        settings: [...admin, 'ai', 'settings'] as const,
+        jobs: (query: AiJobQuery) => [...admin, 'ai', 'jobs', query] as const,
+        job: (id: string) => [...admin, 'ai', 'job', id] as const,
+        drafts: (query: AiDraftQuery) => [...admin, 'ai', 'drafts', query] as const,
+        draft: (id: string) => [...admin, 'ai', 'draft', id] as const,
+        insights: (query: AiInsightQuery) => [...admin, 'ai', 'insights', query] as const,
+        support: (query: AiPeriodQuery) => [...admin, 'ai', 'support', query] as const,
+        conversations: (page: number) => [...admin, 'ai', 'conversations', page] as const,
+        conversation: (id: string) => [...admin, 'ai', 'conversation', id] as const,
+      },
       /** One payment touches invoices, the ledger and every report, so all of them sit together. */
       finance: {
         overview: (query: FinanceScope) => [...admin, 'finance', 'overview', query] as const,
@@ -293,6 +309,7 @@ export const queryKeys = (context: string) => {
       messages: [context, 'own', 'messages'] as const,
       results: [context, 'own', 'results'] as const,
       childResults: (id: string) => [context, 'own', 'child', id, 'results'] as const,
+      childAiReports: (id: string) => [context, 'own', 'child', id, 'ai-reports'] as const,
       fees: [context, 'own', 'fees'] as const,
       childFees: (id: string) => [context, 'own', 'child', id, 'fees'] as const,
       childPayment: (id: string, paymentId: string) =>

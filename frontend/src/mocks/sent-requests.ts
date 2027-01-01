@@ -12,6 +12,10 @@ function canonical(value: unknown): unknown {
     .map(([key, item]) => [key, canonical(item)]);
 }
 
+/** Whether two records say the same, in whatever order their parts were written. */
+export const sameContent = (one: unknown, other: unknown) =>
+  JSON.stringify(canonical(one)) === JSON.stringify(canonical(other));
+
 /** What was asked for, where and with which words. A saved print never changes afterwards. */
 export const printOf = (request: Request, body: unknown) =>
   JSON.stringify([new URL(request.url).pathname, canonical(body)]);

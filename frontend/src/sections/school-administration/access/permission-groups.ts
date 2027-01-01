@@ -135,6 +135,15 @@ export const permissionGroups = {
     'assets.costs',
     'assets.export',
   ],
+  ai: [
+    'ai.questions',
+    'ai.lessons',
+    'ai.insights',
+    'ai.support',
+    'ai.reports',
+    'ai.assistant',
+    'ai.configure',
+  ],
   people: ['members.view', 'members.manage', 'access.delegate'],
   records: ['imports.manage', 'audit.view'],
 } as const satisfies Record<string, readonly Permission[]>;

@@ -103,6 +103,24 @@ const questionAudit = (
   });
 };
 
+/** Adds a question by the rules of the bank. Whoever calls it has opened the request already. */
+export function addQuestion(data: Dataset, session: Session, body: QuestionInput) {
+  const content = contentFrom(body);
+  const wrong = questionProblems(data, content);
+  if (wrong) return wrong;
+  if (!reachesQuestions(data, session, content)) return outOfScope();
+  const row: QuestionRow = {
+    id: nextId(data, 'qst'),
+    version: 1,
+    status: 'draft',
+    authorId: session.user.id,
+    revisions: [{ revision: 1, at: clock.now, byId: session.user.id, content }],
+  };
+  data.questions.push(row);
+  questionAudit(data, session, row, 'created');
+  return row;
+}
+
 const questionWork = {
   permission: 'questions.manage' as const,
   find: (data: Dataset, session: Session, { questionId }: Record<string, string>) =>
@@ -165,6 +183,33 @@ const paperAudit = (
     resourceName: plain(row.reference),
     reason,
   });
+
+/** Adds a paper as a draft, by the rules of the papers. Review and approval come afterwards. */
+export function addPaper(data: Dataset, session: Session, body: PaperInput) {
+  const content = paperFrom(body);
+  const wrong = paperRefusal(data, session, content);
+  if (wrong) return wrong;
+  const row: PaperRow = {
+    id: nextId(data, 'qpr'),
+    version: 1,
+    reference: `QP-${clock.now.slice(2, 4)}-${String(data.papers.length + 1).padStart(3, '0')}`,
+    revision: 1,
+    status: 'draft',
+    authorId: session.user.id,
+    updatedAt: clock.now,
+    content,
+    pinned: [],
+    returned: null,
+    submittedById: null,
+    earlier: [],
+    access: [],
+    events: [],
+  };
+  data.papers.push(row);
+  addExamEvent(data, session, row.events, 'created');
+  paperAudit(data, session, row, 'created');
+  return row;
+}
 
 const step = (
   data: Dataset,
@@ -269,22 +314,7 @@ export const examPaperHandlers = [
     permission: 'questions.manage',
     shape: shapes.question,
     find: (data, session, questionId) => questionWork.find(data, session, { questionId }),
-    create: ({ data, session, body }) => {
-      const content = contentFrom(body);
-      const wrong = questionProblems(data, content);
-      if (wrong) return wrong;
-      if (!reachesQuestions(data, session, content)) return outOfScope();
-      const row: QuestionRow = {
-        id: nextId(data, 'qst'),
-        version: 1,
-        status: 'draft',
-        authorId: session.user.id,
-        revisions: [{ revision: 1, at: clock.now, byId: session.user.id, content }],
-      };
-      data.questions.push(row);
-      questionAudit(data, session, row, 'created');
-      return row;
-    },
+    create: ({ data, session, body }) => addQuestion(data, session, body),
     view: questionWork.view,
   }),
 
@@ -378,31 +408,7 @@ export const examPaperHandlers = [
     permission: 'papers.manage',
     shape: shapes.paper,
     find: (data, session, paperId) => paperWork.find(data, session, { paperId }),
-    create: ({ data, session, body }) => {
-      const content = paperFrom(body);
-      const wrong = paperRefusal(data, session, content);
-      if (wrong) return wrong;
-      const row: PaperRow = {
-        id: nextId(data, 'qpr'),
-        version: 1,
-        reference: `QP-${clock.now.slice(2, 4)}-${String(data.papers.length + 1).padStart(3, '0')}`,
-        revision: 1,
-        status: 'draft',
-        authorId: session.user.id,
-        updatedAt: clock.now,
-        content,
-        pinned: [],
-        returned: null,
-        submittedById: null,
-        earlier: [],
-        access: [],
-        events: [],
-      };
-      data.papers.push(row);
-      addExamEvent(data, session, row.events, 'created');
-      paperAudit(data, session, row, 'created');
-      return row;
-    },
+    create: ({ data, session, body }) => addPaper(data, session, body),
     view: paperWork.view,
   }),
 

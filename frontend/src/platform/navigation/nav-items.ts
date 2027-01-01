@@ -11,7 +11,9 @@ import {
   BellRing,
   BookOpen,
   BookOpenCheck,
+  Bot,
   BriefcaseBusiness,
+  ChartNoAxesCombined,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -42,6 +44,7 @@ import {
   MailOpen,
   MessageSquareText,
   Megaphone,
+  MessagesSquare,
   NotebookPen,
   Package,
   PackageCheck,
@@ -181,6 +184,16 @@ export type NavKey =
   | 'hr_salary_setup'
   | 'hr_rules'
   | 'payroll_approvals'
+  | 'ai'
+  | 'ai_questions'
+  | 'ai_lessons'
+  | 'ai_insights'
+  | 'ai_support'
+  | 'ai_reports'
+  | 'ai_assistant'
+  | 'ai_drafts'
+  | 'ai_history'
+  | 'ai_usage'
   | 'my_work'
   | 'my_attendance'
   | 'my_leave'
@@ -225,6 +238,7 @@ export type NavGroupKey =
   | 'hr_time'
   | 'hr_pay'
   | 'assets'
+  | 'ai'
   | 'my_work';
 
 export interface NavItem {
@@ -264,6 +278,7 @@ const ownWork = {
 } as const;
 /** Whoever holds a permission for one campus sees that campus. The API decides about each asset. */
 const assets = { slugs: ['campus', 'admin', 'leadership'], anywhere: true } as const;
+const guidance = { slugs: ['teacher', 'leadership'], anywhere: true } as const;
 const student = { slugs: ['student'] } as const;
 const family = { slugs: ['student', 'guardian'] } as const;
 const teaching = { slugs: ['admin', 'teacher'], anywhere: true } as const;
@@ -1094,6 +1109,107 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     ],
   },
   // Everybody who works here, wherever they work. The API answers only about the person asking.
+  // Everybody in these three workspaces may look at insights, or writes questions. A family never
+  // finds anything here: a report reaches a guardian as a page about the child.
+  {
+    key: 'ai',
+    icon: Bot,
+    rules: [
+      { key: 'ai', path: '/ai', icon: Bot, permission: 'ai.insights', ...guidance },
+      {
+        key: 'ai',
+        path: '/ai',
+        icon: Bot,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_questions',
+        path: '/ai/questions',
+        icon: FileQuestion,
+        permission: 'ai.questions',
+        slugs: ['teacher', 'examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_lessons',
+        path: '/ai/lesson-plans',
+        icon: BookOpen,
+        permission: 'ai.lessons',
+        ...teacher,
+      },
+      {
+        key: 'ai_insights',
+        path: '/ai/insights',
+        icon: ChartNoAxesCombined,
+        permission: 'ai.insights',
+        ...guidance,
+      },
+      {
+        key: 'ai_support',
+        path: '/ai/support',
+        icon: HeartHandshake,
+        permission: 'ai.support',
+        ...guidance,
+      },
+      {
+        key: 'ai_reports',
+        path: '/ai/reports',
+        icon: MailOpen,
+        permission: 'ai.reports',
+        ...guidance,
+      },
+      {
+        key: 'ai_assistant',
+        path: '/ai/assistant',
+        icon: MessagesSquare,
+        permission: 'ai.assistant',
+        slugs: ['leadership'],
+        anywhere: true,
+      },
+      { key: 'ai_drafts', path: '/ai/drafts', icon: Inbox, permission: 'ai.insights', ...guidance },
+      {
+        key: 'ai_drafts',
+        path: '/ai/drafts',
+        icon: Inbox,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_history',
+        path: '/ai/history',
+        icon: History,
+        permission: 'ai.insights',
+        ...guidance,
+      },
+      {
+        key: 'ai_history',
+        path: '/ai/history',
+        icon: History,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      { key: 'ai_usage', path: '/ai/usage', icon: Gauge, permission: 'ai.insights', ...guidance },
+      {
+        key: 'ai_usage',
+        path: '/ai/usage',
+        icon: Gauge,
+        permission: 'ai.questions',
+        slugs: ['examinations'],
+        anywhere: true,
+      },
+      {
+        key: 'ai_usage',
+        path: '/ai/usage',
+        icon: Gauge,
+        permission: 'ai.configure',
+        slugs: ['admin'],
+      },
+    ],
+  },
   {
     key: 'assets',
     icon: Armchair,

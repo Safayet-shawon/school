@@ -139,6 +139,12 @@ export const narrowPermissions: readonly Permission[] = [
   'assets.approve_disposal',
   'assets.costs',
   'assets.export',
+  'ai.questions',
+  'ai.lessons',
+  'ai.insights',
+  'ai.support',
+  'ai.reports',
+  'ai.assistant',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

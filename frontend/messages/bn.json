@@ -311,7 +311,18 @@
     "nav_asset_reports": "সম্পদের প্রতিবেদন",
     "nav_asset_setup": "সম্পদের সেটিংস",
     "nav_my_assets": "আমার সম্পদ",
-    "group_assets": "স্কুলের সম্পদ"
+    "group_assets": "স্কুলের সম্পদ",
+    "group_ai": "এআই কর্মক্ষেত্র (কৃত্রিম)",
+    "nav_ai": "এআই সারসংক্ষেপ",
+    "nav_ai_questions": "প্রশ্ন তৈরি",
+    "nav_ai_lessons": "পাঠ পরিকল্পনা তৈরি",
+    "nav_ai_insights": "ফলাফল বিশ্লেষণ",
+    "nav_ai_support": "সহায়তার পরামর্শ",
+    "nav_ai_reports": "অভিভাবক প্রতিবেদন",
+    "nav_ai_assistant": "ব্যবস্থাপনা সহকারী",
+    "nav_ai_drafts": "এআই খসড়া",
+    "nav_ai_history": "এআই ইতিহাস",
+    "nav_ai_usage": "এআই ব্যবহার"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",
