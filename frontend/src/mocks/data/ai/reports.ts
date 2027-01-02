@@ -4,6 +4,7 @@ import { today } from '../../clock';
 import { inBoth } from '../../fixtures/ai/writing';
 import { attendanceOfStudent } from '../attendance-reports';
 import { followUpOf } from '../follow-up';
+import { roleIsOpen } from '../modules';
 import { sectionBy, sectionRef } from '../schedule';
 import { studentName } from '../students';
 import type { Dataset } from '../types';
@@ -189,8 +190,10 @@ export function writeReport(data: Dataset, session: Session, place: ReportPlace)
   return { sections, figures: facts.figures, sources: facts.sources };
 }
 
-/** Guardians who would read it: a verified link to an account. */
+/** Guardians who would read it: a verified link to an account, and the module to read it in. */
 export const readersOf = (data: Dataset, studentId: string) =>
-  data.guardianLinks.filter(
-    (row) => row.studentId === studentId && row.status === 'verified' && row.memberId !== null,
-  ).length;
+  roleIsOpen(data, 'guardian')
+    ? data.guardianLinks.filter(
+        (row) => row.studentId === studentId && row.status === 'verified' && row.memberId !== null,
+      ).length
+    : 0;

@@ -336,11 +336,12 @@ A module is a workspace an institution can have: `enabledWorkspaces`. It is open
 
 - **For everybody.** An administrator loses the rights of a closed module as well.
 - **A role whose workspace is closed gives nothing.** A teacher who is also a guardian keeps the teacher's rights when the guardian portal closes. The role stays in the session and counts again when the module opens.
+- **It counts for everybody involved, not only for who asks.** A delegated right rests while the person who delegated it cannot use it. Notices, their recipients, simulated messages and another attempt at them leave out whoever could not open them.
 - **Some requests start from no such right.** Fees, results and payslips of one's own, and supplier invoices read by accounts, are refused by their address.
 - **Nothing else changes.** Records stay. What one module records in another goes on, for example an asset that came from a delivery.
 - The refusal is 403 `forbidden`. Where a request names a student, it can be 404, as for any student somebody may not ask about.
 
-In code: `frontend/src/platform/access/modules.ts` says which right belongs where. The demo applies it in `frontend/src/mocks/platform/gate.ts` and `frontend/src/mocks/rules/modules.ts`. A page without a right of its module calls `requireModule`, a part of a page `useHasModule`, and a menu entry names its `module`.
+In code: `frontend/src/platform/access/modules.ts` says which right belongs where. The demo applies it in `frontend/src/mocks/data/modules.ts`, where rights, roles and recipients are worked out, and `frontend/src/mocks/rules/modules.ts`. A page without a right of its module calls `requireModule`, a part of a page `useHasModule`, and a menu entry names its `module`.
 
 ## Notices and notifications
 

@@ -1,8 +1,10 @@
 import type { Institution, Membership, RoleAssignment, Scope, Session } from '@/api/types';
+import { inModules } from '@/platform/access/modules';
 import { coversScope } from '@/platform/access/scopes';
 import { activeAssignments, audiencesOf, resolveGrants, roleFits, type Holds } from '../access';
 import { institutions } from '../fixtures/institutions';
 import { accessOf, operators } from '../platform/seed';
+import { openModules, roleIsOpen } from './modules';
 import { titleOf } from './students';
 import type { AssignmentRow, Dataset, MemberRow } from './types';
 
@@ -48,26 +50,37 @@ export function assignmentsInForce(data: Dataset, memberId: string, today: strin
 
 /**
  * What someone may do through roles of their own. A delegated right never counts
- * here, because it cannot be passed on.
+ * here, because it cannot be passed on, and neither does a role whose workspace is closed.
+ * Rights of a closed module do count: an administrator still manages the accounts that have them.
  */
 export function ownScopes(data: Dataset, userId: string, permission: string): Scope[] {
   const member = data.members.find((item) => item.userId === userId);
   if (member?.status !== 'active') return [];
   const own = usableAssignments(data, member)
-    .filter((item) => !item.delegation)
+    .filter((item) => !item.delegation && roleIsOpen(data, item.role))
     .map(plain);
   return resolveGrants(data.institution, own, () => false, data.roleOverrides)
     .filter((grant) => grant.permission === permission)
     .map((grant) => grant.scope);
 }
 
+/** Whether someone can use a right of their own now, over all of this place. */
 export const holdsIn =
   (data: Dataset): Holds =>
   (userId, permission, scope) =>
+    inModules(permission, openModules(data)) &&
     coversScope(ownScopes(data, userId, permission), scope, data.sections);
 
-export const grantsOf = (data: Dataset, assignments: readonly RoleAssignment[]) =>
+/** What roles are meant to give, whether or not their workspace is open. */
+export const grantsWhenOpen = (data: Dataset, assignments: readonly RoleAssignment[]) =>
   resolveGrants(data.institution, assignments, holdsIn(data), data.roleOverrides);
+
+/** What roles give now, with the modules that are open. */
+export const grantsOf = (data: Dataset, assignments: readonly RoleAssignment[]) =>
+  grantsWhenOpen(
+    data,
+    assignments.filter(({ role }) => roleIsOpen(data, role)),
+  ).filter(({ permission }) => inModules(permission, openModules(data)));
 
 function membershipOf(data: Dataset, member: MemberRow, today: string): Membership {
   const assignments = member.status === 'active' ? assignmentsInForce(data, member.id, today) : [];
@@ -77,7 +90,7 @@ function membershipOf(data: Dataset, member: MemberRow, today: string): Membersh
     institutionalId: member.institutionalId,
     title: titleOf(data, member),
     status: member.status,
-    audiences: audiencesOf(assignments),
+    audiences: audiencesOf(assignments.filter(({ role }) => roleIsOpen(data, role))),
     assignments,
     grants: grantsOf(data, assignments),
   };
@@ -90,6 +103,7 @@ function versionOf({ membership, platform }: Omit<Session, 'accessVersion'>) {
     membership?.status,
     membership?.assignments,
     membership?.grants,
+    membership?.audiences,
     ...(platform ? [platform] : []),
   ])) {
     hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);

@@ -26,7 +26,14 @@ import { clock, today } from '../clock';
 import { audit, changesBetween } from '../data/audit';
 import { nameOfId, plain } from '../data/names';
 import { reachesStudent, studentOfMember, titleOf } from '../data/students';
-import { assignmentsInForce, grantsOf, ownScopes, sessionFor } from '../data/sessions';
+import {
+  assignmentsInForce,
+  grantsOf,
+  grantsWhenOpen,
+  holdsIn,
+  ownScopes,
+  sessionFor,
+} from '../data/sessions';
 import { readDataset } from '../data/store';
 import type { AssignmentRow, Dataset, MemberRow } from '../data/types';
 import { institutions } from '../fixtures/institutions';
@@ -113,9 +120,7 @@ function statusOf(data: Dataset, row: AssignmentRow): AssignmentStatus {
   if (member.status !== 'active' || !roleFits(member.category, row.role)) return 'paused';
   if (row.delegation) {
     const { grantedBy, permissions } = row.delegation;
-    const some = permissions.some((permission) =>
-      coversScope(ownScopes(data, grantedBy, permission), row.scope, data.sections),
-    );
+    const some = permissions.some((permission) => holdsIn(data)(grantedBy, permission, row.scope));
     if (!some) return 'paused';
   }
   return 'active';
@@ -596,7 +601,7 @@ const accessHandlers = [
     const unusable = refusals.some((item) => withoutGrants.has(item.code));
     return HttpResponse.json({
       refusals,
-      grants: unusable ? [] : grantsOf(data, [assignmentFrom('preview', context, request)]),
+      grants: unusable ? [] : grantsWhenOpen(data, [assignmentFrom('preview', context, request)]),
       workspaceEnabled: data.settings.enabledWorkspaces.includes(workspaceOfRole[request.role]),
     });
   }),

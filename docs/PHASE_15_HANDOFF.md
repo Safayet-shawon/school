@@ -75,7 +75,7 @@ Run on one Windows computer with the installed Chrome. The full browser suite an
 
 | Check                                    | Result                                                                                                                                                                                            |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit and contract tests, all             | 2461 passed                                                                                                                                                                                       |
+| Unit and contract tests, all             | 2472 passed                                                                                                                                                                                       |
 | Browser tests of the changed areas       | 211 passed: sign-in, portals, administration, students, teaching, finance, stock, HR, assets, platform, leadership, combined journeys, phones, accessibility of the start pages in both languages |
 | Types, lint, format, demo and live build | Passed                                                                                                                                                                                            |
 | Live build                               | No demo data and no mock routes                                                                                                                                                                   |

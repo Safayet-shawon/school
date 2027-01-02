@@ -1,8 +1,7 @@
 import type { Institution, Session, WorkspaceId } from '@/api/types';
-import { inModules } from '@/platform/access/modules';
-import { workspaceOfRole } from '@/platform/navigation/workspaces';
 import { isOpen } from '@/platform/saas/lifecycle';
-import { grantsOf, institutionIn, withVersion } from '../data/sessions';
+import { openModules } from '../data/modules';
+import { institutionIn, withVersion } from '../data/sessions';
 import { readDataset, readPlatform } from '../data/store';
 import { accessOf } from './seed';
 import type { PlatformData } from './types';
@@ -29,30 +28,13 @@ export function gated(owner: string | undefined, slug: string, session: Session)
   if (!session.membership) return session;
   const tenant = tenantBySlug(data, slug);
   if (tenant && !isOpen(tenant.state)) return withVersion({ ...session, membership: null });
-  return withModules(session, owner, slug);
-}
-
-/**
- * The same person with the rights of the modules that are switched on. A role whose workspace is
- * closed gives nothing. The roles themselves stay in the session, because they still exist.
- */
-function withModules(session: Session, owner: string | undefined, slug: string): Session {
-  const membership = session.membership!;
-  const enabled = modulesIn(owner, slug);
-  const open = membership.assignments.filter(({ role }) => enabled.includes(workspaceOfRole[role]));
-  const given =
-    open.length === membership.assignments.length
-      ? membership.grants
-      : grantsOf(readDataset(owner, slug), open);
-  const grants = given.filter(({ permission }) => inModules(permission, enabled));
-  return grants.length === membership.grants.length
-    ? session
-    : withVersion({ ...session, membership: { ...membership, grants } });
+  // Its rights already follow the open modules, like everything that is read from the records.
+  return session;
 }
 
 /** The modules that are open at a school: part of its plan, and switched on by the school. */
 export const modulesIn = (owner: string | undefined, slug: string): readonly WorkspaceId[] =>
-  entitled(owner, institutionIn(readDataset(owner, slug))).enabledWorkspaces;
+  openModules(readDataset(owner, slug));
 
 /** The modules a school switched on, as far as it is entitled to them. */
 export function entitled(owner: string | undefined, institution: Institution): Institution {
