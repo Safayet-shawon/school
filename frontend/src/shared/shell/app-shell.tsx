@@ -8,7 +8,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { BottomNav } from './bottom-nav';
 import { MenuDrawer } from './menu-drawer';
 import { SectionNav } from './section-nav';
-import { Sidebar } from './sidebar';
+import { Sidebar, SidebarPlace } from './sidebar';
 import { TopBar } from './top-bar';
 
 interface AppShellProps {
@@ -51,11 +51,15 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
       >
         {common('skipToContent')}
       </a>
-      {/* A part of its own for React, so the page is ready first. A phone never shows this one. */}
-      <Suspense>
+      {/*
+       * A part of its own for React, so the page is ready first. A phone never shows this one. It
+       * can arrive after the page, so its place is held, and both columns are named: without
+       * that the page would stand in the narrow column of the menu until then.
+       */}
+      <Suspense fallback={<SidebarPlace />}>
         <Sidebar collapsed={collapsed} onToggle={toggle} />
       </Suspense>
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col md:col-start-2 md:row-start-1">
         <TopBar />
         <main
           id="main"
@@ -63,7 +67,7 @@ export function AppShell({ initiallyCollapsed, children }: AppShellProps) {
           className="flex-1 px-4 pt-5 pb-28 outline-none md:px-6 md:pb-12 xl:px-8"
         >
           <SectionNav />
-          <div key={pathname} className="mx-auto max-w-360 animate-page-in">
+          <div key={pathname} className="page-body mx-auto max-w-360 animate-page-in">
             {children}
           </div>
         </main>

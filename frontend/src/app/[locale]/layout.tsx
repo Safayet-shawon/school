@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { QueryProvider } from '@/api/query-provider';
@@ -46,10 +47,11 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [institution, t, messages] = await Promise.all([
+  const [institution, t, messages, sent] = await Promise.all([
     getInstitution(),
     getTranslations('Common'),
     getMessages(),
+    headers(),
   ]);
   // Larger areas bring their own words. See MoreMessages in their layouts.
   const everyday = {
@@ -86,7 +88,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
       </head>
       <body>
-        <WarmUp locale={locale} />
+        <WarmUp locale={locale} nonce={sent.get('x-nonce') ?? undefined} />
         <NextIntlClientProvider messages={everyday}>
           <QueryProvider>
             <TooltipProvider delayDuration={400}>{children}</TooltipProvider>

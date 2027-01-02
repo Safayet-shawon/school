@@ -29,6 +29,18 @@
     font-size: 0.9375rem;
     line-height: 1.5rem;
     -webkit-font-smoothing: antialiased;
+    /* A word longer than its line is broken. With large text on a phone one can be. */
+    overflow-wrap: break-word;
+  }
+
+  /*
+   * A grid that names no columns gives its only one the width of the longest word in it. With
+   * large text that pushes the page beyond the screen, so on phones the screen sets the width.
+   */
+  @media (width < 48rem) {
+    .grid {
+      grid-auto-columns: minmax(0, 1fr);
+    }
   }
 
   /* Bengali stacks marks above and below the headline, so it needs taller lines. */
@@ -131,6 +143,53 @@
       color: var(--ink-muted);
       text-align: left;
     }
+  }
+}
+
+/*
+ * Text somebody has made much larger, on a phone. The width is measured in rem, so a page below
+ * 17 has about 1.5 times the usual text or more: a phone of 320px with usual text has 18. What
+ * stands side by side may then stand below each other, and names may take two lines. Not inside a
+ * layer, because it has to win over the classes it corrects.
+ */
+@media screen and (width < 48rem) {
+  .page-body {
+    container: page / inline-size;
+  }
+}
+@container page (width < 17rem) {
+  .justify-between:not([role='combobox']),
+  .flex:has(> .whitespace-nowrap),
+  .stack-table td[data-label] {
+    flex-wrap: wrap;
+  }
+  .whitespace-nowrap {
+    white-space: normal;
+  }
+  :is(button, a).whitespace-nowrap {
+    height: auto;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding-block: 0.5rem;
+  }
+  .flex-wrap > [class*='min-w-']:not(.min-w-0) {
+    min-width: 100%;
+  }
+  .flex:not(.flex-wrap) > [class*='min-w-'] {
+    min-width: 0;
+  }
+  :is(.grid-cols-2, .grid-cols-3) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.grid-cols-2, .grid-cols-3) > [class*='col-span-'] {
+    grid-column: auto;
+  }
+  :is(.flex, .inline-flex) > svg {
+    flex-shrink: 0;
+  }
+  /* Room for an amount of money in one piece. */
+  .p-4 {
+    padding-inline: 0.5rem;
   }
 }
 

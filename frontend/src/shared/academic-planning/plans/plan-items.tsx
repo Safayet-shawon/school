@@ -55,7 +55,7 @@ function Item({
 }) {
   const t = useTranslations('Planning.plans');
   return (
-    <li className="flex gap-4 px-4 py-4 md:px-6">
+    <li className="flex gap-4 px-4 py-4 md:px-6 large-text:flex-col">
       <DayMark date={date} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">

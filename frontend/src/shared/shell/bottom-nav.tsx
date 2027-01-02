@@ -7,8 +7,12 @@ import { isEveryday } from '@/platform/navigation/nav-items';
 import { useWorkspace } from '@/platform/workspace-context';
 import { useNav } from './use-nav';
 
+/**
+ * With very large text the names no longer fit next to each other. The items then stand in two rows
+ * and take the room they need. Measured in rem, so it follows the size of the text, not the screen.
+ */
 const itemStyles =
-  'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-medium text-ink-secondary focus-visible:-outline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-primary data-active:font-semibold data-active:text-primary';
+  'flex h-16 w-full @max-[19rem]:h-auto @max-[19rem]:px-1 @max-[19rem]:py-1 flex-col items-center justify-center gap-1 text-caption font-medium text-ink-secondary focus-visible:-outline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-primary data-active:font-semibold data-active:text-primary';
 
 /** Names that would not fit under an icon have a shorter one. */
 const shortened = ['school_messages', 'approval_centre', 'communications'] as const;
@@ -38,11 +42,11 @@ export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
   return (
     <nav
       aria-label={t('mainNav')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="@container fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
-      <ul className="grid auto-cols-fr grid-flow-col">
+      <ul className="grid auto-cols-fr grid-flow-col @max-[19rem]:flex @max-[19rem]:flex-wrap">
         {items.map(({ key, href, icon: Icon, current, beside }) => (
-          <li key={key}>
+          <li key={key} className="@max-[19rem]:grow">
             <Link
               href={href}
               aria-current={current ? 'page' : undefined}
@@ -54,7 +58,7 @@ export function BottomNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
             </Link>
           </li>
         ))}
-        <li>
+        <li className="@max-[19rem]:grow">
           <button
             type="button"
             aria-haspopup="dialog"

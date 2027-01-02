@@ -58,11 +58,11 @@ export function MonthChart({
   };
 
   return (
-    <div className="px-4 pb-5 md:px-6">
+    <div className="relative px-4 pb-5 md:px-6 large-text:px-2">
       <p className="text-label text-ink-secondary">{monthName(months[shown]!)}</p>
       <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-1">
         {series.map((item) => (
-          <li key={item.name} className="flex items-baseline gap-2">
+          <li key={item.name} className="flex flex-wrap items-baseline gap-x-2">
             {series.length > 1 ? (
               <span className={cn('size-2.5 shrink-0 rounded-xs', item.fill)} aria-hidden />
             ) : null}
@@ -146,29 +146,32 @@ export function MonthChart({
           ))}
         </div>
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('month')}</th>
-            {series.map((item) => (
-              <th key={item.name} scope="col">
-                {item.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {months.map((month, index) => (
-            <tr key={month}>
-              <th scope="row">{monthName(month)}</th>
+      {/* A table is never narrower than its words, so what hides it is a box around it. */}
+      <div className="sr-only w-full!">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('month')}</th>
               {series.map((item) => (
-                <td key={item.name}>{write(item.values[index] ?? 0)}</td>
+                <th key={item.name} scope="col">
+                  {item.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {months.map((month, index) => (
+              <tr key={month}>
+                <th scope="row">{monthName(month)}</th>
+                {series.map((item) => (
+                  <td key={item.name}>{write(item.values[index] ?? 0)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

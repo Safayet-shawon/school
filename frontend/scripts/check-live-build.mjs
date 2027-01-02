@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 const demoOnly = [
   'demo-pass-2026',
+  '246810',
   'usr_farhana',
   'Farhana Sultana',
   'ADM-1001',

@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useForm } from 'react-hook-form';
@@ -17,6 +16,9 @@ import { useHydrated } from '@/design-system/lib/use-hydrated';
 import { Link, useRouter } from '@/i18n/navigation';
 import { homePath, rememberSession } from '@/platform/session/client';
 import { loginSchema } from './schemas';
+import { useCredentials, useForgetOnLeave } from './use-credentials';
+
+const empty: LoginRequest = { institutionalId: '', password: '' };
 
 const DemoSignIn =
   process.env.NEXT_PUBLIC_DEMO_TOOLS === 'true'
@@ -30,15 +32,20 @@ export function LoginForm({ enabledWorkspaces }: Pick<Institution, 'enabledWorks
   const router = useRouter();
   const form = useForm<LoginRequest>({
     resolver: zodResolver(loginSchema(t)),
-    defaultValues: { institutionalId: '', password: '' },
+    defaultValues: empty,
   });
-  const login = useMutation({
-    mutationFn: authService.login,
+  useForgetOnLeave(form, empty);
+  const login = useCredentials(authService.login, {
     onSuccess: (session) => {
       rememberSession(session);
       router.replace(homePath(session, { enabledWorkspaces }));
     },
-    onError: () => form.setFocus('password', { shouldSelect: true }),
+    onError: (error) => {
+      // A password the server refused is of no more use. After an outage it can be sent again.
+      if (toProblem(error).code === 'invalid_credentials')
+        form.resetField('password', { defaultValue: '' });
+      form.setFocus('password', { shouldSelect: true });
+    },
   });
 
   const problem = login.error ? toProblem(login.error) : null;
@@ -64,7 +71,7 @@ export function LoginForm({ enabledWorkspaces }: Pick<Institution, 'enabledWorks
         method="post"
         noValidate
         className="mt-6 grid gap-5"
-        onSubmit={form.handleSubmit((values) => login.mutate(values))}
+        onSubmit={form.handleSubmit((values) => login.submit(values))}
       >
         {problem ? (
           <Alert live tone="danger" title={problemTitle}>

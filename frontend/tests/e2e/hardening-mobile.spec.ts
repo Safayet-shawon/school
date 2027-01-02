@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { main, openAs } from './discipline-journey';
-import { horizontalOverflow, openReady, setDemo } from './helpers';
+import { doubleText, horizontalOverflow, openReady, setDemo } from './helpers';
 import { keeper, money, payInCash } from './inventory-journey';
 
 const narrow = { width: 320, height: 640 };
@@ -96,7 +96,7 @@ test('text at twice its size stays on the page', async ({ page, context }) => {
     await context.clearCookies({ name: 'zs_demo_account' });
     await setDemo(context, { account });
     await openReady(page, `/en${path}`);
-    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await doubleText(page);
     expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0);
   }
 });

@@ -622,7 +622,7 @@ For students, a repeated row is found by its student ID, or by name and date of 
 
 ## Connecting the real backend
 
-Set `NEXT_PUBLIC_API_MODE=live`, `NEXT_PUBLIC_DEMO_TOOLS=false` and `API_ORIGIN`. Serve the API from the same site as the frontend, or set `NEXT_PUBLIC_API_BASE_URL` and allow credentials. The backend also has to add protection against cross-site request forgery; the contract does not describe it yet.
+Set `NEXT_PUBLIC_API_MODE=live`, `NEXT_PUBLIC_DEMO_TOOLS=false` and `API_ORIGIN`. Serve the API from the same site as the frontend, or set `NEXT_PUBLIC_API_BASE_URL` and allow credentials. A build that has both `live` and demo tools stops with an error. What the backend has to do about cross-site requests, CORS, passwords, limits and sessions is in [the hardening notes](PHASE_15_HARDENING.md#what-the-backend-has-to-do).
 
 ## Mock API
 

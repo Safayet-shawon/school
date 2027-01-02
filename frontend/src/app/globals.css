@@ -3,4 +3,6 @@
 @import '../design-system/motion.css';
 @import '../design-system/base.css';
 
+/* Much larger text on a phone. See the container of that name in base.css. */
+@custom-variant large-text (@container page (width < 17rem));
 @custom-variant bn (&:where(:lang(bn), :lang(bn) *));

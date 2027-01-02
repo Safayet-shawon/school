@@ -58,7 +58,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={cn('inline-flex rounded-control bg-sunken p-1', className)}
+      className={cn('inline-flex max-w-full flex-wrap rounded-control bg-sunken p-1', className)}
     >
       {options.map((option) => (
         <button

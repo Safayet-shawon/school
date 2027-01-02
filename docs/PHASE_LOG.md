@@ -1,8 +1,14 @@
 # Phase log
 
+## Phase 15: Final hardening
+
+Status: **on `phase/15-final-hardening`, from `main` at `0647fa7`. Waiting for review.** Not merged, not deployed.
+
+Fixes for an independent audit: signing out, passwords in memory, a strict Content Security Policy, layout shift and large text on phones. The contract is unchanged. Changes, figures and what the backend has to do are in [their own document](PHASE_15_HARDENING.md).
+
 ## Phase 15: Final integration, checks and handoff
 
-Status: **on `phase/15-final-frontend-qa`, from `main` at `0154e9e`. Waiting for independent review.** Not merged, not deployed.
+Status: **merged** into `main` at `0647fa7`. Not deployed.
 
 - The gap of Phase 14 is closed: a module that is switched off is refused by the API, its pages and the portals, not only left out of the menu.
 - The app can be installed. It stores one page that says there is no connection, and never a record.

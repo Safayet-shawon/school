@@ -4,6 +4,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { Select as Primitive } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn';
+import { pageNonce } from '../lib/page-nonce';
 import { controlStyles, useFieldControl } from './field';
 
 export interface SelectOption {
@@ -57,7 +58,7 @@ export function Select({
           collisionPadding={12}
           className="z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-pop-in overflow-hidden rounded-control border border-line bg-surface shadow-float"
         >
-          <Primitive.Viewport className="p-1">
+          <Primitive.Viewport nonce={pageNonce()} className="p-1">
             {options.map((option) => (
               <Primitive.Item
                 key={option.value}

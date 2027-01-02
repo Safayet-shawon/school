@@ -193,7 +193,7 @@ export function CorrectionItem({
         </>
       }
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 large-text:grid-cols-1">
         <DayResult label={t('before')} result={row.before} />
         <ArrowRight className="size-4 text-ink-muted" aria-hidden />
         <DayResult label={t('after')} result={row.after} />

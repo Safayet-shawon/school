@@ -111,3 +111,62 @@ export async function totalOf(page: Page, path: string) {
 export async function ownRecords(page: Page) {
   await page.goto('/en/login');
 }
+
+/** Text at twice its size. Set on the element, because the policy of the page refuses a style sheet. */
+export async function doubleText(page: Page) {
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty('font-size', '200%', 'important'),
+  );
+}
+
+/** One account for every workspace. */
+export const workspaceAccounts = [
+  ['admin', 'usr_farhana'],
+  ['leadership', 'usr_mahbub'],
+  ['teacher', 'usr_nasrin'],
+  ['examinations', 'usr_rafiq'],
+  ['student', 'usr_tahmid'],
+  ['guardian', 'usr_shirin'],
+  ['finance', 'usr_jahangir'],
+  ['inventory', 'usr_selina'],
+  ['hr', 'usr_anis'],
+  ['platform', 'usr_platform'],
+] as const;
+
+/** Writes down whatever the content policy of a page refused, in the page itself. */
+export async function watchPolicy(page: Page) {
+  const refused: string[] = [];
+  await page.exposeFunction('policyRefused', (text: string) => void refused.push(text));
+  await page.addInitScript(() =>
+    document.addEventListener('securitypolicyviolation', (event) =>
+      (window as unknown as { policyRefused: (text: string) => void }).policyRefused(
+        `${event.effectiveDirective} ${event.blockedURI} ${event.sourceFile ?? ''}`,
+      ),
+    ),
+  );
+  return refused;
+}
+
+/** How far the page moved by itself while it loaded: the metric CLS. Call before the page opens. */
+export async function watchMovement(page: Page) {
+  await page.addInitScript(() => {
+    const seen = { cls: 0, first: 0, last: 0, sum: 0 };
+    (window as unknown as { movement: typeof seen }).movement = seen;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const { value, startTime, hadRecentInput } = entry as PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+        };
+        if (hadRecentInput) continue;
+        const goesOn = startTime - seen.last < 1000 && startTime - seen.first < 5000;
+        if (seen.sum === 0 || !goesOn) Object.assign(seen, { first: startTime, sum: 0 });
+        seen.sum += value;
+        seen.last = startTime;
+        seen.cls = Math.max(seen.cls, seen.sum);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { movement: { cls: number } }).movement.cls);
+}
