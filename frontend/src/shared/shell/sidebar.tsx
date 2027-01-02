@@ -52,6 +52,18 @@ function SidebarGroup({ group }: { group: NavGroupView }) {
   );
 }
 
+const frameStyles =
+  'sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-line bg-surface md:col-start-1 md:row-start-1 md:flex print:hidden';
+
+/** The empty frame of the menu, for as long as the menu itself is on its way. */
+export function SidebarPlace() {
+  return (
+    <div aria-hidden className={frameStyles}>
+      <div className="h-18 shrink-0 border-b border-line" />
+    </div>
+  );
+}
+
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const t = useTranslations('Shell');
   const localized = useLocalized();
@@ -60,7 +72,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-line bg-surface md:flex print:hidden">
+    <aside className={frameStyles}>
       <Link
         href={homePath(session, institution)}
         aria-label={localized(institution.name)}

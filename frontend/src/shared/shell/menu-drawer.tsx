@@ -30,7 +30,7 @@ export function MenuDrawer({
   const { institution, session, workspace } = useWorkspace();
   const { title } = usePersonDetails();
   const language = useLanguageSwitch();
-  const signOut = useSignOut();
+  const { signOut, isPending, notice } = useSignOut();
   // Pages of the first group that found no place at the foot of the screen stand here alone.
   const nav = useNav();
   const single = nav
@@ -122,10 +122,11 @@ export function MenuDrawer({
           <Languages aria-hidden />
           <LanguageName lang={language.next} />
         </Button>
-        <Button variant="ghost" loading={signOut.isPending} onClick={() => signOut.mutate()}>
+        <Button variant="ghost" loading={isPending} onClick={signOut}>
           <LogOut aria-hidden />
           {t('signOut')}
         </Button>
+        {notice}
       </div>
     </Drawer>
   );

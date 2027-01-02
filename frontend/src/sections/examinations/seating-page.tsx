@@ -272,7 +272,7 @@ function Editor({ plan, onPrint }: { plan: SeatingPlan; onPrint: () => void }) {
           }
         />
         {own ? (
-          <span className="flex items-center gap-2 text-label">
+          <span className="flex flex-wrap items-center gap-2 text-label">
             {(['rows', 'columns'] as const).map((key) => (
               <label key={key} className="flex items-center gap-2">
                 {t(key)}

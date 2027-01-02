@@ -197,31 +197,34 @@ function Posting({ entry }: { entry: JournalEntry }) {
           />
         ) : null}
       </div>
-      <table className="mt-2 w-full text-left text-label">
+      <table className="mt-2 w-full text-left text-label large-text:block">
         <caption className="sr-only">{entry.number}</caption>
-        <thead>
-          <tr className="text-caption text-ink-muted">
-            <th scope="col" className="py-1 font-normal">
+        <thead className="large-text:block">
+          <tr className="text-caption text-ink-muted large-text:flex large-text:flex-wrap">
+            <th scope="col" className="py-1 font-normal large-text:w-full">
               {t('account')}
             </th>
-            <th scope="col" className="w-28 py-1 text-right font-normal">
+            <th scope="col" className="w-28 py-1 text-right font-normal large-text:w-1/2">
               {t('debit')}
             </th>
-            <th scope="col" className="w-28 py-1 text-right font-normal">
+            <th scope="col" className="w-28 py-1 text-right font-normal large-text:w-1/2">
               {t('credit')}
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="large-text:block">
           {entry.lines.map((line, index) => (
-            <tr key={index} className="border-t border-line align-top">
-              <th scope="row" className="py-1.5 pr-2 font-normal">
+            <tr
+              key={index}
+              className="border-t border-line align-top large-text:flex large-text:flex-wrap"
+            >
+              <th scope="row" className="py-1.5 pr-2 font-normal large-text:w-full">
                 {line.code} {localized(line.name)}
               </th>
-              <td className="py-1.5 text-right tabular-nums">
+              <td className="py-1.5 text-right tabular-nums large-text:w-1/2">
                 {line.debitMinor > 0 ? money(line.debitMinor) : ''}
               </td>
-              <td className="py-1.5 text-right tabular-nums">
+              <td className="py-1.5 text-right tabular-nums large-text:w-1/2">
                 {line.creditMinor > 0 ? money(line.creditMinor) : ''}
               </td>
             </tr>

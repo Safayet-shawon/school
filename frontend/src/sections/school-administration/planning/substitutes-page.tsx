@@ -83,7 +83,7 @@ function Day({ today }: { today: string }) {
           weekStartsOn={weekStartsOn}
           onChange={setDay}
         />
-        <div className="flex flex-wrap gap-2 max-sm:grid max-sm:w-full">
+        <div className="flex flex-wrap gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-1">
           <DateInput
             aria-label={t('chooseDay')}
             value={day}

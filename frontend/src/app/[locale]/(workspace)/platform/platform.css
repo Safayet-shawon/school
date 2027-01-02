@@ -1,0 +1,11 @@
+/*
+ * The control plane stands inside the frame of a school, whose colours must not reach it. A file,
+ * because the content policy refuses a style sheet inside the page. The colours are those of
+ * src/config/zerosoft.ts, which tests/unit/content-policy.test.ts compares.
+ */
+:root:has([data-control-plane]) {
+  --brand-primary: #0f6579 !important;
+  --brand-signature: #0b2a33 !important;
+  --brand-secondary: #16839c !important;
+  --brand-sun: #f2a23a !important;
+}

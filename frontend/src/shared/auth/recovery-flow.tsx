@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
@@ -18,6 +17,10 @@ import { useHydrated } from '@/design-system/lib/use-hydrated';
 import { Alert } from '@/design-system/components/states';
 import { Link } from '@/i18n/navigation';
 import { recoverySchema, resetSchema } from './schemas';
+import { useCredentials, useForgetOnLeave } from './use-credentials';
+
+const emptyId = { institutionalId: '' };
+const emptyReset = { code: '', newPassword: '' };
 
 const DemoRecoveryHint =
   process.env.NEXT_PUBLIC_DEMO_TOOLS === 'true'
@@ -104,11 +107,11 @@ function IdentifyStep({
   const problems = useTranslations('Problems');
   const form = useForm({
     resolver: zodResolver(recoverySchema(t)),
-    defaultValues: { institutionalId: '' },
+    defaultValues: emptyId,
   });
-  const request = useMutation({
-    mutationFn: authService.requestRecovery,
-    onSuccess: (ticket, body) => onSent(ticket, body.institutionalId),
+  useForgetOnLeave(form, emptyId);
+  const request = useCredentials(authService.requestRecovery, {
+    onSuccess: (ticket) => onSent(ticket, form.getValues('institutionalId').trim()),
   });
   return (
     <StepFrame title={t('recoverTitle')} body={t('recoverBody')} moveFocus={false}>
@@ -117,7 +120,7 @@ function IdentifyStep({
         method="post"
         noValidate
         className="mt-6 grid gap-5"
-        onSubmit={form.handleSubmit((values) => request.mutate(values))}
+        onSubmit={form.handleSubmit((values) => request.submit(values))}
       >
         {request.error ? (
           <Alert live tone="danger" title={problems(toProblem(request.error).code)} />
@@ -160,10 +163,10 @@ function ResetStep({ ticket, institutionalId, onBack, onDone }: ResetStepProps) 
   const format = useFormat();
   const form = useForm({
     resolver: zodResolver(resetSchema(t)),
-    defaultValues: { code: '', newPassword: '' },
+    defaultValues: emptyReset,
   });
-  const reset = useMutation({
-    mutationFn: authService.resetPassword,
+  useForgetOnLeave(form, emptyReset);
+  const reset = useCredentials(authService.resetPassword, {
     onSuccess: onDone,
     onError: (error) => {
       if (toProblem(error).fields.code)
@@ -185,7 +188,7 @@ function ResetStep({ ticket, institutionalId, onBack, onDone }: ResetStepProps) 
         noValidate
         className="mt-6 grid gap-5"
         onSubmit={form.handleSubmit((values) =>
-          reset.mutate({ ...values, reference: ticket.reference }),
+          reset.submit({ ...values, reference: ticket.reference }),
         )}
       >
         {problem && !problem.fields.code ? (

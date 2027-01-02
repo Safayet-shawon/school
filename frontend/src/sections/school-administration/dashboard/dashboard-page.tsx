@@ -28,8 +28,8 @@ export function DashboardPage() {
   const { data: day, error } = useSchoolDay();
   return (
     <div className="grid gap-4 md:gap-5">
-      <div className="flex items-end justify-between gap-x-6 gap-y-4 sm:flex-wrap">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0 max-sm:flex-1 max-sm:basis-36">
           <Text as="h1" variant="title">
             {t('title')}
           </Text>

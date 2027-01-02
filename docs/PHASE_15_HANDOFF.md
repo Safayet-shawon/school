@@ -45,16 +45,15 @@ Outside the product on purpose: transport, library, certificates, testimonials a
 2. **Rights, scopes and modules on every request.** The frontend hides, it does not protect. Platform accounts have no school rights, and school accounts no platform rights.
 3. **Repeated requests.** `submissionKey` and `version` need a unique key and a check inside the same transaction. Creating a notice, a campus or another setup record has no key yet.
 4. **Payments are confirmed with the provider.** A callback has to work while the finance module is closed, or money that was paid is lost. The demo therefore does not close it.
-5. **CSRF.** The session is a cookie. The contract does not say yet how a change is protected, for example with `SameSite` and a check of the origin.
+5. **Sign-in and sessions:** protection against cross-site requests, CORS, passwords, limits on attempts and ending sessions. See [what the backend has to do](PHASE_15_HARDENING.md#what-the-backend-has-to-do).
 6. **Scheduled jobs** for notices, renewals, reminders and the end of trials. The demo does these when somebody opens a page.
-7. **Security headers at the host**, above all a strict Content Security Policy.
+7. **Security headers at the host.** The app sends its own strict Content Security Policy. The host must pass it on unchanged, must not store pages, and adds HSTS.
 8. **Icons.** The manifest uses the emblem of the school, 180 pixels for Rajarbag. Deliver 192 and 512 pixels and a maskable one.
 
 ## Known limitations
 
 - Sign-in, payments, messages, devices and AI are simulated. The demo is not security and may not hold real records.
 - Demo records need a server that can write files.
-- With text twice as large on a 390 px phone, some start pages scroll sideways. This goes beyond the 200% zoom that was tested on a desktop.
 - Some English pages load the Bangla font because of the sign ৳.
 - No screen reader, no real phone and no Safari on an Apple device has been used. Installing was checked with Chrome's own criteria, not on a phone.
 - The installed app shows a message without a connection and nothing else. This is intended.

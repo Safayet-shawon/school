@@ -114,7 +114,7 @@ function Records({ record }: { record: string | undefined }) {
           {(['from', 'to'] as const).map((key) => (
             <label
               key={key}
-              className="grid min-w-0 grid-cols-[3.5rem_1fr] items-center gap-2 text-label sm:flex"
+              className="grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-2 text-label sm:flex"
             >
               <span className="text-ink-secondary">{t(key)}</span>
               <DateInput
