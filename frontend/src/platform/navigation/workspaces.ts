@@ -92,8 +92,8 @@ export const workspaces: readonly WorkspaceDefinition[] = [
   {
     slug: 'platform',
     phase: '14',
-    ready: false,
-    areas: ['institutions', 'billing'],
+    ready: true,
+    areas: [],
   },
 ];
 

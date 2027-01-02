@@ -23,6 +23,8 @@ import hrBn from '@messages/hr/bn.json';
 import hrEn from '@messages/hr/en.json';
 import inventoryBn from '@messages/inventory/bn.json';
 import inventoryEn from '@messages/inventory/en.json';
+import platformBn from '@messages/platform/bn.json';
+import platformEn from '@messages/platform/en.json';
 import teachingBn from '@messages/teaching/bn.json';
 import teachingEn from '@messages/teaching/en.json';
 
@@ -85,6 +87,7 @@ describe('agreed scope', () => {
       recordsEn,
       planningEn,
       teachingEn,
+      platformEn,
       financeEn,
       hrEn,
       inventoryEn,
@@ -99,6 +102,7 @@ describe('agreed scope', () => {
       recordsBn,
       planningBn,
       teachingBn,
+      platformBn,
       financeBn,
       hrBn,
       inventoryBn,
@@ -145,6 +149,7 @@ describe('languages', () => {
     ['admission and student records', recordsEn, recordsBn],
     ['academic planning', planningEn, planningBn],
     ['teaching', teachingEn, teachingBn],
+    ['platform', platformEn, platformBn],
     ['stock, purchases and the shop', inventoryEn, inventoryBn],
   ])('%s', (_, english, translated) => {
     const bangla = new Map(flatten(translated));

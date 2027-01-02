@@ -328,7 +328,20 @@
     "nav_analytics": "প্রতিবেদন ও বিশ্লেষণ",
     "nav_communications": "যোগাযোগ",
     "short_approval_centre": "অনুমোদন",
-    "short_communications": "নোটিশ"
+    "short_communications": "নোটিশ",
+    "nav_platform_tenants": "প্রতিষ্ঠান",
+    "nav_platform_approvals": "অনুমোদন",
+    "nav_platform_subscriptions": "সাবস্ক্রিপশন",
+    "nav_platform_invoices": "ইনভয়েস",
+    "nav_platform_plans": "প্ল্যান ও মূল্য",
+    "nav_platform_tickets": "সহায়তা টিকিট",
+    "nav_platform_operations": "সেবার অবস্থা",
+    "nav_platform_operators": "অপারেটর",
+    "nav_platform_audit": "অডিট লগ",
+    "group_platform_clients": "প্রতিষ্ঠান",
+    "group_platform_billing": "বিলিং",
+    "group_platform_service": "সহায়তা ও সেবা",
+    "group_platform_control": "নিয়ন্ত্রণ"
   },
   "Workspaces": {
     "plannedTitle": "এই কর্মক্ষেত্র চালু হবে পর্ব {phase}-এ",

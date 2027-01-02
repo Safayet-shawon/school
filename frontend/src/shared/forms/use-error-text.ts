@@ -11,6 +11,8 @@ import { useFormat } from '@/i18n/use-format';
 const places = [
   // Only the leadership pages load these words, and there they come first.
   'Leadership.errors',
+  // Only the pages of Zerosoft26 load these words.
+  'Platform.errors',
   // Only the pages about assets load these words, and there they come first.
   'Assets.errors',
   // Only the AI pages load these words, and there a code such as "running" is about a job.

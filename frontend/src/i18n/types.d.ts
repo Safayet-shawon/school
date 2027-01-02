@@ -1,3 +1,4 @@
+import type platform from '../../messages/platform/en.json';
 import type planning from '../../messages/academic-planning/en.json';
 import type administration from '../../messages/administration/en.json';
 import type assets from '../../messages/assets/en.json';
@@ -32,6 +33,7 @@ declare module 'next-intl' {
         Assets: typeof assets;
         Ai: typeof ai;
         Leadership: typeof leadership;
+        Platform: typeof platform;
       };
     Formats: typeof formats;
   }

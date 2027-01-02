@@ -69,11 +69,20 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import type { AppNotification, Permission, Session } from '@/api/types';
-import { can, canEverywhere } from '../access/permissions';
+import type { AppNotification, Permission, PlatformPermission, Session } from '@/api/types';
+import { can, canEverywhere, canOnPlatform } from '../access/permissions';
 import type { WorkspaceDefinition, WorkspaceSlug } from './workspaces';
 
 export type NavKey =
+  | 'platform_tenants'
+  | 'platform_approvals'
+  | 'platform_subscriptions'
+  | 'platform_invoices'
+  | 'platform_plans'
+  | 'platform_tickets'
+  | 'platform_operations'
+  | 'platform_operators'
+  | 'platform_audit'
   | 'overview'
   | 'approvals'
   | 'notices'
@@ -214,6 +223,10 @@ export type NavKey =
   | 'asset_setup';
 
 export type NavGroupKey =
+  | 'platform_clients'
+  | 'platform_billing'
+  | 'platform_service'
+  | 'platform_control'
   | 'main'
   | 'leadership'
   | 'studies'
@@ -262,6 +275,8 @@ interface NavRule {
   path: string;
   icon: LucideIcon;
   permission?: Permission;
+  /** A right of a Zerosoft26 operator. Such a page exists in the platform workspace only. */
+  platform?: PlatformPermission;
   /** Enough to hold the permission for one part of the school. The page then shows that part. */
   anywhere?: boolean;
   /** Limits a page to workspaces that actually have a route for it. */
@@ -1352,6 +1367,74 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       },
     ],
   },
+  {
+    key: 'platform_clients',
+    icon: Building2,
+    rules: [
+      {
+        key: 'platform_tenants',
+        path: '/tenants',
+        icon: Building2,
+        platform: 'platform.institutions.view',
+      },
+      {
+        key: 'platform_approvals',
+        path: '/approvals',
+        icon: ClipboardCheck,
+        platform: 'platform.institutions.view',
+      },
+    ],
+  },
+  {
+    key: 'platform_billing',
+    icon: Wallet,
+    rules: [
+      {
+        key: 'platform_subscriptions',
+        path: '/subscriptions',
+        icon: CalendarClock,
+        platform: 'platform.billing.view',
+      },
+      {
+        key: 'platform_invoices',
+        path: '/invoices',
+        icon: ReceiptText,
+        platform: 'platform.billing.view',
+      },
+      { key: 'platform_plans', path: '/plans', icon: Package, platform: 'platform.billing.view' },
+    ],
+  },
+  {
+    key: 'platform_service',
+    icon: LifeBuoy,
+    rules: [
+      {
+        key: 'platform_tickets',
+        path: '/tickets',
+        icon: LifeBuoy,
+        platform: 'platform.support.view',
+      },
+      {
+        key: 'platform_operations',
+        path: '/operations',
+        icon: Gauge,
+        platform: 'platform.operations.view',
+      },
+    ],
+  },
+  {
+    key: 'platform_control',
+    icon: ShieldCheck,
+    rules: [
+      {
+        key: 'platform_operators',
+        path: '/operators',
+        icon: KeyRound,
+        platform: 'platform.operators.view',
+      },
+      { key: 'platform_audit', path: '/audit', icon: History, platform: 'platform.audit.view' },
+    ],
+  },
 ];
 
 /** What people reach for on a phone many times a day. Elsewhere it is the first group. */
@@ -1363,6 +1446,7 @@ const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
   hr: ['overview', 'hr_attendance', 'hr_leave'],
   // Most of these colleagues only have a phone, and only some of them keep the register of assets.
   campus: ['overview', 'my_work', 'my_attendance'],
+  platform: ['overview', 'platform_tenants', 'platform_tickets'],
 };
 
 export const isEveryday = (workspace: WorkspaceDefinition, group: NavGroupKey, key: NavKey) =>
@@ -1370,9 +1454,10 @@ export const isEveryday = (workspace: WorkspaceDefinition, group: NavGroupKey, k
 
 /** The menu, limited to pages that exist in this workspace and that this person may open. */
 export function navGroupsFor(workspace: WorkspaceDefinition, session: Session): NavGroup[] {
-  const shows = ({ permission, anywhere, slugs }: NavRule) =>
+  const shows = ({ permission, platform, anywhere, slugs }: NavRule) =>
     // The platform workspace is not part of a school, so school pages never appear in it.
     (workspace.slug !== 'platform' || !permission) &&
+    (!platform || (workspace.slug === 'platform' && canOnPlatform(session, platform))) &&
     (!permission || (anywhere ? can : canEverywhere)(session, permission)) &&
     (!slugs || slugs.includes(workspace.slug));
   return groups

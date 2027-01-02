@@ -53,7 +53,9 @@ export function AuthFrame({ institution, children }: AuthFrameProps) {
         >
           {children}
         </main>
-        <p className="text-center text-caption text-ink-muted">{t('poweredBy')}</p>
+        {institution.whiteLabel ? null : (
+          <p className="text-center text-caption text-ink-muted">{t('poweredBy')}</p>
+        )}
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { sessionFor } from './data/sessions';
 import { changeDataset, readDataset } from './data/store';
 import type { Dataset } from './data/types';
 import { findInstitution } from './fixtures/institutions';
+import { gated, siteIsOpen } from './platform/gate';
 
 export const url = (path: string) => `*/api/v1${path}`;
 
@@ -54,13 +55,16 @@ export interface Context {
 export const slugOf = (cookies: Cookies) => findInstitution(cookies[demoCookies.tenant]).slug;
 
 /** Resolved from the saved memberships each time, so a change counts from the next request on. */
-export const sessionOf = (cookies: Cookies) =>
-  sessionFor(
-    (slug) => readDataset(cookies[demoCookies.data], slug),
-    slugOf(cookies),
+export function sessionOf(cookies: Cookies) {
+  const [owner, slug] = [cookies[demoCookies.data], slugOf(cookies)];
+  const session = sessionFor(
+    (other) => readDataset(owner, other),
+    slug,
     cookies[demoCookies.account],
     today(),
   );
+  return session && gated(owner, slug, session);
+}
 
 /**
  * Applies the simulated network, then checks in order: signed in, the screen was
@@ -108,6 +112,7 @@ export async function openPublic({ cookies }: { cookies: Cookies }) {
   if (condition === 'failing') return problem(503, 'server_error', 'Simulated outage');
   const slug = slugOf(cookies);
   const owner = cookies[demoCookies.data];
+  if (!siteIsOpen(owner, slug)) return problem(403, 'forbidden', 'This institution is not open');
   return {
     slug,
     owner,
