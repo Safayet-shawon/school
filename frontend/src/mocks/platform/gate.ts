@@ -1,5 +1,6 @@
-import type { Institution, Session } from '@/api/types';
+import type { Institution, Session, WorkspaceId } from '@/api/types';
 import { isOpen } from '@/platform/saas/lifecycle';
+import { openModules } from '../data/modules';
 import { institutionIn, withVersion } from '../data/sessions';
 import { readDataset, readPlatform } from '../data/store';
 import { accessOf } from './seed';
@@ -24,11 +25,16 @@ export function gated(owner: string | undefined, slug: string, session: Session)
     const row = data.operators.find((item) => item.id === session.user.id);
     return withVersion({ ...session, platform: row?.active ? accessOf(row) : null });
   }
+  if (!session.membership) return session;
   const tenant = tenantBySlug(data, slug);
-  return !session.membership || !tenant || isOpen(tenant.state)
-    ? session
-    : withVersion({ ...session, membership: null });
+  if (tenant && !isOpen(tenant.state)) return withVersion({ ...session, membership: null });
+  // Its rights already follow the open modules, like everything that is read from the records.
+  return session;
 }
+
+/** The modules that are open at a school: part of its plan, and switched on by the school. */
+export const modulesIn = (owner: string | undefined, slug: string): readonly WorkspaceId[] =>
+  openModules(readDataset(owner, slug));
 
 /** The modules a school switched on, as far as it is entitled to them. */
 export function entitled(owner: string | undefined, institution: Institution): Institution {

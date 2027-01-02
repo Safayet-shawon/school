@@ -23,6 +23,7 @@ import { looseCovers } from './covers';
 import { approvedOf, chapterOf, chapterRef, linesOf, progressOf } from './curriculum';
 import { followUpSummary } from './follow-up';
 import { yearClosed } from './links';
+import { openRoles } from './modules';
 import {
   blockOf,
   factsOn,
@@ -348,7 +349,7 @@ export function teachingDay(data: Dataset, session: Session): TeachingDay {
 /** The sections of someone's own work, with what they are there. */
 function ownParts(data: Dataset, session: Session) {
   const years = new Set(data.years.filter((row) => row.status === 'active').map((row) => row.id));
-  const roles = session.membership?.assignments ?? [];
+  const roles = openRoles(data, session);
   return data.sections
     .filter((section) => section.status === 'active' && years.has(section.yearId))
     .flatMap((section) => {

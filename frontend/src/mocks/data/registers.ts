@@ -22,6 +22,7 @@ import { addDays, lengthOf, minutesOf, weekdayOf } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { looseCovers } from './covers';
 import { yearClosed } from './links';
+import { openRoles } from './modules';
 import { actorName } from './names';
 import { currentPolicy } from './policies';
 import {
@@ -444,8 +445,8 @@ const reachesPlace = (
   { sectionId, subjectId }: Pick<Place, 'sectionId' | 'subjectId'>,
 ) => reachesCourse(session, permission, sectionBy(data, sectionId), subjectId);
 
-const holdsOneOf = (session: Session, roles: readonly RoleId[]) =>
-  session.membership?.assignments.some(({ role }) => roles.includes(role)) ?? false;
+const holdsOneOf = (data: Dataset, session: Session, roles: readonly RoleId[]) =>
+  openRoles(data, session).some(({ role }) => roles.includes(role));
 
 export type RequestRefusal = 'role' | 'window' | 'year_closed' | 'open_correction';
 
@@ -456,7 +457,7 @@ export function requestRefusal(
   { id, date, yearId }: Pick<LessonFacts, 'id' | 'date' | 'yearId'>,
 ): RequestRefusal | null {
   const rules = correctionPolicy(data);
-  if (!holdsOneOf(session, rules.requestedBy)) return 'role';
+  if (!holdsOneOf(data, session, rules.requestedBy)) return 'role';
   if (yearClosed(data, yearId) && !rules.allowInClosedYear) return 'year_closed';
   if (addDays(date, rules.windowDays) < today()) return 'window';
   return data.corrections.some((row) => row.registerId === id && row.status === 'requested')
@@ -477,7 +478,7 @@ export function decisionRefusal(
   const register = data.registers.find((item) => item.id === row.registerId)!;
   if (
     !reachesPlace(data, session, 'attendance_corrections.decide', register) ||
-    !holdsOneOf(session, rules.approvedBy)
+    !holdsOneOf(data, session, rules.approvedBy)
   ) {
     return 'role';
   }

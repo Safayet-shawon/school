@@ -8,6 +8,7 @@ import type {
 import { can } from '@/platform/access/permissions';
 import { clock, today } from '../../clock';
 import { writesReports } from '../ai/access';
+import { roleIsOpen } from '../modules';
 import { actorName } from '../names';
 import { guardiansOf } from '../registers';
 import { accountsIn } from '../sessions';
@@ -40,6 +41,10 @@ interface Source {
   channels: readonly CommunicationChannel[];
   userIds: () => string[];
 }
+
+/** Guardians who can open a report about this child now. Without their module nobody can. */
+const readersOf = (data: Dataset, studentId: string) =>
+  roleIsOpen(data, 'guardian') ? guardiansOf(data, studentId) : new Set<string>();
 
 const reportTitle = { en: 'Progress report for guardians', bn: 'অভিভাবকের জন্য অগ্রগতি প্রতিবেদন' };
 
@@ -83,7 +88,7 @@ function sourcesOf(data: Dataset): Source[] {
     title: reportTitle,
     at: publishedAt,
     channels: ['push'] as const,
-    userIds: () => [...guardiansOf(data, studentId)],
+    userIds: () => [...readersOf(data, studentId)],
   }));
   return [...notices, ...reports];
 }
@@ -130,11 +135,11 @@ export function seesDelivery(data: Dataset, session: Session, row: DeliveryRow) 
   return draft?.tool === 'guardian_report' && writesReports(data, session, draft.sectionId);
 }
 
-/** Whether the person may still receive it. A link or a role can end after the first attempt. */
+/** Whether the person may still receive it. A link, a role or a module can end after the first attempt. */
 function stillFor(data: Dataset, row: DeliveryRow) {
   if (row.source === 'guardian_report') {
     const published = publishedReports(data).some((item) => item.id === row.sourceId);
-    return published && guardiansOf(data, row.studentId!).has(row.userId);
+    return published && readersOf(data, row.studentId!).has(row.userId);
   }
   const notice = data.notices.find((item) => item.id === row.sourceId);
   const session = accountsIn(data, today()).find(({ user }) => user.id === row.userId);

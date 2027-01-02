@@ -16,6 +16,7 @@ import { Card, CardHeader } from '@/design-system/components/card';
 import { SkeletonRows } from '@/design-system/components/states';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
+import { useHasModule } from '@/platform/workspace-context';
 import { addDays } from '../school-time';
 import { useDueText } from './homework-items';
 import { useOwnExams, useOwnHomework, useOwnSupport } from './queries';
@@ -53,8 +54,10 @@ export function NextSteps({
   const { base } = useWho();
   const homework = useOwnHomework();
   const exams = useOwnExams();
+  const hasExams = useHasModule()('examinations');
   const support = useOwnSupport();
-  const queries = [homework, exams, support, ...also];
+  // A school without the module has no examinations to wait for.
+  const queries = [homework, ...(hasExams ? [exams] : []), support, ...also];
   const soon = addDays(today, 3);
   const steps: Step[] = [
     ...extra,

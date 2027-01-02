@@ -21,6 +21,7 @@ import { reachesSection } from '@/platform/access/scopes';
 import { addDays, daysBetween } from '@/shared/school-time';
 import { clock, today } from '../clock';
 import { yearClosed } from './links';
+import { openRoles, roleIsOpen } from './modules';
 import { actorName } from './names';
 import { currentPolicy } from './policies';
 import {
@@ -191,7 +192,7 @@ export function actsAs(data: Dataset, session: Session, roles: readonly RoleId[]
   const section = sectionBy(data, course.sectionId)!;
   const { subjectId } = course;
   return (
-    (session.membership?.assignments ?? []).some(
+    openRoles(data, session).some(
       ({ role, scope }) =>
         roles.includes(role) && reachesSection(scope, section, subjectId ?? undefined),
     ) ||
@@ -822,7 +823,11 @@ export function hearsAbout(
   to: Dataset['notifications'][number]['to'],
 ) {
   if ('childId' in to) {
-    return to.guardianId === session.user.id && guardiansOf(data, to.childId).has(session.user.id);
+    return (
+      to.guardianId === session.user.id &&
+      roleIsOpen(data, 'guardian') &&
+      guardiansOf(data, to.childId).has(session.user.id)
+    );
   }
   const row = 'caseId' in to && data.disciplineCases.find((item) => item.id === to.caseId);
   if (!row) return false;

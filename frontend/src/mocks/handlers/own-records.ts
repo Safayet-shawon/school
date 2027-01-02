@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { OwnRecord, RoleId } from '@/api/types';
+import { workspaceOfRole } from '@/platform/navigation/workspaces';
 import {
   enrollmentsOf,
   enrollmentView,
@@ -17,8 +18,9 @@ import { missing, open, problem, url, type Context } from '../http';
  * in is being that student, or holding a verified link that is still in force.
  * It is worked out from the saved records on every request.
  */
-export const holdsRole = ({ session }: Context, role: RoleId) =>
-  session.membership?.assignments.some((item) => item.role === role) ?? false;
+export const holdsRole = ({ session, modules }: Context, role: RoleId) =>
+  modules.includes(workspaceOfRole[role]) &&
+  (session.membership?.assignments.some((item) => item.role === role) ?? false);
 
 export const forbidden = () => problem(403, 'forbidden', 'Only for a student or a linked guardian');
 

@@ -1,6 +1,6 @@
 # Phase 14: Zerosoft26 SaaS platform control plane
 
-Status: **on `phase/14-saas-platform`, from `main` at `60911ad`. Waiting for independent review. Not merged, not deployed.** Developed beside Phase 13, without its branch.
+Status: **approved and merged** into `main` at `0154e9e`. Not deployed. It was developed beside Phase 13 from `60911ad`.
 
 **Everything is simulated.** There is no real sign-in, database, hosting, message, payment or measurement. Every price, invoice, usage figure and service state is invented, and the pages say so.
 
@@ -63,7 +63,7 @@ Additions to what existed: more values of `PlatformPermission`, `PlatformAccess.
 ## Limitations
 
 - Renewals are started by an operator. "Renews by itself" is only recorded, because nothing runs on a schedule.
-- Modules decide which workspaces a school shows. The separate school requests do not check them again.
+- ~~Modules decide which workspaces a school shows. The separate school requests do not check them again.~~ Closed in Phase 15, see [Modules](PERMISSIONS.md#modules).
 - A newly opened institution has no running school site, and its invitation is not sent.
 - White label leaves the name of Zerosoft26 out of the sign-in and admission pages. An own domain is only recorded.
 - There is no tax and no exchange rate. The currency is fixed once the trial ends.

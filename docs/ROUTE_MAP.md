@@ -50,11 +50,15 @@ The answers of a form are never part of an address and are not kept in the brows
 | `/leadership/purchasing/*`         | Principal                         | Phase 09 | Working pages                                                |
 | `/hr`, `/hr/*`                     | HR officer                        | Phase 10 | Working pages                                                |
 | `/<workspace>/my-work/*`           | Everybody who works here          | Phase 10 | Own work and payslips                                        |
-| `/campus`                          | Campus services                   | Phase 11 | Introduction                                                 |
-| `/platform`                        | Zerosoft26 administrator          | Phase 14 | Introduction                                                 |
+| `/campus`                          | Campus services, general staff    | Phase 11 | The pages this person may open, and notices                  |
+| `/<workspace>/assets/*`            | Campus services, administration   | Phase 11 | Working pages, see [Phase 11](PHASE_11_ASSETS.md)            |
+| `/<workspace>/ai/*`                | Staff with a right to a tool      | Phase 12 | Working pages, see [Phase 12](PHASE_12_AI.md)                |
+| `/platform`, `/platform/*`         | Zerosoft26 operators              | Phase 14 | Working pages, see [Phase 14](PHASE_14_PLATFORM.md#routes)   |
 | `/<workspace>/notices`             | Every school workspace            |          | Notices, read only                                           |
 
-One dynamic route serves every introduction page. When a workspace is built it gets its own folder, which takes over automatically, as `/admin` does.
+No page is an introduction any more. `/campus` and the pages that several workspaces share, such as notices, own work and assets, are served by the dynamic route `[workspace]`.
+
+A module that the school does not have, or has switched off, closes its pages too, also those inside other workspaces: fees and results of a student, `/finance/payables`, own payslips. They lead to `/unauthorized`. See [Modules](PERMISSIONS.md#modules).
 
 Someone who opens a workspace that is not theirs, or a page without its permission, goes to `/unauthorized`. `/platform` has no notices or other school pages. A person with several roles can switch between their workspaces.
 
@@ -300,6 +304,8 @@ Filters, tabs and months are in the address.
 
 ## Internal
 
-`/api/v1/*` and `/api/demo/reset` exist only in mock mode.
+`/api/v1/*` and `/api/demo/*` exist only in mock mode.
+
+`/manifest.webmanifest` carries the name, colours and emblem of the school for installing the app. `/offline.html` is the only page kept on a device, by `/sw.js`.
 
 `/dev/components` is the component showcase. It returns 404 unless `NEXT_PUBLIC_DEMO_TOOLS=true`.

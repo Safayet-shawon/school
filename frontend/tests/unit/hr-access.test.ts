@@ -4,7 +4,7 @@ import { queryKeys } from '@/api/query-keys';
 import type { Session } from '@/api/types';
 import { cacheContext } from '@/platform/access/context';
 import { expectToMatch } from './contract-check';
-import { read, setUpMockApi, type Caller } from './mock-api';
+import { openModule, read, setUpMockApi, type Caller } from './mock-api';
 import { get, post, put } from './phase-03';
 import {
   anis,
@@ -113,7 +113,17 @@ describe('who may read what', () => {
 
 describe('another school', () => {
   const shapla = { ...farhana, tenant: 'shapla' };
+  // Its plan has no HR, which alone would refuse everything here. With HR, only the school decides.
+  const openHr = () => openModule('shapla', 'hr');
+
+  it('is refused while HR is not part of its plan', async () => {
+    expect((await get('/hr/employees', shapla)).status).toBe(403);
+    openHr();
+    expect((await get('/hr/employees', shapla)).status).toBe(200);
+  });
+
   it('does not find the people and payrolls of this one', async () => {
+    openHr();
     for (const path of [
       `/hr/employees/${staffId('golam')}`,
       `/hr/employees/${staffId('golam')}/salary`,
@@ -130,6 +140,7 @@ describe('another school', () => {
   });
 
   it('starts without payrolls and leaves this one untouched', async () => {
+    openHr();
     expect((await ok(get('/payroll/runs', shapla))).items).toEqual([]);
     const body = {
       month: '2026-10',

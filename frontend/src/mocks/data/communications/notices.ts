@@ -12,6 +12,7 @@ import { coversScope, reachesSection } from '@/platform/access/scopes';
 import { clock, today } from '../../clock';
 import { sameContent } from '../../sent-requests';
 import { audit, record } from '../audit';
+import { openRoles } from '../modules';
 import { actorName, plain } from '../names';
 import { guardiansOf } from '../registers';
 import { sectionRef } from '../schedule';
@@ -95,7 +96,7 @@ export function addressed(data: Dataset, group: Group) {
       if (people && kind === 'students') return people.students.has(session.user.id);
       if (people && kind === 'guardians') return people.guardians.has(session.user.id);
       // Staff belong to a section by teaching it or by being its class teacher.
-      const duties = membership.assignments.filter(
+      const duties = openRoles(data, session).filter(
         ({ role }) => roles.length === 0 || roles.includes(role),
       );
       if (kind === 'staff' && (people || roles.length > 0)) {

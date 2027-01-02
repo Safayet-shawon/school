@@ -1,6 +1,6 @@
 # Zerosoft26 School OS
 
-A multi-tenant, white-label school operating system. It is at **Phase 10: HR, Payroll and Staff Portal**, joined with Phase 09: Inventory, Procurement and POS, and waiting for independent review. The frontend runs today on fictional data. The backend has not been started.
+A multi-tenant, white-label school operating system. The frontend of Phases 00 to 14 is complete and merged, and **Phase 15: final integration, checks and handoff** is waiting for independent review. It runs on fictional data. The backend has not been started: [the handoff](docs/PHASE_15_HANDOFF.md) says what it has to bring.
 
 ## What is where
 
@@ -52,6 +52,11 @@ Open <http://localhost:3000>. On the sign-in page, choose an account under **Dem
 | A case waiting for the shift head   | Demo → account → Nurjahan Begum → Student support |
 | A decision of the principal         | Demo → account → Mahbub Alam → Student support    |
 | A teacher's own routine             | Demo → account → Nasrin Jahan → Routines          |
+| Fees, receipts and the books        | Demo → account → Jahangir Kabir                   |
+| The shop counter and the stock      | Demo → account → Selina Khatun                    |
+| Staff, leave and payroll            | Demo → account → Anisur Rahman                    |
+| Every decision in one place         | Demo → account → Mahbub Alam → Approval centre    |
+| Zerosoft26's own administration     | Demo → account → Imran Hossain                    |
 | Another school's branding           | Demo → School                                     |
 | Loading, failure and empty states   | Demo → Network                                    |
 | What a delegated administrator sees | Demo → account → Kamrul Hasan                     |
@@ -86,6 +91,12 @@ GitHub Actions runs the same checks on every push to `main` and every pull reque
 - [Permissions](docs/PERMISSIONS.md)
 - [API contracts](docs/API_CONTRACTS.md)
 - [Phase log](docs/PHASE_LOG.md): decisions, test results and known limitations
+- Phases with a document of their own: [security](docs/PHASE_10_5A_SECURITY.md), [speed and accessibility](docs/PHASE_10_5B.md), [school assets](docs/PHASE_11_ASSETS.md), [AI workspace](docs/PHASE_12_AI.md), [leadership](docs/PHASE_13_LEADERSHIP.md), [platform](docs/PHASE_14_PLATFORM.md)
+- [Handoff to the backend](docs/PHASE_15_HANDOFF.md): what is ready, what is simulated and what is still open
+
+## Installing it as an app
+
+A browser can install the site under the name and emblem of the school. It needs a connection: `frontend/public/sw.js` stores one page that says there is none, and never a page of the school, a record or an answer of the API.
 
 ## Before any real use
 

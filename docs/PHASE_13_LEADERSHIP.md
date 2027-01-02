@@ -1,6 +1,6 @@
 # Phase 13: Leadership, analytics, central approvals and communications
 
-Status: **on `phase/13-leadership-communications`, from `main` at `60911ad`. Waiting for independent review. Not merged, not deployed.** Developed beside Phase 14, without its branch.
+Status: **approved and merged** into `main` at `0154e9e`. Not deployed. It was developed beside Phase 14 from `60911ad`.
 
 SMS, email and phone notifications are **simulated**. There is no provider, no key and no request to another service.
 

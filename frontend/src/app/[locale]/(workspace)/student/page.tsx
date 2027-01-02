@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Prefetched } from '@/api/prefetched';
+import type { WorkspaceId } from '@/api/types';
+import { hasModule } from '@/platform/access/modules';
 import { canEverywhere } from '@/platform/access/permissions';
 import { requireSession } from '@/platform/session/server';
 import { getInstitution } from '@/platform/tenancy/server';
@@ -21,15 +23,16 @@ export default async function StudentStartPage() {
   ]);
   const read = portalReads(session);
   const at = read.on(day, institution);
+  const has = (id: WorkspaceId) => hasModule(institution, id);
   return (
     <Prefetched
       reads={[
         read.record,
         read.homework,
-        read.exams,
+        has('examinations') ? read.exams : undefined,
         read.support,
-        read.results,
-        financeReads(session).ownFees,
+        has('examinations') ? read.results : undefined,
+        has('finance') ? financeReads(session).ownFees : undefined,
         at?.day,
         at?.nextLessons,
         at?.lately,

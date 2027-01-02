@@ -1,5 +1,5 @@
 import { delay, HttpResponse } from 'msw';
-import type { Permission, Problem, ProblemCode, Session } from '@/api/types';
+import type { Permission, Problem, ProblemCode, Session, WorkspaceId } from '@/api/types';
 import { demoCookies, type NetworkCondition } from '@/config/demo';
 import { contextKey } from '@/platform/access/context';
 import { can, canEverywhere } from '@/platform/access/permissions';
@@ -9,7 +9,8 @@ import { sessionFor } from './data/sessions';
 import { changeDataset, readDataset } from './data/store';
 import type { Dataset } from './data/types';
 import { findInstitution } from './fixtures/institutions';
-import { gated, siteIsOpen } from './platform/gate';
+import { gated, modulesIn, siteIsOpen } from './platform/gate';
+import { moduleOfPath } from './rules/modules';
 
 export const url = (path: string) => `*/api/v1${path}`;
 
@@ -47,6 +48,8 @@ export interface Context {
   slug: string;
   owner: string | undefined;
   session: Session;
+  /** The modules this school has open. */
+  modules: readonly WorkspaceId[];
   empty: boolean;
   read: () => Dataset;
   change: <T>(change: (data: Dataset) => T) => T;
@@ -68,7 +71,8 @@ export function sessionOf(cookies: Cookies) {
 
 /**
  * Applies the simulated network, then checks in order: signed in, the screen was
- * drawn for this person and institution, an active member here, and the permission.
+ * drawn for this person and institution, an active member here, the module the address
+ * belongs to, and the permission.
  */
 export async function open(
   { cookies, request }: { cookies: Cookies; request: Request },
@@ -87,23 +91,29 @@ export async function open(
   if (session.membership?.status !== 'active') {
     return problem(403, 'forbidden', 'Not an active member of this institution');
   }
+  const slug = slugOf(cookies);
+  const owner = cookies[demoCookies.data];
+  const modules = modulesIn(owner, slug);
+  const needed = moduleOfPath(new URL(request.url).pathname);
+  if (needed && !modules.includes(needed)) {
+    return problem(403, 'forbidden', `The module "${needed}" is not open at this institution`);
+  }
   const holds = everywhere ? canEverywhere : can;
   if (permission && !holds(session, permission)) {
     return problem(403, 'forbidden', `Requires ${permission}`);
   }
-  const slug = slugOf(cookies);
-  const owner = cookies[demoCookies.data];
   return {
     slug,
     owner,
     session,
+    modules,
     empty: condition === 'empty',
     read: () => readDataset(owner, slug),
     change: (change) => changeDataset(owner, slug, change),
   };
 }
 
-export type PublicContext = Omit<Context, 'session'>;
+export type PublicContext = Omit<Context, 'session' | 'modules'>;
 
 /** For pages a family opens without an account. The school follows from the address, as always. */
 export async function openPublic({ cookies }: { cookies: Cookies }) {

@@ -68,6 +68,7 @@ import {
   reachesClearance,
 } from '../data/discipline-reports';
 import { yearClosed } from '../data/links';
+import { openRoles } from '../data/modules';
 import { plain } from '../data/names';
 import {
   factsOn,
@@ -263,7 +264,7 @@ function coursesOf(data: Dataset, session: Session): DisciplineCourse[] {
       add(section.id, null);
     }
   }
-  for (const { scope } of session.membership?.assignments ?? []) {
+  for (const { scope } of openRoles(data, session)) {
     if (scope.kind === 'subject') for (const id of scope.sectionIds) add(id, scope.subjectId);
   }
   for (const { subjectId, teachers } of data.mappings) {

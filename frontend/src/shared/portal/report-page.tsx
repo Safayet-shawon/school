@@ -9,7 +9,7 @@ import { Card, CardHeader } from '@/design-system/components/card';
 import { Segmented } from '@/design-system/components/tabs';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
-import { useWorkspace } from '@/platform/workspace-context';
+import { useHasModule, useWorkspace } from '@/platform/workspace-context';
 import { DateSteps } from '../academic-planning/date-steps';
 import { PrintButton, PrintHead } from '../academic-planning/print-parts';
 import { usePercent } from '../attendance/tally';
@@ -83,6 +83,7 @@ function Sheet({ report, today }: { report: OwnReport; today: string }) {
   const localized = useLocalized();
   const format = useFormat();
   const dates = useDates();
+  const hasExaminations = useHasModule()('examinations');
   const { student, attendance, homework, results, tasks, achievements } = report;
   const place = [
     student.section ? localized(student.section) : null,
@@ -134,7 +135,7 @@ function Sheet({ report, today }: { report: OwnReport; today: string }) {
             </dl>
           )}
         </Card>
-        <Results results={results} />
+        {hasExaminations ? <Results results={results} /> : null}
         <Card aria-labelledby="report-tasks" className={paper}>
           <CardHeader title={t('tasks')} titleId="report-tasks" />
           <Rows empty={t('noTasks')}>

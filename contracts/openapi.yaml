@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zerosoft26 School Operating System API
-  version: 0.17.0
+  version: 0.17.1
   description: >
     Phase 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13 and 14 contract. The frontend's types are generated from this file, and the
     mock responses are tested against it. The backend resolves the institution
@@ -9,6 +9,10 @@ info:
     request. X-Expected-Context only says which institution and person the screen
     was drawn for. It grants nothing. When it differs from what the backend
     resolved, the backend answers 409 context_changed and does nothing.
+    An institution has the modules in enabledWorkspaces. The rights of any other
+    module are left out of the grants of a session, and its addresses answer
+    403 forbidden, whoever asks. docs/PERMISSIONS.md says which right belongs to
+    which module.
 servers:
   - url: /api/v1
 security:

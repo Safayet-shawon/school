@@ -7,6 +7,7 @@ import {
 } from '@/platform/access/scopes';
 import { isCalendarDay } from '@/shared/calendar-day';
 import { alwaysInstitutionWide, familyRoles, roleFits, roleTemplates } from '../access';
+import { roleIsOpen } from '../data/modules';
 import { assignmentsInForce, ownScopes, usableAssignments } from '../data/sessions';
 import type { AssignmentRow, Dataset } from '../data/types';
 
@@ -161,7 +162,10 @@ export function leavesNobody(
     if (member.status !== 'active' || member.id === without.memberId) return false;
     const held = usableAssignments(data, member).filter(
       (item) =>
-        !item.delegation && item.id !== without.assignmentId && item.scope.kind === 'institution',
+        !item.delegation &&
+        roleIsOpen(data, item.role) &&
+        item.id !== without.assignmentId &&
+        item.scope.kind === 'institution',
     );
     return (['members.manage', 'access.delegate'] as const).every((permission) =>
       held.some((item) => permissionsOfRole(data, item.role).includes(permission)),

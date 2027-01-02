@@ -1,4 +1,5 @@
 import { isOwnerId } from '@/config/demo';
+import { withPlan } from './modules';
 import { createDataset, datasetVersion } from './seed';
 import { createPlatform, platformVersion } from '../platform/seed';
 import type { PlatformData } from '../platform/types';
@@ -62,7 +63,13 @@ function startingRecords(slug: string): Dataset {
  * copy, so two reviewers never disturb each other. Nothing is saved until
  * something changes.
  */
-export function readDataset(owner: string | undefined, slug: string): Dataset {
+export const readDataset = (owner: string | undefined, slug: string): Dataset =>
+  withPlan(
+    savedOrStarting(owner, slug),
+    () => readPlatform(owner).tenants.find((tenant) => tenant.slug === slug)?.modules,
+  );
+
+function savedOrStarting(owner: string | undefined, slug: string): Dataset {
   // The owner becomes a folder name, so anything but a plain ID never reaches the storage.
   const saved = isOwnerId(owner) ? storage.read(owner, slug) : null;
   if (saved) {

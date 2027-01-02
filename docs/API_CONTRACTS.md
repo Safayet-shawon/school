@@ -197,12 +197,11 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 | `POST /me/requests/{requestId}/withdrawal`                                                     | Take one back                                        |
 | `GET /guardian-requests`, `POST /guardian-requests/{requestId}/answer`                         | The office reads and answers                         |
 
-**Reserved for Phase 08**, not in the contract yet: `GET /me/fees` and `GET /me/children/{studentId}/fees`. Amounts are in BDT as whole poisha.
-
-The requests of later phases are listed with their own documents: [school assets](PHASE_11_ASSETS.md), [AI workspace](PHASE_12_AI.md), and [leadership, approvals and communications](PHASE_13_LEADERSHIP.md#requests).
+The requests of later phases are listed with their own documents: [school assets](PHASE_11_ASSETS.md), [AI workspace](PHASE_12_AI.md), [leadership, approvals and communications](PHASE_13_LEADERSHIP.md#requests), and [platform](PHASE_14_PLATFORM.md#api).
 
 ## Rules
 
+- **Modules.** The addresses and rights of a module that is not in `enabledWorkspaces` answer 403 `forbidden`. See [Modules](PERMISSIONS.md#modules).
 - **Errors** use one shape, `Problem`, with a stable `code`. The interface translates the code.
 - **Names and text for people** come in both languages: `{ "en": "…", "bn": "…" }`. A new notice is submitted in one language, and the mock returns that text for both. Administration forms ask for both.
 - **Times** are ISO 8601 with an offset. Days are `YYYY-MM-DD` in the institution's time zone.

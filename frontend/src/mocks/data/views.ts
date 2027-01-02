@@ -22,6 +22,7 @@ import type { ActivityRecord, ApprovalRecord, Dataset, LessonRecord, NoticeRecor
 import { addressed, groupOf, isReleased } from './communications/notices';
 import { isFree } from './covers';
 import { hearsAbout } from './discipline';
+import { roleIsOpen } from './modules';
 import { actorName, plain } from './names';
 import { currentPolicy } from './policies';
 import { guardiansOf } from './registers';
@@ -82,7 +83,8 @@ export function notificationsFor(
         // A notice that names a child goes away together with the link to that child.
         return (
           to.userId === session.user.id &&
-          (!studentId || guardiansOf(data, studentId).has(session.user.id))
+          (!studentId ||
+            (roleIsOpen(data, 'guardian') && guardiansOf(data, studentId).has(session.user.id)))
         );
       }
       if (!('noticeId' in to)) return hearsAbout(data, session, to);

@@ -1,6 +1,6 @@
 # Phase 11: school asset management
 
-Status: **on `phase/11-campus-assets`, from `main` at `33739c9e817d50f90561da498660abef7b4b661a`. Waiting for independent review. Not merged, not deployed.** Phase 12 is built somewhere else from the same baseline and nothing of it is here. This document is the only record of the phase: the phase log, the README and the other shared documents are unchanged until the phase is approved.
+Status: **on `phase/11-campus-assets`, from `main` at `33739c9e817d50f90561da498660abef7b4b661a`. Reviewed and merged to main at `60911ad`. Not deployed.** Phase 12 is built somewhere else from the same baseline and nothing of it is here. This document is the only record of the phase: the phase log, the README and the other shared documents are unchanged until the phase is approved.
 
 Only the assets of a school are part of it. Transport, library, transfer certificates, testimonials, student leave, clinic and gate entry are not.
 
