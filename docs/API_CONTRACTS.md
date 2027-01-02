@@ -199,6 +199,8 @@ Every kind of academic record works the same way: `GET` lists, `POST` creates, `
 
 **Reserved for Phase 08**, not in the contract yet: `GET /me/fees` and `GET /me/children/{studentId}/fees`. Amounts are in BDT as whole poisha.
 
+The requests of later phases are listed with their own documents: [school assets](PHASE_11_ASSETS.md), [AI workspace](PHASE_12_AI.md), and [leadership, approvals and communications](PHASE_13_LEADERSHIP.md#requests).
+
 ## Rules
 
 - **Errors** use one shape, `Problem`, with a stable `code`. The interface translates the code.

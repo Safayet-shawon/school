@@ -176,7 +176,20 @@ describe('platform staff', () => {
 
   it('see no school page in their menu', () => {
     const keys = navItemsFor(workspaceBySlug('platform')!, platform).map((item) => item.key);
-    expect(keys).toEqual(['overview']);
+    expect(keys).toEqual([
+      'overview',
+      ...[
+        'tenants',
+        'approvals',
+        'subscriptions',
+        'invoices',
+        'plans',
+        'tickets',
+        'operations',
+        'operators',
+        'audit',
+      ].map((key) => `platform_${key}`),
+    ]);
     expect(institutions.some((item) => item.enabledWorkspaces.includes('platform' as never))).toBe(
       false,
     );
@@ -217,6 +230,9 @@ describe('navigation', () => {
       'overview',
       'approvals',
       'notices',
+      'approval_centre',
+      'analytics',
+      'communications',
       'admission',
       'applications',
       'admission_settings',

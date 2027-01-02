@@ -26,33 +26,33 @@ The answers of a form are never part of an address and are not kept in the brows
 
 ## Workspaces
 
-| Path                               | Role                              | Opens in | Now                   |
-| ---------------------------------- | --------------------------------- | -------- | --------------------- |
-| `/admin`                           | School or delegated administrator | Phase 01 | Dashboard             |
-| `/admin/approvals`                 | School administrator              | Phase 01 | Working page          |
-| `/admin/*`                         | Depends on the page, see below    | Phase 01 | Working pages         |
-| `/admin/notices`                   | School administrator              | Phase 01 | Working page          |
-| `/leadership`                      | Principal, assistant head         | Phase 13 | Introduction          |
-| `/leadership/discipline/*`         | Principal, assistant head         | Phase 05 | Working pages         |
-| `/teacher`                         | Class or subject teacher          | Phase 04 | A teacher's day       |
-| `/teacher/*`                       | Class or subject teacher          | Phase 04 | Working pages         |
-| `/examinations`, `/examinations/*` | Examination controller            | Phase 06 | Working pages         |
-| `/leadership/examinations/*`       | Principal, assistant head         | Phase 06 | Working pages         |
-| `/student`, `/student/*`           | Student                           | Phase 07 | Working pages         |
-| `/guardian`, `/guardian/*`         | Guardian                          | Phase 07 | Working pages         |
-| `/guardian/messages`               | Guardian                          | Phase 05 | Messages and meetings |
-| `/finance`, `/finance/*`           | Accounts officer                  | Phase 08 | Working pages         |
-| `/student/fees/*`                  | Student                           | Phase 08 | Own fees and receipts |
-| `/guardian/children/<id>/fees/*`   | Guardian                          | Phase 08 | Fees and payment      |
-| `/inventory`, `/inventory/*`       | Inventory officer, buyer, cashier | Phase 09 | Working pages         |
-| `/finance/payables/*`              | Accounts officer                  | Phase 09 | Working pages         |
-| `/admin/purchasing/*`              | School administrator              | Phase 09 | Working pages         |
-| `/leadership/purchasing/*`         | Principal                         | Phase 09 | Working pages         |
-| `/hr`, `/hr/*`                     | HR officer                        | Phase 10 | Working pages         |
-| `/<workspace>/my-work/*`           | Everybody who works here          | Phase 10 | Own work and payslips |
-| `/campus`                          | Campus services                   | Phase 11 | Introduction          |
-| `/platform`                        | Zerosoft26 administrator          | Phase 14 | Introduction          |
-| `/<workspace>/notices`             | Every school workspace            |          | Notices, read only    |
+| Path                               | Role                              | Opens in | Now                                                          |
+| ---------------------------------- | --------------------------------- | -------- | ------------------------------------------------------------ |
+| `/admin`                           | School or delegated administrator | Phase 01 | Dashboard                                                    |
+| `/admin/approvals`                 | School administrator              | Phase 01 | Working page                                                 |
+| `/admin/*`                         | Depends on the page, see below    | Phase 01 | Working pages                                                |
+| `/admin/notices`                   | School administrator              | Phase 01 | Working page                                                 |
+| `/leadership`                      | Principal, assistant head         | Phase 13 | Working pages, see [Phase 13](PHASE_13_LEADERSHIP.md#routes) |
+| `/leadership/discipline/*`         | Principal, assistant head         | Phase 05 | Working pages                                                |
+| `/teacher`                         | Class or subject teacher          | Phase 04 | A teacher's day                                              |
+| `/teacher/*`                       | Class or subject teacher          | Phase 04 | Working pages                                                |
+| `/examinations`, `/examinations/*` | Examination controller            | Phase 06 | Working pages                                                |
+| `/leadership/examinations/*`       | Principal, assistant head         | Phase 06 | Working pages                                                |
+| `/student`, `/student/*`           | Student                           | Phase 07 | Working pages                                                |
+| `/guardian`, `/guardian/*`         | Guardian                          | Phase 07 | Working pages                                                |
+| `/guardian/messages`               | Guardian                          | Phase 05 | Messages and meetings                                        |
+| `/finance`, `/finance/*`           | Accounts officer                  | Phase 08 | Working pages                                                |
+| `/student/fees/*`                  | Student                           | Phase 08 | Own fees and receipts                                        |
+| `/guardian/children/<id>/fees/*`   | Guardian                          | Phase 08 | Fees and payment                                             |
+| `/inventory`, `/inventory/*`       | Inventory officer, buyer, cashier | Phase 09 | Working pages                                                |
+| `/finance/payables/*`              | Accounts officer                  | Phase 09 | Working pages                                                |
+| `/admin/purchasing/*`              | School administrator              | Phase 09 | Working pages                                                |
+| `/leadership/purchasing/*`         | Principal                         | Phase 09 | Working pages                                                |
+| `/hr`, `/hr/*`                     | HR officer                        | Phase 10 | Working pages                                                |
+| `/<workspace>/my-work/*`           | Everybody who works here          | Phase 10 | Own work and payslips                                        |
+| `/campus`                          | Campus services                   | Phase 11 | Introduction                                                 |
+| `/platform`                        | Zerosoft26 administrator          | Phase 14 | Introduction                                                 |
+| `/<workspace>/notices`             | Every school workspace            |          | Notices, read only                                           |
 
 One dynamic route serves every introduction page. When a workspace is built it gets its own folder, which takes over automatically, as `/admin` does.
 

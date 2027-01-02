@@ -134,12 +134,14 @@ export function ProblemAlert({
   // A refusal of the whole step names no field of the form, so its reason stands here.
   const why = Object.values(problem.fields)
     .flatMap((code) => [
+      `Platform.errors.${code}`,
       `Assets.errors.${code}`,
       `Inventory.errors.${code}`,
       `Hr.errors.${code}`,
       `Discipline.errors.${code}`,
       `Examinations.errors.${code}`,
       `Finance.errors.${code}`,
+      `Leadership.errors.${code}`,
     ])
     .find((key) => words.has(key as 'Discipline.errors.resolved'));
   const marked =

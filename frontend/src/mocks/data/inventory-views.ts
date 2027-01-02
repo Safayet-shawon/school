@@ -443,7 +443,7 @@ export function requisitionView(data: Dataset, row: RequisitionRow, session: Ses
   };
 }
 
-const requisitionOf = (data: Dataset, id: string) =>
+export const requisitionOf = (data: Dataset, id: string) =>
   data.inventory.requisitions.find((row) => row.id === id)!;
 
 export const quotationTotal = (requisition: RequisitionRow, row: QuotationRow) =>

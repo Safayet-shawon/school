@@ -1,32 +1,10 @@
-import type {
-  Institution,
-  LocalizedText,
-  Membership,
-  PlatformAccess,
-  RoleAssignment,
-  Scope,
-  Session,
-} from '@/api/types';
+import type { Institution, Membership, RoleAssignment, Scope, Session } from '@/api/types';
 import { coversScope } from '@/platform/access/scopes';
 import { activeAssignments, audiencesOf, resolveGrants, roleFits, type Holds } from '../access';
 import { institutions } from '../fixtures/institutions';
+import { accessOf, operators } from '../platform/seed';
 import { titleOf } from './students';
 import type { AssignmentRow, Dataset, MemberRow } from './types';
-
-const text = (en: string, bn: string): LocalizedText => ({ en, bn });
-
-/** Zerosoft26 staff belong to no school, so they hold no school permission. */
-const platformStaff: { id: string; name: LocalizedText; access: PlatformAccess }[] = [
-  {
-    id: 'usr_platform',
-    name: text('Imran Hossain', 'ইমরান হোসেন'),
-    access: {
-      staffId: 'ZS-0001',
-      title: text('Zerosoft26 operations', 'জিরোসফট২৬ অপারেশনস'),
-      permissions: ['platform.institutions.view', 'platform.billing.view'],
-    },
-  },
-];
 
 /** The public record of a school, with the settings its administrators have saved. */
 export function institutionIn(data: Dataset): Institution {
@@ -106,21 +84,22 @@ function membershipOf(data: Dataset, member: MemberRow, today: string): Membersh
 }
 
 /** A short mark that changes whenever what this person may do changes. */
-function versionOf(membership: Membership | null) {
+function versionOf({ membership, platform }: Omit<Session, 'accessVersion'>) {
   let hash = 0x811c9dc5;
   for (const char of JSON.stringify([
     membership?.status,
     membership?.assignments,
     membership?.grants,
+    ...(platform ? [platform] : []),
   ])) {
     hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);
   }
   return (hash >>> 0).toString(36);
 }
 
-const withVersion = (session: Omit<Session, 'accessVersion'>): Session => ({
+export const withVersion = (session: Omit<Session, 'accessVersion'>): Session => ({
   ...session,
-  accessVersion: versionOf(session.membership ?? null),
+  accessVersion: versionOf(session),
 });
 
 const sessionOf = (data: Dataset, member: MemberRow, today: string) =>
@@ -131,13 +110,14 @@ const sessionOf = (data: Dataset, member: MemberRow, today: string) =>
     platform: null,
   });
 
+/** Zerosoft26 staff belong to no school, so they hold no school permission. */
 const staffSessions = (slug: string) =>
-  platformStaff.map(({ id, name, access }) =>
+  operators.map((row) =>
     withVersion({
       institutionId: institutionId(slug),
-      user: { id, name },
+      user: { id: row.id, name: row.name },
       membership: null,
-      platform: access,
+      platform: accessOf(row),
     }),
   );
 

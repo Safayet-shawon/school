@@ -2,7 +2,7 @@ import type { Permission, RoleId } from '@/api/types';
 
 /** Permissions in the order and groups people think in. */
 export const permissionGroups = {
-  overview: ['dashboard.view'],
+  overview: ['dashboard.view', 'leadership.view'],
   attendance: [
     'attendance.view',
     'attendance.record',
@@ -14,7 +14,7 @@ export const permissionGroups = {
     'classroom.record',
   ],
   requests: ['approvals.view', 'approvals.decide', 'cover.assign'],
-  notices: ['notices.view', 'notices.publish'],
+  notices: ['notices.view', 'notices.draft', 'notices.publish'],
   school: [
     'settings.view',
     'settings.manage',

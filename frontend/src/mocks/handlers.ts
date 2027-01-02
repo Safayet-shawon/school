@@ -12,8 +12,9 @@ import type {
 import { demoCookies } from '@/config/demo';
 import { can, reachesShift } from '@/platform/access/permissions';
 import { isCalendarDay } from '@/shared/calendar-day';
-import { clock, today } from './clock';
+import { today } from './clock';
 import { audit, record } from './data/audit';
+import { announce, isReleased } from './data/communications/notices';
 import { plain } from './data/names';
 import { accountsIn, inactiveIn, institutionIn } from './data/sessions';
 import { changeDataset, readDataset } from './data/store';
@@ -49,6 +50,8 @@ import { hrExportHandlers } from './handlers/hr-exports';
 import { hrPeopleHandlers } from './handlers/hr-people';
 import { myStaffHandlers } from './handlers/my-staff';
 import { aiHandlers } from './handlers/ai';
+import { communicationHandlers } from './handlers/communications';
+import { leadershipHandlers } from './handlers/leadership';
 import { payrollHandlers } from './handlers/payroll';
 import { guardianHandlers } from './handlers/guardians';
 import { portalHandlers } from './handlers/portal';
@@ -72,6 +75,8 @@ import { studentHandlers } from './handlers/students';
 import { teachingHandlers } from './handlers/teaching';
 import { timetableSetupHandlers } from './handlers/timetable-setup';
 import { timetableHandlers } from './handlers/timetables';
+import { entitled, gated } from './platform/gate';
+import { platformHandlers } from './platform/handlers';
 import { nextId, open, paginate, problem, sessionOf, slugOf, url } from './http';
 import { shapes } from './rules/record-shapes';
 import { bodyOf } from './rules/shape';
@@ -81,9 +86,10 @@ const maxAttempts = 5;
 const lockMs = 5 * 60 * 1000;
 
 const authHandlers = [
-  http.get(url('/institution'), ({ cookies }) =>
-    HttpResponse.json(institutionIn(readDataset(cookies[demoCookies.data], slugOf(cookies)))),
-  ),
+  http.get(url('/institution'), ({ cookies }) => {
+    const owner = cookies[demoCookies.data];
+    return HttpResponse.json(entitled(owner, institutionIn(readDataset(owner, slugOf(cookies)))));
+  }),
 
   http.get(url('/session'), ({ cookies }) => {
     const session = sessionOf(cookies);
@@ -116,8 +122,9 @@ const authHandlers = [
         delete data.failedLogins[id];
       });
     }
-    const account = accounts.find(matches);
-    return account
+    const found = accounts.find(matches);
+    const account = found && gated(owner, slug, found);
+    return account?.membership || account?.platform
       ? HttpResponse.json(account)
       : problem(403, 'forbidden', 'This membership is not active');
   }),
@@ -257,7 +264,9 @@ const recordHandlers = [
     if (context instanceof Response) return context;
     const data = context.read();
     const items = data.notices
-      .filter((notice) => managed || receives(context.session, notice, today()))
+      .filter((notice) =>
+        managed ? isReleased(notice) : receives(data, context.session, notice, today()),
+      )
       .sort(newestFirst);
     return HttpResponse.json(
       paginate(
@@ -277,7 +286,6 @@ const recordHandlers = [
     }
     return context.change((data) => {
       const [title, body] = [draft.title.trim(), draft.body.trim()];
-      const scheduled = draft.publishOn > today();
       const notice = {
         id: nextId(data, 'ntc'),
         title: { en: title, bn: title },
@@ -288,26 +296,7 @@ const recordHandlers = [
         authorId: context.session.user.id,
       };
       data.notices.unshift(notice);
-      audit(data, context.session, {
-        action: 'published',
-        resource: 'notice',
-        resourceId: notice.id,
-        resourceName: notice.title,
-        changes: [{ field: 'publishOn', before: null, after: plain(draft.publishOn) }],
-      });
-      // It reaches people through the notice, so it stays hidden until the notice's own date.
-      data.notifications.unshift({
-        id: nextId(data, 'ntf'),
-        kind: 'notice',
-        title: { en: `New notice: ${title}`, bn: `নতুন নোটিশ: ${title}` },
-        at: scheduled ? `${draft.publishOn}T08:00:00+06:00` : clock.now,
-        target: 'notices',
-        to: { noticeId: notice.id },
-      });
-      record(data, context.session, 'notice', {
-        en: `${scheduled ? 'scheduled' : 'published'} “${title}”`,
-        bn: `“${title}” ${scheduled ? 'প্রকাশের সময় ঠিক করেছেন' : 'প্রকাশ করেছেন'}`,
-      });
+      announce(data, context.session, notice, nextId);
       return HttpResponse.json(noticeView(data, notice, today()), { status: 201 });
     });
   }),
@@ -384,4 +373,7 @@ export const handlers = [
   ...myStaffHandlers,
   ...assetHandlers,
   ...aiHandlers,
+  ...leadershipHandlers,
+  ...communicationHandlers,
+  ...platformHandlers,
 ];

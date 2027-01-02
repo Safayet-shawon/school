@@ -19,6 +19,7 @@ import {
 } from '../fixtures/school';
 import { recordId } from '../fixtures/structure';
 import type { ActivityRecord, ApprovalRecord, Dataset, LessonRecord, NoticeRecord } from './types';
+import { addressed, groupOf, isReleased } from './communications/notices';
 import { isFree } from './covers';
 import { hearsAbout } from './discipline';
 import { actorName, plain } from './names';
@@ -41,7 +42,7 @@ export function activityView(data: Dataset, { actorId, ...rest }: ActivityRecord
 
 export function noticeView(
   data: Dataset,
-  { authorId, ...rest }: NoticeRecord,
+  { authorId, hub: _, ...rest }: NoticeRecord,
   today: string,
 ): Notice {
   return {
@@ -51,14 +52,14 @@ export function noticeView(
   };
 }
 
-/** The rule for every reader: the notice is addressed to them and its date has come. */
-export function receives(session: Session, notice: NoticeRecord, today: string): boolean {
-  if (!session.membership || notice.publishedOn > today) return false;
-  return (
-    can(session, 'notices.view') &&
-    (notice.audience === 'everyone' || session.membership.audiences.includes(notice.audience))
-  );
-}
+/** The rule for every reader: it was released, its date has come and it is addressed to them. */
+export const receives = (
+  data: Dataset,
+  session: Session,
+  notice: NoticeRecord,
+  today: string,
+): boolean =>
+  isReleased(notice) && notice.publishedOn <= today && addressed(data, groupOf(notice))(session);
 
 export const newestFirst = (a: NoticeRecord, b: NoticeRecord) =>
   b.publishedOn.localeCompare(a.publishedOn);
@@ -89,7 +90,7 @@ export function notificationsFor(
       return (
         notice !== undefined &&
         notice.authorId !== session.user.id &&
-        receives(session, notice, today)
+        receives(data, session, notice, today)
       );
     })
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))

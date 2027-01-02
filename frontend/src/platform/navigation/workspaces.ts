@@ -48,8 +48,8 @@ export const workspaces: readonly WorkspaceDefinition[] = [
   {
     slug: 'leadership',
     phase: '13',
-    ready: false,
-    areas: ['performance', 'attendance', 'results', 'communication'],
+    ready: true,
+    areas: [],
   },
   {
     slug: 'teacher',
@@ -92,8 +92,8 @@ export const workspaces: readonly WorkspaceDefinition[] = [
   {
     slug: 'platform',
     phase: '14',
-    ready: false,
-    areas: ['institutions', 'billing'],
+    ready: true,
+    areas: [],
   },
 ];
 

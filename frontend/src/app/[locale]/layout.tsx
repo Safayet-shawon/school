@@ -67,6 +67,8 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     Inventory: undefined,
     Assets: undefined,
     Ai: undefined,
+    Leadership: undefined,
+    Platform: undefined,
     // The reasons for a refusal stay. Other areas name theirs with the same codes, such as "decided".
     Portal: { errors: messages.Portal.errors },
     Discipline: { errors: messages.Discipline.errors },

@@ -31,6 +31,8 @@ const demoOnly = [
   'Demo Paper House',
   'itm_rajarbag',
   'A day without electricity',
+  'usr_platform_billing',
+  'Padma Valley',
   'api/demo/reset',
 ];
 const filesIn = (folder) =>

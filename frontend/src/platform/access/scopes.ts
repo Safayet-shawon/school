@@ -145,6 +145,8 @@ export const narrowPermissions: readonly Permission[] = [
   'ai.support',
   'ai.reports',
   'ai.assistant',
+  'leadership.view',
+  'notices.draft',
 ];
 
 /** Handing on the right to delegate would let access spread without anyone noticing. */

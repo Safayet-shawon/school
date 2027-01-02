@@ -1,6 +1,6 @@
 'use client';
 
-import { Megaphone } from 'lucide-react';
+import { BellRing, Megaphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useFormat } from '@/i18n/use-format';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import { SkeletonRows, StateMessage } from '@/design-system/components/states';
 import { Text } from '@/design-system/components/typography';
 import { useCan } from '@/platform/workspace-context';
 import { QueryView } from '../shell/query-view';
-import { NoticeDialog } from './lazy-notice-dialog';
+import { NoticeDialog, PreferencesDialog } from './lazy-notice-dialog';
 import { NoticeItem } from './notice-item';
 import { useNotices } from './queries';
 
@@ -21,6 +21,7 @@ export function NoticesPage({ startWithForm = false }: { startWithForm?: boolean
   const format = useFormat();
   const mayPublish = useCan()('notices.publish');
   const [formOpen, setFormOpen] = useState(startWithForm);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [page, setPage] = useState(1);
   const query = useNotices({ page, pageSize: 5 });
   return (
@@ -32,12 +33,22 @@ export function NoticesPage({ startWithForm = false }: { startWithForm?: boolean
           </Text>
           <Text tone="secondary">{t('description')}</Text>
         </div>
-        {mayPublish ? (
-          <Button onClick={() => setFormOpen(true)} className="max-sm:w-full">
-            <Megaphone aria-hidden />
-            {t('publish')}
+        <div className="flex flex-wrap gap-2 max-sm:w-full">
+          <Button
+            variant="secondary"
+            onClick={() => setSettingsOpen(true)}
+            className="max-sm:w-full"
+          >
+            <BellRing aria-hidden />
+            {t('preferences')}
           </Button>
-        ) : null}
+          {mayPublish ? (
+            <Button onClick={() => setFormOpen(true)} className="max-sm:w-full">
+              <Megaphone aria-hidden />
+              {t('publish')}
+            </Button>
+          ) : null}
+        </div>
       </div>
       <Card aria-label={t('title')}>
         <QueryView query={query} loading={<SkeletonRows rows={5} label={common('loading')} />}>
@@ -77,6 +88,7 @@ export function NoticesPage({ startWithForm = false }: { startWithForm?: boolean
           }
         </QueryView>
       </Card>
+      <PreferencesDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       {mayPublish ? <NoticeDialog open={formOpen} onOpenChange={setFormOpen} /> : null}
     </div>
   );

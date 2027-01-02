@@ -1,5 +1,7 @@
 import { isOwnerId } from '@/config/demo';
 import { createDataset, datasetVersion } from './seed';
+import { createPlatform, platformVersion } from '../platform/seed';
+import type { PlatformData } from '../platform/types';
 import { fileStorage, memoryStorage, type Storage } from './storage';
 import type { Dataset } from './types';
 
@@ -100,6 +102,34 @@ export function changeDataset<T>(
   const result = change(dataset);
   if (result instanceof Response && !result.ok) return result;
   storage.write(owner, slug, toSave(dataset));
+  return result;
+}
+
+/** No school can have this name, because an underscore is not allowed in one. */
+const platformFile = '_platform';
+
+let platformStart: PlatformData | undefined;
+
+/** The records of Zerosoft26. They lie beside those of the schools, never inside them. */
+export function readPlatform(owner: string | undefined): PlatformData {
+  const saved = isOwnerId(owner) ? storage.read(owner, platformFile) : null;
+  if (saved) {
+    try {
+      const data = JSON.parse(saved) as PlatformData;
+      if (data.version === platformVersion) return data;
+    } catch {
+      // A file someone edited by hand is treated like one from an older version.
+    }
+  }
+  return structuredClone((platformStart ??= createPlatform()));
+}
+
+export function changePlatform<T>(owner: string | undefined, change: (data: PlatformData) => T): T {
+  if (!isOwnerId(owner)) throw ownerless();
+  const data = readPlatform(owner);
+  const result = change(data);
+  if (result instanceof Response && !result.ok) return result;
+  storage.write(owner, platformFile, JSON.stringify(data));
   return result;
 }
 

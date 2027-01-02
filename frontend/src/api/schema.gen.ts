@@ -70,6 +70,644 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Figures about all institutions. They name no person. */
+        get: operations["getPlatformOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Plans, institutions and operators for filters and forms */
+        get: operations["getPlatformOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The institutions this operator looks after */
+        get: operations["listPlatformTenants"];
+        put?: never;
+        /** Set up an institution. It starts as a trial. */
+        post: operations["onboardPlatformTenant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenantId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        /** One institution, without any record of the school itself */
+        get: operations["getPlatformTenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenantId}/configuration": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Language, time zone, colours, domain and white label */
+        put: operations["configurePlatformTenant"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenantId}/entitlements": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** The modules an institution may use, within its plan */
+        put: operations["entitlePlatformTenant"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenantId}/lifecycle-requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for another state. Somebody else has to approve it. */
+        post: operations["requestPlatformLifecycle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenantId}/data-requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down what the institution asked for */
+        post: operations["logPlatformDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/lifecycle-requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Changes of state that were asked for */
+        get: operations["listPlatformLifecycleRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/lifecycle-requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who asked. */
+        post: operations["decidePlatformLifecycle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/data-requests": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests for exports, retention and deactivation */
+        get: operations["listPlatformDataRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/data-requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or refuse. Never by the person who wrote it down. */
+        post: operations["decidePlatformDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/plans": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Every plan with its prices */
+        get: operations["listPlatformPlans"];
+        put?: never;
+        /** Add a plan */
+        post: operations["createPlatformPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or archive a plan. Issued invoices stay as they are. */
+        put: operations["changePlatformPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** What each institution has agreed to */
+        get: operations["listPlatformSubscriptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/subscriptions/{subscriptionId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        /** Terms, usage, invoices and history */
+        get: operations["getPlatformSubscription"];
+        /** New terms. Prices count from the next renewal, the allowance at once. */
+        put: operations["changePlatformSubscription"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/subscriptions/{subscriptionId}/renewal": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue the next invoice and begin the next period */
+        post: operations["renewPlatformSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/subscriptions/{subscriptionId}/usage": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count invented usage. Refused above the limit. */
+        post: operations["simulatePlatformUsage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/invoices": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoices of subscriptions, not of school fees */
+        get: operations["listPlatformInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        /** One invoice */
+        get: operations["getPlatformInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/invoices/{invoiceId}/payments": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a simulated payment */
+        post: operations["recordPlatformPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/invoices/{invoiceId}/void": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an invoice nobody has paid anything on */
+        post: operations["voidPlatformInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tickets": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Support tickets */
+        get: operations["listPlatformTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tickets/{ticketId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        /** One ticket with its history */
+        get: operations["getPlatformTicket"];
+        /** Status, priority, assignment or a note */
+        put: operations["changePlatformTicket"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/health": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Invented service health and incidents */
+        get: operations["getPlatformHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/incidents": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an incident */
+        post: operations["openPlatformIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/incidents/{incidentId}/updates": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                incidentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say what is known, or that it is over */
+        post: operations["updatePlatformIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/operators": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Zerosoft26 staff and what they may do */
+        get: operations["listPlatformOperators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/operators/{operatorId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                operatorId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change what an operator may do. Never your own. */
+        put: operations["changePlatformOperator"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/audit": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything operators did. Nothing can be changed or removed. */
+        get: operations["listPlatformAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/recovery-requests": {
         parameters: {
             query?: never;
@@ -10853,6 +11491,269 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/leadership/overview": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Figures and exceptions for the part of the school this person leads */
+        get: operations["getLeadershipOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leadership/reports/{area}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One area of the school in a period. Only what its own pages would show as well. */
+        get: operations["getLeadershipReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leadership/exports": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A report as rows. It needs the export permission of its own area. */
+        post: operations["exportLeadershipReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-centre": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests of every area this person decides on. Each one stays in its own area; nothing is copied. */
+        get: operations["listApprovalCentre"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-centre/{kind}/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One request with its facts and its history. Decisions go to the address of its own area. */
+        get: operations["getApprovalCentreItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/options": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Who may be addressed, and the templates to start from */
+        get: operations["getCommunicationOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/notices": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Notices at every stage. Somebody who may only draft sees the own ones. */
+        get: operations["listCommunicationNotices"];
+        put?: never;
+        /** Start a draft. Nobody receives it yet. */
+        post: operations["draftCommunicationNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/notices/{noticeId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** One notice with its reach and its history */
+        get: operations["getCommunicationNotice"];
+        /** Change a draft */
+        put: operations["changeCommunicationNotice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/notices/{noticeId}/steps": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send for review, approve, return, publish or archive. With a later date it is scheduled. */
+        post: operations["moveCommunicationNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/reach": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How many people a choice would reach. Nothing is saved. */
+        post: operations["previewCommunicationReach"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/deliveries": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** Simulated messages for notices and for published guardian reports. Nothing leaves the school. */
+        get: operations["listCommunicationDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communications/deliveries/retry": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try failed messages again. A delivered message is never sent twice. */
+        post: operations["retryCommunicationDeliveries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/communication-preferences": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** The own choice of messages */
+        get: operations["getCommunicationPreferences"];
+        /** Change the own choice of messages */
+        put: operations["changeCommunicationPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10883,9 +11784,9 @@ export interface components {
          */
         RoleId: "school_admin" | "delegated_admin" | "principal" | "assistant_head" | "class_teacher" | "subject_teacher" | "exam_controller" | "student" | "guardian" | "finance" | "inventory" | "procurement" | "cashier" | "hr" | "campus_services" | "general_staff";
         /** @enum {string} */
-        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse" | "assets.view" | "assets.manage" | "assets.assign" | "assets.maintain" | "assets.verify" | "assets.request_disposal" | "assets.approve_disposal" | "assets.costs" | "assets.export" | "ai.questions" | "ai.lessons" | "ai.insights" | "ai.support" | "ai.reports" | "ai.assistant" | "ai.configure";
+        Permission: "dashboard.view" | "attendance.view" | "attendance.export" | "approvals.view" | "approvals.decide" | "cover.assign" | "notices.view" | "notices.publish" | "settings.view" | "settings.manage" | "academics.view" | "academics.manage" | "members.view" | "members.manage" | "access.delegate" | "calendar.view" | "calendar.manage" | "policies.view" | "policies.manage" | "imports.manage" | "audit.view" | "admissions.view" | "admissions.configure" | "admissions.review" | "admissions.decide" | "enrollments.manage" | "students.view" | "students.manage" | "students.import" | "student_documents.view" | "guardians.view" | "guardians.manage" | "promotions.manage" | "timetables.view" | "timetables.manage" | "timetables.publish" | "curriculum.view" | "curriculum.manage" | "curriculum.approve" | "curriculum.progress" | "planning.view" | "planning.manage" | "attendance.record" | "attendance.submit" | "attendance.report" | "attendance_corrections.request" | "attendance_corrections.decide" | "classroom.record" | "discipline.view" | "discipline.report" | "discipline.assign_tasks" | "discipline.verify" | "discipline.manage" | "discipline.escalate" | "discipline.meetings" | "discipline.acknowledge" | "discipline.resolve" | "discipline.export" | "discipline.clearance" | "discipline.override" | "exams.view" | "exams.manage" | "exams.publish" | "marks.enter" | "marks.verify" | "marks.approve" | "results.view" | "results.publish" | "results.export" | "result_corrections.request" | "result_corrections.decide" | "seating.manage" | "invigilation.manage" | "invigilation.own" | "admit_cards.manage" | "questions.manage" | "papers.manage" | "papers.review" | "finance.view" | "finance.configure" | "finance.bill" | "finance.collect" | "finance.adjust" | "finance.approve" | "finance.account" | "finance.reconcile" | "finance.export" | "inventory.view" | "inventory.manage" | "inventory.approve" | "procurement.view" | "procurement.request" | "procurement.manage" | "procurement.receive" | "procurement.approve" | "suppliers.payment" | "store.sell" | "store.authorize" | "store.report" | "staff.self" | "employees.view" | "employees.manage" | "staff_attendance.view" | "staff_attendance.manage" | "staff_attendance.decide" | "staff_leave.manage" | "staff_leave.decide" | "salaries.view" | "salaries.manage" | "payroll.prepare" | "payroll.approve" | "payroll.disburse" | "assets.view" | "assets.manage" | "assets.assign" | "assets.maintain" | "assets.verify" | "assets.request_disposal" | "assets.approve_disposal" | "assets.costs" | "assets.export" | "ai.questions" | "ai.lessons" | "ai.insights" | "ai.support" | "ai.reports" | "ai.assistant" | "ai.configure" | "leadership.view" | "notices.draft";
         /** @enum {string} */
-        PlatformPermission: "platform.institutions.view" | "platform.billing.view";
+        PlatformPermission: "platform.institutions.view" | "platform.institutions.manage" | "platform.lifecycle.approve" | "platform.requests.review" | "platform.billing.view" | "platform.billing.manage" | "platform.support.view" | "platform.support.manage" | "platform.operations.view" | "platform.operations.manage" | "platform.operators.view" | "platform.operators.manage" | "platform.audit.view";
         /** @description The part of the institution a role or permission reaches */
         Scope: {
             /** @enum {string} */
@@ -10954,6 +11855,597 @@ export interface components {
             staffId: string;
             title: components["schemas"]["LocalizedText"];
             permissions: components["schemas"]["PlatformPermission"][];
+            /** @description The institutions this operator looks after. Null means all of them. */
+            tenantIds: string[] | null;
+        };
+        /** @enum {string} */
+        PlatformCurrency: "BDT" | "USD";
+        /** @enum {string} */
+        PlatformInterval: "monthly" | "yearly";
+        /** @enum {string} */
+        PlatformTenantState: "trial" | "active" | "suspended" | "archived";
+        /**
+         * @description Worked out from the state of the institution and its invoices, never set by hand
+         * @enum {string}
+         */
+        PlatformSubscriptionStatus: "trialing" | "active" | "past_due" | "paused" | "ended";
+        /** @enum {string} */
+        PlatformBillingModel: "fixed" | "per_student";
+        /** @enum {string} */
+        PlatformRequestStatus: "pending" | "approved" | "rejected";
+        /** @enum {string} */
+        PlatformUsageKind: "ai" | "sms";
+        PlatformOperatorRef: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        PlatformTenantRef: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            state: components["schemas"]["PlatformTenantState"];
+        };
+        PlatformMonthValue: {
+            month: string;
+            value: number;
+        };
+        PlatformUsageMonth: {
+            month: string;
+            ai: number;
+            sms: number;
+        };
+        /** @description What Zerosoft26 knows about an institution. It names no student, guardian or colleague. */
+        PlatformTenant: {
+            id: string;
+            version: number;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+            shortName: components["schemas"]["LocalizedText"];
+            address: components["schemas"]["LocalizedText"];
+            state: components["schemas"]["PlatformTenantState"];
+            /** @description The institution has a site and keeps its public record itself */
+            hasSite: boolean;
+            campuses: number;
+            planName: components["schemas"]["LocalizedText"];
+            subscriptionId: string;
+            /** @description Null for people without platform.billing.view */
+            subscriptionStatus: components["schemas"]["PlatformSubscriptionStatus"] | null;
+            /** @description A number from the meter. Never a list of students. */
+            activeStudents: number;
+            /** Format: date */
+            createdOn: string;
+            trialEndsOn: string | null;
+            /** @description The state somebody asked for, while the request waits */
+            pendingState: components["schemas"]["PlatformTenantState"] | null;
+        };
+        PlatformTenantPage: {
+            items: components["schemas"]["PlatformTenant"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PlatformConfiguration: {
+            defaultLanguage: components["schemas"]["Language"];
+            timeZone: string;
+            theme: components["schemas"]["Theme"];
+            emblem: string | null;
+            domain: string;
+            /** @description Leaves the name of Zerosoft26 out of the pages of the institution */
+            whiteLabel: boolean;
+            /** @description Language, time zone and colours belong to the administrators of the institution */
+            ownedBySchool: boolean;
+        };
+        PlatformConfigurationInput: {
+            version: number;
+            submissionKey: string;
+            defaultLanguage: components["schemas"]["Language"];
+            /** @enum {string} */
+            timeZone: "Asia/Dhaka" | "Asia/Kolkata" | "Asia/Dubai" | "UTC";
+            theme: components["schemas"]["Theme"];
+            domain: string;
+            whiteLabel: boolean;
+            reason: string;
+        };
+        /** @description The first administrator. Simulated, no message leaves the system. */
+        PlatformInvitation: {
+            name: components["schemas"]["LocalizedText"];
+            email: string;
+            /** @enum {string} */
+            status: "sent" | "accepted" | "expired";
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date */
+            expiresOn: string;
+        };
+        PlatformTenantInput: {
+            submissionKey: string;
+            slug: string;
+            name: components["schemas"]["LocalizedName"];
+            shortName: components["schemas"]["LocalizedName"];
+            address: components["schemas"]["LocalizedName"];
+            campus: components["schemas"]["LocalizedName"];
+            theme: components["schemas"]["Theme"];
+            defaultLanguage: components["schemas"]["Language"];
+            /** @enum {string} */
+            timeZone: "Asia/Dhaka" | "Asia/Kolkata" | "Asia/Dubai" | "UTC";
+            modules: components["schemas"]["WorkspaceId"][];
+            planId: string;
+            currency: components["schemas"]["PlatformCurrency"];
+            interval: components["schemas"]["PlatformInterval"];
+            administrator: {
+                name: components["schemas"]["LocalizedName"];
+                email: string;
+            };
+        };
+        PlatformEntitlementInput: {
+            version: number;
+            submissionKey: string;
+            modules: components["schemas"]["WorkspaceId"][];
+            reason: string;
+        };
+        PlatformLifecycleInput: {
+            version: number;
+            submissionKey: string;
+            to: components["schemas"]["PlatformTenantState"];
+            reason: string;
+        };
+        PlatformLifecycleRequest: {
+            id: string;
+            version: number;
+            tenant: components["schemas"]["PlatformTenantRef"];
+            from: components["schemas"]["PlatformTenantState"];
+            to: components["schemas"]["PlatformTenantState"];
+            reason: string;
+            status: components["schemas"]["PlatformRequestStatus"];
+            requestedBy: components["schemas"]["PlatformOperatorRef"];
+            /** Format: date-time */
+            requestedAt: string;
+            decidedBy: components["schemas"]["PlatformOperatorRef"] | null;
+            decidedAt: string | null;
+            note: string;
+            /** @description Never true for the person who asked */
+            mayDecide: boolean;
+        };
+        PlatformLifecyclePage: {
+            items: components["schemas"]["PlatformLifecycleRequest"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        PlatformDataRequestKind: "export" | "retention" | "deactivation";
+        PlatformDataRequestInput: {
+            submissionKey: string;
+            kind: components["schemas"]["PlatformDataRequestKind"];
+            /** @description Who at the institution asked */
+            requester: string;
+            reason: string;
+            /** @description Only for a request about retention */
+            retentionMonths: number | null;
+        };
+        PlatformDataRequest: {
+            id: string;
+            version: number;
+            number: string;
+            tenant: components["schemas"]["PlatformTenantRef"];
+            kind: components["schemas"]["PlatformDataRequestKind"];
+            requester: string;
+            reason: string;
+            retentionMonths: number | null;
+            status: components["schemas"]["PlatformRequestStatus"];
+            loggedBy: components["schemas"]["PlatformOperatorRef"];
+            /** Format: date-time */
+            loggedAt: string;
+            decidedBy: components["schemas"]["PlatformOperatorRef"] | null;
+            decidedAt: string | null;
+            note: string;
+            /** @description What the approval led to. A package goes to the institution and can never be opened here. */
+            outcome: ("package_prepared" | "retention_changed" | "suspension_requested") | null;
+            mayDecide: boolean;
+        };
+        PlatformDataRequestPage: {
+            items: components["schemas"]["PlatformDataRequest"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        PlatformAuditResource: "tenant" | "configuration" | "entitlements" | "lifecycle" | "data_request" | "plan" | "subscription" | "invoice" | "usage" | "ticket" | "incident" | "operator";
+        PlatformAuditEntry: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            operator: components["schemas"]["PlatformOperatorRef"];
+            /** @enum {string} */
+            action: "created" | "updated" | "requested" | "approved" | "rejected" | "issued" | "paid" | "voided" | "recorded";
+            resource: components["schemas"]["PlatformAuditResource"];
+            resourceId: string;
+            resourceName: components["schemas"]["LocalizedText"];
+            tenant: components["schemas"]["PlatformTenantRef"] | null;
+            changes: components["schemas"]["PlatformChange"][];
+            reason: string;
+        };
+        PlatformChange: {
+            field: string;
+            before: string;
+            after: string;
+        };
+        PlatformAuditPage: {
+            items: components["schemas"]["PlatformAuditEntry"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PlatformTenantDetail: {
+            tenant: components["schemas"]["PlatformTenant"];
+            configuration: components["schemas"]["PlatformConfiguration"];
+            modules: components["schemas"]["WorkspaceId"][];
+            /** @description What the plan contains */
+            availableModules: components["schemas"]["WorkspaceId"][];
+            campuses: components["schemas"]["LocalizedText"][];
+            invitation: components["schemas"]["PlatformInvitation"] | null;
+            retentionMonths: number;
+            students: components["schemas"]["PlatformMonthValue"][];
+            lifecycle: components["schemas"]["PlatformLifecycleRequest"][];
+            dataRequests: components["schemas"]["PlatformDataRequest"][];
+            history: components["schemas"]["PlatformAuditEntry"][];
+            /** @description The states that can be asked for now */
+            nextStates: components["schemas"]["PlatformTenantState"][];
+        };
+        /** @description Per month. A yearly subscription has twelve months of it at once. */
+        PlatformAllowance: {
+            aiIncluded: number;
+            aiLimit: number | null;
+            smsIncluded: number;
+            smsLimit: number | null;
+        };
+        /** @description Whole numbers of the smallest unit of the currency. Null means that the interval is not offered. */
+        PlatformPlanPrice: {
+            currency: components["schemas"]["PlatformCurrency"];
+            monthlyMinor: number | null;
+            yearlyMinor: number | null;
+            aiOverageMinor: number;
+            smsOverageMinor: number;
+        };
+        PlatformPlan: {
+            id: string;
+            version: number;
+            name: components["schemas"]["LocalizedText"];
+            description: components["schemas"]["LocalizedText"];
+            model: components["schemas"]["PlatformBillingModel"];
+            minimumStudents: number;
+            trialDays: number;
+            prices: components["schemas"]["PlatformPlanPrice"][];
+            allowance: components["schemas"]["PlatformAllowance"];
+            modules: components["schemas"]["WorkspaceId"][];
+            /** @enum {string} */
+            status: "active" | "archived";
+            tenants: number;
+        };
+        PlatformPlanList: {
+            items: components["schemas"]["PlatformPlan"][];
+        };
+        PlatformPlanInput: {
+            submissionKey: string;
+            name: components["schemas"]["LocalizedName"];
+            description: components["schemas"]["LocalizedName"];
+            model: components["schemas"]["PlatformBillingModel"];
+            minimumStudents: number;
+            trialDays: number;
+            prices: components["schemas"]["PlatformPlanPrice"][];
+            allowance: components["schemas"]["PlatformAllowance"];
+            modules: components["schemas"]["WorkspaceId"][];
+        };
+        PlatformPlanChange: components["schemas"]["PlatformPlanInput"] & {
+            version: number;
+            /** @enum {string} */
+            status: "active" | "archived";
+            reason: string;
+        };
+        PlatformTerms: {
+            planId: string;
+            currency: components["schemas"]["PlatformCurrency"];
+            interval: components["schemas"]["PlatformInterval"];
+            /** @description Agreed with this institution, in place of the price of the plan */
+            contractPriceMinor: number | null;
+            discountPercent: number;
+            /** @description The last day a period may begin with the discount. Null means until it is changed. */
+            discountUntil: string | null;
+            autoRenew: boolean;
+            /** @description Agreed with this institution, in place of the allowance of the plan */
+            allowance: components["schemas"]["PlatformAllowance"] | null;
+        };
+        PlatformTermsInput: components["schemas"]["PlatformTerms"] & {
+            version: number;
+            submissionKey: string;
+            reason: string;
+        };
+        PlatformMeter: {
+            kind: components["schemas"]["PlatformUsageKind"];
+            used: number;
+            included: number;
+            limit: number | null;
+            overage: number;
+            /** @enum {string} */
+            state: "normal" | "near" | "over" | "blocked";
+        };
+        PlatformInvoiceLine: {
+            /** @enum {string} */
+            kind: "base" | "discount" | "ai_overage" | "sms_overage";
+            quantity: number;
+            unitMinor: number;
+            amountMinor: number;
+        };
+        PlatformSubscription: {
+            id: string;
+            version: number;
+            tenant: components["schemas"]["PlatformTenantRef"];
+            planName: components["schemas"]["LocalizedText"];
+            model: components["schemas"]["PlatformBillingModel"];
+            status: components["schemas"]["PlatformSubscriptionStatus"];
+            terms: components["schemas"]["PlatformTerms"];
+            /** @description The price that counts: of the contract, or else of the plan */
+            unitMinor: number;
+            billedStudents: number | null;
+            /** Format: date */
+            startedOn: string;
+            /** Format: date */
+            periodStart: string;
+            /** Format: date */
+            renewsOn: string;
+            meters: components["schemas"]["PlatformMeter"][];
+            nextLines: components["schemas"]["PlatformInvoiceLine"][];
+            nextTotalMinor: number;
+            outstandingMinor: components["schemas"]["PlatformMoney"][];
+            renewable: boolean;
+        };
+        PlatformMoney: {
+            currency: components["schemas"]["PlatformCurrency"];
+            amountMinor: number;
+        };
+        PlatformSubscriptionPage: {
+            items: components["schemas"]["PlatformSubscription"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PlatformSubscriptionDetail: {
+            subscription: components["schemas"]["PlatformSubscription"];
+            invoices: components["schemas"]["PlatformInvoice"][];
+            usage: components["schemas"]["PlatformUsageMonth"][];
+            history: components["schemas"]["PlatformAuditEntry"][];
+        };
+        PlatformUsageInput: {
+            submissionKey: string;
+            kind: components["schemas"]["PlatformUsageKind"];
+            units: number;
+        };
+        /** @enum {string} */
+        PlatformPaymentMethod: "bank" | "card" | "mobile_banking";
+        PlatformPayment: {
+            id: string;
+            /** Format: date */
+            receivedOn: string;
+            amountMinor: number;
+            method: components["schemas"]["PlatformPaymentMethod"];
+            reference: string;
+            recordedBy: components["schemas"]["PlatformOperatorRef"];
+        };
+        /** @enum {string} */
+        PlatformInvoiceStatus: "open" | "overdue" | "paid" | "void";
+        PlatformInvoice: {
+            id: string;
+            version: number;
+            number: string;
+            tenant: components["schemas"]["PlatformTenantRef"];
+            subscriptionId: string;
+            currency: components["schemas"]["PlatformCurrency"];
+            /** Format: date */
+            issuedOn: string;
+            /** Format: date */
+            dueOn: string;
+            /** Format: date */
+            periodStart: string;
+            /**
+             * Format: date
+             * @description The last day of the period
+             */
+            periodEnd: string;
+            lines: components["schemas"]["PlatformInvoiceLine"][];
+            totalMinor: number;
+            paidMinor: number;
+            outstandingMinor: number;
+            status: components["schemas"]["PlatformInvoiceStatus"];
+            payments: components["schemas"]["PlatformPayment"][];
+            voidReason: string;
+        };
+        PlatformInvoicePage: {
+            items: components["schemas"]["PlatformInvoice"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        /** @description Simulated. No money moves and no provider is called. */
+        PlatformPaymentInput: {
+            version: number;
+            submissionKey: string;
+            amountMinor: number;
+            method: components["schemas"]["PlatformPaymentMethod"];
+            reference: string;
+        };
+        /** @enum {string} */
+        PlatformTicketStatus: "open" | "in_progress" | "waiting" | "resolved" | "closed";
+        /** @enum {string} */
+        PlatformTicketPriority: "low" | "normal" | "high" | "urgent";
+        /** @enum {string} */
+        PlatformTicketCategory: "access" | "billing" | "configuration" | "performance" | "training";
+        PlatformTicket: {
+            id: string;
+            version: number;
+            number: string;
+            tenant: components["schemas"]["PlatformTenantRef"];
+            subject: components["schemas"]["LocalizedText"];
+            category: components["schemas"]["PlatformTicketCategory"];
+            priority: components["schemas"]["PlatformTicketPriority"];
+            status: components["schemas"]["PlatformTicketStatus"];
+            assignee: components["schemas"]["PlatformOperatorRef"] | null;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PlatformTicketPage: {
+            items: components["schemas"]["PlatformTicket"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        PlatformTicketEvent: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["PlatformOperatorRef"] | null;
+            changes: components["schemas"]["PlatformChange"][];
+            note: components["schemas"]["LocalizedText"];
+        };
+        PlatformTicketDetail: {
+            ticket: components["schemas"]["PlatformTicket"];
+            description: components["schemas"]["LocalizedText"];
+            contact: components["schemas"]["LocalizedText"];
+            history: components["schemas"]["PlatformTicketEvent"][];
+            /** @description Operators who may work on tickets of this institution */
+            assignees: components["schemas"]["PlatformOperatorRef"][];
+        };
+        PlatformTicketInput: {
+            version: number;
+            submissionKey: string;
+            status: components["schemas"]["PlatformTicketStatus"];
+            priority: components["schemas"]["PlatformTicketPriority"];
+            assigneeId: string | null;
+            note: string;
+        };
+        /** @enum {string} */
+        PlatformServiceState: "operational" | "degraded" | "outage";
+        /** @description Invented figures. Nothing is measured. */
+        PlatformService: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            state: components["schemas"]["PlatformServiceState"];
+            /** @description Share between 0 and 1 over the days shown */
+            uptime: number;
+            latencyMs: number;
+            days: components["schemas"]["PlatformServiceState"][];
+        };
+        /** @enum {string} */
+        PlatformIncidentStatus: "investigating" | "identified" | "monitoring" | "resolved";
+        PlatformIncidentUpdate: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["PlatformOperatorRef"];
+            status: components["schemas"]["PlatformIncidentStatus"];
+            message: components["schemas"]["LocalizedText"];
+        };
+        PlatformIncident: {
+            id: string;
+            version: number;
+            number: string;
+            title: components["schemas"]["LocalizedText"];
+            /** @enum {string} */
+            impact: "degraded" | "outage";
+            status: components["schemas"]["PlatformIncidentStatus"];
+            services: components["schemas"]["PlatformServiceRef"][];
+            /** Format: date-time */
+            startedAt: string;
+            resolvedAt: string | null;
+            updates: components["schemas"]["PlatformIncidentUpdate"][];
+        };
+        PlatformServiceRef: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        PlatformHealth: {
+            services: components["schemas"]["PlatformService"][];
+            incidents: components["schemas"]["PlatformIncident"][];
+        };
+        PlatformIncidentInput: {
+            submissionKey: string;
+            title: string;
+            /** @enum {string} */
+            impact: "degraded" | "outage";
+            serviceIds: string[];
+            message: string;
+        };
+        PlatformIncidentUpdateInput: {
+            version: number;
+            submissionKey: string;
+            status: components["schemas"]["PlatformIncidentStatus"];
+            message: string;
+        };
+        PlatformOperator: {
+            id: string;
+            version: number;
+            staffId: string;
+            name: components["schemas"]["LocalizedText"];
+            title: components["schemas"]["LocalizedText"];
+            permissions: components["schemas"]["PlatformPermission"][];
+            /** @description Null means every institution */
+            tenants: components["schemas"]["PlatformTenantRef"][] | null;
+            active: boolean;
+            /** @description Why the caller cannot change this operator */
+            locked: ("self" | "holds_more" | "view_only") | null;
+        };
+        PlatformOperatorList: {
+            items: components["schemas"]["PlatformOperator"][];
+        };
+        PlatformOperatorInput: {
+            version: number;
+            submissionKey: string;
+            permissions: components["schemas"]["PlatformPermission"][];
+            tenantIds: string[] | null;
+            active: boolean;
+            reason: string;
+        };
+        PlatformOptions: {
+            /** @description Empty for people who neither look after institutions nor see billing */
+            plans: components["schemas"]["PlatformPlan"][];
+            tenants: components["schemas"]["PlatformTenantRef"][];
+            operators: components["schemas"]["PlatformOperatorRef"][];
+        };
+        /** @description One currency. Amounts of two currencies are never added up. */
+        PlatformRevenue: {
+            currency: components["schemas"]["PlatformCurrency"];
+            /** @description What active subscriptions bring in a month */
+            recurringMinor: number;
+            collectedMinor: number;
+            outstandingMinor: number;
+            overdueInvoices: number;
+            trend: {
+                month: string;
+                invoicedMinor: number;
+                collectedMinor: number;
+            }[];
+        };
+        /** @description A part is null when the caller lacks the permission for it */
+        PlatformOverview: {
+            /** Format: date-time */
+            asOf: string;
+            tenants: {
+                total: number;
+                trial: number;
+                active: number;
+                suspended: number;
+                archived: number;
+            };
+            students: number;
+            studentTrend: components["schemas"]["PlatformMonthValue"][];
+            subscriptions: {
+                trialing: number;
+                active: number;
+                past_due: number;
+                paused: number;
+                ended: number;
+            } | null;
+            revenue: components["schemas"]["PlatformRevenue"][] | null;
+            usage: components["schemas"]["PlatformUsageMonth"][];
+            nearLimit: number;
+            health: {
+                operational: number;
+                affected: number;
+                openIncidents: number;
+            } | null;
+            tickets: {
+                open: number;
+                urgent: number;
+                unassigned: number;
+            } | null;
+            /** @description Requests that still need a decision */
+            waiting: number;
         };
         Institution: {
             id: string;
@@ -10978,6 +12470,8 @@ export interface components {
             timeZone: string;
             weekStartsOn: components["schemas"]["Weekday"];
             weekend: components["schemas"]["Weekday"][];
+            /** @description The public pages leave out the name of Zerosoft26 */
+            whiteLabel?: boolean;
         };
         HexColor: string;
         LoginRequest: {
@@ -11176,7 +12670,7 @@ export interface components {
             at: string;
             read: boolean;
             /** @enum {string} */
-            target: "approvals" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips" | "assets" | "asset_maintenance" | "asset_verifications" | "asset_disposals" | "my_assets";
+            target: "approvals" | "approval_centre" | "communications" | "notices" | "overview" | "applications" | "guardian_links" | "timetables" | "routines" | "registers" | "corrections" | "children" | "discipline" | "discipline_clearance" | "school_messages" | "exams" | "exam_verification" | "exam_approvals" | "exam_results" | "exam_corrections" | "exam_papers" | "own_exams" | "record" | "finance_approvals" | "finance_requests" | "finance_reconciliation" | "own_requests" | "inventory_approvals" | "requisitions" | "quotations" | "purchase_orders" | "supplier_invoices" | "finance_payables" | "stock_adjustments" | "store_sales" | "stock_items" | "hr_corrections" | "hr_leave" | "hr_payroll" | "payroll_approvals" | "finance_salaries" | "my_work" | "my_attendance" | "my_leave" | "my_tasks" | "my_payslips" | "assets" | "asset_maintenance" | "asset_verifications" | "asset_disposals" | "my_assets";
             /** @description The child a guardian reads about. Left out when the link is no longer in force. */
             studentId?: string;
         };
@@ -11212,7 +12706,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "created" | "updated" | "status_changed" | "archived" | "restored" | "deleted" | "granted" | "revoked" | "suspended" | "reactivated" | "invited" | "credential_reset" | "imported" | "decided" | "published" | "assigned" | "submitted" | "verified" | "rejected" | "enrolled" | "promoted";
         /** @enum {string} */
-        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return" | "asset" | "asset_category" | "asset_settings" | "asset_maintenance" | "asset_verification" | "asset_disposal" | "asset_export" | "ai_generation" | "ai_draft" | "ai_answer_key" | "ai_report" | "ai_settings";
+        AuditResource: "institution" | "campus" | "academic_year" | "academic_session" | "term" | "shift" | "class" | "group" | "section" | "subject" | "subject_mapping" | "room" | "calendar_event" | "policy" | "member" | "role" | "assignment" | "import" | "approval" | "notice" | "cover" | "admission_cycle" | "application" | "enrollment_rules" | "student" | "enrollment" | "guardian_link" | "student_document" | "promotion" | "period_template" | "scheduling_settings" | "weekly_need" | "availability" | "timetable" | "curriculum" | "syllabus_progress" | "lesson_plan" | "homework" | "attendance_session" | "attendance_correction" | "classroom_record" | "homework_follow_up" | "discipline_case" | "discipline_task" | "guardian_contact" | "guardian_meeting" | "clearance_review" | "discipline_export" | "examination" | "exam_type" | "exam_schedule" | "marks_register" | "mark_adjustment" | "exam_result" | "result_correction" | "seating_plan" | "invigilation" | "admit_card" | "exam_question" | "question_paper" | "fee_category" | "fee_structure" | "invoice_batch" | "invoice" | "payment" | "concession" | "refund" | "fee_reminder" | "ledger_account" | "money_entry" | "journal_entry" | "settlement" | "finance_exception" | "finance_export" | "leadership_export" | "employee" | "staff_schedule" | "staff_task" | "staff_correction" | "staff_event" | "leave_type" | "staff_leave" | "staff_policy" | "pay_component" | "salary" | "payroll" | "payroll_settlement" | "hr_export" | "guardian_request" | "stock_item" | "stock_setup" | "stock_issue" | "stock_move" | "stock_count" | "stock_adjustment" | "supplier" | "supplier_payment_info" | "requisition" | "quotation_request" | "purchase_order" | "delivery" | "purchase_return" | "supplier_invoice" | "supplier_payment" | "payable_adjustment" | "store_sale" | "store_return" | "asset" | "asset_category" | "asset_settings" | "asset_maintenance" | "asset_verification" | "asset_disposal" | "asset_export" | "ai_generation" | "ai_draft" | "ai_answer_key" | "ai_report" | "ai_settings";
         RecordBase: {
             id: string;
             version: number;
@@ -19902,6 +21396,339 @@ export interface components {
         AiAnswerReport: {
             submissionKey: string;
         };
+        /** @enum {string} */
+        LeadershipArea: "academic" | "attendance" | "discipline" | "finance" | "inventory" | "staff";
+        /** @enum {string} */
+        LeadershipDomain: "academic" | "attendance" | "discipline" | "finance" | "inventory" | "staff" | "assets" | "ai";
+        /** @enum {string} */
+        LeadershipPeriod: "day" | "week" | "month" | "custom";
+        /** @enum {string} */
+        LeadershipUnit: "count" | "percent" | "money" | "score";
+        /** @enum {string} */
+        LeadershipMeasure: "attendance_rate" | "registers_missing" | "pass_rate" | "average_marks" | "average_gpa" | "results_published" | "marks_unfinished" | "incidents" | "open_cases" | "resolved_cases" | "clearance_reviews" | "collected" | "billed" | "outstanding" | "overdue" | "refunded" | "income" | "expense" | "stock_value" | "low_stock" | "requests_made" | "orders_made" | "orders_late" | "invoices_to_match" | "staff_present" | "staff_absent" | "staff_on_leave" | "staff_late" | "staff_days_present" | "staff_days_absent" | "assets_in_use" | "assets_missing" | "assets_damaged" | "verifications_due" | "reports_published" | "students_attended" | "students_counted" | "students" | "amount" | "quantity";
+        LeadershipMetric: {
+            key: components["schemas"]["LeadershipMeasure"];
+            domain: components["schemas"]["LeadershipDomain"];
+            unit: components["schemas"]["LeadershipUnit"];
+            value: number | null;
+            /** @description The same figure in the period before. Null where records cannot tell. */
+            before: number | null;
+            attention: boolean;
+        };
+        LeadershipTrend: {
+            measure: components["schemas"]["LeadershipMeasure"];
+            unit: components["schemas"]["LeadershipUnit"];
+            target: number | null;
+            points: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+                value: number | null;
+            }[];
+        };
+        /** @enum {string} */
+        LeadershipTableKey: "sections" | "classes" | "subjects" | "examinations" | "categories" | "methods" | "months" | "departments" | "requisitions";
+        LeadershipTable: {
+            key: components["schemas"]["LeadershipTableKey"];
+            columns: {
+                key: components["schemas"]["LeadershipMeasure"];
+                unit: components["schemas"]["LeadershipUnit"];
+            }[];
+            rows: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                values: (number | null)[];
+            }[];
+        };
+        LeadershipOverview: {
+            /** Format: date */
+            today: string;
+            period: components["schemas"]["LeadershipPeriod"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @description False when this person leads only a part of the school */
+            whole: boolean;
+            sections: components["schemas"]["NamedRef"][];
+            sectionId: string | null;
+            metrics: components["schemas"]["LeadershipMetric"][];
+            exceptions: components["schemas"]["LeadershipMetric"][];
+            trend: components["schemas"]["LeadershipTrend"] | null;
+            approvals: {
+                pending: number;
+                decidable: number;
+                oldest: components["schemas"]["ApprovalCentreItem"][];
+            };
+        };
+        LeadershipReport: {
+            area: components["schemas"]["LeadershipArea"];
+            areas: components["schemas"]["LeadershipArea"][];
+            period: components["schemas"]["LeadershipPeriod"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            whole: boolean;
+            sections: components["schemas"]["NamedRef"][];
+            sectionId: string | null;
+            metrics: components["schemas"]["LeadershipMetric"][];
+            trend: components["schemas"]["LeadershipTrend"] | null;
+            tables: components["schemas"]["LeadershipTable"][];
+            mayExport: boolean;
+        };
+        LeadershipExportRequest: {
+            area: components["schemas"]["LeadershipArea"];
+            period: components["schemas"]["LeadershipPeriod"];
+            from: string | null;
+            to: string | null;
+            sectionId: string | null;
+        };
+        /** @enum {string} */
+        ApprovalState: "pending" | "approved" | "rejected";
+        /** @enum {string} */
+        ApprovalDomain: "general" | "examinations" | "discipline" | "attendance" | "procurement" | "finance" | "payroll" | "staff" | "assets" | "notices";
+        /** @enum {string} */
+        ApprovalCentreKind: "general" | "marks_register" | "mark_adjustment" | "result_correction" | "incident_correction" | "attendance_correction" | "requisition" | "quotation" | "order" | "supplier_invoice" | "purchase_return" | "stock_adjustment" | "payable_adjustment" | "sale_return" | "concession" | "refund" | "payroll" | "staff_leave" | "staff_correction" | "asset_disposal" | "notice";
+        /** @description One request as its own area keeps it. It is no record of its own. */
+        ApprovalCentreItem: {
+            kind: components["schemas"]["ApprovalCentreKind"];
+            domain: components["schemas"]["ApprovalDomain"];
+            id: string;
+            parentId: string | null;
+            version: number | null;
+            reference: string;
+            title: components["schemas"]["LocalizedText"];
+            requestedBy: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            requestedAt: string;
+            reason: string;
+            amountMinor: number | null;
+            state: components["schemas"]["ApprovalState"];
+            decidedBy: components["schemas"]["LocalizedText"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            note: string;
+            mayDecide: boolean;
+            /** @description Why this person cannot decide it now */
+            blocked: string | null;
+            /** @description True when the decision needs the whole record in front of the person */
+            onRecord: boolean;
+        };
+        ApprovalCentrePage: {
+            items: components["schemas"]["ApprovalCentreItem"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            waiting: {
+                domain: components["schemas"]["ApprovalDomain"];
+                count: number;
+            }[];
+        };
+        ApprovalCentreDetail: {
+            item: components["schemas"]["ApprovalCentreItem"];
+            facts: {
+                label: components["schemas"]["LocalizedText"];
+                value: components["schemas"]["LocalizedText"];
+            }[];
+            history: {
+                /** Format: date-time */
+                at: string;
+                by: components["schemas"]["LocalizedText"];
+                action: string;
+                note: string;
+            }[];
+        };
+        /** @enum {string} */
+        CommunicationStage: "draft" | "in_review" | "scheduled" | "published" | "archived";
+        /** @enum {string} */
+        CommunicationChannel: "sms" | "email" | "push";
+        /** @enum {string} */
+        CommunicationSource: "notice" | "guardian_report";
+        /** @enum {string} */
+        CommunicationDeliveryStatus: "delivered" | "failed" | "off" | "stopped";
+        /** @description Who a notice is for. Classes and sections narrow the audience, roles narrow the staff. */
+        CommunicationTarget: {
+            audience: components["schemas"]["Audience"];
+            classIds: string[];
+            sectionIds: string[];
+            roles: components["schemas"]["RoleId"][];
+            channels: components["schemas"]["CommunicationChannel"][];
+        };
+        CommunicationNoticeCreation: {
+            submissionKey: string;
+            audience: components["schemas"]["Audience"];
+            classIds: string[];
+            sectionIds: string[];
+            roles: components["schemas"]["RoleId"][];
+            channels: components["schemas"]["CommunicationChannel"][];
+            title: {
+                en: string;
+                bn: string;
+            };
+            body: {
+                en: string;
+                bn: string;
+            };
+            /** Format: date */
+            publishOn: string;
+            important: boolean;
+            templateId: string | null;
+        };
+        CommunicationNoticeChange: {
+            version: number;
+            audience: components["schemas"]["Audience"];
+            classIds: string[];
+            sectionIds: string[];
+            roles: components["schemas"]["RoleId"][];
+            channels: components["schemas"]["CommunicationChannel"][];
+            title: {
+                en: string;
+                bn: string;
+            };
+            body: {
+                en: string;
+                bn: string;
+            };
+            /** Format: date */
+            publishOn: string;
+            important: boolean;
+            templateId: string | null;
+        };
+        CommunicationStepInput: {
+            version: number;
+            submissionKey: string;
+            /** @enum {string} */
+            step: "submit" | "approve" | "return" | "publish" | "archive";
+            note: string;
+        };
+        CommunicationReach: {
+            people: number;
+            students: number;
+            guardians: number;
+            staff: number;
+            channels: {
+                channel: components["schemas"]["CommunicationChannel"];
+                reached: number;
+                off: number;
+            }[];
+        };
+        CommunicationNotice: {
+            id: string;
+            version: number;
+            stage: components["schemas"]["CommunicationStage"];
+            audience: components["schemas"]["Audience"];
+            classIds: string[];
+            sectionIds: string[];
+            roles: components["schemas"]["RoleId"][];
+            channels: components["schemas"]["CommunicationChannel"][];
+            title: {
+                en: string;
+                bn: string;
+            };
+            body: {
+                en: string;
+                bn: string;
+            };
+            /** Format: date */
+            publishOn: string;
+            important: boolean;
+            templateId: string | null;
+            targets: components["schemas"]["LocalizedText"][];
+            author: components["schemas"]["LocalizedText"];
+            /** Format: date-time */
+            changedAt: string;
+            reach: components["schemas"]["CommunicationReach"];
+            deliveries: {
+                delivered: number;
+                failed: number;
+                off: number;
+                stopped: number;
+            };
+            history: {
+                /** Format: date-time */
+                at: string;
+                by: components["schemas"]["LocalizedText"];
+                /** @enum {string} */
+                step: "draft" | "change" | "submit" | "approve" | "return" | "publish" | "archive";
+                note: string;
+            }[];
+            may: {
+                edit: boolean;
+                submit: boolean;
+                decide: boolean;
+                publish: boolean;
+                archive: boolean;
+            };
+        };
+        CommunicationNoticePage: {
+            items: components["schemas"]["CommunicationNotice"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
+        CommunicationTemplate: {
+            id: string;
+            name: components["schemas"]["LocalizedText"];
+            audience: components["schemas"]["Audience"];
+            title: components["schemas"]["LocalizedText"];
+            body: components["schemas"]["LocalizedText"];
+        };
+        CommunicationOptions: {
+            /**
+             * Format: date
+             * @description The date at the school.
+             */
+            today: string;
+            /** @description False when a class or a section must be named */
+            whole: boolean;
+            publishes: boolean;
+            classes: {
+                id: string;
+                name: components["schemas"]["LocalizedText"];
+                whole: boolean;
+                sections: components["schemas"]["NamedRef"][];
+            }[];
+            roles: components["schemas"]["RoleId"][];
+            templates: components["schemas"]["CommunicationTemplate"][];
+        };
+        CommunicationDelivery: {
+            id: string;
+            source: components["schemas"]["CommunicationSource"];
+            sourceId: string;
+            title: components["schemas"]["LocalizedText"];
+            channel: components["schemas"]["CommunicationChannel"];
+            recipient: components["schemas"]["LocalizedText"];
+            status: components["schemas"]["CommunicationDeliveryStatus"];
+            attempts: number;
+            /** Format: date-time */
+            at: string;
+            mayRetry: boolean;
+            /** @constant */
+            simulated: true;
+        };
+        CommunicationDeliveryPage: {
+            items: components["schemas"]["CommunicationDelivery"][];
+            pageInfo: components["schemas"]["PageInfo"];
+            totals: {
+                delivered: number;
+                failed: number;
+                off: number;
+                stopped: number;
+            };
+        };
+        CommunicationRetry: {
+            submissionKey: string;
+            deliveryIds: string[];
+        };
+        CommunicationRetryResult: {
+            delivered: number;
+            failed: number;
+            stopped: number;
+        };
+        CommunicationPreferences: {
+            version: number;
+            sms: boolean;
+            email: boolean;
+            push: boolean;
+        };
     };
     responses: {
         /** @description RFC 9457 problem details */
@@ -20005,6 +21832,983 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Session"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformOverview: {
+        parameters: {
+            query?: {
+                months?: 3 | 6 | 12;
+                state?: components["schemas"]["PlatformTenantState"];
+                planId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformTenants: {
+        parameters: {
+            query?: {
+                q?: string;
+                state?: components["schemas"]["PlatformTenantState"];
+                planId?: string;
+                subscription?: components["schemas"]["PlatformSubscriptionStatus"];
+                sort?: "name" | "newest" | "students";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTenantPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    onboardPlatformTenant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformTenantInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTenantDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformTenant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTenantDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    configurePlatformTenant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformConfigurationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTenantDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    entitlePlatformTenant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformEntitlementInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTenantDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestPlatformLifecycle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformLifecycleInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformLifecycleRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    logPlatformDataRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformDataRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformDataRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformLifecycleRequests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PlatformRequestStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformLifecyclePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePlatformLifecycle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformLifecycleRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformDataRequests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PlatformRequestStatus"];
+                kind?: components["schemas"]["PlatformDataRequestKind"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformDataRequestPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decidePlatformDataRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformDataRequest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformPlans: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPlanList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createPlatformPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changePlatformPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformPlanChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPlan"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformSubscriptions: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["PlatformSubscriptionStatus"];
+                planId?: string;
+                usage?: "near";
+                renewal?: "due";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSubscriptionPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformSubscription: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSubscriptionDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changePlatformSubscription: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformTermsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSubscriptionDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    renewPlatformSubscription: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSubscriptionDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    simulatePlatformUsage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformUsageInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSubscriptionDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformInvoices: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["PlatformInvoiceStatus"];
+                currency?: components["schemas"]["PlatformCurrency"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoicePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordPlatformPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    voidPlatformInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformTickets: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["PlatformTicketStatus"];
+                priority?: components["schemas"]["PlatformTicketPriority"];
+                assignee?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTicketPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformTicket: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTicketDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changePlatformTicket: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformTicketInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformTicketDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPlatformHealth: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformHealth"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openPlatformIncident: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformIncidentInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformIncident"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updatePlatformIncident: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                incidentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformIncidentUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformIncident"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformOperators: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformOperatorList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changePlatformOperator: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                operatorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformOperatorInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformOperator"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlatformAudit: {
+        parameters: {
+            query?: {
+                q?: string;
+                resource?: components["schemas"]["PlatformAuditResource"];
+                operatorId?: string;
+                tenantId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformAuditPage"];
                 };
             };
             default: components["responses"]["Problem"];
@@ -37630,6 +40434,459 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiPublishedReport"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLeadershipOverview: {
+        parameters: {
+            query?: {
+                period?: components["schemas"]["LeadershipPeriod"];
+                from?: string;
+                to?: string;
+                sectionId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadershipOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLeadershipReport: {
+        parameters: {
+            query?: {
+                period?: components["schemas"]["LeadershipPeriod"];
+                from?: string;
+                to?: string;
+                sectionId?: string;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                area: components["schemas"]["LeadershipArea"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadershipReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportLeadershipReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadershipExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceExport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listApprovalCentre: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["ApprovalState"];
+                domain?: components["schemas"]["ApprovalDomain"];
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalCentrePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getApprovalCentreItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                kind: components["schemas"]["ApprovalCentreKind"];
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalCentreDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCommunicationOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationOptions"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCommunicationNotices: {
+        parameters: {
+            query?: {
+                stage?: components["schemas"]["CommunicationStage"];
+                audience?: components["schemas"]["Audience"];
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationNoticePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    draftCommunicationNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationNoticeCreation"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationNotice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCommunicationNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                noticeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationNotice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeCommunicationNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                noticeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationNoticeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationNotice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveCommunicationNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path: {
+                noticeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationStepInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationNotice"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    previewCommunicationReach: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationTarget"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationReach"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCommunicationDeliveries: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CommunicationDeliveryStatus"];
+                channel?: components["schemas"]["CommunicationChannel"];
+                source?: components["schemas"]["CommunicationSource"];
+                sourceId?: string;
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationDeliveryPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    retryCommunicationDeliveries: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationRetry"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationRetryResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCommunicationPreferences: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationPreferences"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeCommunicationPreferences: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Institution ID and user ID the screen was drawn for, as "inst_x/usr_y" */
+                "X-Expected-Context"?: components["parameters"]["ExpectedContext"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunicationPreferences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationPreferences"];
                 };
             };
             default: components["responses"]["Problem"];
