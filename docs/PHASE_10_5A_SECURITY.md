@@ -1,6 +1,6 @@
 # Phase 10.5A: security, API reliability and data integrity
 
-Status: **on `phase/10-5a-security-hardening`, from `ac7eab0` on main. Waiting for independent review. Not merged, not deployed.** Phase 10.5B runs at the same time in its own worktree and was not touched.
+Status: **on `phase/10-5a-security-hardening`, from `ac7eab0` on main. Reviewed and merged to main at `33739c9`. Not deployed.** Phase 10.5B runs at the same time in its own worktree and was not touched.
 
 **The audit report did not arrive with the brief.** It was not attached and is not in the repository. SEC-02 to SEC-07 were worked from their description in the brief. For SEC-08 to SEC-15 the brief names eight subjects without saying which number is which, so they are listed here by subject. Whoever has the report should compare it with this table.
 

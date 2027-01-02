@@ -13,5 +13,5 @@ export default async function StartPage({ params }: PageProps<'/[locale]'>) {
   ]);
   // Until someone chooses a language, the school's own first language is used.
   const language = jar.has('NEXT_LOCALE') ? (locale as 'en' | 'bn') : institution.defaultLanguage;
-  redirect({ href: session ? homePath(session) : '/login', locale: language });
+  redirect({ href: session ? homePath(session, institution) : '/login', locale: language });
 }

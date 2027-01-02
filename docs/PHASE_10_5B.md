@@ -1,6 +1,6 @@
 # Phase 10.5B: interface, accessibility and performance
 
-Status: **on `phase/10-5b-ui-performance-hardening`, from `main` at `ac7eab0`. The corrections are commit `c3c2e359631d2d11a72a2b454a79ad113cfd3857`; the one after it only adds this number. Waiting for independent review. Not merged, not deployed.** Phase 11 has not started. Security and the API belong to Phase 10.5A and are not changed here.
+Status: **on `phase/10-5b-ui-performance-hardening`, from `main` at `ac7eab0`. The corrections are commit `c3c2e359631d2d11a72a2b454a79ad113cfd3857`; the one after it only adds this number. Reviewed and merged to main at `33739c9`. Not deployed.** Phase 11 has not started. Security and the API belong to Phase 10.5A and are not changed here.
 
 The audit report of Phases 00 to 10 that the assignment names was not attached and is not in the repository. Everything below was found again in the running software.
 

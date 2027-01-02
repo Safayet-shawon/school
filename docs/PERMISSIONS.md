@@ -319,6 +319,29 @@ The portals of Phase 07 add no permission. Every address under `/me` checks owne
 
 All of these are assumptions for the prototype. The school has to confirm its own rules. An import also needs the permission for the records it adds: `members.manage` for accounts, `academics.manage` for school setup, and those named above for students.
 
+## Modules
+
+A module is a workspace an institution can have: `enabledWorkspaces`. It is open when it is part of what Zerosoft26 agreed with the school **and** the school has not switched it off. `admin` is always open.
+
+| Module         | Rights that go with it                                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `examinations` | `exams.*`, `marks.*`, `results.*`, `result_corrections.*`, `seating.*`, `invigilation.*`, `admit_cards.*`, `questions.*`, `papers.*`, `ai.questions` |
+| `finance`      | `finance.*`                                                                                                                                          |
+| `inventory`    | `inventory.*`, `procurement.*`, `suppliers.*`, `store.*`                                                                                             |
+| `hr`           | `employees.*`, `staff_attendance.*`, `staff_leave.*`, `salaries.*`, `payroll.*`                                                                      |
+| `campus`       | `assets.*`                                                                                                                                           |
+| `leadership`   | `leadership.*`                                                                                                                                       |
+| `guardian`     | `discipline.acknowledge`                                                                                                                             |
+| `hr`, `campus` | `staff.self` stays while one of the two is open. Duty, leave, tasks and payslips need `hr`, own assets need `campus`                                 |
+
+- **For everybody.** An administrator loses the rights of a closed module as well.
+- **A role whose workspace is closed gives nothing.** A teacher who is also a guardian keeps the teacher's rights when the guardian portal closes. The role stays in the session and counts again when the module opens.
+- **Some requests start from no such right.** Fees, results and payslips of one's own, and supplier invoices read by accounts, are refused by their address.
+- **Nothing else changes.** Records stay. What one module records in another goes on, for example an asset that came from a delivery.
+- The refusal is 403 `forbidden`. Where a request names a student, it can be 404, as for any student somebody may not ask about.
+
+In code: `frontend/src/platform/access/modules.ts` says which right belongs where. The demo applies it in `frontend/src/mocks/platform/gate.ts` and `frontend/src/mocks/rules/modules.ts`. A page without a right of its module calls `requireModule`, a part of a page `useHasModule`, and a menu entry names its `module`.
+
 ## Notices and notifications
 
 - A reader receives notices for everyone and for their own groups (students, guardians, staff), from the publication date onwards.
@@ -337,7 +360,7 @@ All of these are assumptions for the prototype. The school has to confirm its ow
 
 ## For the backend
 
-- Work out grants on the server and send them with the session.
+- Work out grants on the server and send them with the session, without those of closed modules. Check the module again with every request.
 - Scope by record as well: a guardian sees only verified children, a student only the own record, a teacher only the own classes.
 - Scope the query itself, not its result. Totals, search, suggestions, exports and error texts must not show that a record outside the scope exists.
 - Limit how often the public admission addresses can be called, by network address and by reference. Use the same answer and the same time for a wrong reference and a wrong birthday.

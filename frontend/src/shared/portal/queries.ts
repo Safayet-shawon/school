@@ -5,7 +5,7 @@ import { ownResultsService } from '@/api/services/examinations';
 import type { DayRange } from '@/api/services/planning';
 import { portalService, type OwnAttendanceQuery, type OwnReportQuery } from '@/api/services/portal';
 import { ownRecordService } from '@/api/services/students';
-import { useQueryKeys } from '@/platform/workspace-context';
+import { useHasModule, useQueryKeys } from '@/platform/workspace-context';
 import { useWho } from './who';
 
 /**
@@ -90,6 +90,7 @@ export function useOwnExams() {
   return useQuery({
     queryKey: keys.exams,
     queryFn: ({ signal }) => portalService.exams(studentId, signal),
+    enabled: useHasModule()('examinations'),
   });
 }
 

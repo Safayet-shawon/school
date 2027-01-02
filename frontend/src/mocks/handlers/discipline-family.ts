@@ -17,6 +17,7 @@ import type { Dataset, DisciplineCaseRow } from '../data/types';
 import { fieldsProblem, missing, open, problem, stale, url, type Context } from '../http';
 import { disciplineShapes as shapes } from '../rules/discipline-shapes';
 import { bodyAs } from '../rules/shape';
+import { holdsRole } from './own-records';
 
 /**
  * What a guardian reads and answers about discipline. The permission says that somebody is a
@@ -24,8 +25,7 @@ import { bodyAs } from '../rules/shape';
  * A message goes to the people who were verified when it was sent, so somebody linked later does
  * not read what was written before, and somebody whose link ended reads nothing at all.
  */
-const isGuardian = ({ session }: Context) =>
-  session.membership?.assignments.some(({ role }) => role === 'guardian') ?? false;
+const isGuardian = (context: Context) => holdsRole(context, 'guardian');
 
 const forbidden = () => problem(403, 'forbidden', 'Only for a linked guardian');
 

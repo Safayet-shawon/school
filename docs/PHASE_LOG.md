@@ -1,12 +1,22 @@
 # Phase log
 
+## Phase 15: Final integration, checks and handoff
+
+Status: **on `phase/15-final-frontend-qa`, from `main` at `0154e9e`. Waiting for independent review.** Not merged, not deployed.
+
+- The gap of Phase 14 is closed: a module that is switched off is refused by the API, its pages and the portals, not only left out of the menu.
+- The app can be installed. It stores one page that says there is no connection, and never a record.
+- The contract is 0.17.1. Only its description changed.
+
+What is ready, what is simulated, the limits and the results of the checks are in [the handoff](PHASE_15_HANDOFF.md).
+
 ## Phase 13: Leadership, analytics, central approvals and communications
 
-Status: **on `phase/13-leadership-communications`. Waiting for independent review. Not merged, not deployed.** What it does, its rules and its limits are in [its own document](PHASE_13_LEADERSHIP.md). Contract 0.16.0, `datasetVersion` 16. Phase 14 is developed beside it and will have taken the same next numbers, so whoever joins both gives them the next free ones.
+Status: **approved and merged** into `main` at `0154e9e`. Not deployed. What it does, its rules and its limits are in [its own document](PHASE_13_LEADERSHIP.md). Joined with Phase 14 the contract became 0.17.0.
 
 ## Phase 09 and Phase 10 together
 
-Status: **joined on `phase/10-hr-payroll-staff`. Waiting for independent review. Not approved.** `origin/phase/09-inventory-procurement-pos` at `4215633` is merged into Phase 10 at `26601d5`. Nothing is merged into main or deployed. Phase 11 has not started.
+Status: **approved and merged** into `main` at `d0e7806` and `ac7eab0`. Not deployed. They were joined on `phase/10-hr-payroll-staff`, with `origin/phase/09-inventory-procurement-pos` at `4215633` merged into Phase 10 at `26601d5`.
 
 ### How the conflicts were resolved
 
@@ -66,7 +76,7 @@ Run on 29 December 2026 on Windows 10 with the joined code, on a production buil
 
 ## Phase 10: HR, Payroll and Staff Portal
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/10-hr-payroll-staff`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. This section describes the phase as it was built, without Phase 09. How the two were joined is described above.
+Status: **approved and merged** into `main` at `ac7eab0`. Not deployed. The branch `phase/10-hr-payroll-staff` started from the merge of Phase 08 at `13510fb`. This section describes the phase as it was built, without Phase 09. How the two were joined is described above.
 
 Everything is a frontend on fictional records. No device is connected and no salary is sent.
 
@@ -188,7 +198,7 @@ So the wait is older than this phase, and this phase makes it about a second lon
 
 ## Phase 09: Inventory, Procurement and POS
 
-Status: **implemented. Waiting for independent review. Not approved.** On branch `phase/09-inventory-procurement-pos`, started from the merge of Phase 08 at `13510fb`. Nothing is merged or deployed. This section describes the phase as it was built, without Phase 10.
+Status: **approved and merged** into `main` at `d0e7806`. Not deployed. The branch `phase/09-inventory-procurement-pos` started from the merge of Phase 08 at `13510fb`. This section describes the phase as it was built, without Phase 10.
 
 Everything is a frontend on fictional records. No payment service is connected, no money moves and nothing is sent to a supplier.
 

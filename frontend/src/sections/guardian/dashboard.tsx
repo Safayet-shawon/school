@@ -12,7 +12,7 @@ import { Text } from '@/design-system/components/typography';
 import { useLocalized } from '@/i18n/localized';
 import { Link } from '@/i18n/navigation';
 import { useFormat } from '@/i18n/use-format';
-import { useCan, useQueryKeys, useWorkspace } from '@/platform/workspace-context';
+import { useCan, useHasModule, useQueryKeys, useWorkspace } from '@/platform/workspace-context';
 import { useDates } from '@/shared/forms/use-dates';
 import { NoticesCard } from '@/shared/notices/notices-card';
 import {
@@ -139,6 +139,7 @@ function Child({ child, day }: { child: OwnRecord; day: OwnSchoolDay }) {
   const t = useTranslations('Portal.home');
   const localized = useLocalized();
   const can = useCan();
+  const has = useHasModule();
   const { base } = useWho();
   const today = day.date;
   const { steps, queries } = useGuardianSteps(child.id, today);
@@ -161,9 +162,13 @@ function Child({ child, day }: { child: OwnRecord; day: OwnSchoolDay }) {
         {can('notices.view') ? <NoticesCard /> : null}
       </div>
       <div className="grid grid-cols-1 gap-4">
-        <ExamsCard today={today} />
-        <ResultCard />
-        <FeeSlot />
+        {has('examinations') ? (
+          <>
+            <ExamsCard today={today} />
+            <ResultCard />
+          </>
+        ) : null}
+        {has('finance') ? <FeeSlot /> : null}
         <CalendarCard today={today} />
       </div>
     </section>

@@ -69,7 +69,15 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import type { AppNotification, Permission, PlatformPermission, Session } from '@/api/types';
+import type {
+  AppNotification,
+  Institution,
+  Permission,
+  PlatformPermission,
+  Session,
+  WorkspaceId,
+} from '@/api/types';
+import { hasModule } from '../access/modules';
 import { can, canEverywhere, canOnPlatform } from '../access/permissions';
 import type { WorkspaceDefinition, WorkspaceSlug } from './workspaces';
 
@@ -277,6 +285,8 @@ interface NavRule {
   permission?: Permission;
   /** A right of a Zerosoft26 operator. Such a page exists in the platform workspace only. */
   platform?: PlatformPermission;
+  /** For pages that no permission of their module guards, such as somebody's own fees. */
+  module?: WorkspaceId;
   /** Enough to hold the permission for one part of the school. The page then shows that part. */
   anywhere?: boolean;
   /** Limits a page to workspaces that actually have a route for it. */
@@ -328,7 +338,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
       },
       // Like the messages: the page belongs to the role, and every request names its child again.
       { key: 'own_requests', path: '/requests', icon: MessageSquareText, slugs: ['guardian'] },
-      { key: 'own_fees', path: '/fees', icon: ReceiptText, ...student },
+      { key: 'own_fees', path: '/fees', icon: ReceiptText, module: 'finance', ...student },
       { key: 'own_notifications', path: '/notifications', icon: Bell, ...family },
       // Shows only the sections of somebody's own work, so there is nothing to ask for.
       { key: 'own_classes', path: '/classes', icon: UsersRound, slugs: ['teacher'] },
@@ -378,8 +388,14 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
     icon: TrendingUp,
     rules: [
       { key: 'own_attendance', path: '/attendance', icon: ClipboardCheck, ...student },
-      { key: 'own_exam_schedule', path: '/exams', icon: CalendarRange, ...student },
-      { key: 'own_results', path: '/results', icon: BarChart3, ...student },
+      {
+        key: 'own_exam_schedule',
+        path: '/exams',
+        icon: CalendarRange,
+        module: 'examinations',
+        ...student,
+      },
+      { key: 'own_results', path: '/results', icon: BarChart3, module: 'examinations', ...student },
       { key: 'own_reports', path: '/reports', icon: Gauge, ...student },
       { key: 'own_support', path: '/support', icon: LifeBuoy, ...student },
     ],
@@ -760,6 +776,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'finance_payables',
         path: '/payables',
         icon: Truck,
+        module: 'inventory',
         permission: 'finance.view',
         ...finance,
       },
@@ -1327,6 +1344,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'my_work',
         path: '/my-work',
         icon: BriefcaseBusiness,
+        module: 'hr',
         permission: 'staff.self',
         ...ownWork,
       },
@@ -1334,6 +1352,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'my_attendance',
         path: '/my-work/attendance',
         icon: CalendarDays,
+        module: 'hr',
         permission: 'staff.self',
         ...ownWork,
       },
@@ -1341,6 +1360,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'my_leave',
         path: '/my-work/leave',
         icon: Plane,
+        module: 'hr',
         permission: 'staff.self',
         ...ownWork,
       },
@@ -1348,6 +1368,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'my_tasks',
         path: '/my-work/tasks',
         icon: ListChecks,
+        module: 'hr',
         permission: 'staff.self',
         ...ownWork,
       },
@@ -1355,6 +1376,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'my_payslips',
         path: '/my-work/payslips',
         icon: ReceiptText,
+        module: 'hr',
         permission: 'staff.self',
         ...ownWork,
       },
@@ -1362,6 +1384,7 @@ const groups: readonly { key: NavGroupKey; icon: LucideIcon; rules: readonly Nav
         key: 'my_assets',
         path: '/my-work/assets',
         icon: Armchair,
+        module: 'campus',
         permission: 'staff.self',
         ...ownWork,
       },
@@ -1452,14 +1475,22 @@ const everyday: Partial<Record<WorkspaceSlug, readonly NavKey[]>> = {
 export const isEveryday = (workspace: WorkspaceDefinition, group: NavGroupKey, key: NavKey) =>
   everyday[workspace.slug]?.includes(key) ?? group === 'main';
 
+/** What a school has open. Left out, every module counts as open. */
+type Modules = Pick<Institution, 'enabledWorkspaces'>;
+
 /** The menu, limited to pages that exist in this workspace and that this person may open. */
-export function navGroupsFor(workspace: WorkspaceDefinition, session: Session): NavGroup[] {
-  const shows = ({ permission, platform, anywhere, slugs }: NavRule) =>
+export function navGroupsFor(
+  workspace: WorkspaceDefinition,
+  session: Session,
+  institution?: Modules,
+): NavGroup[] {
+  const shows = ({ permission, platform, anywhere, slugs, module }: NavRule) =>
     // The platform workspace is not part of a school, so school pages never appear in it.
     (workspace.slug !== 'platform' || !permission) &&
     (!platform || (workspace.slug === 'platform' && canOnPlatform(session, platform))) &&
     (!permission || (anywhere ? can : canEverywhere)(session, permission)) &&
-    (!slugs || slugs.includes(workspace.slug));
+    (!slugs || slugs.includes(workspace.slug)) &&
+    hasModule(institution, module);
   return groups
     .map(({ key, icon, rules }) => ({
       key,
@@ -1473,8 +1504,11 @@ export function navGroupsFor(workspace: WorkspaceDefinition, session: Session): 
     .filter(({ items }) => items.length > 0);
 }
 
-export const navItemsFor = (workspace: WorkspaceDefinition, session: Session): NavItem[] =>
-  navGroupsFor(workspace, session).flatMap(({ items }) => items);
+export const navItemsFor = (
+  workspace: WorkspaceDefinition,
+  session: Session,
+  institution?: Modules,
+): NavItem[] => navGroupsFor(workspace, session, institution).flatMap(({ items }) => items);
 
 /** Finds the page a notification is about, in another of the person's workspaces if need be. */
 export function pathForTarget(

@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach } from 'vitest';
+import type { WorkspaceId } from '@/api/types';
 import { clock } from '@/mocks/clock';
 import { memoryStorage } from '@/mocks/data/storage';
-import { setStorage } from '@/mocks/data/store';
+import { changeDataset, changePlatform, setStorage } from '@/mocks/data/store';
 import { demoNow } from '@/mocks/fixtures/school';
 import { mockServer } from '@/mocks/node';
 
@@ -54,4 +55,17 @@ export function setUpMockApi() {
     clock.now = demoNow;
   });
   afterAll(() => mockServer.close());
+}
+
+/**
+ * Adds a module to the plan of a school. Without it every request is refused before anything else
+ * is looked at, so a test about other rules, such as the records of another school, proves nothing.
+ */
+export function openModule(tenant: string, id: WorkspaceId) {
+  changePlatform(testBrowser, (data) => {
+    data.tenants.find(({ slug }) => slug === tenant)!.modules.push(id);
+  });
+  changeDataset(testBrowser, tenant, (data) => {
+    data.settings.enabledWorkspaces.push(id);
+  });
 }

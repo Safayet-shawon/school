@@ -3,9 +3,11 @@ import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { ApiProblem } from '@/api/problem';
 import { serverGet } from '@/api/server-client';
-import type { Permission, Session } from '@/api/types';
+import type { Permission, Session, WorkspaceId } from '@/api/types';
 import { redirect } from '@/i18n/navigation';
+import { hasModule } from '../access/modules';
 import { can, canEverywhere } from '../access/permissions';
+import { getInstitution } from '../tenancy/server';
 
 /** Resolved once per request and shared by every server component. */
 export const getSession = cache(async (): Promise<Session | null> => {
@@ -32,4 +34,10 @@ export async function requireSession(
     return redirect({ href: '/unauthorized', locale });
   }
   return session;
+}
+
+/** For pages that no permission of their module guards, such as somebody's own fees or payslips. */
+export async function requireModule(id: WorkspaceId) {
+  const [institution, locale] = await Promise.all([getInstitution(), getLocale()]);
+  if (!hasModule(institution, id)) redirect({ href: '/unauthorized', locale });
 }

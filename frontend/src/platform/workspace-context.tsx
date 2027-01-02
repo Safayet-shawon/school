@@ -4,8 +4,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import { queryKeys, type QueryKeys } from '@/api/query-keys';
 import { expectContext } from '@/api/request-context';
-import type { Institution, Permission, Session } from '@/api/types';
+import type { Institution, Permission, Session, WorkspaceId } from '@/api/types';
 import { cacheContext, contextKey } from './access/context';
+import { hasModule } from './access/modules';
 import { can, canEverywhere } from './access/permissions';
 import { dropDrafts } from './session/drafts';
 import { workspaceBySlug, type WorkspaceDefinition } from './navigation/workspaces';
@@ -78,4 +79,10 @@ export function useCan() {
 export function useCanAnywhere() {
   const { session } = useWorkspace();
   return (permission: Permission) => can(session, permission);
+}
+
+/** Whether the school has a module open. For parts of a page that no permission stands for. */
+export function useHasModule() {
+  const { institution } = useWorkspace();
+  return (id: WorkspaceId) => hasModule(institution, id);
 }

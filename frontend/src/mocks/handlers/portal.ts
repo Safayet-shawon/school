@@ -105,12 +105,13 @@ export const portalHandlers = [
 
   http.get(
     url('/me/students/:studentId/report'),
-    about(({ session }, data, student, { request }) => {
+    about(({ session, modules }, data, student, { request }) => {
       const params = queryOf(request);
       const [period, on] = [params.get('period'), params.get('on')];
       if (period !== 'week' && period !== 'month') return fieldsProblem({ period: 'required' });
       if (!isCalendarDay(on)) return fieldsProblem({ on: 'required' });
-      return reportOf(data, session, student, period satisfies ReportPeriod, on);
+      const report = reportOf(data, session, student, period satisfies ReportPeriod, on);
+      return modules.includes('examinations') ? report : { ...report, results: [] };
     }),
   ),
 ];

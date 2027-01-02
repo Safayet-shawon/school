@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Text } from '@/design-system/components/typography';
 import { useLocalized } from '@/i18n/localized';
 import { useFormat } from '@/i18n/use-format';
-import { useCan, useWorkspace } from '@/platform/workspace-context';
+import { useCan, useHasModule, useWorkspace } from '@/platform/workspace-context';
 import { NoticesCard } from '@/shared/notices/notices-card';
 import {
   AttendanceCard,
@@ -28,6 +28,7 @@ export function StudentDashboard() {
   const format = useFormat();
   const { session } = useWorkspace();
   const can = useCan();
+  const has = useHasModule();
   const day = useSchoolDay().data;
   const { place, roll, institutionalId } = useStudentFacts();
   return (
@@ -55,12 +56,16 @@ export function StudentDashboard() {
                 <TodayCard today={school.date} />
                 <HomeworkCard today={school.date} />
                 {can('notices.view') ? <NoticesCard /> : null}
-                <FeeSlot />
+                {has('finance') ? <FeeSlot /> : null}
               </div>
               <div className="grid grid-cols-1 gap-4">
                 <AttendanceCard today={school.date} />
-                <ExamsCard today={school.date} />
-                <ResultCard />
+                {has('examinations') ? (
+                  <>
+                    <ExamsCard today={school.date} />
+                    <ResultCard />
+                  </>
+                ) : null}
                 <CalendarCard today={school.date} />
               </div>
             </div>

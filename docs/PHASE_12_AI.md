@@ -1,6 +1,6 @@
 # Phase 12: AI workspace and intelligent automation
 
-Status: **on `phase/12-ai-workspace-automation`, from `main` at `33739c9`. Waiting for independent review. Not merged, not deployed.** Developed beside Phase 11, without its branch. Phases 13 and 14 and every backend phase have not started.
+Status: **on `phase/12-ai-workspace-automation`, from `main` at `33739c9`. Reviewed and merged to main at `60911ad`. Not deployed.** Developed beside Phase 11, without its branch. Phases 13 and 14 and every backend phase have not started.
 
 **This is a demonstration with simulated AI.** No model is connected. Texts come from fixed templates and findings from fixed rules, in the mock API on the same server. There is no key, no provider package and no request to another service. Every AI page says so, and every draft carries the words “AI draft — teacher verification required” or “এআই খসড়া — শিক্ষক যাচাই প্রয়োজন” until a person has checked it.
 

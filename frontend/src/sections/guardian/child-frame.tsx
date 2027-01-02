@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useScrollRow } from '@/design-system/lib/use-scroll-row';
 import { Link, usePathname } from '@/i18n/navigation';
+import { useHasModule } from '@/platform/workspace-context';
 import { useChildren } from '@/shared/portal/queries';
 import { AboutChild } from '@/shared/portal/who';
 import { ChildChoice } from './child-choice';
@@ -13,9 +14,9 @@ const parts = [
   ['/routine', 'routine'],
   ['/homework', 'homework'],
   ['/attendance', 'attendance'],
-  ['/exams', 'exams'],
-  ['/results', 'results'],
-  ['/fees', 'fees'],
+  ['/exams', 'exams', 'examinations'],
+  ['/results', 'results', 'examinations'],
+  ['/fees', 'fees', 'finance'],
   ['/reports', 'reports'],
   ['/school-reports', 'schoolReports'],
   ['/subjects', 'subjects'],
@@ -27,11 +28,13 @@ export function ChildFrame({ studentId, children }: { studentId: string; childre
   const t = useTranslations('Portal.children');
   const base = `/guardian/children/${studentId}`;
   const path = usePathname();
+  const hasModule = useHasModule();
   const linked = useChildren().data;
   const rows = linked ?? [];
   // A child without a link in force gets no menu. The page below says that it is not available.
   const known = !linked || linked.some(({ id }) => id === studentId);
   const current = parts.findLast(([part]) => part && path.startsWith(base + part)) ?? parts[0];
+  const shown = parts.filter(([, , module]) => !module || hasModule(module));
   const row = useScrollRow<HTMLUListElement>(known ? current : null);
   return (
     <>
@@ -50,7 +53,7 @@ export function ChildFrame({ studentId, children }: { studentId: string; childre
             ref={row}
             className="scroll-row relative flex gap-1 overflow-x-auto px-3 md:px-5 xl:px-7"
           >
-            {parts.map(([part, key]) => (
+            {shown.map(([part, key]) => (
               <li key={key} className="shrink-0">
                 <Link
                   href={base + part}

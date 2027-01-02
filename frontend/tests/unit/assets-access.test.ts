@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { AppNotification, AssetExportRequest, FinanceExport, Permission } from '@/api/types';
 import { changeDataset } from '@/mocks/data/store';
-import { call, setUpMockApi, testBrowser, type Caller } from './mock-api';
+import { call, openModule, setUpMockApi, testBrowser, type Caller } from './mock-api';
 import { changesNothing } from './phase-09';
 import * as p from './phase-11';
 
@@ -52,6 +52,9 @@ describe('the register of assets', () => {
 
   it('never shows an asset of another school', async () => {
     const other = { account: 'usr_farhana', tenant: 'meghna' };
+    // Its plan has no campus services.
+    expect((await call('/assets/records', other)).status).toBe(403);
+    openModule('meghna', 'campus');
     expect((await call(`/assets/records/${seeded('copier')}`, other)).status).toBe(404);
     const { items } = await p.list('', other);
     expect(items.length).toBeGreaterThan(0);
@@ -83,6 +86,7 @@ describe('the register of assets', () => {
 });
 
 describe('someone who looks after one campus', () => {
+  beforeEach(() => openModule('meghna', 'campus'));
   const all: Permission[] = [
     'assets.view',
     'assets.manage',

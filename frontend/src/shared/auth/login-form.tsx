@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { useForm } from 'react-hook-form';
 import { toProblem } from '@/api/problem';
 import { authService } from '@/api/services/auth';
-import type { LoginRequest } from '@/api/types';
+import type { Institution, LoginRequest } from '@/api/types';
 import { Button } from '@/design-system/components/button';
 import { Field } from '@/design-system/components/field';
 import { Input, PasswordInput } from '@/design-system/components/input';
@@ -23,7 +23,7 @@ const DemoSignIn =
     ? dynamic(() => import('../demo-tools/demo-sign-in').then((module) => module.DemoSignIn))
     : null;
 
-export function LoginForm() {
+export function LoginForm({ enabledWorkspaces }: Pick<Institution, 'enabledWorkspaces'>) {
   const t = useTranslations('Auth');
   const hydrated = useHydrated();
   const problems = useTranslations('Problems');
@@ -36,7 +36,7 @@ export function LoginForm() {
     mutationFn: authService.login,
     onSuccess: (session) => {
       rememberSession(session);
-      router.replace(homePath(session));
+      router.replace(homePath(session, { enabledWorkspaces }));
     },
     onError: () => form.setFocus('password', { shouldSelect: true }),
   });

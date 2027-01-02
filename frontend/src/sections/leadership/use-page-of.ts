@@ -13,7 +13,7 @@ export function usePageOf() {
   const { workspace, session, institution } = useWorkspace();
   return (key: NavKey, path?: string, filter = '') => {
     for (const place of [workspace, ...workspacesFor(session, institution)]) {
-      const item = navItemsFor(place, session).find((entry) => entry.key === key);
+      const item = navItemsFor(place, session, institution).find((entry) => entry.key === key);
       if (item) return `${path ? `/${place.slug}${path}` : item.href}${filter}`;
     }
     return undefined;

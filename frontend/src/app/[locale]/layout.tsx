@@ -11,6 +11,7 @@ import { routing } from '@/i18n/routing';
 import { WarmUp } from '@/i18n/warm-up';
 import { getInstitution } from '@/platform/tenancy/server';
 import { themeStyle } from '@/platform/tenancy/theme';
+import { Connection } from '@/shared/pwa/connection';
 import { banglaWord, bengali, latin } from '../fonts';
 import '../globals.css';
 
@@ -80,12 +81,17 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       className={`${latin.variable} ${bengali.variable} ${banglaWord.variable}`}
       style={themeStyle(institution.theme)}
     >
+      <head>
+        {/* With cookies, because in the demo they say which school it is. */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+      </head>
       <body>
         <WarmUp locale={locale} />
         <NextIntlClientProvider messages={everyday}>
           <QueryProvider>
             <TooltipProvider delayDuration={400}>{children}</TooltipProvider>
           </QueryProvider>
+          <Connection />
           <Toaster label={t('notificationsRegion')} closeLabel={t('close')} />
         </NextIntlClientProvider>
       </body>

@@ -6,22 +6,22 @@ Zerosoft26 School OS connects a school's academic, administrative, financial and
 
 | Phase | Scope                                   | Status                         |
 | ----- | --------------------------------------- | ------------------------------ |
-| 00    | Foundation and design system            | Approved                       |
-| 01    | School administration                   | Approved                       |
-| 02    | Admission and student management        | Approved                       |
-| 03    | Academic management                     | Approved                       |
-| 04    | Teacher panel                           | Approved                       |
-| 05    | Discipline management                   | Approved                       |
-| 06    | Examination management                  | Approved                       |
-| 07    | Student and guardian portals            | Approved                       |
+| 00    | Foundation and design system            | Approved and merged            |
+| 01    | School administration                   | Approved and merged            |
+| 02    | Admission and student management        | Approved and merged            |
+| 03    | Academic management                     | Approved and merged            |
+| 04    | Teacher panel                           | Approved and merged            |
+| 05    | Discipline management                   | Approved and merged            |
+| 06    | Examination management                  | Approved and merged            |
+| 07    | Student and guardian portals            | Approved and merged            |
 | 08    | Finance and accounting                  | Approved and merged            |
-| 09    | Inventory, procurement and POS          | Waiting for independent review |
-| 10    | HR and staff management                 | Not started                    |
-| 11    | Approved campus services                | Not started                    |
-| 12    | AI features                             | Not started                    |
-| 13    | Leadership and communication            | Not started                    |
-| 14    | Zerosoft26 SaaS administration          | Not started                    |
-| 15    | Final integration and quality assurance | Not started                    |
+| 09    | Inventory, procurement and POS          | Approved and merged            |
+| 10    | HR and staff management                 | Approved and merged            |
+| 11    | Approved campus services                | Approved and merged            |
+| 12    | AI features                             | Approved and merged            |
+| 13    | Leadership and communication            | Approved and merged            |
+| 14    | Zerosoft26 SaaS administration          | Approved and merged            |
+| 15    | Final integration and quality assurance | Waiting for independent review |
 
 Each phase starts only after the previous one is approved. Modules not listed here need confirmation first.
 
